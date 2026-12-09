@@ -1,3 +1,10 @@
+import {
+  validTargetMetadata,
+  validBodyRegionFeedback,
+  targetMetadataMatches,
+  type TargetResultMetadata,
+  type BodyRegionObservation,
+} from "./shotTarget";
 import type { JointResult } from "../coachAi/service";
 
 export const TECHNIQUE_CATEGORIES = [
@@ -5,7 +12,10 @@ export const TECHNIQUE_CATEGORIES = [
   "striking_action",
   "follow_through",
 ] as const;
-export type ShotTechnique = {
+export type ShotTechnique = TargetResultMetadata & {
+  target?: { sourceSha256: string; selectionHash: string };
+  targetConfirmed?: boolean;
+  bodyRegions?: BodyRegionObservation[];
   source: "gemini";
   subjective: true;
   label: "AI coaching estimate";
@@ -39,6 +49,8 @@ export function validShotTechnique(
   const stamp = (t: unknown) =>
     typeof t === "number" && Number.isFinite(t) && t >= 0 && t <= duration;
   if (
+    !validTargetMetadata(v, duration) ||
+    !validBodyRegionFeedback(v, duration) ||
     v.source !== "gemini" ||
     v.subjective !== true ||
     v.label !== "AI coaching estimate" ||
@@ -77,6 +89,35 @@ export function validShotTechnique(
     (!v.improvement ||
       !text(v.improvement.text, 1000) ||
       !stamp(v.improvement.timestampSeconds))
+  )
+    return false;
+  if (
+    v.targetSelection &&
+    (!v.targetAssociation?.frames.every((f) => f.status === "tracked") ||
+      v.categories.some(
+        (c) =>
+          c.timestampSeconds !== null &&
+          !v.targetAssociation?.frames.some(
+            (f) => Math.abs(f.timestampSeconds - c.timestampSeconds!) <= 0.00011,
+          ),
+      ) ||
+      (v.improvement !== null &&
+        !v.targetAssociation?.frames.some(
+          (f) =>
+            Math.abs(f.timestampSeconds - v.improvement!.timestampSeconds) <= 0.00011,
+        )))
+  )
+    return false;
+  if (
+    v.pose != null &&
+    (!validTargetMetadata(v.pose, duration) || !targetMetadataMatches(v, v.pose))
+  )
+    return false;
+  if (
+    v.targetConfirmed === false &&
+    (v.score !== null ||
+      v.improvement !== null ||
+      v.categories.some((c) => c.score !== null))
   )
     return false;
   if (v.score === null)

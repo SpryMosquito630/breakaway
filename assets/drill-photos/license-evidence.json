@@ -32,5 +32,30 @@
       "upload_date": "20210211",
       "license": "Creative Commons Attribution license (reuse allowed)"
     }
-  ]
+  ],
+  "adultTrainingPhotoSources": {
+    "verifiedOn": "2026-11-28",
+    "method": "Primary Commons imageinfo/extmetadata retained from the file pages; actual downloaded supported 1280px renditions visually checked before crop.",
+    "metadataFile": "work/media-shortlist-2026-11-28/commons/selected-sources.json",
+    "sources": [
+      {
+        "drillId": "carry-scan",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Training_2018-05-08_FC_Bayern_Muenchen-3.jpg",
+        "author": "Rufus46",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Training_2018-05-08_FC_Bayern_Muenchen-3.jpg/1280px-Training_2018-05-08_FC_Bayern_Muenchen-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "downloadSha256": "2e95602aff045145b2c128228e7a7718393151da4516701490818a7c68092f9b"
+      },
+      {
+        "drillId": "partner",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg",
+        "author": "Hanson K Joseph",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg/1280px-Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "downloadSha256": "d3b4fd02a40bda732dcaa06484caac98ca598c0aba78cb50af83c601a64bbc87"
+      }
+    ]
+  }
 }

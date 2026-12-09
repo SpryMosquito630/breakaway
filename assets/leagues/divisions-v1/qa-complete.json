@@ -1,0 +1,493 @@
+{
+  "date": "2026-12-07",
+  "scope": "Artwork catalog; Platinum retired, division earning rules unchanged",
+  "passed": true,
+  "tierCount": 9,
+  "imageCount": 30,
+  "activeImageCount": 21,
+  "archivedImageCount": 9,
+  "uniquePixelHashes": 30,
+  "totalPackagedBytes": 3888694,
+  "assets": {
+    "bronze-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 145568,
+      "transparentPixels": 187008,
+      "visiblePixels": 73332,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        95,
+        97,
+        417,
+        415
+      ],
+      "pixelSha256": "c222136e4bd64db631303228e2383f717fa497c39c25052a4217390f162d1571",
+      "nativeBytesPreserved": true
+    },
+    "bronze-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 165037,
+      "transparentPixels": 179818,
+      "visiblePixels": 78502,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        59,
+        96,
+        454,
+        416
+      ],
+      "pixelSha256": "8f3bc5d4085ae422b2ab546047323c74bd038de6aa879f88ef378b6066f90713",
+      "nativeBytesPreserved": true
+    },
+    "bronze-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 168265,
+      "transparentPixels": 177564,
+      "visiblePixels": 81514,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        54,
+        96,
+        459,
+        430
+      ],
+      "pixelSha256": "cf5f38ad8d43385ee63dd64269457820632c978dcd40ddf983a31e49b236f4b9",
+      "nativeBytesPreserved": true
+    },
+    "silver-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 172684,
+      "transparentPixels": 158208,
+      "visiblePixels": 91900,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        66,
+        106,
+        446,
+        406
+      ],
+      "pixelSha256": "c17bca529dac0c2644d2038f88a9de4665770ae0bf932944e52ade6ccec70bba",
+      "nativeBytesPreserved": true
+    },
+    "silver-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 183573,
+      "transparentPixels": 159413,
+      "visiblePixels": 98005,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        34,
+        105,
+        478,
+        406
+      ],
+      "pixelSha256": "c90793bfeead946d3dabd096b95d4d8eee1a8875a9c7882e07a4a403024dbb11",
+      "nativeBytesPreserved": true
+    },
+    "silver-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 205880,
+      "transparentPixels": 122305,
+      "visiblePixels": 101265,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        32,
+        106,
+        479,
+        425
+      ],
+      "pixelSha256": "9ab343293cfe185984e950dc0d9340907fb2ddda9a9a06fe635a005995aa0fd4",
+      "nativeBytesPreserved": true
+    },
+    "gold-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 99670,
+      "transparentPixels": 217846,
+      "visiblePixels": 41861,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        123,
+        87,
+        389,
+        425
+      ],
+      "pixelSha256": "94e104b3c10d29520976e369e1d32913320003da32ccc0e8510d623b533d0f96",
+      "nativeBytesPreserved": true
+    },
+    "gold-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 112905,
+      "transparentPixels": 211950,
+      "visiblePixels": 47619,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        85,
+        87,
+        426,
+        426
+      ],
+      "pixelSha256": "9bb9b0f31d1f0b975fc76813434327d0dae5aae54c49b4e0cf481b64e692b39d",
+      "nativeBytesPreserved": true
+    },
+    "gold-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 121946,
+      "transparentPixels": 207925,
+      "visiblePixels": 51889,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        80,
+        87,
+        431,
+        437
+      ],
+      "pixelSha256": "cd3817b798d4f0083f49d7ad34864b56fcc958258ed2c78359eff1db5c131e9a",
+      "nativeBytesPreserved": true
+    },
+    "platinum-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 147283,
+      "transparentPixels": 179324,
+      "visiblePixels": 79567,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        102,
+        98,
+        410,
+        415
+      ],
+      "pixelSha256": "4b6e993109a3f698cd14e9a83f6cb9a85d363967fc4359c35ac1c36da44d7437",
+      "nativeBytesPreserved": true
+    },
+    "platinum-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 168458,
+      "transparentPixels": 170902,
+      "visiblePixels": 88031,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        56,
+        96,
+        456,
+        416
+      ],
+      "pixelSha256": "2d0db410b399ad927c834796067aae06ab30b788cb019dd82f44276624a793a0",
+      "nativeBytesPreserved": true
+    },
+    "platinum-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 175185,
+      "transparentPixels": 168342,
+      "visiblePixels": 91480,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        49,
+        96,
+        463,
+        436
+      ],
+      "pixelSha256": "33bb67933d0d0c8b410903a4079d150230914a7cba9c0b921f35cd2ceb4f7d4b",
+      "nativeBytesPreserved": true
+    },
+    "sapphire-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 87694,
+      "transparentPixels": 216433,
+      "visiblePixels": 42796,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        162,
+        416,
+        351
+      ],
+      "pixelSha256": "75fd69a1f72d442b5fc152e20d230c4c615a68649b0ad1d5a2c6532115033568",
+      "nativeBytesPreserved": true
+    },
+    "sapphire-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 92704,
+      "transparentPixels": 215335,
+      "visiblePixels": 45608,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        96,
+        161,
+        416,
+        351
+      ],
+      "pixelSha256": "c0738df051e78829571acf0ed862f0a04853735e1e55901c161a293a01e9c07a",
+      "nativeBytesPreserved": true
+    },
+    "sapphire-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 99285,
+      "transparentPixels": 213087,
+      "visiblePixels": 48162,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        96,
+        160,
+        416,
+        377
+      ],
+      "pixelSha256": "fb1f4b9208963982f302f705399ef89481d8e15c75a74a71cb8de146464b9b6a",
+      "nativeBytesPreserved": true
+    },
+    "ruby-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 119965,
+      "transparentPixels": 210138,
+      "visiblePixels": 49456,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        100,
+        97,
+        412,
+        415
+      ],
+      "pixelSha256": "3bc59298a37c58ccd91011b3856c924b5e13c5e6730e32a6376a97685897aaf4",
+      "nativeBytesPreserved": true
+    },
+    "ruby-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 122703,
+      "transparentPixels": 208037,
+      "visiblePixels": 52030,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        105,
+        96,
+        407,
+        416
+      ],
+      "pixelSha256": "d39aeac59b4fe07dd90b69bdc27d44cb202d583d0bcd4dd144a39d00fe88fde4",
+      "nativeBytesPreserved": true
+    },
+    "ruby-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 130679,
+      "transparentPixels": 205108,
+      "visiblePixels": 55517,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        100,
+        97,
+        412,
+        429
+      ],
+      "pixelSha256": "cba8d2533e21389fded59c40d2cc00a0510a5da183313a4ecf1d06275880bda7",
+      "nativeBytesPreserved": true
+    },
+    "emerald-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 84545,
+      "transparentPixels": 221886,
+      "visiblePixels": 39169,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        46,
+        174,
+        466,
+        338
+      ],
+      "pixelSha256": "953641f3375d8ca1c5b4dbdf5ef523ef3c92177c5b9c228bf6ddf945a0dfa97d",
+      "nativeBytesPreserved": true
+    },
+    "emerald-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 91281,
+      "transparentPixels": 219128,
+      "visiblePixels": 42044,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        47,
+        173,
+        466,
+        339
+      ],
+      "pixelSha256": "ca7474ab0c86007e46c79dccdd7b697cbba4007d20436735c48f7c2b09844fd6",
+      "nativeBytesPreserved": true
+    },
+    "emerald-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 94561,
+      "transparentPixels": 218539,
+      "visiblePixels": 42677,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        46,
+        173,
+        466,
+        349
+      ],
+      "pixelSha256": "25d34cf8bfc63734ec3bc338b16dee783910ed937a3274b02df60d9c577e949b",
+      "nativeBytesPreserved": true
+    },
+    "amethyst-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 138234,
+      "transparentPixels": 195753,
+      "visiblePixels": 64477,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        106,
+        97,
+        406,
+        415
+      ],
+      "pixelSha256": "e3b31664cf66376953203c5c3ea05d4bba1efeea6b0e8bb5fcf185e2b5a365ab",
+      "nativeBytesPreserved": true
+    },
+    "amethyst-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 147121,
+      "transparentPixels": 192402,
+      "visiblePixels": 67879,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        78,
+        96,
+        434,
+        415
+      ],
+      "pixelSha256": "0b52d23262eb98d4ae15a9c21e5ae5c4e6a22628ce94e93a4e48efe49201e696",
+      "nativeBytesPreserved": true
+    },
+    "amethyst-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 152329,
+      "transparentPixels": 189725,
+      "visiblePixels": 70275,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        68,
+        97,
+        443,
+        428
+      ],
+      "pixelSha256": "c3017cf787807213c8ed241a0814a236893672d82333799be087c03e11772b4b",
+      "nativeBytesPreserved": true
+    },
+    "diamond-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 89133,
+      "transparentPixels": 220970,
+      "visiblePixels": 39552,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        142,
+        414,
+        369
+      ],
+      "pixelSha256": "e532b08b4b139506ff3d21b0291a6ef424fca330de2387be48306a0fcf90f4c8",
+      "nativeBytesPreserved": true
+    },
+    "diamond-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 96177,
+      "transparentPixels": 217539,
+      "visiblePixels": 43109,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        142,
+        415,
+        370
+      ],
+      "pixelSha256": "33e0f91a61f28535682601fd664bbefe707bb6b3964f6ca1d5040bfeb4c1232c",
+      "nativeBytesPreserved": true
+    },
+    "diamond-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 101432,
+      "transparentPixels": 213823,
+      "visiblePixels": 44016,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        98,
+        142,
+        416,
+        382
+      ],
+      "pixelSha256": "12a282e77c2b7cbc598ce76f289af4e52eb8549917e1800f0dbbd9fdc8cd0a99",
+      "nativeBytesPreserved": true
+    },
+    "summit-i": {
+      "width": 512,
+      "height": 512,
+      "bytes": 116882,
+      "transparentPixels": 213268,
+      "visiblePixels": 45883,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        108,
+        416,
+        405
+      ],
+      "pixelSha256": "caf9269c634fa66202d5f0d8b671dc5ca9c6cd4397d9429eecaf58632ddd9337",
+      "nativeBytesPreserved": true
+    },
+    "summit-ii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 125352,
+      "transparentPixels": 209429,
+      "visiblePixels": 50587,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        107,
+        415,
+        406
+      ],
+      "pixelSha256": "e397ffbabfce0676c709e7efde71f287ac317114a88fc2563e3ba29f7a673a77",
+      "nativeBytesPreserved": true
+    },
+    "summit-iii": {
+      "width": 512,
+      "height": 512,
+      "bytes": 132163,
+      "transparentPixels": 207048,
+      "visiblePixels": 51904,
+      "edgeVisiblePixels": 0,
+      "bounds": [
+        97,
+        107,
+        415,
+        421
+      ],
+      "pixelSha256": "737409cc61c74fec148451a8e805531bb8ce0d6aca0eddc414adda8c3f9cd164",
+      "nativeBytesPreserved": true
+    }
+  }
+}

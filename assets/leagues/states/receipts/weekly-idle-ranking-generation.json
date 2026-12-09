@@ -1,0 +1,23 @@
+{
+  "asset": "assets/leagues/states/weekly-idle-ranking.png",
+  "mode": "built-in image_gen",
+  "generationCount": 1,
+  "transparentBackground": true,
+  "originalSource": "/Users/chris_tian/.codex/generated_images/01a25665-ebe9-7a10-8cdc-b2c1ef03f510/exec-0e6422b1-8699-4f7c-a963-91c660f53e3e.png",
+  "originalCopy": "assets/leagues/states/weekly-idle-ranking-original.png",
+  "originalSize": [1254, 1254],
+  "runtimeSize": [512, 512],
+  "runtimeProcessing": "macOS sips resize only; alpha preserved",
+  "prompt": "weekly-idle-ranking-prompt.txt",
+  "qa": {
+    "runtimeHasAlpha": true,
+    "runtimeSamplesPerPixel": 4,
+    "transparentPixels": 196607,
+    "partiallyTransparentPixels": 64970,
+    "opaquePixels": 567,
+    "alphaAbovePointOneBoundingBox": [84, 154, 422, 393],
+    "inspection": "Native original and runtime PNG inspected. Football, short starting strip, and plain inactive shield read clearly with no text, logo, mascot or award decoration. 156x140 display-size composites inspected on forest #080F0B and warm off-white; clean edge appearance and readable silhouette. Incidental native RGB color noise under transparency does not show in these composites.",
+    "composite": "weekly-idle-ranking-156px-qa.png"
+  },
+  "integration": "Candidate only; existing weekly-idle.png and all app source left unchanged."
+}

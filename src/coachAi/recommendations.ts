@@ -1,3 +1,8 @@
+import type { Locale } from "../i18n/catalog";
+import { analysisCoachText, analysisCoachFormat } from "../i18n/analysisCoachCopy";
+import { goalLabel } from "../i18n/domainLabels";
+import { presentDrill } from "../i18n/presentDrill";
+import { canonicalOfflineQuestion } from "./authoredQuestions";
 import {
   allowed,
   matchPlan,
@@ -6,6 +11,7 @@ import {
   type Drill,
   type Goal,
 } from "../domain/model";
+import { savedCoachContext } from "./savedContext";
 import { localGuide } from "./guide";
 import {
   COACH_CONTEXT_CHARACTERS,
@@ -26,23 +32,35 @@ export function remoteCoachAllowed(
   return enabled;
 }
 function injuryConcern(message: string): boolean {
-  return /\b(injur\w*|pain\w*|hurt(?:s|ing)?|sore(?:ness)?|dizz\w*|knees?|ankles?|sprain\w*|strain(?:ed|ing|s)?|swollen|swelling|concuss\w*|faint(?:ed|ing)?|bleed\w*|bruis\w*|headaches?|numb(?:ness)?|cramps?|limp(?:ing)?|ach(?:e|es|ing))\b|\blight[- ]?headed(?:ness)?\b/i.test(
-    message,
+  const query = message.normalize("NFD").replace(/\p{M}/gu, "");
+  return (
+    /\b(injur\w*|pain\w*|hurt(?:s|ing)?|sore(?:ness)?|dizz\w*|knees?|ankles?|sprain\w*|strain(?:ed|ing|s)?|swollen|swelling|concuss\w*|faint(?:ed|ing)?|bleed\w*|bruis\w*|headaches?|numb(?:ness)?|cramps?|limp(?:ing)?|ach(?:e|es|ing))\b|\blight[- ]?headed(?:ness)?\b/i.test(
+      query,
+    ) ||
+    /\b(dolor|duele\w*|lesion\w*|mareo\w*|sangr\w*|hinch\w*|rodillas?|tobillos?)\b/i.test(
+      query,
+    )
   );
 }
 function requestedGoal(message: string): Goal | undefined {
-  const query = message.toLowerCase();
-  return /\b(weak\w*|other foot|non[- ]dominant)\b/.test(query)
+  const query = message.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(finish\w*|shoot\w*|remat\w*|finaliza\w*)\b/.test(query)) return "Finishing";
+  if (/\b(defend\w*|defens\w*|jockey)\b/.test(query)) return "Defending";
+  if (/\b(quick\w*|footwork|agility|rapidez|agilidad)\b/.test(query)) return "Quickness";
+  if (/\b(stamina|endurance|fitness|conditioning|resistencia)\b/.test(query))
+    return "Stamina";
+  return /\b(weak\w*|other foot|non[- ]dominant|pie menos habil|pie debil)\b/.test(query)
     ? "Weaker foot"
-    : /\b(pass\w*|first touch)\b/.test(query)
+    : /\b(pass\w*|first touch|pases?|pasar)\b/.test(query)
       ? "Passing"
-      : /\b(dribbl\w*|turn\w*)\b/.test(query)
+      : /\b(dribbl\w*|turn\w*|regat\w*)\b/.test(query)
         ? "Dribbling"
         : /\b(control\w*|touch\w*)\b/.test(query)
           ? "Ball control"
           : undefined;
 }
 export function coachDrills(message: string, data: AppData, catalog: Drill[]) {
+  message = canonicalOfflineQuestion(message, catalog);
   if (injuryConcern(message)) return [];
   const focus = requestedGoal(message);
   const goal = focus ?? data.profile.goal;
@@ -55,14 +73,22 @@ export function offlineCoach(
   message: string,
   data: AppData,
   catalog: Drill[],
+  locale: Locale = "en",
 ): CoachReply {
+  message = canonicalOfflineQuestion(message, catalog);
   if (injuryConcern(message))
-    return { source: "offline", reply: "Stop and tell a parent or coach.", drillIds: [] };
+    return {
+      source: "offline",
+      reply: analysisCoachText("Stop and tell a parent or coach.", locale),
+      drillIds: [],
+    };
   if (/\b(diet|calori\w*|weight|nutrition|supplement\w*)\b/i.test(message))
     return {
       source: "offline",
-      reply:
+      reply: analysisCoachText(
         "This offline guide only matches football drills. For health, injury or food questions, ask a qualified professional or a trusted adult.",
+        locale,
+      ),
       drillIds: [],
     };
   if (
@@ -71,9 +97,17 @@ export function offlineCoach(
     ) &&
     !/practice|drill|today/i.test(message)
   )
-    return { source: "offline", reply: localGuide(message, data, catalog), drillIds: [] };
+    return {
+      source: "offline",
+      reply: localGuide(message, data, catalog, locale),
+      drillIds: [],
+    };
   if (/\bplan\b/i.test(message) && !requestedGoal(message))
-    return { source: "offline", reply: localGuide(message, data, catalog), drillIds: [] };
+    return {
+      source: "offline",
+      reply: localGuide(message, data, catalog, locale),
+      drillIds: [],
+    };
   const focus = requestedGoal(message);
   if (
     !focus &&
@@ -84,20 +118,43 @@ export function offlineCoach(
   )
     return {
       source: "offline",
-      reply:
+      reply: analysisCoachText(
         "This offline guide matches catalog drills, rather than answering general questions. Try Passing, Weaker foot, Dribbling or Ball control. You can also ask about your saved plan, sessions or tests.",
+        locale,
+      ),
       drillIds: [],
     };
   const matches = coachDrills(message, data, catalog);
   if (!matches.length)
     return {
       source: "offline",
-      reply: `No${focus ? ` ${focus.toLowerCase()}` : ""} catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.`,
+      reply: focus
+        ? analysisCoachFormat(
+            "No {0} catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.",
+            locale,
+            goalLabel(focus, locale).toLowerCase(),
+          )
+        : analysisCoachText(
+            "No catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.",
+            locale,
+          ),
       drillIds: [],
     };
   return {
     source: "offline",
-    reply: `${focus ? `Let’s work on ${focus.toLowerCase()}.` : "Here’s a good place to start."}\n\nTry ${matches[0].name}. ${matches[0].cue}`,
+    reply: analysisCoachFormat(
+      "{0}\n\nTry {1}. {2}",
+      locale,
+      focus
+        ? analysisCoachFormat(
+            "Let’s work on {0}.",
+            locale,
+            goalLabel(focus, locale).toLowerCase(),
+          )
+        : analysisCoachText("Here’s a good place to start.", locale),
+      presentDrill(matches[0], locale).name,
+      presentDrill(matches[0], locale).cue,
+    ),
     drillIds: matches.map((d) => d.id),
   };
 }
@@ -107,7 +164,11 @@ export function coachContext(data: AppData, catalog: Drill[]) {
 }
 
 /** Retain complete factual records only; matching IDs never advertise omitted details. */
-export function coachContextWithCoverage(data: AppData, catalog: Drill[]) {
+export function coachContextWithCoverage(
+  data: AppData,
+  catalog: Drill[],
+  includeSaved = false,
+) {
   const eligible = catalog.filter(
     (d) => allowed(d, data.profile) && recommendedForPosition(d, data.profile),
   );
@@ -116,8 +177,13 @@ export function coachContextWithCoverage(data: AppData, catalog: Drill[]) {
     goal: data.profile.goal,
     plan: [],
     allowedDrillIds: [],
+    ...(includeSaved ? savedCoachContext(data, catalog) : {}),
   };
-  for (const drill of eligible) {
+  const currentIds = new Set(context.currentPlan?.map((row) => row.id) ?? []);
+  const ordered = [...eligible].sort(
+    (a, b) => Number(currentIds.has(b.id)) - Number(currentIds.has(a.id)),
+  );
+  for (const drill of ordered) {
     if (context.plan.length >= 100) break;
     const candidate = {
       ...context,

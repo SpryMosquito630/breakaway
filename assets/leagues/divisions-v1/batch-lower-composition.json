@@ -1,0 +1,110 @@
+{
+  "bronze-i": {
+    "copiedApprovedPackage": true,
+    "coreCenter": [
+      623.5,
+      627
+    ],
+    "coreDimension": 950,
+    "outputCoreDimension": 320
+  },
+  "silver-i": {
+    "coreCenter": [
+      627,
+      645
+    ],
+    "coreDimension": 828,
+    "outputCoreDimension": 300,
+    "measure": "front frame height excluding added lower chevron"
+  },
+  "gold-i": {
+    "coreCenter": [
+      627,
+      604
+    ],
+    "coreDimension": 1160,
+    "outputCoreDimension": 340,
+    "measure": "front diamond height excluding added lower chevron"
+  },
+  "platinum-i": {
+    "coreCenter": [
+      627,
+      637
+    ],
+    "coreDimension": 960,
+    "outputCoreDimension": 320,
+    "measure": "front arched frame height excluding lower chevron"
+  },
+  "bronze-ii": {
+    "copiedApprovedPackage": true,
+    "coreCenter": [
+      623.5,
+      627
+    ],
+    "coreDimension": 950,
+    "outputCoreDimension": 320
+  },
+  "silver-ii": {
+    "coreCenter": [
+      627,
+      645
+    ],
+    "coreDimension": 828,
+    "outputCoreDimension": 300,
+    "measure": "front frame height excluding added lower chevron"
+  },
+  "gold-ii": {
+    "coreCenter": [
+      627,
+      604
+    ],
+    "coreDimension": 1160,
+    "outputCoreDimension": 340,
+    "measure": "front diamond height excluding added lower chevron"
+  },
+  "platinum-ii": {
+    "coreCenter": [
+      627,
+      637
+    ],
+    "coreDimension": 960,
+    "outputCoreDimension": 320,
+    "measure": "front arched frame height excluding lower chevron"
+  },
+  "bronze-iii": {
+    "copiedApprovedPackage": true,
+    "coreCenter": [
+      623.5,
+      627
+    ],
+    "coreDimension": 950,
+    "outputCoreDimension": 320
+  },
+  "silver-iii": {
+    "coreCenter": [
+      627,
+      645
+    ],
+    "coreDimension": 828,
+    "outputCoreDimension": 300,
+    "measure": "front frame height excluding added lower chevron"
+  },
+  "gold-iii": {
+    "coreCenter": [
+      627,
+      604
+    ],
+    "coreDimension": 1160,
+    "outputCoreDimension": 340,
+    "measure": "front diamond height excluding added lower chevron"
+  },
+  "platinum-iii": {
+    "coreCenter": [
+      627,
+      637
+    ],
+    "coreDimension": 960,
+    "outputCoreDimension": 320,
+    "measure": "front arched frame height excluding lower chevron"
+  }
+}

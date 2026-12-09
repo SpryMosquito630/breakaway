@@ -7,6 +7,7 @@ from pathlib import Path
 from detector import MODEL_SHA256
 from coaching import CoachingError, configured, chat_configured, chat_provider, auth_config, context_value, history_value, authorize_attempt, respond as coach_respond
 from coaching_worker import pose_available
+from target_tracking import capabilities, validate_selection, source_hash, validate_acknowledgement
 from food_image import food_context, MAX_PHOTO_BYTES
 from shot_review import available as shot_review_available
 from pairing import DevPairing, PairingError, PreviewInvite
@@ -57,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         # No cookies or credentials; bearer value is explicitly supplied by the dev app.
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-User-Token, X-Coach-Pair, X-Include-Pose')
+        self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-User-Token, X-Coach-Pair, X-Include-Pose, X-Shot-Target')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Cache-Control', 'no-store')
     def respond(self, status, value):
@@ -73,7 +74,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != '/health':
             return self.error(404, 'not_found', 'This endpoint does not exist.')
         chat_available = chat_configured() and (bool(auth_config()) or self.server.pairing is not None)
-        self.respond(200, {'available': True, 'busy': GATE.locked(), 'aiAvailable': configured(), 'chatAvailable': chat_available, 'chatMemoryAvailable': True, 'chatInviteAvailable': bool(self.server.preview_invite and self.server.preview_invite.available), 'chatProvider': chat_provider(), 'chatDevAllowed': chat_available and not bool(auth_config()), 'chatPairRequired': chat_available and not bool(auth_config()), 'jointViewAvailable': pose_available(), 'shotReviewAvailable': shot_review_available() and (bool(auth_config()) or self.server.pairing is not None), 'processedOn': 'local_computer',
+        self.respond(200, {**capabilities(), 'available': True, 'busy': GATE.locked(), 'aiAvailable': configured(), 'chatAvailable': chat_available, 'chatMemoryAvailable': True, 'chatInviteAvailable': bool(self.server.preview_invite and self.server.preview_invite.available), 'chatProvider': chat_provider(), 'chatDevAllowed': chat_available and not bool(auth_config()), 'chatPairRequired': chat_available and not bool(auth_config()), 'jointViewAvailable': pose_available(), 'shotReviewAvailable': shot_review_available() and (bool(auth_config()) or self.server.pairing is not None), 'processedOn': 'local_computer',
                            'limits': {'maxBytes': MAX_BYTES, 'maxSeconds': 30, 'sampleFps': 15}, 'authentication': 'dev_session_token'})
     def read_body(self):
         max_bytes = min(MAX_BYTES, MAX_PHOTO_BYTES) if self.path == '/food' else MAX_BYTES
@@ -128,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(404, 'not_found', 'Phone pairing is not enabled.')
         # The development bundle bearer is public configuration. A separately
         # paired phone credential is required before reading a dev chat or quota.
-        if self.path in {'/chat', '/shot-review'} and not auth_config() and chat_provider() and os.environ.get('ALLOW_DEV_AI') == '1':
+        if self.path in {'/chat', '/shot-review', '/coach', '/food'} and not auth_config() and chat_provider() and os.environ.get('ALLOW_DEV_AI') == '1':
             credential = self.headers.get('X-Coach-Pair', '')
             if not ((self.server.pairing and self.server.pairing.verify(credential)) or (self.server.preview_invite and self.server.preview_invite.verify(credential))):
                 return self.error(401, 'pair_required', 'Pair your phone before sending to AI. If pairing expired, ask for a fresh code from the computer.')
@@ -183,6 +184,13 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(photo,bytes) or not photo or len(photo)>MAX_PHOTO_BYTES: raise ClientError(413, 'invalid_photo', 'Choose a photo smaller than 5 MB.')
                     video.write_bytes(photo)
                 else: extract_video(body, self.headers.get('Content-Type', ''), video)
+                target_raw=self.headers.get('X-Shot-Target')
+                target_path=None; selection=None
+                if target_raw is not None:
+                    if self.path not in {'/pose','/shot-review'} or len(target_raw)>1024: raise ClientError(400,'invalid_target','Invalid target selection.')
+                    try: selection=validate_selection(json.loads(target_raw),source_hash(video))
+                    except (ValueError,CoachingError): raise ClientError(400,'invalid_target','The selection does not match this video.')
+                    target_path=temp/'target.json'; target_path.write_text(json.dumps(selection,allow_nan=False))
                 del body
                 try:
                     if self.path in {'/coach','/food'}: authorize_attempt(self.headers.get('X-User-Token', ''))
@@ -192,6 +200,7 @@ class Handler(BaseHTTPRequestHandler):
                         command = [sys.executable, str(Path(__file__).with_name('coaching_worker.py')), self.path[1:], str(video), str(result), '--context', str(context_path)]
                     else:
                         command = [sys.executable, str(Path(__file__).with_name('worker.py')), str(video), str(result), '--model', str(self.server.model)]
+                    if target_path: command.extend(['--target',str(target_path)])
                     if self.path == '/shot-review' and self.headers.get('X-Include-Pose') == '1': command.append('--include-pose')
                     process = subprocess.run(command,
                                              timeout=ANALYSIS_SECONDS, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
@@ -203,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not response.get('ok'):
                     self.respond(422, {'error': response['error']})
                 else:
-                    self.respond(200, response['analysis'])
+                    self.respond(200, validate_acknowledgement(response['analysis'],selection))
         except CoachingError as error:
             self.error(400 if error.code == 'invalid_history' else 401 if error.code == 'auth_required' else 429 if error.code == 'ai_quota' else 503 if error.code in {'ai_unconfigured','auth_unconfigured','auth_unavailable'} else 502, error.code, error.message)
         except ClientError as error:

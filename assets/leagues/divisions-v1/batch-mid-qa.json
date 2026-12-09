@@ -1,0 +1,229 @@
+{
+  "mode": "built-in image_gen",
+  "packageMethod": "AppKit resampling/compositing only; matched intrinsic core span, no artwork synthesis",
+  "preview": "preview-mid.png",
+  "visualReview": "All nine inspected on dark #080F0B board. II one rear plate per side; III two rear plates and small bottom chevron. Core shapes/palettes preserved. Transparent RGB noise does not appear in composites.",
+  "uniquePackageHashes": 9,
+  "all512RGBA": true,
+  "allEdgesClear": true,
+  "allOriginalsPreserved": true,
+  "assets": {
+    "sapphire-i": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 216433,
+      "partialAlphaPixels": 45397,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        97,
+        162,
+        415,
+        350
+      ],
+      "sha256": "548eebe5ef1811e22a3b46213e6c1c1afed72a86a0069b8261eea1f8320a5775",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        83,
+        112,
+        418,
+        399
+      ],
+      "minimumAlphaPadding": 83
+    },
+    "sapphire-ii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 215335,
+      "partialAlphaPixels": 46517,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        96,
+        161,
+        415,
+        350
+      ],
+      "sha256": "0735fc60a6100cd1acd4ec72ddd326494a0c29122941ee3ca0b06011a832f2bb",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        70,
+        149,
+        429,
+        388
+      ],
+      "minimumAlphaPadding": 70
+    },
+    "sapphire-iii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 213087,
+      "partialAlphaPixels": 48927,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        96,
+        160,
+        415,
+        376
+      ],
+      "sha256": "72c2e757746bf0375aaecdddb3808df669c50d62b026d3d2968e2b16c16f353e",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        95,
+        136,
+        416,
+        404
+      ],
+      "minimumAlphaPadding": 95
+    },
+    "ruby-i": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 210138,
+      "partialAlphaPixels": 51663,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        100,
+        97,
+        411,
+        414
+      ],
+      "sha256": "970bcb511b194dae32660e083b3a2ac32e6052accda8be4801271dba3526d413",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        98,
+        88,
+        423,
+        416
+      ],
+      "minimumAlphaPadding": 88
+    },
+    "ruby-ii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 208037,
+      "partialAlphaPixels": 53768,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        105,
+        96,
+        406,
+        415
+      ],
+      "sha256": "7e2f6bd9e43bda0ceb40173b13907721d5b57dde94277f4d155d3b273d1aabf8",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        68,
+        95,
+        408,
+        416
+      ],
+      "minimumAlphaPadding": 68
+    },
+    "ruby-iii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 205108,
+      "partialAlphaPixels": 56316,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        100,
+        97,
+        411,
+        428
+      ],
+      "sha256": "a2621cd29e66dd1a52a0ba9c927ae27b495806007bb2b5eca27642256e8cee83",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        99,
+        95,
+        420,
+        429
+      ],
+      "minimumAlphaPadding": 82
+    },
+    "emerald-i": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 221886,
+      "partialAlphaPixels": 39928,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        46,
+        174,
+        465,
+        337
+      ],
+      "sha256": "ca2a9e7282a7439e7fea3b4fa5c7913b8b2c44ca90533f0d6039214c479f9589",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        34,
+        150,
+        466,
+        339
+      ],
+      "minimumAlphaPadding": 34
+    },
+    "emerald-ii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 219128,
+      "partialAlphaPixels": 42572,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        47,
+        173,
+        465,
+        338
+      ],
+      "sha256": "a549a618c4b43a2fdc12609da6b61b2d108aa218839925e3d3c4b6f066cc085c",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        45,
+        151,
+        466,
+        339
+      ],
+      "minimumAlphaPadding": 45
+    },
+    "emerald-iii": {
+      "width": 512,
+      "height": 512,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 218539,
+      "partialAlphaPixels": 43279,
+      "edgeNonzeroPixels": 0,
+      "visibleBoundsAlpha128": [
+        46,
+        173,
+        465,
+        348
+      ],
+      "sha256": "9b7ad86e5d9b61e19c8c26fc2b493576f7cf8d0f70119b73ae14caa75f822187",
+      "originalByteIdentical": true,
+      "allNonzeroAlphaBounds": [
+        45,
+        173,
+        466,
+        359
+      ],
+      "minimumAlphaPadding": 45
+    }
+  },
+  "emeraldPackagingPolish": "Emerald I/II/III outputCoreDiameter increased consistently to 420px. Original native artwork unchanged; intrinsic core matched across divisions."
+}

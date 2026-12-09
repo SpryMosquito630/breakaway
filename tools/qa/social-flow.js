@@ -1,0 +1,30 @@
+// Isolated headless QA only; never run in the user's native/personal profile.
+// prettier-ignore
+async(page)=>{
+ await page.routeWebSocket('**/*',route=>route.close());await page.route('https://*.supabase.co/**',route=>route.abort());await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.evaluate(()=>{
+  localStorage.setItem('breakaway-language-v1',JSON.stringify({version:1,locale:'en'}));
+  localStorage.setItem('player-accelerator-v1',JSON.stringify({version:1,onboarded:true,profile:{goal:'Passing',experience:'Some experience',days:['Mon','Wed','Fri'],minutes:15,gear:['markers'],space:'Open space',ageBand:'adult'},onboardingAnswers:{name:'Alex'},plan:['sole'],planCustomized:true,active:null,history:[{id:'social-qa-real-drill',date:new Date().toISOString(),seconds:300,done:1,total:1,skipped:0,completed:true,drills:[{id:'sole',version:1,difficulty:1,seconds:300,status:'done'}]}],benchmarks:[]}));
+  for(const key of ['breakaway-achievements-v1','breakaway-training-streak-v1'])localStorage.removeItem(key);
+ });await page.reload();
+ await page.getByRole('button',{name:'Training streak, 1',exact:true}).waitFor();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('breakaway-achievements-v1')||'{}').earned?.['drills:1']);
+ await page.screenshot({path:'output/playwright/social-train-en-390.png',fullPage:true});
+ await page.getByRole('button',{name:'Training streak, 1',exact:true}).click();await page.getByText('Longest streak',{exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-streak-en-390.png',fullPage:true});
+ await page.getByRole('button',{name:'Back',exact:true}).click();await page.getByRole('tab',{name:'Progress',exact:true}).click();await page.getByRole('heading',{name:'Your trophy case',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-progress-en-390.png',fullPage:true});
+ await page.getByRole('heading',{name:'Your trophy case',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/social-trophies-en-390.png',fullPage:true});
+ await page.getByRole('button',{name:'Drill finisher, Bronze, Earned, 1/1',exact:true}).click();await page.getByRole('heading',{name:'Drill finisher',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-earned-en-390.png',fullPage:true});
+ const downloadWait=page.waitForEvent('download');await page.getByRole('button',{name:'Share achievement',exact:true}).click();const download=await downloadWait;if(download.suggestedFilename()!=='breakaway-achievement.txt')throw Error('Achievement export missing');
+ await page.getByRole('button',{name:'Back',exact:true}).click();await page.getByRole('tab',{name:'League',exact:true}).click();await page.getByRole('heading',{name:'Standings',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-league-en-390.png',fullPage:true});
+ const demos=page.getByRole('button',{name:/^Practice,/});if(await demos.count()!==10)throw Error('Demo cohort must be exactly ten');
+ await page.getByRole('button',{name:/^Practice, Maya R\.,/}).click();await page.getByRole('heading',{name:'Maya R.',exact:true}).last().waitFor();if(await page.getByRole('button',{name:/^Follow /}).count())throw Error('Demo exposes real follow action');await page.screenshot({path:'output/playwright/social-profile-en-390.png',fullPage:true});
+ await page.getByRole('button',{name:'Back',exact:true}).click();await page.getByRole('button',{name:'Bronze, League tier preview',exact:true}).click();await page.getByRole('heading',{name:'Your league journey',exact:true}).waitFor();await page.waitForFunction(()=>{const h=[...document.querySelectorAll('[role="heading"]')].find(el=>el.textContent==='Your league journey');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});await page.screenshot({path:'output/playwright/social-journey-en-390.png',fullPage:true});await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('tab',{name:'Progress',exact:true}).click();await page.getByRole('button',{name:/Following$/}).click();await page.getByRole('heading',{name:'Your profile',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-connections-en-390.png',fullPage:true});
+ await page.evaluate(()=>localStorage.setItem('breakaway-language-v1',JSON.stringify({version:1,locale:'es'})));await page.setViewportSize({width:320,height:760});await page.reload();
+ await page.getByRole('button',{name:'Racha de entrenamiento, 1',exact:true}).click();await page.getByText('Mejor racha',{exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-streak-es-320.png',fullPage:true});await page.getByRole('button',{name:'Atrás',exact:true}).click();
+ await page.getByRole('tab',{name:'Progreso',exact:true}).click();await page.getByRole('heading',{name:'Tus trofeos',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/social-progress-es-320.png',fullPage:true});
+ await page.getByRole('button',{name:'Ejercicios completados, Plata, Bloqueado, 1/10',exact:true}).click();await page.getByRole('heading',{name:'Ejercicios completados',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-locked-es-320.png',fullPage:true});await page.getByRole('button',{name:'Atrás',exact:true}).click();
+ await page.getByRole('tab',{name:'Liga',exact:true}).click();await page.getByRole('heading',{name:'Clasificación',exact:true}).waitFor();await page.screenshot({path:'output/playwright/social-league-es-320.png',fullPage:true});await page.getByRole('button',{name:/^Práctica, Maya R\.,/}).scrollIntoViewIfNeeded();await page.screenshot({path:'output/playwright/social-demos-es-320.png',fullPage:true});
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);if(overflow)throw Error('Horizontal overflow');
+ return{globalAwardBeforeProfile:true,streakDetails:true,demos:10,demoFollowDisabled:true,earnedLocked:true,export:true,languages:['en','es'],widths:[390,320],overflow};
+}

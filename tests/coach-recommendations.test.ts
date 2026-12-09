@@ -79,10 +79,9 @@ test("Unsupported questions explain offline capabilities instead of repeating ge
   for (const query of [
     "hello",
     "how does this work?",
-    "shooting drills",
-    "shooting practice",
-    "how can I improve shooting",
-    "fitness training",
+    "heading drills",
+    "tackling practice",
+    "sprint training",
     "return",
     "weather today",
   ]) {
@@ -93,6 +92,37 @@ test("Unsupported questions explain offline capabilities instead of repeating ge
   data.plan = ["sole"];
   assert.match(offlineCoach("my plan", data, drills).reply, /Sole rolls/);
 });
+test("Shooting and fitness requests use the new catalog focus while respecting setup", () => {
+  const data = initialData();
+  for (const query of [
+    "shooting drills",
+    "shooting practice",
+    "how can I improve shooting",
+  ]) {
+    const unavailable = offlineCoach(query, data, drills);
+    assert.deepEqual(unavailable.drillIds, []);
+    assert.match(unavailable.reply, /No finishing catalog drills match your setup/);
+  }
+  data.profile.space = "Open space";
+  data.profile.gear = ["markers", "wall"];
+  for (const [query, skill] of [
+    ["shooting drills", "Finishing"],
+    ["shooting practice", "Finishing"],
+    ["how can I improve shooting", "Finishing"],
+    ["fitness training", "Stamina"],
+  ]) {
+    const reply = offlineCoach(query, data, drills);
+    assert.ok(reply.drillIds.length > 0, query);
+    assert.ok(
+      reply.drillIds.every((id) => {
+        const drill = drills.find((d) => d.id === id)!;
+        return drill.skill === skill && allowed(drill, data.profile);
+      }),
+      query,
+    );
+  }
+});
+
 test("Coach is available for every saved age range only when remote is enabled", () => {
   assert.equal(remoteCoachAllowed(undefined, true), true);
   assert.equal(remoteCoachAllowed("under13", true), true);

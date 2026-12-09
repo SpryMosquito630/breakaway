@@ -32,10 +32,10 @@ export const drillPhotos: Record<string, DrillPhoto> = {
   "carry-scan": {
     source: require("../../assets/drill-photos/dribbling.webp"),
     description:
-      "Alphonso Davies carrying a grounded ball for Bayern Munich in real match action. Player, face, boots and full ball are retained. A still cannot establish the timing of each scan; use the written carry-and-scan steps.",
-    credit: "Sven Mandel · CC BY-SA 4.0 · cropped/resized",
-    page: "https://commons.wikimedia.org/wiki/File:2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg",
-    license: "https://creativecommons.org/licenses/by-sa/4.0",
+      "Adult Bayern Munich players practising close control with a grounded football at their training ground. The players’ bodies, boots and ball are visible; this still does not establish when to scan or the complete carry-and-scan drill.",
+    credit: "Rufus46 · CC BY-SA 3.0 · cropped/resized",
+    page: "https://commons.wikimedia.org/wiki/File:Training_2018-05-08_FC_Bayern_Muenchen-3.jpg",
+    license: "https://creativecommons.org/licenses/by-sa/3.0",
   },
   gates: {
     source: require("../../assets/drill-photos/gate-setup.webp"),
@@ -80,10 +80,10 @@ export const drillPhotos: Record<string, DrillPhoto> = {
   partner: {
     source: require("../../assets/drill-photos/partner.webp"),
     description:
-      "Sergio Busquets preparing to pass a grounded ball for Spain in real match action. Professional passing/body-position reference; the receiving partner and the drill’s sideways step are outside this still.",
-    credit: "Meghdad Madadi / Tasnim News Agency · CC BY 4.0 · cropped/resized",
-    page: "https://commons.wikimedia.org/wiki/File:Iran_and_Spain_match_at_the_FIFA_World_Cup_(2018-06-20)_35.jpg",
-    license: "https://creativecommons.org/licenses/by/4.0",
+      "Adult Bayern Munich players in a real training passing circle, with a grounded football between them. Group-passing context; this photograph does not establish a completed partner pass or the drill’s sideways step.",
+    credit: "Hanson K Joseph · CC BY-SA 4.0 · cropped/resized",
+    page: "https://commons.wikimedia.org/wiki/File:Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg",
+    license: "https://creativecommons.org/licenses/by-sa/4.0",
   },
   "gate-pass": {
     source: require("../../assets/drill-photos/gate-pass.webp"),

@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-17T07:37:18.906212+00:00",
+  "environment": "Chromium / Expo development web preview, 844px height; reduced-motion; viewport CSS pixels; no native claims",
+  "sourceFingerprintStable": true,
+  "sourceAggregateSha256": "147ecc1935f52ddea96595bd59e21e65a8a40744ef636533729995be63c01370",
+  "captureDirectory": "output/playwright/visual-2026-11-17",
+  "review": "All 36 screenshots inspected in six viewport/theme contact sheets; selected original full-size captures inspected. Preserves forest/volt palette, pill actions, four tabs, real saved-test values and explicit empty states. No clipping in long custom drill row. Narrow report period chips wrap cleanly. 768 uses larger central radar and scrollable content. Expo development lightning badge appears in some lower-left corners and is not product UI. Report singular-count copy was corrected and all12 report/notebook captures refreshed and reviewed.",
+  "limitations": [
+    "Web preview only; no native Dynamic Type, screen reader, physical gestures or hardware performance claims.",
+    "Computed contrast checks cover flat text backgrounds, not imagery, gradients, alpha/disabled composites or complete WCAG compliance.",
+    "Exact PNG hashes are browser/OS/font-specific; pixel changes require human review.",
+    "Viewport screenshot captures initial visible content; semantic metrics include rendered offscreen content."
+  ],
+  "captures": [
+    {
+      "name": "320-dark-train",
+      "sha256": "0f1d4d45c83728bdadab8dd505f1ef96c5e2af5bd36861cdf57789453de9d9dc",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-library-long",
+      "sha256": "58d2562525e9470b9cf01aadfc095cd17c8f7659481dc46dd8cb709381fee9fa",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-progress-full",
+      "sha256": "026dc17c1d62fa70bdfb46111c0e7eb8148d44185ecc0b2e1f3d54e12cb67e88",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-report-full",
+      "sha256": "910693f2d87c444f887b6b10e987a951f6efb3769ff88d408b78747d29fe82bf",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-progress-empty",
+      "sha256": "e0475d7eaf61a2b065a70f857a52d1afd80f142a92aeb6203bcaf7a2eae36f41",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-notebook-empty",
+      "sha256": "d574e0aae53ec5c36a93f3ab64783c896de6efee724835118ba083012e43757e",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-train",
+      "sha256": "660ffb55e214e471bae0997a8181c09ca7975068a5ee099557c60288715ca045",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-library-long",
+      "sha256": "bb0ab583ec57c471c0e0592e523f79f50049efa5cceb316c2edba0dba7212f15",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-progress-full",
+      "sha256": "eff17163cebf3847a36563e1ea3ced0b38a79d4fb6b2aac1aa305687a3461304",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-report-full",
+      "sha256": "ebff81c16b24167588bab067bf9dc454c9149885405decf7abcd62d7fc43d7b9",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-progress-empty",
+      "sha256": "f4059b4157a19dcde6ab26729776ee11a3ec5ff1e81a1e61e9457b8413a5520d",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-notebook-empty",
+      "sha256": "cc81b59dcdd31a0dde8943d76572253cf15f3c29897bcbff9575556c15d2258a",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-train",
+      "sha256": "846297e785fd1935cfe43197e025ee9c8bfe1a7c794f37a02b57bacc47a377cd",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-library-long",
+      "sha256": "c8d2e3f9ebd5b59a037781b981a4845ce73dad44ca435b01b2c27594eabe450c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-progress-full",
+      "sha256": "17f8652e1aceb03143aa2768ea7e24aa2ab0b02da6b51373b1b31c9f44f2c78d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-report-full",
+      "sha256": "4803cd10da081158b50a1e5498d0ef278e97f267e76acb370eecb75c3662a61f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-progress-empty",
+      "sha256": "961ac874713654dd9adbab61d97fc223547c7184fe24b005b54d75510738039d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-notebook-empty",
+      "sha256": "7b80b5d8d466f63a3741bfdc7fec48b98ee03b60956a8c9ea918563dc643e2a6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-train",
+      "sha256": "943a7b9d0731c66f0b5ac40c56667a29bb400fdf3daf9ea74add15df649a33a3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-library-long",
+      "sha256": "745aed57bdbf335a45fa75ff7b20f3249e510aa535a540e900f0a65e33133a49",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-progress-full",
+      "sha256": "0c3d46e9f8d164215b744146937a50530cfec3a3721c89c2394c331aebca9ff3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-report-full",
+      "sha256": "f28768b11aa12fc6eece6c7c48f9062a47f722962618ac1a05b4c4c4f2a50697",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-progress-empty",
+      "sha256": "035f98275393f636e9b79edcddd0e8e279456472a9141d080127e75865c80865",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-notebook-empty",
+      "sha256": "0243d5f51e071289755f84318f21abb56cad2512686267715fb8cdd8717ffaf4",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-train",
+      "sha256": "d82e08870e8837270f13fea643ddce8e97cb71e54121a6d39934fa8a22ffaa0b",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-library-long",
+      "sha256": "1cdfdb21cce77e10a545f9368a178bdf09f5f1db0823515d1dd48a39c1b4fe62",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-progress-full",
+      "sha256": "3e73a06aeec564cb110e66a5001e511e3d33f2320269b488051018575c5ccf38",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-report-full",
+      "sha256": "e76dd492fda823b067c8ec1d09663aff10bea6a8e6175234e399aa64211cb400",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-progress-empty",
+      "sha256": "7f7e449653e86d9e6e4150e64fd9963a46910063af419c2422e907d191faf562",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-notebook-empty",
+      "sha256": "b063e18ed70444713647ce1f4de9dbb23866c4ecdf4b56f0ce6b5f3ea1b1c9ab",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-train",
+      "sha256": "a700ba497d9cb677d4482b4e126b59cd8e90bc0b5ffffaa0a24322d1b7ec3e84",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-library-long",
+      "sha256": "b9e59e2162da36f00745639e6570959d9b3e199b541a7c6d308091be4c1d7f48",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-progress-full",
+      "sha256": "b2704a1c1064ad85000eff526a7975cbeec48f0013cd5645cd47b068ca9178c2",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-report-full",
+      "sha256": "1e89cb02c9580682142f0db6906659362c6a75e6b3998d1d6b96f2e62e3c9d5e",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-progress-empty",
+      "sha256": "d2b6c5798a5a94205e3a707d0f39b6790c7090f1a6cb454b026bb0558f2838ad",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-notebook-empty",
+      "sha256": "b3fd25df18c7d2507c2ab806932152d8475843537df09b05be6b41c1cfa28553",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    }
+  ],
+  "captureGateHistory": [
+    "Initial36 capture: no App/src source changes during run.",
+    "Post-fix12 affected report/notebook capture: no App/src source changes during final repeated run; unchanged24 retained."
+  ],
+  "sources": {
+    "App.tsx": "6436518da2a872c04b8c22e61e24976f1eed36bf9025c182819f75c6b0eec7ed",
+    "src/athlete/BarcodeScanner.tsx": "d2f2dbbc802f4daea0d00ecd30a9828c098935faecdc52bda82d10b2b8c8509e",
+    "src/athlete/BarcodeScanner.web.tsx": "b41729ce5f242131f2c413442305454916e1c77af8e2d75f41d72c395d1a5c9d",
+    "src/athlete/aiFood.ts": "376d787227f7db2bb305632e971af82f407ecf8f74d63bc439c4a1087938dd15",
+    "src/athlete/confirm.ts": "cb3557b56ca4dab34a03a5215a40499642924ed61455e7828dc7b0f916400b35",
+    "src/athlete/domain.ts": "6579707fd5e533283ea0d0bb91c7f48bc006f96f8c71c86e783e633982f8032f",
+    "src/athlete/food.ts": "58a5cfe31ee611da25528dd6bdddce202d68f0a78762580fa0e5221354be1ab7",
+    "src/athlete/lifecycle.ts": "fa82c44770529077be664d447d92cf42e8988a587683e62d42da49f4dda72d94",
+    "src/athlete/photos.ts": "28941df0fdda141c6ebd8e3e305a7bb8cfc6029bc27c1e895a646653aaa04a2a",
+    "src/athlete/photos.web.ts": "67a8781b4230edd42aad7f1f30f4fc2d487a03f7360f90dafdd52c6b183a6ec7",
+    "src/athlete/store.ts": "5de6b091b67413b218255004e7c365a7330731231ac1f1b9e5b4812b8246ba3b",
+    "src/athlete/useRun.ts": "f88fb71194ca4edf49fae401f60f1c36e8dae28668ff3d7a21ba2f79f5d6cb9c",
+    "src/backup/exportFile.ts": "8f53d7b867d7b50ad1f1baa16e0ae127fbe1aef0289a23e452f1fa9273662684",
+    "src/backup/exportFile.web.ts": "8eb53669d7992025feb1b0d3f6b7b1cc51163cea80da15e2e58150e5ab5a5833",
+    "src/backup/exportReport.ts": "1c004b31a29da479ed002776d42803f5821f221d44c4b19e15ecaa04df76a938",
+    "src/backup/exportReport.web.ts": "c1d4b1ad31bbe0db11c723bdce5ac539bfe06c5893ab3627f8c8d2831ba86fe3",
+    "src/backup/readFile.ts": "c75db58829971fef33524468b64264614217d6c6ab0b6598f7c5c07d547aa9e6",
+    "src/backup/readFile.web.ts": "3c837fa42d8807b557fcfc558c94144f8daac48e93f2ed108d8da08a31253468",
+    "src/billing/credits.ts": "5297ad1b35186496d30278fac0ebba175aa6697c9f52a035886676d00617e41d",
+    "src/billing/policy.ts": "68ecf25f0b4da49003d992fc742c1c4d6b8f9d7862177b3ce7c4f0ef4e9bd677",
+    "src/billing/revenueCat.ts": "4c404ee4ea48e3eab3e0059dc7b2a808175cc9bc28b3cc43d17464c7f93c4175",
+    "src/coach/domain.ts": "99179a01c0c50385881fc4c5ca049046f77fea680e6e6343fd7c145e3189829c",
+    "src/coach/export.ts": "9157b591e60486dae96eb8088549c1c6083b652e86a115311d90b76fd6f7d8cb",
+    "src/coach/persistence.ts": "f3da52561eda906819560a2489a4dea237916c207c8d8206be340dde44b72fac",
+    "src/coach/share.ts": "f4e91d40d6178e37e4a788e3dd3e2776eac866b2531788c701d3243b79030776",
+    "src/coach/state.ts": "78fa683ec85d29f920342f7b9b141091a4faf3e283d686c7777efd76989002de",
+    "src/coachAi/clipValidation.ts": "4adc4e27cba67388a046cb70cd27d236ea9d1da444113656cde0353b81619edc",
+    "src/coachAi/contextBudget.ts": "20af0341bbb1abe0ff49344b83cda19baa4f742da4afa17ac2d8b1ba89676bb2",
+    "src/coachAi/conversation.ts": "f86ff9a2af462f10a161bc0adbb697171293feed7ab20bf4db8d6a5db8f901b7",
+    "src/coachAi/guide.ts": "700bfb126aa275e3cae2d17a98cbbe59e93443f31790fd49b82a2c1220747f44",
+    "src/coachAi/hostedIdentity.ts": "1688fa8c9e7ef2e47a19e85647ac18d63acbd96bf62a8711aed463f66b1c2ef5",
+    "src/coachAi/hostedIdentityCore.ts": "3b5620950466fbca940c9771c9f76c955b268d9b774a0b04e7e1470cce2bc17d",
+    "src/coachAi/hostedIdentityNative.disabled.ts": "68a010c6084093bc18693aa2b481e01350619a8851a7e9232d9a923decb51b17",
+    "src/coachAi/hostedIdentityNative.ts": "e54758e9330f064ad32761f1e7c07f8f98ee900f8643c829d0933dee22b71bbf",
+    "src/coachAi/hostedOperations.ts": "10bcc0a3165fda2a8d9c891f2fa69f0a5773b2f543989d1c70c21cda70fe52e2",
+    "src/coachAi/hostedTransport.ts": "c8a0ab9aac2136bcc9325b26055e133d07b5f917fd9bd0d360e67034ab5303b8",
+    "src/coachAi/memory.ts": "34545bdcf47811e23a8d863d8093c7e7a08d8b9c4008ce3e43a21f6d05efd420",
+    "src/coachAi/pairStore.ts": "b58070d2fa7281319bff53e6de2cabb7e567fb1a6ea3ef9a4eaa4c3845c998b5",
+    "src/coachAi/pairStoreCore.ts": "18f2e1648467d6fa2a6584a8440d1c84f84eafdcfa0911c636ab9fb866097d2f",
+    "src/coachAi/pairing.ts": "177ebc527cd64970cd8dab0dd88aff69058b3d210a27a8c7486a2bcf2152ba86",
+    "src/coachAi/planAction.ts": "c1b299af4549335f62e76969c91009c166bb274cdbfb0bdbac29c2ed80964c0b",
+    "src/coachAi/previewInvite.ts": "7541228383113420ad87b044f7f7d8bc54fe38ce13cc7f64e71556d3d1ab4710",
+    "src/coachAi/recommendations.ts": "bf2eba79721357b707bf342c82ab07ac0b55e92b1fcf084933f532448cb9fa59",
+    "src/coachAi/savedContext.ts": "f965e8133173a2353d7c77a8d48606d0183f7327b10afc70f46e5b3fcbe108c8",
+    "src/coachAi/sendFlow.ts": "3c24cc21633cceacda03c83454aa26a5335d87e5c8079881fa141660fca1696d",
+    "src/coachAi/service.ts": "50ae5e79cc00b740419782789969d58e6a28fef596a499dbc22c75efdf29f25d",
+    "src/coachAi/serviceResponse.ts": "558be1296c25fd02f80e1707172cf78d4800709c1f897ba3d8762b56a5adb148",
+    "src/coachAi/shotReviewPreparation.ts": "1184a6909379d1e1e6cb4741f8b83f71f7bdd05fa4aa8f264f69eca2a8e6959b",
+    "src/coachAi/store.ts": "46b6ac75b11ba040f4985130943e20b1f1fdc850c901763e09fdad78ee098da5",
+    "src/coachAi/useCoachInviteCapture.ts": "b0b7b70d48e32071b52aa4f1b8b73b9b0cf7aff98944e6a2820c52837302b185",
+    "src/components/AnimatedDrillGuide.tsx": "dd3828d718e6d134e960ea059fdbbefbe155a12383ece3e08fa95f9587cbfdb5",
+    "src/components/CoachTyping.tsx": "4e4f95056d2f811b691e86ea2ecec7d39f5d6865f1207dc97edb43f3de05f6ff",
+    "src/components/DrillArtwork.tsx": "bb5d5091d90ee9d3e04b5722c4e3c20cd465a86f3e327431ff1c83354ca81cd6",
+    "src/components/DrillDemo.tsx": "b2c54cfe2f26ba59b5b5ad4bc8a645fb9259aba22ce227176befa1f1608ec977",
+    "src/components/DrillInstructions.tsx": "af8e684f3e3f4e602290d2aec0240188c44c3331de029076baab7a4495504384",
+    "src/components/DrillMovement.tsx": "8e0b9818782f93b27352bda094842daddda10161f5be366f3866a0dff4869336",
+    "src/components/MeasurementWheel.tsx": "e5b582a86db0d9fd36f2dde4ca68af5d8d4492355fe72ea9de9ffcba0fba9886",
+    "src/components/OnboardingComparison.tsx": "43e8ea5443f38e3efab38e722e9b7e83195657d07f1f40bae7d3b61cbbd576c5",
+    "src/components/OnboardingFeedbackToast.tsx": "9098ac29a5ca7199b14ffa4f1d30f6a71cc1f06894e08c830c6317a66998967d",
+    "src/components/OnboardingHeading.tsx": "9540a7868238886981bd05460caa0d7eba30d06edfe7ff4712017d900dcef6e1",
+    "src/components/OnboardingPlayerCard.tsx": "aad9530c41d0e124745fac15721545cf4ac3d59d4f4b39448eabfd67035b0753",
+    "src/components/OnlineDrillDemo.tsx": "44070205939866f311d401d9763b8fd220af46c5525a87ec5bfb3c3b0fefecf5",
+    "src/components/PersonalRating.tsx": "3e0d29176fb3cb012fdb9691b080c12f00cd958ef24adcde6c07ca05c237514b",
+    "src/components/Preferences.tsx": "f5b4d7efbdfacfc1131cf8b5cf5dc75c01b8ed4561e4afa0fa43cddba526345a",
+    "src/components/ProgressSkillProfile.tsx": "54646a6aaf549cf0bd56e5f37e15521c1056cd617080c7926d378ae3acc956ff",
+    "src/components/RecoveryActions.tsx": "fa3cd5e3a5a578ab13911b1eb9efa7414d6fc0d3ba93b821df17c414f80b70ef",
+    "src/components/ShotComparison.tsx": "a929f730e5cedc67fdd03718ae16e386ff74487ca1d0815023f627d18229944c",
+    "src/components/ShotEvidence.tsx": "2ef3d0923b037f21dd4527923e3dd18f90cb94c17f4161daee5c90cb224a3e65",
+    "src/components/ShotPoseOverlay.tsx": "c461b8995b7c27dd6bbc0a54703d7fd2b3789153dfc69b5231b100219884a933",
+    "src/components/ShotPracticeOptions.tsx": "a1a605d9a13b8e3f9ff1f24189143043f3b6015fef1ac31b971438a372111eda",
+    "src/components/ShotReplayLibrary.tsx": "3df82f4b3d25a54a84b412e170b0cd937e2a2b25cd135ec49fa21e9a6aa205d9",
+    "src/components/ShotSpeed.tsx": "991a4a339f16189d0ef91b0465d70a4464d8ea4ea0e43f2415b8a66785a8b3e3",
+    "src/components/ShotTechnique.tsx": "9c71c003cddc89c0843f05125ad65a2e37cfc16f9a4d4c1e428b475d1e8774b5",
+    "src/components/SkillHistorySheet.tsx": "3d25155365116f869d5821a7adcd3516a8f60d41ec4abc69fdbe8ae2600d8e43",
+    "src/components/SkillProfile.tsx": "a117f8dceab628792ddc8443f101900f4111df7001e3e78773391a11d0c4e1c7",
+    "src/components/TrainingProgramSection.tsx": "acbcbab73cde9d554d5da433b8eb2b575edd2cee00f6c6068663c5830b223b0d",
+    "src/components/WeeklyCalendar.tsx": "6a12e15be024e979b04c5edea7f601dba98f02fcd3240be90cb1f9333addd953",
+    "src/components/WelcomeBackground.tsx": "350e4eb288d056dd0a289c27b04f5d40ec9773b9b18fb0f186f86194da2a7196",
+    "src/components/YoutubeDemoFrame.tsx": "ca29a8b41249d5d64fedf0c966ab242f702295afa219a05d65e4ef5c4a15b2c0",
+    "src/components/YoutubeDemoFrame.types.ts": "5162d6b44eb176fd61e1b07082908a329de4e9a09b203cff3d04b2ec367640a9",
+    "src/components/YoutubeDemoFrame.web.tsx": "1da0384f4a67db848fa5b06abef7da0b917126fedd0fc1a6036c617d0d306a04",
+    "src/components/ui.tsx": "5c30ab5c5414f10604e588832d6cca43d31c99b8cc21bfff59e106b368856a8d",
+    "src/components/useOnboardingEntrance.ts": "48b910ab76e533e6050aeee68b8561c13fe445084d4c50206cde3956af4db3f5",
+    "src/components/welcomeVideoPlayback.ts": "2aa03ba690631ff34907f81cc5d1c03845991b43a41356615a1faaaa671f34c1",
+    "src/config/coach.ts": "6820db66445cb782ab2ac372f561b2a87f20db809e178b9dc98a46bdb29d5272",
+    "src/config/features.ts": "276c7452df8fd3fb70af9cf777d1cefcc85caa571afc3a4e80ba34ce1d505d48",
+    "src/config/hostedAnalysis.ts": "9a58549ec8457f251decf4b3b8e33267898a2d1ebce72b52fcb0deec9a5bd9a6",
+    "src/connected/access.ts": "f25e7ad631d524a1efefa3afbf93e09f18dc12d7dd205d3896603349d6d2899d",
+    "src/connected/client.ts": "fc8c3702fbb96e434b618ee433f3e477ca3792f4f0e5c79d16517c1b3d76e7d3",
+    "src/connected/config.ts": "c1f0749f5ec26a8c1ccdeeca7337c6a6a21b86a9473991154b3aa75cdf93cefe",
+    "src/connected/service.ts": "6faee265db34cb3087d353f3cf7ac2d9a6962d3e5d8e5df07ccf6afb84d722f1",
+    "src/connected/sync.ts": "1b724d2ef9250352081c6b15e67b265a1ad0044057d6c5ec8e3b37aa0236c63a",
+    "src/connected/useConnection.ts": "33d1df8076623d6c2be3a926ebf74d9b3fdc2ad9a7881ec85d4772c47a4ab107",
+    "src/data/drill-demos.ts": "22d1d218bed6d07690e386acfdf55888c80c2bf711211b9af3c3297e6e18766c",
+    "src/data/drill-direct-demos.ts": "3b9b9e1ba93817caf5ee9fa8e19f8c8a16e23c4880a86f51b82f38a7be1aa5a6",
+    "src/data/drill-instruction.ts": "556955fb5bf957a8e4bc2749ac3191a577cc18471f17c1a148f2b46f2737b978",
+    "src/data/drill-media.ts": "c00b11063af38777590451437139b55678901be87c7c719f4016e4ceec5184d0",
+    "src/data/drill-movements.ts": "060c2b9a413f7cfe6eeb2db790084700db042dfbc7298d4c9a11913295f9fbb4",
+    "src/data/drill-online-demos.ts": "6ba643b3dcf30364905be2839fff226bdd3fa5edb550d9a0288b4dc6ee03c3f4",
+    "src/data/drills.ts": "cf3e0a85bf8af850ae8387aa6838615b6b61ce716d3881754d8081a3ecccfc95",
+    "src/data/playerStyleImages.ts": "c42d409bc76e2aaaea09d71475aa4f971319771001efc225e2142e6cbfec0b54",
+    "src/data/replay-review.json": "56d5566c9aa7e81918cd78aa4a8a45cddadee9a4ef9c0023f0583e6980eb2aaf",
+    "src/data/replay-sample.json": "ff5435e4837f28b3bed96116b485e9a0c599edf20a0b81206887abe2d4843a2b",
+    "src/data/train-hero.ts": "efcc810343a1af50d78a33e3cbf76cbfdf128c46055979e0b6e7ca4249c85bbc",
+    "src/diagnostics/domain.ts": "26f936eaa381b412d8875cb638d3974f2ff6714342e91349611a29c431282f2f",
+    "src/diagnostics/exportFile.ts": "17910202b010d1382531319e45c45d6a4a25c2998e8cc14be8f910fc58074bf1",
+    "src/diagnostics/exportFile.web.ts": "83abf184d5a36a32b53ce6bfc9b0df206d3c6a9f446d54a74bd8eb470571e4cf",
+    "src/diagnostics/state.ts": "65f2427f5f4a4913e999ca2154f72270adb0ce7b07c0d37c8d2dd1d421d639e1",
+    "src/diagnostics/trainingEvents.ts": "c95d9ec026d691c2259c2d8b87e89f956f9b7018050e777447302af6806c8327",
+    "src/domain/assessments.ts": "0d69ac989ed315940425af218f385a4fd3092bd810d3216684132c4f5d2f865b",
+    "src/domain/benchmark.ts": "2b52690dd2e32dd68c8895dbe7c00b4777428abb715efa852e7f478f87094e13",
+    "src/domain/clipPlayback.ts": "3ef8fb10bdaea6d4b7f8a214443a1fb6c1cdad72d72ed98355e3df148e32ee03",
+    "src/domain/clipUrlOwner.ts": "6d418bdf1ecd19f6da71c531fa7fc0b47d6fd2d8850c12c145fee27b5244d3ee",
+    "src/domain/directDemoPlayback.ts": "49f8b7eed62aa8b6cb522040dbcbdecb21b1982869def6c6c0869a1368f7a6fe",
+    "src/domain/directDrillVideo.ts": "5bb6c7e1e483257d65568674988ca7a61452c6b9509ae4efb700b79a0a813325",
+    "src/domain/drillVideo.ts": "4e32a9f0e59fee9c07f61bd2cb99bf6644e682ca24a1f2485044726f1ccda463",
+    "src/domain/measurementWheel.ts": "eb1ad26abbdd8efb408a980dcc069270c13e6247312233f7e5a9e8a08c790aab",
+    "src/domain/model.ts": "16700c6d9dcc2728faf7eb0483c27dbdfbe8284ce9a8c4d8f3d9711c925c93bb",
+    "src/domain/movement-guide.ts": "01183af5f069dfe938f63b3e50fbf16c37777bc4ecc708329e86e4ccbc04b0a7",
+    "src/domain/onboarding.ts": "6a2bf830b03dbbb4d5b47dc918c5109d698230ab88e84d276c109bd3e2159c9e",
+    "src/domain/onboardingFeedback.ts": "1c5ee826cd086cfaa4ec0dc2450fb29de2ac6a1afbc0845fb9f7f91e3123ff45",
+    "src/domain/onboardingFlow.ts": "c39928eb494768038ca10003aee9d7505c147effde3194eccae099afd9e95ff5",
+    "src/domain/planning.ts": "ce78c6848e995351e7ea0d16321ad1bcbc15bf2fe27e841239020b1cf0933f9c",
+    "src/domain/playerStyles.ts": "07a6bc2fc09a544890d4bed088962c8042b057522c9b9a3a15ce10d227d0ef77",
+    "src/domain/practiceActions.ts": "d3fbda0a15b6b5de317e1eb0278dc45a13fc2c192a293107c89f8b24f54b2360",
+    "src/domain/practiceClock.ts": "71219aa278b70a5615a94636a5a05c454eb32bed5c275d2d10be3d6db846fc58",
+    "src/domain/practiceJournal.ts": "44940c81d69a7e55e1d4d07e3b5e979bf5e62f77c3cf1693e0abc45402ecf87a",
+    "src/domain/progressReport.ts": "c16f3797e8b345862b70ef41837715c8a82227716297eb968436a22bdf8671cb",
+    "src/domain/questionAdvance.ts": "6b16c15bbb708728fbe9feb94e6348485da6154ab15cff402c142ee63295744f",
+    "src/domain/rating.ts": "e10ca4dbea46b3db0a3aec7d2cd5888ffbfe0f1bec36c6722f8858ff00ae54a3",
+    "src/domain/replay.ts": "eef04386374450f00ab3a4bb5e8a7d35e0ed1f1c146bdbb0152380b3e7927b80",
+    "src/domain/sessionTime.ts": "a0f49c5a7aa7490e000590c3e64beca24f3ad651070eab1bb2181a8c013d07c4",
+    "src/domain/shotPose.ts": "a27550dbbd46ebdc42e6ecfc7ae8c74464c177a2ecf2cbe028d4a4cce320cca2",
+    "src/domain/shotSpeed.ts": "0b022f43bdb1e0cddff6a75d93849c0e42cd67b260cb402ec7fa9389e314742a",
+    "src/domain/shotTechnique.ts": "62aa7cc535729c7dde277c8f08f2b134889d4476bebedc3c1638b3a887fee679",
+    "src/domain/shotTracking.ts": "a589d2245560456b71b634fcdb441abeb7356caf8b371cdcbc06d4b45bc705c7",
+    "src/domain/shotVideoMetadata.ts": "763f04514b4933213ea39d3a2db2f15af2d22b84e82f3141247d66633b77b549",
+    "src/domain/skillProfile.ts": "c4c4e431d51648220efffcf10ed7c2639c96984239beeec95f963724cf2f6186",
+    "src/domain/storage.ts": "6e1bafaeef60c4f804e5e06b83d0d8107e773646ebe2776d79f167eace229e9f",
+    "src/domain/targets.ts": "98fd97b39f3d7836b167976398fd6c51b57e4202e5a0bcbbc73fa93fe1df996b",
+    "src/domain/training.ts": "9adc4b1b02ecc6e9e3e87479deeacd222fa566f7a4a2019442421250b2193eb2",
+    "src/domain/trainingBackup.ts": "44fe1484d805fe99fee00bb10d6da06ea1dfcae93a294ad3ce7e13df5bb0d77b",
+    "src/domain/trainingProgram.ts": "d21caef69cbd4395878fdc3afcb5fdaa9882add9b1d91cf18023129246863c4b",
+    "src/domain/trainingSchedule.ts": "8940906ec513080b5b7217537ed7c24730b42ed23d89a0f96c1d290dfd176b8c",
+    "src/domain/videoPreview.ts": "31a6cae522df1eb812f7ef1de68f9c1f3b4d91ec3179573b849a9fd692ee50af",
+    "src/features/localStore.ts": "43011e1a8005d45e91812a2d172f2f663a0475f71027b8ef5567d51b162943aa",
+    "src/features/localStoreCore.ts": "b337f10581a50cc5be98c3cb314ad0233cb7cfcb6b3c6a4dd4c77cb748b9e3cd",
+    "src/features/resetRegistry.ts": "084aeae42db0cf94fcb27d69ebd36fbfef34aaba04b9c4b3032053fb52a690f3",
+    "src/hooks/useAssessmentClock.ts": "0383dbb67de67397669f44da2ea872a0332b2a677dd170b68fc69446996d39de",
+    "src/hooks/useBenchmarkClock.ts": "6744eb21c3e66840e8ce2003c563eeb84d583f500172b22776cf33186a316b6c",
+    "src/hooks/useLocalDay.ts": "73dae5377de7bc278a630f13ca44dc158751898f79826db7ec8da2d56c1849c6",
+    "src/hooks/usePracticeClock.ts": "dfb9d8894c8f322701d91415d14bec7d38730806afec409d74a884d021ba456c",
+    "src/hooks/useTimerFeedback.ts": "b7c718424c9fdf1a59e2bd026d6069a41b5b4812fdd036f1c12745f74e436f93",
+    "src/i18n/catalog.ts": "0407fc532d73fa6bbbbe5c83f767cec144c5373399e2bcbc0bce587e6726ed9e",
+    "src/navigation/training.ts": "98a9966969d0096455375906a34eb0ba6102b211a58decf349b4ea022bb8067d",
+    "src/notifications/RemindersProvider.tsx": "82851a4f48280543d72512944a316513ea57839054809346c9dc9957508c0655",
+    "src/notifications/practiceNative.ts": "3ce7ae9064260fb0c75f8de405cacc21165c5a13415014322e77bf1d8515e0a7",
+    "src/notifications/practiceSchedule.ts": "6038578e563119f5ea5a9da2a347432571d69e638b223b3bb3c15a2d9c323464",
+    "src/notifications/schedule.ts": "ec1856633bc6a04515195013563e7f5a16342ce408a146d292c50717219f96ff",
+    "src/offline/asset-ledger.json": "6cdab716d318d069bbbf7a12a24a28e66f73155cd178eacb5b15bdad2320b620",
+    "src/offline/manifest.ts": "1a60b8edf275b58d4470b9a252ed639c0ae6d59006f5c685038158472f96ad99",
+    "src/progression/engine.ts": "8e959478404c030d7f4f042b3cee46574d35bbfc02bed69cc571226d287173ed",
+    "src/progression/preferences.ts": "58b579b001df1a3effc7ee33d28a6645a96fbd5cadbbe389b47aa3cf2073286e",
+    "src/progression/store.ts": "e2b9d2ad1be46d7ea1039de525a76231bfe019ce2ae69799aa35f0eadf335264",
+    "src/recovery/exportArtifact.ts": "310eb882ed9d1a0e4fab5b790bf33a64917331fef01afc80df06169f5c23bcab",
+    "src/recovery/exportRaw.ts": "80b8b1e3bdbf3ff2d9443d87cbd23778d30799a5dff87300f1858561ed9727ff",
+    "src/recovery/exportRaw.web.ts": "699a088289a2fd97af7025f1f16a03bab3f28f7ab255ff3ef44a945bec55be64",
+    "src/replays/comparison.ts": "410232122561a10802fff3f3f03925ce3667285648e71f404e2059de236a1dd4",
+    "src/replays/compatibility.ts": "01c2c0f959e33df3dbb98b1316a8333346495123a3845ed72574d0420cd571bf",
+    "src/replays/evidence.ts": "9359f98c01e74d776ed162c308876bf4ee47261fd267d35ddcf69d7d1051fab2",
+    "src/replays/export.ts": "4e2e1e9d4669cca31469f841fdfdc3ff1a51155b2f3a0639b67cef47eb95b033",
+    "src/replays/exportArtifact.ts": "10c5018773ddb85035ef6ae1808189411e0a975337d2d099b53c7d493b559d1b",
+    "src/replays/exportFile.ts": "e37e3f46c486150b1c9c11c9eefcecbfcb4628e7436dbdabb4568019f0262bd3",
+    "src/replays/exportFile.web.ts": "58ba3b01113c5be6f0aef0191303b7c8abe93e48891e71ff109f918e9fb0632d",
+    "src/replays/library.ts": "38a5668d448591521957b5ff7a47716e49d8891b969499536f648f2067e8ee56",
+    "src/replays/playerPair.ts": "cb9f64a7ef2e3f19970edb64a0028df2b6bee6bbfd80bdbad2ad3462c1b6f993",
+    "src/replays/practiceOptions.ts": "739b2320edd35daeefefce882041ac044e3bed1b9938a8fde580d05cd237008c",
+    "src/replays/report.ts": "7eeb36182dbe70146f7362f3888f29aab9a0e6c1bbb7f5c77f0da3f9b8ea2b63",
+    "src/replays/repository.ts": "eff24fbfb8e11f3841c7126876baef3049fa438a270da9734979b0414ab7a499",
+    "src/replays/saveLatest.ts": "c7336dd534e55a1cc191859658283953d8d2498304682652780c806dfcf5714f",
+    "src/replays/storage.ts": "d08f1c2d8dab406f74202ddbf00a63b849c4b540157c60a81790b2372fc4ed7b",
+    "src/replays/storage.web.ts": "e78af3b0c4a787fb242c356d51e9c0d0531b1656fcf3c2596d3c71115aeb93a8",
+    "src/screens/AnalysisScreens.ts": "2c04b0dbc30991194549d62559b93527e587d4ee276927e1893cfbf618f4e026",
+    "src/screens/Assessment.tsx": "659c2b94afbff25accb5aed25cc0f5ac3f1b4341f53ccb2fc0d2cd01db4da2c7",
+    "src/screens/AthleteToolkitScreen.tsx": "5d07bb9128d16ff6e71b14d3670e50bfd17265409b30568f5c7e3e3972878ca4",
+    "src/screens/Coach.tsx": "cf31a1d7eca7030a7f04085268f0d57cc036f5c730bd73213f01905eced50eb8",
+    "src/screens/CoachAI.tsx": "234dc5f8dae105be7eaf1017f97cbcac5596b7667852f666f88e58222becc999",
+    "src/screens/CoachTools.tsx": "85a8179d42820aa21f6e1dae49be97b9f997ac9883bf8e33c972e1820aa6c8d8",
+    "src/screens/Connected.tsx": "00fc0fdbf7036574982b327a260dd06cc3ce539096898f8058f68dcef5df9ca9",
+    "src/screens/DeveloperAccount.tsx": "864aa40478c3cb94e2a0a9416e6de2de7a9ef15df5a0636e90fc8cec421f4751",
+    "src/screens/DeveloperScreens.disabled.ts": "2dc999d6ec95d85e6562cbf225ceba70c4e6f4a2287aab91b829c36022af2a64",
+    "src/screens/DeveloperScreens.ts": "a735d40dea21e7e324025d3ae5a4de1bc723de4d23ba62264cdb4a1d12f8a634",
+    "src/screens/Home.tsx": "027837bb5460c6ff37e47ba405ec87eb7f94fb4ea9986871edbe1a8833244c5e",
+    "src/screens/Library.tsx": "44a6b3d26c7c636d429fceb6e4aa4113fc5823dd83cae62246b0ca2ed6bbb41c",
+    "src/screens/LocalDiagnosticsScreen.tsx": "16a3e08b9fc35f905e8f4599c395f186cb8a0c18aef2e7dc55a13751a653e5e0",
+    "src/screens/LocalServiceScreens.disabled.ts": "040f0255979db69c26ed41c9045d80e8a57c0072d8e1f533c61c700c655c8d7d",
+    "src/screens/LocalServiceScreens.ts": "32208d9afe39926b57cca372c76d3837409818c0f48e7d9fd4832ae19441db21",
+    "src/screens/Membership.tsx": "26ecb43b45846b0b5cde549a666b67a7d2aab8f87c63d9f2212bad6a6db8773e",
+    "src/screens/OfflineLibraryScreen.tsx": "556cb9a2e9d564d538488dfe6c79bc0c99ca326a709b3bc5461ae35f13466bba",
+    "src/screens/Onboarding.tsx": "e54df8b75997186d4ef641c6a1966ed58590a74dbc82efbba66dc6bc3335f8e7",
+    "src/screens/PoseReview.tsx": "a9be76bcd514c7c996d55a7ccbb3b3e59ccee1a6a39ecb8baab98e996b46cdd2",
+    "src/screens/Practice.tsx": "717e8a016e6f43e221ff0315f4e1a75bf80dd3dfd21774cf1166f455832db464",
+    "src/screens/PracticeNotebook.tsx": "139e07c7a1c3e488ba32b614ebce9a8d98948c5081361db16e75f2660da3b956",
+    "src/screens/Progress.tsx": "b023c7a4e41961493961f72db504227edd174a506d94e73c48aca9546683b52b",
+    "src/screens/ProgressReport.tsx": "467425e1bfe58c2b5b943cee5eb6cd2328736df78a909c69b5bb445b5f3f6588",
+    "src/screens/Progression.tsx": "809df667ff55ea15c4e703755e3dab46c610d86484e6a54b3724f1c95ac546d1",
+    "src/screens/Replay.tsx": "1eeb424aed01fed42fecaaf8d34f642a65ed2baf4e785cc6098db72f978a74fe",
+    "src/screens/Settings.tsx": "9bf82e8da94e1e27d318d2f8d5b8bf6acac0d00385168204a6727a80e5adba22",
+    "src/screens/ShotAnalysis.tsx": "5bd4d11a6565a2ddf492a932ddd2470b90337150b9cb2a0de20ac7b0072e7a4a",
+    "src/screens/ToolsHome.tsx": "d8c595d5cb631fd5ef9c9c10e7cbe3fa7452464a9e85053d26b60eb2dd63990f",
+    "src/screens/Training.tsx": "96ed39f22b8fe2b20f1a05dd4be6c540975a9413702dad310b3e05bb2790f361",
+    "src/screens/TrainingBackup.tsx": "bd3041f2e003548e3f8277962d41aa92b2b08a801ea6df2e4df3898b4e6b8133",
+    "src/screens/TrainingHome.tsx": "245fa675ff050535821190eb8ebbe27ccf56272621df05c8ee754c86dd3bc1f3",
+    "src/state/AppState.tsx": "7da16c6989761912eccf1d5ccb2f27d593270a4cdf9379960bcde52be1395491",
+    "src/state/appStoreCore.ts": "153ab59a25d224735180678c6c6a1821391c73622e95cc0205892353f01c1b4b",
+    "src/theme/ThemeProvider.tsx": "1ecf8a55b0848e69fe5833cf06c8849905d71d980bffd38fec42c0e3b6d3e692",
+    "src/theme/palette.ts": "de00f79120e44a8ede39877155ecc1aae6b85df78a545ee0e4e51b565c33aeac",
+    "src/theme/styles.ts": "55d590c405f589f0176af8ddb4808870516c248f8bd5a08b44f5b4b41c44c58d",
+    "src/theme/tokens.json": "613ce6c78b7656d3ba5e9b6211093d0022e6a9c7f068ad5acaa019e9c8c4a5e8",
+    "src/utils/alerts.ts": "0a37ea36a2f6e5a394059fdf3be44ac2047602346630c6deed3a41b7508f301f",
+    "src/utils/haptics.ts": "8520cab3d7b971addcdbdec9e76b45dcb92a3126e13c1e65830ed9fc02d7f908"
+  }
+}

@@ -49,8 +49,8 @@ def request_id(value):
         raise Rejected(400, 'invalid_request_id', 'Retry this video analysis.') from None
 
 
-def request_digest(mode, payload, include_pose):
-    return hashlib.sha256(mode.encode() + b'\0' + str(include_pose).encode() + b'\0' + payload).hexdigest()
+def request_digest(mode, payload, include_pose, selection=None):
+    return hashlib.sha256(mode.encode() + b'\0' + str(include_pose).encode() + b'\0' + payload + (b'\0target-v1\0'+json.dumps(selection,sort_keys=True,separators=(',',':'),allow_nan=False).encode() if selection is not None else b'')).hexdigest()
 
 
 def reservation(existing, user_count, global_count, digest, limits):

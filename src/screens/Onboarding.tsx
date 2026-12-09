@@ -1,3 +1,12 @@
+import { presentOnboardingFeedback } from "../i18n/onboardingFeedback";
+import { formatNumber } from "../i18n/catalog";
+import { presentPlayerStyle, pitchLabel } from "../i18n/playerStyles.es";
+import { presentDrill } from "../i18n/presentDrill";
+import { goalLabel, positionLabel, weekdayLabel } from "../i18n/domainLabels";
+import { countLabel, template } from "../i18n/templates";
+import { drillName } from "../i18n/drillNames";
+import { useLocale } from "../i18n/LocaleProvider";
+import { helpAreaLabel, obstacleLabel, needsCopy } from "../i18n/trainingNeeds";
 import {
   Children,
   cloneElement,
@@ -30,9 +39,13 @@ import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useIsFocused } from "@react-navigation/native";
 import { DrillArtwork } from "../components/DrillArtwork";
+import { ScalePressable } from "../components/usePressScale";
 import { OnboardingHeading } from "../components/OnboardingHeading";
 import { OnboardingComparison } from "../components/OnboardingComparison";
 import { OnboardingFeedbackToast } from "../components/OnboardingFeedbackToast";
+import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
+import { coachPermissionStore, useCoachPermission } from "../coachAi/permissionStore";
+import { permissionMatches } from "../coachAi/permission";
 import {
   barLabelStyle,
   entranceStyle,
@@ -90,16 +103,24 @@ import {
 import Svg, {
   Circle,
   Defs,
-  Ellipse,
   LinearGradient,
   Line,
   Path,
-  RadialGradient,
   Rect,
   Stop,
 } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { days, goals, type Position, time, getDrillDuration } from "../domain/model";
+import {
+  ConcentricSegmentBackground,
+  hasNativeConcentricCorners,
+} from "../components/ConcentricBackground";
+import { days, type Position, time, getDrillDuration } from "../domain/model";
+import {
+  helpAreaIds,
+  obstaclesForPriority,
+  toggleExclusiveChoice,
+  type HelpArea,
+} from "../domain/trainingNeeds";
 import { profileFromDraft } from "../domain/onboarding";
 import {
   answerOptions,
@@ -112,10 +133,13 @@ import {
   snapshotStyles,
   weekActivities,
   flowSteps,
+  flowStepsForDraft,
+  adjacentFlowStepIndex,
   autoAdvanceSteps,
   secondaryActionForStep,
   finishOnboardingDraft,
   isFlowStepReady,
+  hasEligiblePriorityDrill,
   type FlowDraft,
   type OnboardingAnswers,
   type FlowStep,
@@ -133,6 +157,7 @@ import {
 import { planForDate } from "../domain/planning";
 import { useReminders } from "../notifications/RemindersProvider";
 import { skillProfile } from "../domain/skillProfile";
+import { playerCardStatus } from "../i18n/playerCard";
 import { haptic } from "../utils/haptics";
 import {
   OnboardingPlayerCard,
@@ -158,9 +183,8 @@ const questionTitles: Partial<Record<(typeof flowSteps)[number], [string, string
   tracking: ["Question #4", "Do you currently track your matches or training sessions?"],
   blocker: ["Question #5", "What usually stops you from tracking consistently?"],
   motivation: ["Question #6", "What’s your main goal right now?"],
-  focus: ["What do you want to improve?"],
-  equipment: ["Where can you train?"],
-  position: ["Where do you play?", "Choose the role you play most."],
+  trainingLocation: ["Where can you train?"],
+  position: ["Where do you play?"],
   experience: ["How long have you been playing?"],
   bodyGoal: ["Your training goal", "What feels right for you?"],
   consistency: ["Question #11", "How would you describe your current consistency?"],
@@ -187,82 +211,10 @@ const pitches: { short: string; position: Position; x: number; y: number }[] = [
   { short: "CB", position: "Defender", x: 64, y: 89 },
   { short: "GK", position: "Goalkeeper", x: 50, y: 98 },
 ];
-// A quiet light pool and pitch plane shared by the reference onboarding scenes.
-function OnboardingAtmosphere({ purple }: { purple: boolean }) {
-  return (
-    <Svg
-      pointerEvents="none"
-      style={StyleSheet.absoluteFill}
-      width="100%"
-      height="100%"
-      viewBox="0 0 444 960"
-      preserveAspectRatio="none"
-    >
-      <Defs>
-        <LinearGradient id="onboarding-base" x1="0" y1="0" x2="0.6" y2="1">
-          <Stop offset="0" stopColor={purple ? "#24112D" : "#151D13"} />
-          <Stop offset="1" stopColor={purple ? "#180C20" : "#0D130E"} />
-        </LinearGradient>
-        <RadialGradient
-          id="onboarding-light"
-          cx={purple ? "0" : "1"}
-          cy="0"
-          rx="0.95"
-          ry="0.75"
-        >
-          <Stop
-            offset="0"
-            stopColor={purple ? "#60266B" : "#35451A"}
-            stopOpacity={purple ? 0.5 : 0.35}
-          />
-          <Stop offset="1" stopColor={purple ? "#60266B" : "#35451A"} stopOpacity="0" />
-        </RadialGradient>
-        <RadialGradient id="onboarding-stage" cx="0.65" cy="1" rx="0.8" ry="0.3">
-          <Stop offset="0" stopColor="#9036A4" stopOpacity="0.5" />
-          <Stop offset="1" stopColor="#9036A4" stopOpacity="0" />
-        </RadialGradient>
-        <LinearGradient id="onboarding-field" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#61366C" stopOpacity="0.35" />
-          <Stop offset="1" stopColor="#1D1127" stopOpacity="0.15" />
-        </LinearGradient>
-      </Defs>
-      <Rect width="444" height="960" fill="url(#onboarding-base)" />
-      <Rect width="444" height="960" fill="url(#onboarding-light)" />
-      {purple ? (
-        <>
-          <Rect width="444" height="960" fill="url(#onboarding-stage)" />
-          <Ellipse cx="228" cy="933" rx="310" ry="102" fill="url(#onboarding-field)" />
-          <Path
-            d="M147 833V778H296V833 M153 831V784H290V831 M147 778L158 789H285L296 778"
-            stroke="#AC66BD"
-            strokeWidth="2"
-            opacity="0.3"
-            fill="none"
-          />
-          <Path
-            d="M147 833L34 960 M296 833L428 960 M97 889H355 M51 935H403"
-            stroke="#9C65AC"
-            strokeWidth="1"
-            opacity="0.1"
-            fill="none"
-          />
-          {[
-            [63, 213, 2],
-            [327, 153, 3],
-            [384, 293, 1.6],
-            [25, 473, 1.5],
-            [307, 391, 1],
-            [414, 768, 2.4],
-            [80, 627, 1],
-            [258, 229, 1.5],
-            [364, 566, 1],
-          ].map(([cx, cy, r], i) => (
-            <Circle key={i} cx={cx} cy={cy} r={r} fill="#B94ACA" opacity="0.32" />
-          ))}
-        </>
-      ) : null}
-    </Svg>
-  );
+/** Preserve localized wording while keeping supporting chrome in sentence case. */
+function sentenceCaseLabel(value: string, locale: string) {
+  const lower = value.toLocaleLowerCase(locale);
+  return lower.charAt(0).toLocaleUpperCase(locale) + lower.slice(1);
 }
 function BarFill({ id, top, bottom }: { id: string; top: string; bottom: string }) {
   return (
@@ -322,7 +274,7 @@ function Tag({
 }) {
   return (
     <View style={[styles.tag, center && { alignSelf: "center" }]}>
-      <Text style={styles.tagText}>• {children}</Text>
+      <Text style={styles.tagText}>{children}</Text>
     </View>
   );
 }
@@ -434,6 +386,7 @@ function Option({
         <View
           style={[
             styles.radio,
+            multiple ? { borderRadius: 4 } : null,
             color ? styles.goalRadio : null,
             editorial ? styles.editorialRadio : null,
             purple ? { borderColor: colors.muted } : null,
@@ -487,8 +440,16 @@ export function Onboarding({
   focused = true,
 }: { onComplete?: () => void; replay?: boolean; focused?: boolean } = {}) {
   const { data, update, catalog: drills } = useApp();
+  const { text, locale } = useLocale();
+  const needText = needsCopy[locale];
   const reminders = useReminders();
   const [remindersRequested, setRemindersRequested] = useState(false);
+  useCoachPermission();
+  const [coachPermissionPopup, setCoachPermissionPopup] = useState(false);
+  const finishingOnboarding = useRef(false);
+  const completionAttempt = useRef(0);
+  const checkingCoachPermission = useRef(false);
+  const permissionDraftAge = useRef<FlowDraft["ageBand"]>(undefined);
   const inset = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   // One reference scale keeps the title, card and photo in proportion across phones.
@@ -518,7 +479,12 @@ export function Onboarding({
   const playerCarousel = useRef<ScrollViewInstance>(null);
   const selectedPlayerName = useRef<string | undefined>(undefined);
   const [index, setIndex] = useState(0);
+  // Revisited questions retain their readable heading, including a canceled forward trip.
+  const visitedScenes = useRef(new Set([0]));
+  const [firstSceneVisit, setFirstSceneVisit] = useState(true);
   const [draft, setDraft] = useState<FlowDraft>({});
+  const liveDraft = useRef(draft);
+  liveDraft.current = draft;
   const [imperial, setImperial] = useState(false);
   const [heightPartsDraft, setHeightPartsDraft] = useState<ImperialHeightDraft>({});
   const [measurementEntryIndex, setMeasurementEntryIndex] = useState(-1);
@@ -528,11 +494,13 @@ export function Onboarding({
   );
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<OnboardingFeedback | null>(null);
+  const presentedFeedback = useMemo(
+    () => (feedback ? presentOnboardingFeedback(feedback, locale) : null),
+    [feedback, locale],
+  );
   const [reducedMotionEnabled, setReducedMotionEnabled] = useState(true);
   const [footerMeasure, setFooterMeasure] = useState({ index: -1, height: 0 });
   const [pendingAdvance] = useState(() => createQuestionAdvance());
-  const [footerReveal] = useState(() => createQuestionAdvance());
-  const [revealedFooterIndex, setRevealedFooterIndex] = useState(-1);
   const [sceneMotion] = useState(() => createSceneTransition());
   const [slide] = useState(() => new Animated.Value(1));
   const [introReveal] = useState(() => new Animated.Value(1));
@@ -557,6 +525,10 @@ export function Onboarding({
     if (mounted.current) setOutgoing(null);
   };
   const goTo = (next: number) => {
+    if (next !== currentIndex.current) {
+      completionAttempt.current++;
+      setCoachPermissionPopup(false);
+    }
     pendingAdvance.cancel();
     // Freeze a partially revealed intro for its outgoing dissolve, rather than
     // snapping the retained scene to its final layout before it fades away.
@@ -585,6 +557,8 @@ export function Onboarding({
       introReveal.setValue(reduceMotion.current ? 1 : 0);
       introDetails.setValue(reduceMotion.current ? 1 : 0);
     }
+    setFirstSceneVisit(!visitedScenes.current.has(next));
+    visitedScenes.current.add(next);
     currentIndex.current = next;
     setIndex(next);
   };
@@ -595,21 +569,18 @@ export function Onboarding({
       introDetails.setValue(1);
       return;
     }
-    // The reference first establishes the headline, then lifts the group as
-    // the supporting copy and checklist appear. This is an intro-only beat;
-    // the footer remains available throughout, without a timed navigation lock.
+    // One brief entrance keeps the full introduction and action available.
     const animation = Animated.parallel([
       Animated.timing(introReveal, {
         toValue: 1,
-        duration: 900,
-        easing: Easing.bezier(0.22, 0.61, 0.36, 1),
+        duration: 220,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
         useNativeDriver: Platform.OS !== "web",
       }),
       Animated.timing(introDetails, {
         toValue: 1,
-        delay: 160,
-        duration: 600,
-        easing: Easing.bezier(0.22, 0.61, 0.36, 1),
+        duration: 220,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
         useNativeDriver: Platform.OS !== "web",
       }),
     ]);
@@ -623,10 +594,7 @@ export function Onboarding({
         const animation = Animated.timing(slide, {
           toValue: 1,
           duration: outgoing.motion.duration,
-          easing:
-            outgoing.motion.kind === "crossfade"
-              ? Easing.bezier(0.4, 0, 0.2, 1)
-              : Easing.bezier(0.22, 0.61, 0.36, 1),
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
           useNativeDriver: Platform.OS !== "web",
         });
         animation.start(({ finished }) => {
@@ -644,7 +612,7 @@ export function Onboarding({
   const goBack = () => {
     setFeedback(null);
     haptic("light");
-    goTo(Math.max(0, currentIndex.current - 1));
+    goTo(adjacentFlowStepIndex(currentIndex.current, liveDraft.current, -1));
   };
   useLayoutEffect(() => {
     focus.current = focused;
@@ -715,39 +683,9 @@ export function Onboarding({
     return () => subscription.remove();
   }, [index]);
   const step: FlowStep = flowSteps[index];
+  const activeFlowSteps = flowStepsForDraft(draft);
+  const activeIndex = activeFlowSteps.indexOf(step);
   const entrance = useOnboardingEntrance(step, focused, reducedMotionEnabled);
-  // Reference editorial beats reveal their manual action after the content arrives.
-  const footerRevealDelay = {
-    assessment: 3500,
-    strengths: 2000,
-
-    fuel: 1500,
-  }[step as "assessment" | "strengths" | "fuel"];
-  const footerReady =
-    footerRevealDelay === undefined ||
-    reducedMotionEnabled ||
-    revealedFooterIndex === index;
-  useLayoutEffect(() => {
-    footerReveal.cancel();
-    setRevealedFooterIndex(-1);
-    if (footerRevealDelay === undefined || reducedMotionEnabled || !focused) return;
-    const begin = (state: string | null | undefined) => {
-      footerReveal.cancel();
-      setRevealedFooterIndex(-1);
-      if (state !== "active") return;
-      footerReveal.choose(
-        () => {},
-        () => setRevealedFooterIndex(index),
-        footerRevealDelay,
-      );
-    };
-    begin(AppState.currentState);
-    const subscription = AppState.addEventListener("change", begin);
-    return () => {
-      subscription.remove();
-      footerReveal.cancel();
-    };
-  }, [index, focused, reducedMotionEnabled, footerRevealDelay, footerReveal]);
   const automatic = autoAdvanceSteps.includes(step);
   const answers = draft.answers ?? {};
   useLayoutEffect(() => {
@@ -828,7 +766,8 @@ export function Onboarding({
   const invalidWeekTime = Object.values(answers.week ?? {}).some(
     (row) => row?.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time),
   );
-  const ready = isFlowStepReady(draft, step) && (step !== "schedule" || !invalidWeekTime);
+  const ready =
+    isFlowStepReady(draft, step, drills) && (step !== "schedule" || !invalidWeekTime);
   const ratings = skillProfile(false, data.assessments ?? []);
   const matchCount = Object.values(answers.week ?? {}).filter(
     (row) => row?.activity === "Match",
@@ -860,7 +799,7 @@ export function Onboarding({
           foreground.current &&
           currentIndex.current === index
         )
-          goTo(index + 1);
+          goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
       },
       reduceMotion.current ? 0 : 180,
     );
@@ -889,21 +828,75 @@ export function Onboarding({
       active ? name : current === name ? null : current,
     );
 
+  const commitOnboarding = () => {
+    if (
+      finishingOnboarding.current ||
+      !mounted.current ||
+      currentIndex.current !== index ||
+      step !== "playerCard" ||
+      !profile ||
+      permissionDraftAge.current !== liveDraft.current.ageBand
+    )
+      return;
+    finishingOnboarding.current = true;
+    setCoachPermissionPopup(false);
+    haptic("success");
+    update((st) => finishOnboardingDraft(st, liveDraft.current, drills, replay) ?? st);
+    if (remindersRequested) void reminders.setEnabled(true);
+    onComplete?.();
+  };
+  const finishWithCoachChoice = async () => {
+    if (finishingOnboarding.current || checkingCoachPermission.current || !profile)
+      return;
+    checkingCoachPermission.current = true;
+    const attempt = completionAttempt.current;
+    permissionDraftAge.current = draft.ageBand;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const loaded = await Promise.race([
+      coachPermissionStore.load().then(() => true),
+      new Promise<false>((resolve) => {
+        timer = setTimeout(() => resolve(false), 4000);
+      }),
+    ]);
+    if (timer) clearTimeout(timer);
+    checkingCoachPermission.current = false;
+    if (
+      attempt !== completionAttempt.current ||
+      !mounted.current ||
+      currentIndex.current !== index ||
+      liveDraft.current !== draft ||
+      permissionDraftAge.current !== liveDraft.current.ageBand
+    )
+      return;
+    if (!loaded) {
+      void coachPermissionStore.clear();
+      commitOnboarding();
+      return;
+    }
+    const state = coachPermissionStore.getSnapshot();
+    if (
+      (draft.ageBand === "adult" || draft.ageBand === "13to17") &&
+      (state.error || !permissionMatches(state.record, draft.ageBand))
+    )
+      setCoachPermissionPopup(true);
+    else {
+      if (state.record && !permissionMatches(state.record, draft.ageBand))
+        void coachPermissionStore.clear();
+      commitOnboarding();
+    }
+  };
   const advance = () => {
     if (currentIndex.current !== index || transitionBusy.current) return;
     pendingAdvance.cancel();
     if (step === "name") Keyboard.dismiss();
     if (step === "playerCard") {
       if (!profile) return;
-      haptic("success");
-      update((st) => finishOnboardingDraft(st, draft, drills, replay) ?? st);
-      if (remindersRequested) void reminders.setEnabled(true);
-      onComplete?.();
+      void finishWithCoachChoice();
     } else {
       const message = step === "equipment" ? null : feedbackAfterContinue(step, draft);
       if (message) setFeedback(message);
       haptic("medium");
-      goTo(Math.min(index + 1, flowSteps.length - 1));
+      goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
     }
   };
   const nextData = profile ? finishOnboardingDraft(data, draft, drills, replay) : null;
@@ -929,7 +922,25 @@ export function Onboarding({
   const purpleScreen = false;
   const name = answers.name?.trim();
   const greeting = name ? `, ${name}` : "";
-  const title = questionTitles[step];
+  const title =
+    step === "focus"
+      ? [needText.focusTitle, needText.focusSubtitle]
+      : step === "priority"
+        ? [needText.priorityTitle, needText.prioritySubtitle]
+        : step === "obstacles"
+          ? [
+              needText.obstaclesTitle,
+              `${answers.priority === "not-sure" ? needText.unsureStarter + " " : answers.priority ? helpAreaLabel(answers.priority, locale) + ". " : ""}${needText.obstaclesSubtitle}`,
+            ]
+          : step === "trainingLocation"
+            ? [text("Where can you train?"), needText.locationSubtitle]
+            : step === "equipment"
+              ? [needText.equipmentHeading, needText.equipmentSubtitle]
+              : step === "position"
+                ? [text("Where do you play?")]
+                : step === "experience"
+                  ? [text("How long have you been playing?")]
+                  : questionTitles[step];
   let content: React.ReactNode = null;
 
   if (field) {
@@ -947,18 +958,14 @@ export function Onboarding({
           <View
             style={{ gap: 12, marginBottom: 16, paddingTop: Math.max(20, height * 0.09) }}
           >
-            <Tag>Your level</Tag>
             <Heading>What are you{"\n"}playing at?</Heading>
-            <Copy muted>Your context. Your starting point.</Copy>
           </View>
         ) : null}
         {step === "commitment" ? (
           <View
             style={{ gap: 12, marginBottom: 18, paddingTop: Math.max(20, height * 0.09) }}
           >
-            <Tag>Your commitment</Tag>
             <Heading>How far are you{"\n"}taking this?</Heading>
-            <Copy muted>Choose what you can realistically protect.</Copy>
           </View>
         ) : null}
         <View style={{ gap: 12 }}>
@@ -983,9 +990,13 @@ export function Onboarding({
                   ? levelDetails[i]
                   : step === "commitment"
                     ? [
-                        "2–3 sessions a week. Consistency over intensity.",
-                        "4–5 sessions a week. Including the bad days.",
-                        "Every day you can. This is the priority.",
+                        locale === "es"
+                          ? "2–3 sesiones por semana"
+                          : "2–3 sessions a week",
+                        locale === "es"
+                          ? "4–5 sesiones por semana"
+                          : "4–5 sessions a week",
+                        locale === "es" ? "Cada día que puedas" : "Every day you can",
                       ][i]
                     : undefined
               }
@@ -1024,7 +1035,7 @@ export function Onboarding({
               minHeight: 390,
             }}
           >
-            <Text style={styles.welcomeTitle}>Getting better{"\n"}starts here.</Text>
+            <Text style={styles.welcomeTitle}>{text("Your soccer\ntraining plan")}</Text>
           </View>
         );
         break;
@@ -1038,7 +1049,7 @@ export function Onboarding({
                 {
                   translateY: introReveal.interpolate({
                     inputRange: [0, 1],
-                    outputRange: [80, 0],
+                    outputRange: [8, 0],
                   }),
                 },
               ],
@@ -1104,14 +1115,74 @@ export function Onboarding({
         break;
       case "focus":
         content = (
-          <View style={{ gap: 12 }}>
-            {goals.map((goal, i) => (
+          <View style={{ gap: 8 }}>
+            {helpAreaIds.map((id) => (
               <Option
-                key={goal}
-                label={goal}
-                number={i + 1}
-                selected={draft.goal === goal}
-                onPress={() => patch({ goal })}
+                key={id}
+                label={helpAreaLabel(id, locale)}
+                multiple
+                selected={answers.helpAreas?.includes(id) ?? false}
+                onPress={() =>
+                  answer({
+                    helpAreas: toggleExclusiveChoice(
+                      answers.helpAreas ?? [],
+                      id,
+                    ) as HelpArea[],
+                  })
+                }
+              />
+            ))}
+          </View>
+        );
+        break;
+      case "priority":
+        content = (
+          <View style={{ gap: 12 }}>
+            {(answers.helpAreas ?? []).map((id) => (
+              <Option
+                key={id}
+                label={helpAreaLabel(id, locale)}
+                selected={answers.priority === id}
+                onPress={() => answer({ priority: id })}
+              />
+            ))}
+            {answers.priority === "not-sure" ? (
+              <Copy muted>{needText.unsureStarter}</Copy>
+            ) : null}
+          </View>
+        );
+        break;
+      case "obstacles":
+        content = (
+          <View style={{ gap: 12 }}>
+            {obstaclesForPriority(answers.priority).map((id) => (
+              <Option
+                key={id}
+                label={obstacleLabel(id, locale)}
+                multiple
+                selected={answers.obstacles?.includes(id) ?? false}
+                onPress={() =>
+                  answer({
+                    obstacles: toggleExclusiveChoice(answers.obstacles ?? [], id),
+                  })
+                }
+              />
+            ))}
+          </View>
+        );
+        break;
+      case "trainingLocation":
+        content = (
+          <View style={{ gap: 12 }}>
+            {trainingLocations.map((location) => (
+              <Option
+                key={location.label}
+                label={text(location.label)}
+                selected={answers.trainingLocation === location.label}
+                onPress={() => {
+                  const setup = trainingSetupForLocation(location.label, draft.gear);
+                  if (setup) patch(setup);
+                }}
               />
             ))}
           </View>
@@ -1120,17 +1191,37 @@ export function Onboarding({
       case "equipment":
         content = (
           <View style={{ gap: 12 }}>
-            {trainingLocations.map((location) => (
+            <Option
+              label={needText.ballOnly}
+              multiple
+              selected={Array.isArray(draft.gear) && draft.gear.length === 0}
+              onPress={() => patch({ gear: [] })}
+            />
+            {(["markers", "wall", "partner"] as const).map((gear) => (
               <Option
-                key={location.label}
-                label={location.label}
-                selected={answers.trainingLocation === location.label}
-                onPress={() => {
-                  const setup = trainingSetupForLocation(location.label, draft.gear);
-                  if (setup) patch(setup);
-                }}
+                key={gear}
+                label={needText[gear]}
+                multiple
+                selected={draft.gear?.includes(gear) ?? false}
+                onPress={() =>
+                  patch({
+                    gear: draft.gear?.includes(gear)
+                      ? draft.gear.filter((item) => item !== gear)
+                      : [...(draft.gear ?? []), gear],
+                  })
+                }
               />
             ))}
+            {draft.space &&
+            Array.isArray(draft.gear) &&
+            !hasEligiblePriorityDrill(draft, drills) ? (
+              <Text
+                accessibilityRole="alert"
+                style={[styles.copy, { color: colors.muted }]}
+              >
+                {needText.setupMismatch(draft.goal ? goalLabel(draft.goal, locale) : "")}
+              </Text>
+            ) : null}
           </View>
         );
         break;
@@ -1178,7 +1269,7 @@ export function Onboarding({
                 <Pressable
                   key={i}
                   accessibilityRole="radio"
-                  accessibilityLabel={`${p.short === "CB" ? `${p.x < 50 ? "Left" : "Right"} CB` : p.short}, ${p.position}`}
+                  accessibilityLabel={`${p.short === "CB" ? `${p.x < 50 ? text("Left") : text("Right")} ${pitchLabel("CB", locale)}` : pitchLabel(p.short, locale)}, ${positionLabel(p.position, locale)}`}
                   aria-checked={pitchMarkerSelected(answers, p.short, p.x)}
                   accessibilityState={{
                     checked: pitchMarkerSelected(answers, p.short, p.x),
@@ -1209,21 +1300,11 @@ export function Onboarding({
                       },
                     ]}
                   >
-                    {p.short}
+                    {pitchLabel(p.short, locale)}
                   </Text>
                 </Pressable>
               ))}
             </View>
-            <Option
-              label="Still exploring"
-              selected={draft.position === "Still exploring"}
-              onPress={() => {
-                patch({
-                  position: "Still exploring",
-                  answers: { positionDetail: "Exploring" },
-                });
-              }}
-            />
           </View>
         );
         break;
@@ -1241,10 +1322,9 @@ export function Onboarding({
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <CircleDot size={16} color={colors.lime} />
                 <Text style={styles.tagText}>
-                  {(draft.position === "Still exploring"
-                    ? "YOUR POSITION"
-                    : (draft.position ?? "YOUR POSITION")
-                  ).toUpperCase()}
+                  {draft.position === "Still exploring"
+                    ? "Your position"
+                    : (draft.position ?? "Your position")}
                 </Text>
               </View>
               <Copy
@@ -1255,19 +1335,26 @@ export function Onboarding({
                 }}
               >
                 {draft.position === "Still exploring"
-                  ? "Room to find your game. Your first focus leads, with ball-work drills to help you explore."
-                  : `Your ${draft.position?.toLowerCase()} focus. Your first goal leads, with supporting ball-work drills for your position.`}
+                  ? locale === "es"
+                    ? "Explora con el balón."
+                    : "Explore through ball work."
+                  : locale === "es"
+                    ? "Tu objetivo, adaptado a tu posición."
+                    : "Your focus, shaped for your position."}
               </Copy>
               {draft.position === "Goalkeeper" ? (
                 <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
-                  Ball work and distribution; no specialist keeper program.
+                  {locale === "es"
+                    ? "Control y distribución; sin programa específico de portero."
+                    : "Ball work and distribution; no specialist keeper program."}
                 </Copy>
               ) : null}
-              <Pressable
+              <ScalePressable
                 accessibilityRole="button"
-                accessibilityLabel="Continue"
+                accessibilityLabel={text("Continue")}
                 accessibilityState={{ disabled: !ready }}
                 disabled={!ready}
+                reducedMotion={reducedMotionEnabled || !focused}
                 onPress={advance}
                 style={({ pressed }) => [
                   styles.primary,
@@ -1275,8 +1362,8 @@ export function Onboarding({
                   pressed && { opacity: 0.8 },
                 ]}
               >
-                <Text style={styles.primaryText}>Continue</Text>
-              </Pressable>
+                <Text style={styles.primaryText}>{text("Continue")}</Text>
+              </ScalePressable>
             </View>
           </View>
         );
@@ -1315,145 +1402,134 @@ export function Onboarding({
               snapToInterval={playerCardWidth + playerCardGap}
               decelerationRate="fast"
             >
-              {availablePlayerStyles.map((player) => (
-                <Pressable
-                  key={player.name}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${player.name}. ${player.role}. ${player.description}. ${player.tags.join(", ")}.`}
-                  aria-checked={answers.playstyle === player.name}
-                  accessibilityState={{
-                    checked: answers.playstyle === player.name,
-                    selected: answers.playstyle === player.name,
-                  }}
-                  onPress={() => {
-                    const offset =
-                      availablePlayerStyles.indexOf(player) *
-                      (playerCardWidth + playerCardGap);
-                    selectCenteredPlayer(offset);
-                    playerCarousel.current?.scrollTo({
-                      x: offset,
-                      animated: !reducedMotionEnabled,
-                    });
-                  }}
-                  style={[
-                    styles.styleCard,
-                    {
-                      width: playerCardWidth,
-                      height: playerCardHeight,
-                      borderRadius: 28 * playerReferenceScale,
-                      ...(Platform.OS === "web" ? { scrollSnapAlign: "center" } : {}),
-                    },
-                    answers.playstyle === player.name && { borderColor: colors.lime },
-                  ]}
-                >
-                  <View>
-                    <Image
-                      source={playerStyleImages[player.id]}
-                      contentFit={
-                        playerPhotoHeight < 390 * playerReferenceScale - 1
-                          ? "contain"
-                          : "cover"
-                      }
-                      contentPosition="center"
-                      accessibilityLabel={`${player.name}, playstyle inspiration`}
-                      style={{ width: "100%", height: playerPhotoHeight }}
-                    />
-                    <Svg
-                      pointerEvents="none"
-                      width="100%"
-                      height={72}
-                      style={{ position: "absolute", bottom: 0 }}
-                    >
-                      <Defs>
-                        <LinearGradient
-                          id={`photo-fade-${player.id}`}
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <Stop offset="0" stopColor="#111810" stopOpacity={0} />
-                          <Stop offset="0.6" stopColor="#111810" stopOpacity={0} />
-                          <Stop offset="0.85" stopColor="#111810" stopOpacity={0.12} />
-                          <Stop offset="1" stopColor="#111810" stopOpacity={0.38} />
-                        </LinearGradient>
-                      </Defs>
-                      <Rect
-                        width="100%"
-                        height="100%"
-                        fill={`url(#photo-fade-${player.id})`}
-                      />
-                    </Svg>
-                    <View style={styles.playstylePosition}>
-                      <Text style={styles.playstylePositionText}>{player.position}</Text>
-                    </View>
-                    {answers.playstyle === player.name ? (
-                      <View style={styles.playstyleCheck}>
-                        <Check size={16} color={colors.background} />
-                      </View>
-                    ) : null}
-                  </View>
-                  <View
-                    onLayout={({ nativeEvent }) => {
-                      const measured = nativeEvent.layout.height;
-                      setPlayerBodyHeight((previous) =>
-                        Math.abs(previous - measured) < 1
-                          ? previous
-                          : Math.max(previous, measured),
-                      );
+              {availablePlayerStyles.map((player) => {
+                const shown = presentPlayerStyle(player, locale);
+                return (
+                  <Pressable
+                    key={player.name}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${player.name}. ${shown.role}. ${shown.description}. ${shown.tags.join(", ")}.`}
+                    aria-checked={answers.playstyle === player.name}
+                    accessibilityState={{
+                      checked: answers.playstyle === player.name,
+                      selected: answers.playstyle === player.name,
                     }}
-                    style={{
-                      padding: 16 * playerReferenceScale,
-                      paddingTop: 12 * playerReferenceScale,
-                      gap: 6 * playerReferenceScale,
+                    onPress={() => {
+                      const offset =
+                        availablePlayerStyles.indexOf(player) *
+                        (playerCardWidth + playerCardGap);
+                      selectCenteredPlayer(offset);
+                      playerCarousel.current?.scrollTo({
+                        x: offset,
+                        animated: !reducedMotionEnabled,
+                      });
                     }}
+                    style={[
+                      styles.styleCard,
+                      {
+                        width: playerCardWidth,
+                        height: playerCardHeight,
+                        borderRadius: 28 * playerReferenceScale,
+                        ...(Platform.OS === "web" ? { scrollSnapAlign: "center" } : {}),
+                      },
+                      answers.playstyle === player.name && { borderColor: colors.lime },
+                    ]}
                   >
-                    <Text
-                      numberOfLines={2}
-                      style={[
-                        styles.playstyleName,
-                        {
-                          fontSize: 22 * playerReferenceScale,
-                          lineHeight: 27 * playerReferenceScale,
-                        },
-                      ]}
-                    >
-                      {player.name}
-                    </Text>
-                    <Text
+                    <View>
+                      <Image
+                        source={playerStyleImages[player.id]}
+                        contentFit={
+                          playerPhotoHeight < 390 * playerReferenceScale - 1
+                            ? "contain"
+                            : "cover"
+                        }
+                        contentPosition="center"
+                        accessibilityLabel={template(
+                          "onboarding.inspiration",
+                          { name: player.name },
+                          locale,
+                        )}
+                        style={{ width: "100%", height: playerPhotoHeight }}
+                      />
+                      <Svg
+                        pointerEvents="none"
+                        width="100%"
+                        height={72}
+                        style={{ position: "absolute", bottom: 0 }}
+                      >
+                        <Defs>
+                          <LinearGradient
+                            id={`photo-fade-${player.id}`}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                          >
+                            <Stop offset="0" stopColor="#111810" stopOpacity={0} />
+                            <Stop offset="0.6" stopColor="#111810" stopOpacity={0} />
+                            <Stop offset="0.85" stopColor="#111810" stopOpacity={0.12} />
+                            <Stop offset="1" stopColor="#111810" stopOpacity={0.38} />
+                          </LinearGradient>
+                        </Defs>
+                        <Rect
+                          width="100%"
+                          height="100%"
+                          fill={`url(#photo-fade-${player.id})`}
+                        />
+                      </Svg>
+                      <View style={styles.playstylePosition}>
+                        <Text style={styles.playstylePositionText}>{shown.position}</Text>
+                      </View>
+                      {answers.playstyle === player.name ? (
+                        <View style={styles.playstyleCheck}>
+                          <Check size={16} color={colors.background} />
+                        </View>
+                      ) : null}
+                    </View>
+                    <View
+                      onLayout={({ nativeEvent }) => {
+                        const measured = nativeEvent.layout.height;
+                        setPlayerBodyHeight((previous) =>
+                          Math.abs(previous - measured) < 1
+                            ? previous
+                            : Math.max(previous, measured),
+                        );
+                      }}
                       style={{
-                        fontFamily: "Archivo_600SemiBold",
-                        fontSize: 10,
-                        lineHeight: 15,
-                        color: colors.lime,
-                        letterSpacing: 0.7,
+                        padding: 16 * playerReferenceScale,
+                        paddingTop: 12 * playerReferenceScale,
+                        gap: 6 * playerReferenceScale,
                       }}
                     >
-                      {player.role}
-                    </Text>
-                    <Copy
-                      muted
-                      numberOfLines={fontScale > 1.3 ? 1 : 2}
-                      style={{ fontSize: 13, lineHeight: 17 }}
-                    >
-                      {player.description}
-                    </Copy>
-                    <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-                      {player.tags.map((t) => (
-                        <View
-                          key={t}
-                          style={[
-                            styles.skillPill,
-                            { paddingHorizontal: 7, paddingVertical: 3 },
-                          ]}
-                        >
-                          <Copy style={{ fontSize: 9, lineHeight: 12 }}>{t}</Copy>
-                        </View>
-                      ))}
+                      <Text
+                        numberOfLines={2}
+                        style={[
+                          styles.playstyleName,
+                          {
+                            fontSize: 22 * playerReferenceScale,
+                            lineHeight: 27 * playerReferenceScale,
+                          },
+                        ]}
+                      >
+                        {player.name}
+                      </Text>
+                      <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+                        {shown.tags.map((t) => (
+                          <View
+                            key={t}
+                            style={[
+                              styles.skillPill,
+                              { paddingHorizontal: 7, paddingVertical: 3 },
+                            ]}
+                          >
+                            <Copy style={{ fontSize: 9, lineHeight: 12 }}>{t}</Copy>
+                          </View>
+                        ))}
+                      </View>
                     </View>
-                  </View>
-                </Pressable>
-              ))}
+                  </Pressable>
+                );
+              })}
             </ScrollView>
           </>
         );
@@ -1464,7 +1540,7 @@ export function Onboarding({
             {answerOptions.years.map((label, i) => (
               <Option
                 key={label}
-                label={label}
+                label={text(label)}
                 number={i + 1}
                 selected={answers.years === label}
                 onPress={() => {
@@ -1486,19 +1562,26 @@ export function Onboarding({
         content = (
           <View>
             <OnboardingHeading
-              text="Height & weight"
+              text={text("Height & weight")}
               animationKey={step}
               focused={focused}
-              reducedMotion={reducedMotionEnabled}
+              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
             <Copy
               muted
               style={{ textAlign: "left", fontSize: 13, lineHeight: 18, marginTop: 8 }}
             >
-              Optional · Saved only on this device.
+              {text("Optional · Saved only on this device.")}
             </Copy>
-            <View style={[styles.segment, { marginTop: 14 }]}>
+            <View style={[styles.segment, { marginTop: 16 }]}>
+              <ConcentricSegmentBackground
+                outerRadius={8}
+                inset={4}
+                selectedIndex={imperial ? 1 : 0}
+                interiorRadius={7}
+                fill="#293128"
+              />
               {[false, true].map((mode) => (
                 <Pressable
                   key={String(mode)}
@@ -1511,7 +1594,11 @@ export function Onboarding({
                   }}
                   style={[
                     styles.segmentItem,
-                    imperial === mode && { backgroundColor: "#293128" },
+                    imperial === mode && {
+                      backgroundColor: hasNativeConcentricCorners
+                        ? "transparent"
+                        : "#293128",
+                    },
                   ]}
                 >
                   <Copy
@@ -1521,29 +1608,36 @@ export function Onboarding({
                       fontFamily: "Archivo_500Medium",
                     }}
                   >
-                    {mode ? "Imperial" : "Metric"}
+                    {mode ? text("Imperial") : text("Metric")}
                   </Copy>
                 </Pressable>
               ))}
             </View>
-            <View style={{ flexDirection: "row", gap: 22, marginTop: 10 }}>
+            <View style={{ flexDirection: "row", gap: 24, marginTop: 12 }}>
               <View style={{ flex: 1, alignItems: "center" }}>
-                <Text style={styles.measurementLabel}>HEIGHT</Text>
+                <Text style={styles.measurementLabel}>
+                  {sentenceCaseLabel(text("HEIGHT"), locale)}
+                </Text>
                 <Text style={styles.measurementReadout}>
                   {imperial
                     ? formatImperialHeight(heightParts)
-                    : (displayMeasurement("height", answers.heightCm, false) ?? "–")}
+                    : answers.heightCm === undefined
+                      ? "–"
+                      : formatNumber(
+                          displayMeasurement("height", answers.heightCm, false)!,
+                          locale,
+                        )}
                 </Text>
                 <Text style={styles.measurementUnit}>{imperial ? "ft/in" : "cm"}</Text>
                 <View
-                  style={{ flexDirection: "row", gap: 5, width: "100%", marginTop: 12 }}
+                  style={{ flexDirection: "row", gap: 4, width: "100%", marginTop: 12 }}
                 >
                   {imperial ? (
                     <>
                       <MeasurementWheel
                         key="height-feet"
                         kind="height"
-                        label="Feet"
+                        label={text("Feet")}
                         unit="ft"
                         values={imperialFeet}
                         value={heightParts.feet}
@@ -1555,7 +1649,7 @@ export function Onboarding({
                       <MeasurementWheel
                         key={`height-inches-${inchesForFeet(heightParts.feet)[0]}-${inchesForFeet(heightParts.feet).at(-1)}`}
                         kind="height"
-                        label="Inches"
+                        label={text("Inches")}
                         unit="in"
                         values={inchesForFeet(heightParts.feet)}
                         value={heightParts.inches}
@@ -1571,7 +1665,7 @@ export function Onboarding({
                     <MeasurementWheel
                       key="height-metric"
                       kind="height"
-                      label="Height"
+                      label={text("Height")}
                       unit="cm"
                       values={measurementValues("height", false)}
                       value={displayMeasurement("height", answers.heightCm, false)}
@@ -1583,9 +1677,16 @@ export function Onboarding({
                 </View>
               </View>
               <View style={{ flex: 1, alignItems: "center" }}>
-                <Text style={styles.measurementLabel}>WEIGHT</Text>
+                <Text style={styles.measurementLabel}>
+                  {sentenceCaseLabel(text("WEIGHT"), locale)}
+                </Text>
                 <Text style={styles.measurementReadout}>
-                  {displayMeasurement("weight", answers.weightKg, imperial) ?? "–"}
+                  {answers.weightKg === undefined
+                    ? "–"
+                    : formatNumber(
+                        displayMeasurement("weight", answers.weightKg, imperial)!,
+                        locale,
+                      )}
                 </Text>
                 <Text style={styles.measurementUnit}>{imperial ? "lbs" : "kg"}</Text>
                 <View
@@ -1598,7 +1699,7 @@ export function Onboarding({
                   <MeasurementWheel
                     key={`weight-${imperial ? "imperial" : "metric"}`}
                     kind="weight"
-                    label="Weight"
+                    label={text("Weight")}
                     unit={imperial ? "lbs" : "kg"}
                     values={measurementValues("weight", imperial)}
                     value={displayMeasurement("weight", answers.weightKg, imperial)}
@@ -1630,11 +1731,8 @@ export function Onboarding({
         content = (
           <View style={{ gap: 20, paddingTop: 16 }}>
             <Text accessibilityRole="header" style={styles.notificationHeading}>
-              TURN ON REMINDERS.{"\n"}KEEP YOUR ROUTINE.
+              {locale === "es" ? "Recordatorios de entrenamiento" : "Training reminders"}
             </Text>
-            <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
-              Optional reminders on your training days.
-            </Copy>
             <View style={styles.notificationScene}>
               <View style={styles.notificationPhone}>
                 <View style={styles.notificationIsland} />
@@ -1711,10 +1809,6 @@ export function Onboarding({
             <Animated.View style={entranceStyle(entrance[0])}>
               <Heading center>A week that works for you.</Heading>
             </Animated.View>
-            <Copy muted style={{ textAlign: "center", fontSize: 14, lineHeight: 21 }}>
-              Your current rhythm. Your intention.{"\n"}Next, choose the days you can
-              protect.
-            </Copy>
             <View
               style={[
                 styles.comparisonColumns,
@@ -1736,7 +1830,6 @@ export function Onboarding({
                       ? "your rhythm"
                       : "times a week",
                   "Right now",
-                  "What you told us",
                 ],
                 [
                   answers.commitment === "Steady"
@@ -1746,9 +1839,8 @@ export function Onboarding({
                       : "Every",
                   answers.commitment === "All in" ? "day you can" : "a week",
                   "Your intention",
-                  "What you chose",
                 ],
-              ].map(([value, cadence, label, detail], i) => (
+              ].map(([value, cadence, label], i) => (
                 <View
                   key={label}
                   style={{ width: 114 * playerReferenceScale, alignItems: "center" }}
@@ -1802,9 +1894,6 @@ export function Onboarding({
                     </Animated.View>
                   </View>
                   <Copy style={[styles.comparisonLabel, { minHeight: 0 }]}>{label}</Copy>
-                  <Copy muted style={styles.comparisonDetail}>
-                    {detail}
-                  </Copy>
                 </View>
               ))}
             </View>
@@ -1818,14 +1907,8 @@ export function Onboarding({
               <Tag center>Your plan brief</Tag>
             </View>
             <Heading center>Let’s turn your answers into a week.</Heading>
-            <View
-              style={[
-                styles.panel,
-                styles.purplePanel,
-                { backgroundColor: "#38402A55", gap: 8 },
-              ]}
-            >
-              <Text style={styles.smallLabel}>YOU SAID</Text>
+            <View style={[styles.panel, styles.purplePanel, { gap: 8 }]}>
+              <Text style={styles.smallLabel}>You said</Text>
               <Copy style={{ fontFamily: "Archivo_500Medium" }}>
                 {answers.commitment === "Steady"
                   ? "2–3 sessions a week"
@@ -1837,7 +1920,7 @@ export function Onboarding({
               </Copy>
             </View>
             <View style={[styles.panel, styles.purplePanel]}>
-              <Text style={[styles.smallLabel, { marginBottom: 6 }]}>BUILDING FROM</Text>
+              <Text style={[styles.smallLabel, { marginBottom: 8 }]}>Building from</Text>
               <SummaryRow label="Focus" value={draft.goal ?? ""} />
               <SummaryRow label="Position" value={draft.position ?? ""} />
               <SummaryRow label="Experience" value={draft.experience ?? ""} />
@@ -1850,20 +1933,19 @@ export function Onboarding({
         break;
       case "name":
         content = (
-          <View style={{ gap: 20 }}>
+          <View style={{ gap: 24 }}>
             <OnboardingHeading
-              text="What’s your name?"
+              text={text("What’s your name?")}
               animationKey={step}
               focused={focused}
-              reducedMotion={reducedMotionEnabled}
+              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
             <View style={{ gap: 8 }}>
-              <Text style={styles.smallLabel}>YOUR NAME · OPTIONAL</Text>
               <FocusInput
                 purple
-                accessibilityLabel="Your name, optional"
-                placeholder="First name or nickname"
+                accessibilityLabel={text("Your name, optional")}
+                placeholder={text("First name or nickname")}
                 placeholderTextColor={colors.muted}
                 value={answers.name ?? ""}
                 onChangeText={(name) => answer({ name })}
@@ -1874,26 +1956,20 @@ export function Onboarding({
                 style={[styles.input, styles.purplePanel]}
               />
             </View>
-            <Copy muted style={styles.footnote}>
-              Optional. Stored on this device, with no account required.
-            </Copy>
           </View>
         );
         break;
       case "identity":
         content = (
-          <View style={{ gap: 20 }}>
+          <View style={{ gap: 24 }}>
             <OnboardingHeading
-              text="What’s your age range?"
+              text={text("What’s your age range?")}
               animationKey={step}
               focused={focused}
-              reducedMotion={reducedMotionEnabled}
+              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
-            <Copy muted style={{ textAlign: "center" }}>
-              Your age range keeps the experience appropriate.
-            </Copy>
-            <View style={{ gap: 10, marginTop: 8 }}>
+            <View style={{ gap: 12 }}>
               {(
                 [
                   ["under13", "Under 13"],
@@ -1903,15 +1979,15 @@ export function Onboarding({
               ).map(([value, label]) => (
                 <Option
                   key={value}
-                  label={label}
+                  label={text(label)}
                   purple
                   selected={draft.ageBand === value}
                   onPress={() => patch({ ageBand: value })}
                 />
               ))}
             </View>
-            <Copy muted style={styles.footnote}>
-              Stored on this device. No account or exact birth date.
+            <Copy muted style={{ fontSize: 13, lineHeight: 20 }}>
+              {text("Stored on this device. No account or exact birth date.")}
             </Copy>
           </View>
         );
@@ -1920,23 +1996,22 @@ export function Onboarding({
         content = (
           <View style={{ gap: 20 }}>
             <OnboardingHeading
-              text="When will you train?"
+              text={text("When will you train?")}
               animationKey={step}
               focused={focused}
-              reducedMotion={reducedMotionEnabled}
+              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
-            <Text style={styles.smallLabel}>YOUR DAYS</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 5, flexGrow: 1 }}
+              contentContainerStyle={{ gap: 4, flexGrow: 1 }}
             >
               {days.map((day) => (
                 <Pressable
                   key={day}
                   accessibilityRole="checkbox"
-                  accessibilityLabel={day}
+                  accessibilityLabel={weekdayLabel(day, locale)}
                   accessibilityState={{ checked: !!draft.days?.includes(day) }}
                   aria-checked={!!draft.days?.includes(day)}
                   onPress={() => {
@@ -1961,23 +2036,29 @@ export function Onboarding({
                       draft.days?.includes(day) && { color: colors.background },
                     ]}
                   >
-                    {day.slice(0, 1)}
+                    {weekdayLabel(day, locale).slice(0, 1)}
                   </Text>
                 </Pressable>
               ))}
             </ScrollView>
-            <Text style={[styles.smallLabel, { marginTop: 8 }]}>TIME PER SESSION</Text>
-            {[15, 20, 30].map((minutes) => (
-              <Option
-                key={minutes}
-                label={`${minutes} minutes`}
-                selected={draft.minutes === minutes}
-                onPress={() => patch({ minutes })}
-              />
-            ))}
+            {draft.days?.length ? (
+              <>
+                <Text style={[styles.smallLabel, { marginTop: 8 }]}>
+                  {sentenceCaseLabel(text("TIME PER SESSION"), locale)}
+                </Text>
+                {[15, 20, 30].map((minutes) => (
+                  <Option
+                    key={minutes}
+                    label={countLabel(minutes, "minutes", locale)}
+                    selected={draft.minutes === minutes}
+                    onPress={() => patch({ minutes })}
+                  />
+                ))}
+              </>
+            ) : null}
             {!draft.days?.length ? (
               <Copy muted style={{ fontSize: 13 }}>
-                Pick at least one day.
+                {text("Pick at least one day.")}
               </Copy>
             ) : null}
           </View>
@@ -2018,7 +2099,7 @@ export function Onboarding({
                             : colors.muted,
                       }}
                     >
-                      {day.toUpperCase()}
+                      {day}
                     </Copy>
                     <View style={styles.scheduleBlock}>
                       <Copy muted={!answers.week?.[day]} style={{ flex: 1 }}>
@@ -2131,12 +2212,14 @@ export function Onboarding({
             {[15, 20, 30].map((minutes) => (
               <Option
                 key={minutes}
-                label={`${minutes} minutes`}
-                sub="Includes your warm-up"
+                label={countLabel(minutes, "minutes", locale)}
                 selected={draft.minutes === minutes}
                 onPress={() => patch({ minutes })}
               />
             ))}
+            <Copy muted>
+              {locale === "es" ? "Incluye calentamiento" : "Warm-up included"}
+            </Copy>
           </View>
         );
         break;
@@ -2231,11 +2314,11 @@ export function Onboarding({
         break;
       case "fuel":
         content = (
-          <View style={{ gap: 20, paddingTop: 6 }}>
+          <View style={{ gap: 24, paddingTop: 8 }}>
             <Tag>Your fuel checklist</Tag>
             <Heading>Keep the basics close.</Heading>
             <View style={[styles.assessmentPanel, { gap: 8, paddingVertical: 20 }]}>
-              <Text style={styles.smallLabel}>YOUR ROUTINE</Text>
+              <Text style={styles.smallLabel}>Your routine</Text>
               <Copy style={styles.cardTitle}>{answers.diet ?? "Your familiar food"}</Copy>
               <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
                 {answers.foodSource ?? "Your usual meals, around your practice."}
@@ -2303,7 +2386,7 @@ export function Onboarding({
         break;
       case "assessment":
         content = (
-          <View style={{ gap: 18, paddingTop: 6 }}>
+          <View style={{ gap: 16, paddingTop: 8 }}>
             <Tag>Your answers</Tag>
             <Heading>Your starting point{greeting}.</Heading>
             <View style={styles.assessmentPanel}>
@@ -2364,7 +2447,7 @@ export function Onboarding({
         break;
       case "strengths":
         content = (
-          <View style={{ gap: 18, paddingTop: 6 }}>
+          <View style={{ gap: 16, paddingTop: 8 }}>
             <Tag>Your foundation</Tag>
             <Heading>This is what your plan is built on.</Heading>
             <Copy muted style={{ fontSize: 13, lineHeight: 20 }}>
@@ -2386,9 +2469,9 @@ export function Onboarding({
             ].map(([label, value, detail]) => (
               <View
                 key={label}
-                style={[styles.assessmentPanel, { gap: 10, minHeight: 112 }]}
+                style={[styles.assessmentPanel, { gap: 12, minHeight: 112 }]}
               >
-                <Text style={styles.smallLabel}>{label.toUpperCase()}</Text>
+                <Text style={styles.smallLabel}>{label}</Text>
                 <Copy style={styles.cardTitle}>{value}</Copy>
                 <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
                   {detail}
@@ -2396,7 +2479,7 @@ export function Onboarding({
               </View>
             ))}
             <View style={[styles.assessmentPanel, { gap: 8 }]}>
-              <Text style={[styles.smallLabel, { color: colors.lime }]}>YOUR SETUP</Text>
+              <Text style={styles.smallLabel}>Your setup</Text>
               <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
                 {draft.space} · {["Ball", ...(draft.gear ?? [])].join(" · ")}
               </Copy>
@@ -2432,16 +2515,22 @@ export function Onboarding({
             <View style={{ paddingTop: 28, paddingBottom: 10 }}>
               <OnboardingPlayerCard
                 name={name}
-                position={answers.positionDetail ?? draft.position ?? "—"}
+                position={
+                  answers.positionDetail
+                    ? pitchLabel(answers.positionDetail, locale)
+                    : draft.position
+                      ? positionLabel(draft.position, locale)
+                      : "—"
+                }
                 look={answers.snapshotStyle}
                 ratings={ratings}
                 active={focused && step === "snapshot"}
               />
             </View>
             <Copy muted style={{ textAlign: "center", fontSize: 12 }}>
-              Saved test ratings. Unassessed skills show a dash.
+              {playerCardStatus(ratings.coverage, locale)}
             </Copy>
-            <Text style={styles.smallLabel}>CHOOSE YOUR LOOK · OPTIONAL</Text>
+            <Text style={styles.smallLabel}>Choose your look · optional</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -2502,24 +2591,30 @@ export function Onboarding({
         content = (
           <View style={{ gap: 20 }}>
             <OnboardingHeading
-              text={`Your player card${greeting}.`}
+              text={template("onboarding.card", { greeting }, locale)}
               animationKey={step}
               focused={focused}
-              reducedMotion={reducedMotionEnabled}
+              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
             <View style={{ gap: 16 }}>
               <View style={{ alignSelf: "flex-start" }}>
                 <OnboardingPlayerCard
                   name={name}
-                  position={answers.positionDetail ?? draft.position ?? "—"}
+                  position={
+                    answers.positionDetail
+                      ? pitchLabel(answers.positionDetail, locale)
+                      : draft.position
+                        ? positionLabel(draft.position, locale)
+                        : "—"
+                  }
                   look={answers.snapshotStyle}
                   ratings={ratings}
                   active={focused && step === "playerCard"}
                 />
               </View>
               <Copy muted style={{ fontSize: 12 }}>
-                Saved test ratings. Unassessed skills show a dash.
+                {playerCardStatus(ratings.coverage, locale)}
               </Copy>
             </View>
           </View>
@@ -2527,19 +2622,28 @@ export function Onboarding({
         break;
       case "plan":
         content = (
-          <View style={{ gap: 20 }}>
-            <OnboardingHeading
-              text={`Your first session${greeting}.`}
-              animationKey={step}
-              focused={focused}
-              reducedMotion={reducedMotionEnabled}
-              style={styles.heading}
-            />
-            <Copy muted>
-              {draft.minutes} minutes · {draft.goal} · {draft.days?.join(" / ")}
-            </Copy>
+          <View style={{ gap: 24 }}>
+            <View style={{ gap: 8 }}>
+              <OnboardingHeading
+                text={template("onboarding.session", {}, locale)}
+                animationKey={step}
+                focused={focused}
+                reducedMotion={reducedMotionEnabled || !firstSceneVisit}
+                style={styles.heading}
+              />
+              <Copy muted>
+                {countLabel(draft.minutes ?? 15, "minutes", locale)} ·{" "}
+                {draft.goal ? goalLabel(draft.goal, locale) : ""} ·{" "}
+                {draft.days?.map((day) => weekdayLabel(day, locale)).join(" / ")}
+              </Copy>
+              {answers.priority === "not-sure" ? (
+                <Copy muted>{needText.unsureStarter}</Copy>
+              ) : null}
+            </View>
             <View style={{ gap: 12 }}>
-              <Copy style={styles.smallLabel}>WARM-UP · 2 MINUTES</Copy>
+              <Copy style={styles.smallLabel}>
+                {sentenceCaseLabel(text("WARM-UP · 2 MINUTES"), locale)}
+              </Copy>
               {ids.map((id) => {
                 const drill = drills.find((item) => item.id === id);
                 return drill ? (
@@ -2549,20 +2653,20 @@ export function Onboarding({
                       styles.panel,
                       {
                         flexDirection: "row",
-                        gap: 14,
-                        padding: 12,
+                        gap: 16,
+                        padding: 16,
                         alignItems: "center",
                       },
                     ]}
                   >
                     <DrillArtwork drill={drill} />
-                    <View style={{ flex: 1, gap: 5 }}>
+                    <View style={{ flex: 1, gap: 4 }}>
                       <Copy style={{ fontFamily: "Archivo_600SemiBold" }}>
-                        {drill.name}
+                        {drillName(drill, locale)}
                       </Copy>
                       <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
                         {time(getDrillDuration(draft.minutes ?? 15, ids.length))} ·{" "}
-                        {drill.cue}
+                        {presentDrill(drill, locale).cue}
                       </Copy>
                     </View>
                   </View>
@@ -2572,7 +2676,7 @@ export function Onboarding({
             {reminders.supported ? (
               <Pressable
                 accessibilityRole="checkbox"
-                accessibilityLabel="Remind me on my training days"
+                accessibilityLabel={text("Remind me on my training days")}
                 accessibilityState={{ checked: remindersRequested }}
                 aria-checked={remindersRequested}
                 onPress={() => {
@@ -2581,9 +2685,9 @@ export function Onboarding({
                 }}
                 style={styles.reminderToggle}
               >
-                <Bell size={18} color={colors.lime} />
+                <Bell size={18} color={colors.lime} strokeWidth={1.5} />
                 <Copy style={{ flex: 1, fontSize: 13 }}>
-                  Remind me on my training days
+                  {text("Remind me on my training days")}
                 </Copy>
                 <View
                   style={[
@@ -2628,32 +2732,32 @@ export function Onboarding({
   const canSkip = secondaryLabel !== null;
   const buttonLabel =
     step === "diet" || step === "allergies" || step === "comparison"
-      ? "Next"
+      ? text("Next")
       : step === "assessment"
-        ? "Show me"
+        ? text("Show me")
         : step === "strengths"
-          ? "Now the harder part"
+          ? text("Now the harder part")
           : step === "growth"
-            ? "Continue"
+            ? text("Continue")
             : step === "fuel"
-              ? "Let’s build it"
+              ? text("Let’s build it")
               : step === "welcome"
-                ? "Get started"
+                ? text("Get started")
                 : step === "intro"
-                  ? "I’m ready"
+                  ? text("I’m ready")
                   : step === "playerCard"
                     ? replay
-                      ? "Save changes"
-                      : "Finish setup"
+                      ? text("Save changes")
+                      : text("Finish setup")
                     : step === "brief"
-                      ? "Yes, let’s go!"
+                      ? text("Yes, let’s go!")
                       : step === "aspirations"
-                        ? "Confirm"
+                        ? text("Confirm")
                         : step === "commitment"
                           ? "Lock it in"
                           : step === "schedule"
                             ? "Save my week"
-                            : "Continue";
+                            : text("Continue");
   const showTitle = !!title;
   const currentScene = (
     <View style={{ flex: 1 }}>
@@ -2665,10 +2769,10 @@ export function Onboarding({
           }}
         >
           <OnboardingHeading
-            text="Who inspires your game?"
+            text={text("Who inspires your game?")}
             animationKey={step}
             focused={focused}
-            reducedMotion={reducedMotionEnabled}
+            reducedMotion={reducedMotionEnabled || !firstSceneVisit}
             style={styles.heading}
           />
         </View>
@@ -2708,7 +2812,7 @@ export function Onboarding({
                 text={title![0]}
                 animationKey={step}
                 focused={focused}
-                reducedMotion={reducedMotionEnabled}
+                reducedMotion={reducedMotionEnabled || !firstSceneVisit}
                 style={styles.heading}
               />
               {title![1] ? (
@@ -2734,9 +2838,6 @@ export function Onboarding({
           }}
           style={[
             styles.footer,
-            footerRevealDelay !== undefined && {
-              minHeight: Math.max(inset.bottom, 16) + 62,
-            },
             { paddingBottom: Math.max(inset.bottom, 16) },
             (purpleScreen || step === "notifications" || step === "comparison") && {
               backgroundColor: "transparent",
@@ -2746,13 +2847,14 @@ export function Onboarding({
             },
           ]}
         >
-          {!automatic && footerReady ? (
-            <Pressable
+          {!automatic ? (
+            <ScalePressable
               accessibilityRole="button"
               accessibilityLabel={buttonLabel}
               accessibilityState={{ disabled: !ready }}
               aria-disabled={!ready}
               disabled={!ready}
+              reducedMotion={reducedMotionEnabled || !focused}
               onPress={advance}
               style={({ pressed }) => [
                 styles.primary,
@@ -2787,8 +2889,8 @@ export function Onboarding({
                     }}
                   >
                     {step === "level"
-                      ? "Tap the one that fits"
-                      : "Pick your level to continue"}
+                      ? text("Tap the one that fits")
+                      : text("Pick your level to continue")}
                   </Text>
                 ) : null}
               </View>
@@ -2798,7 +2900,7 @@ export function Onboarding({
               step !== "commitment" ? (
                 <ArrowRight size={20} color={ready ? colors.background : colors.muted} />
               ) : null}
-            </Pressable>
+            </ScalePressable>
           ) : null}
           {canSkip ? (
             <Pressable
@@ -2848,10 +2950,12 @@ export function Onboarding({
       ]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <CoachPermissionPopup
+        visible={coachPermissionPopup}
+        ageBand={draft.ageBand}
+        onDone={() => commitOnboarding()}
+      />
       <StatusBar style="light" />
-      {!photoScreen && step !== "notifications" && step !== "comparison" ? (
-        <OnboardingAtmosphere purple={purpleScreen} />
-      ) : null}
       {step === "welcome" || enteringIntro ? (
         <Animated.View
           key="welcome-background"
@@ -2916,7 +3020,7 @@ export function Onboarding({
           <>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Back"
+              accessibilityLabel={text("Back")}
               onPress={goBack}
               style={styles.iconButton}
             >
@@ -2924,18 +3028,26 @@ export function Onboarding({
             </Pressable>
             <View
               accessibilityRole="progressbar"
-              accessibilityLabel={`Setup step ${index} of ${flowSteps.length - 1}`}
-              accessibilityValue={{ min: 0, max: flowSteps.length - 1, now: index }}
+              accessibilityLabel={template(
+                "onboarding.progress",
+                { index: activeIndex, total: activeFlowSteps.length - 1 },
+                locale,
+              )}
+              accessibilityValue={{
+                min: 0,
+                max: activeFlowSteps.length - 1,
+                now: activeIndex,
+              }}
               style={{ flex: 1, flexDirection: "row", gap: 5 }}
             >
-              {flowSteps.slice(1).map((item, segment) => (
+              {activeFlowSteps.slice(1).map((item, segment) => (
                 <View
                   key={item}
                   style={{
                     flex: 1,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: segment < index ? colors.lime : "#35432F",
+                    backgroundColor: segment < activeIndex ? colors.lime : "#35432F",
                   }}
                 />
               ))}
@@ -2988,7 +3100,7 @@ export function Onboarding({
       </View>
       {feedback ? (
         <OnboardingFeedbackToast
-          message={feedback}
+          message={presentedFeedback!}
           reducedMotion={reducedMotionEnabled}
           bottom={Math.max(footerHeight, Math.max(inset.bottom, 16)) + 12}
           onHidden={() =>
@@ -3006,16 +3118,16 @@ export function ReplayOnboarding({ navigation }: { navigation: any }) {
 
 const styles = StyleSheet.create({
   assessmentPanel: {
-    backgroundColor: "#172016E8",
+    backgroundColor: colors.panel,
     borderWidth: 1,
-    borderColor: "#9AB84E26",
-    borderRadius: 24,
+    borderColor: colors.line,
+    borderRadius: 16,
     padding: 16,
   },
   notificationHeading: {
-    fontFamily: "BarlowCondensed_800ExtraBold",
-    fontSize: 39,
-    lineHeight: 48,
+    fontFamily: "Archivo_600SemiBold",
+    fontSize: 28,
+    lineHeight: 34,
     color: colors.white,
   },
   notificationScene: { height: 300, marginTop: 8, marginHorizontal: 12 },
@@ -3078,22 +3190,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   measurementTitle: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 28,
     lineHeight: 34,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
     color: colors.white,
     textAlign: "center",
   },
   measurementLabel: {
-    fontFamily: "Archivo_600SemiBold",
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 1,
-    color: "#8D978A",
+    fontFamily: "Archivo_500Medium",
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
+    color: colors.muted,
   },
   measurementReadout: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 36,
     lineHeight: 42,
     color: colors.white,
@@ -3109,13 +3221,13 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   header: {
     paddingHorizontal: 24,
-    minHeight: 62,
+    minHeight: 64,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   brand: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 24,
     lineHeight: 32,
     color: colors.white,
@@ -3145,22 +3257,22 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   heading: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 28,
     lineHeight: 34,
-    letterSpacing: -0.7,
+    letterSpacing: 0,
     color: colors.white,
   },
   question: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 28,
     lineHeight: 35,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
     color: colors.white,
     textAlign: "center",
   },
   welcomeTitle: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 40,
     lineHeight: 44,
     letterSpacing: -1.1,
@@ -3168,44 +3280,46 @@ const styles = StyleSheet.create({
   },
   tag: {
     alignSelf: "flex-start",
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: "#253319",
-    borderWidth: 1,
-    borderColor: "#3B4F23",
+    paddingVertical: 4,
   },
   tagText: {
-    fontFamily: "Archivo_600SemiBold",
-    fontSize: 11,
-    lineHeight: 15,
-    letterSpacing: 0.6,
-    color: colors.lime,
+    fontFamily: "Archivo_500Medium",
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
+    color: colors.muted,
   },
   accentRule: { width: 88, height: 3, backgroundColor: colors.lime, borderRadius: 2 },
   purplePanel: {
-    backgroundColor: "#FFFFFF0A",
-    borderColor: "#FFFFFF0C",
-    borderRadius: 20,
+    backgroundColor: colors.panel,
+    borderColor: colors.line,
+    borderRadius: 16,
   },
   panel: {
-    backgroundColor: "#151E16E8",
+    backgroundColor: colors.panel,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: 16,
     padding: 16,
   },
   option: {
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 12,
     backgroundColor: colors.panel,
     borderWidth: 1,
     borderColor: "transparent",
+  },
+  locationSummary: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
   },
   purpleOption: {
     backgroundColor: "#FFFFFF08",
@@ -3238,7 +3352,6 @@ const styles = StyleSheet.create({
   optionSelected: {
     borderColor: colors.lime,
     backgroundColor: colors.selected,
-    boxShadow: "0 0 8px rgba(182,255,59,0.12)",
   },
   goalOption: { minHeight: 54, borderRadius: 30, paddingHorizontal: 16, gap: 11 },
   goalIcon: {
@@ -3339,14 +3452,14 @@ const styles = StyleSheet.create({
     boxShadow: "0 10px 28px rgba(0,0,0,0.18)",
   },
   positionHero: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 84,
     lineHeight: 92,
     color: colors.lime,
     letterSpacing: -2,
   },
   playstyleHeading: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 24,
     lineHeight: 30,
     letterSpacing: 0,
@@ -3354,7 +3467,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   playstyleName: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 18,
     lineHeight: 23,
     color: colors.white,
@@ -3370,9 +3483,9 @@ const styles = StyleSheet.create({
   },
   playstylePositionText: {
     fontFamily: "Archivo_600SemiBold",
-    fontSize: 10,
-    lineHeight: 13,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
     color: colors.white,
   },
   playstyleCheck: {
@@ -3394,7 +3507,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#111810",
   },
   cardTitle: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 21,
     lineHeight: 27,
     color: colors.white,
@@ -3414,20 +3527,20 @@ const styles = StyleSheet.create({
   },
   segmentItem: {
     minWidth: 98,
-    minHeight: 36,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 7,
   },
   smallLabel: {
-    fontFamily: "Archivo_600SemiBold",
-    fontSize: 11,
+    fontFamily: "Archivo_500Medium",
+    fontSize: 12,
     lineHeight: 16,
-    letterSpacing: 1,
+    letterSpacing: 0,
     color: colors.muted,
   },
   bigNumber: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 38,
     lineHeight: 44,
     color: colors.white,
@@ -3458,7 +3571,7 @@ const styles = StyleSheet.create({
   comparisonItem: { flexDirection: "row", gap: 5, alignSelf: "stretch" },
   comparisonItemText: { flex: 1, fontSize: 12, lineHeight: 18, color: colors.background },
   comparisonAnswer: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 18,
     lineHeight: 24,
     textAlign: "center",
@@ -3471,7 +3584,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     minHeight: 36,
   },
-  comparisonDetail: { fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 4 },
   summaryRow: {
     flexDirection: "row",
     gap: 10,
@@ -3518,15 +3630,15 @@ const styles = StyleSheet.create({
   },
   footer: { paddingHorizontal: 24, paddingTop: 12, gap: 0 },
   primary: {
-    minHeight: 50,
-    borderRadius: 30,
+    minHeight: 52,
+    borderRadius: 12,
     backgroundColor: colors.lime,
     flexDirection: "row",
     gap: 10,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 13,
-    paddingHorizontal: 22,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
   },
   primaryDisabled: { backgroundColor: "#293426" },
   purplePrimary: { backgroundColor: "#FFFFFF20", minHeight: 48 },
@@ -3538,5 +3650,5 @@ const styles = StyleSheet.create({
     color: colors.background,
     textAlign: "center",
   },
-  skip: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 2 },
+  skip: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 2 },
 });

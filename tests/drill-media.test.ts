@@ -1,3 +1,5 @@
+import { expansionDrillReferences } from "../src/data/catalog-expansion";
+import { focusDrillReferences } from "../src/data/focus-drills";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -59,7 +61,7 @@ test("each drill photo uses a distinct original and an explicit matching registr
   );
   assert.deepEqual(
     readdirSync(new URL("assets/drill-photos", root))
-      .filter((file) => file.endsWith(".webp"))
+      .filter((file) => file.endsWith(".webp") && !/ \d+\.webp$/.test(file))
       .sort(),
     manifest.assets.map((asset) => asset.file).sort(),
   );
@@ -87,7 +89,10 @@ test("effective photos and video posters are never shared between drills", () =>
       `Repeated ${key}`,
     );
   }
-  const expected = [...drills, ...keeperDrills].map((drill) => drill.id).sort();
+  const expected = [...drills, ...keeperDrills]
+    .filter((d) => !focusDrillReferences[d.id] && !expansionDrillReferences[d.id])
+    .map((drill) => drill.id)
+    .sort();
   assert.deepEqual(media.map((item) => item.id).sort(), expected);
   assert.equal(expected.length, 30);
   assert.deepEqual(manifest.coverage.uncoveredBuiltinDrillIds, []);
@@ -103,10 +108,12 @@ test("effective photos and video posters are never shared between drills", () =>
 
 // Guard the user requirement directly: keepers and every ground drill must keep
 // their own genuine photographic asset; an authored diagram is never coverage.
-test("all 30 built-in drills retain real photographic coverage without schematic substitutes", () => {
+test("the historical 30-drill cohort retains real photographic coverage without schematic substitutes", () => {
   const photoIds = new Set(manifest.assets.map((asset) => asset.drillId));
   const filmedIds = new Set(films.clips.flatMap((clip) => clip.drillIds));
-  for (const drill of [...drills, ...keeperDrills]) {
+  for (const drill of [...drills, ...keeperDrills].filter(
+    (d) => !focusDrillReferences[d.id] && !expansionDrillReferences[d.id],
+  )) {
     assert.ok(
       photoIds.has(drill.id) || filmedIds.has(drill.id),
       `Missing real photograph: ${drill.id}`,

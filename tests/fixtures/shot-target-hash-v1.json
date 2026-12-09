@@ -1,0 +1,62 @@
+[
+  {
+    "selection": {
+      "version": 1,
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "timestampSeconds": 0,
+      "point": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "selectionHash": "7027893a24133e998bc765f886284027dacb1fc2001746107d457fffbcf80deb"
+  },
+  {
+    "selection": {
+      "version": 1,
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "timestampSeconds": 30,
+      "point": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    "selectionHash": "7dcae0f763a1daba350bfe0028746d422cd0e061244e0f5cc5ae1397bf4d7465"
+  },
+  {
+    "selection": {
+      "version": 1,
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "timestampSeconds": 0.2,
+      "point": {
+        "x": 1e-5,
+        "y": 1e-7
+      }
+    },
+    "selectionHash": "fa302648dd29084468378487600f04d3f7e642a5db37342ab0299386ff6bfecd"
+  },
+  {
+    "selection": {
+      "version": 1,
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "timestampSeconds": 1.0417,
+      "point": {
+        "x": 0.494,
+        "y": 0.479
+      }
+    },
+    "selectionHash": "ad6a36cd678389144d6fcf02b03152401cb8778c9fc8bb902f3f034b6dd9ef86"
+  },
+  {
+    "selection": {
+      "version": 1,
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "timestampSeconds": -0.0,
+      "point": {
+        "x": -0.0,
+        "y": 0.0
+      }
+    },
+    "selectionHash": "7027893a24133e998bc765f886284027dacb1fc2001746107d457fffbcf80deb"
+  }
+]

@@ -1,5 +1,20 @@
-import React, { useState } from "react";
-import { ScrollView, Text, View, Pressable, TextInput, ViewStyle } from "react-native";
+import { presentDrill } from "../i18n/presentDrill";
+import { useLocale } from "../i18n/LocaleProvider";
+import { drillName } from "../i18n/drillNames";
+import { template } from "../i18n/templates";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  ScrollView,
+  Text,
+  View,
+  Pressable,
+  TextInput,
+  ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeftRight,
@@ -17,6 +32,10 @@ import { haptic, type HapticFeedback } from "../utils/haptics";
 import { Drill } from "../domain/model";
 import { DrillArtwork } from "./DrillArtwork";
 import { drillMedia } from "../data/drill-media";
+import { hasAvailableDrillVideo } from "../data/drill-video-availability";
+import { useApp } from "../state/AppState";
+import { createDisclosureTransition } from "./disclosureTransition";
+import { ScalePressable } from "./usePressScale";
 export { palette as C } from "../theme/palette";
 import { palette as C } from "../theme/palette";
 import { createStyles } from "../theme/styles";
@@ -28,10 +47,12 @@ export function Page({
   children,
   footer,
   contentStyle,
+  scrollRef,
 }: {
   children: React.ReactNode;
   footer?: React.ReactNode;
   contentStyle?: ViewStyle;
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
 }) {
   const { s } = useTheme();
 
@@ -39,6 +60,7 @@ export function Page({
   return (
     <View style={s.page}>
       <ScrollView
+        ref={scrollRef}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         style={s.page}
@@ -98,7 +120,7 @@ export function Button({
 
   const dark = kind === "primary" || kind === "danger";
   return (
-    <Pressable
+    <ScalePressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
@@ -113,13 +135,13 @@ export function Button({
       }}
       style={({ pressed }) => ({
         minHeight: size === "large" ? 68 : 52,
-        borderRadius: 28,
+        borderRadius: 12,
         borderWidth: kind === "secondary" ? 1 : 0,
         borderColor: C.lineStrong,
-        paddingHorizontal: 18,
-        paddingVertical: 14,
+        paddingHorizontal: 20,
+        paddingVertical: size === "large" ? 20 : 12,
         flexDirection: "row",
-        gap: 10,
+        gap: 8,
         justifyContent: "center",
         alignItems: "center",
         backgroundColor:
@@ -135,9 +157,10 @@ export function Button({
     >
       <Text
         style={{
-          fontFamily: "Archivo_600SemiBold",
+          fontFamily: "Archivo_500Medium",
           fontSize: size === "large" ? 18 : 15,
           lineHeight: size === "large" ? 24 : 22,
+          flexShrink: 1,
           color:
             kind === "danger"
               ? C.onDanger
@@ -153,7 +176,7 @@ export function Button({
       </Text>
       {Icon ? (
         <Icon
-          size={size === "large" ? 22 : 18}
+          size={18}
           color={
             kind === "danger"
               ? C.onDanger
@@ -163,10 +186,10 @@ export function Button({
                   ? C.onLime
                   : C.ink
           }
-          strokeWidth={2}
+          strokeWidth={1.5}
         />
       ) : null}
-    </Pressable>
+    </ScalePressable>
   );
 }
 export function IconButton({
@@ -185,7 +208,7 @@ export function IconButton({
   const { C } = useTheme();
 
   return (
-    <Pressable
+    <ScalePressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => {
@@ -201,8 +224,8 @@ export function IconButton({
         backgroundColor: pressed ? C.soft : "transparent",
       })}
     >
-      <Icon size={21} color={color ?? C.ink} strokeWidth={1.8} />
-    </Pressable>
+      <Icon size={18} color={color ?? C.ink} strokeWidth={1.5} />
+    </ScalePressable>
   );
 }
 export function Link({
@@ -217,24 +240,27 @@ export function Link({
   const { C } = useTheme();
 
   return (
-    <Pressable
+    <ScalePressable
       accessibilityRole="button"
       onPress={() => {
         haptic(feedback ?? "light");
         onPress();
       }}
-      style={{ minHeight: 48, justifyContent: "center" }}
+      style={{
+        minHeight: 48,
+        justifyContent: "center",
+      }}
     >
       <Text
         style={{
-          fontFamily: "Archivo_600SemiBold",
+          fontFamily: "Archivo_500Medium",
           color: C.green,
           fontSize: 14,
         }}
       >
         {label}
       </Text>
-    </Pressable>
+    </ScalePressable>
   );
 }
 export function Chip({
@@ -254,6 +280,7 @@ export function Chip({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      aria-pressed={selected}
       onPress={() => {
         haptic(feedback ?? "selection");
         onPress();
@@ -263,15 +290,15 @@ export function Chip({
         borderWidth: 1,
         borderColor: selected ? C.green : C.lineStrong,
         paddingHorizontal: 16,
-        paddingVertical: 13,
-        borderRadius: 28,
+        paddingVertical: 12,
+        borderRadius: 12,
         backgroundColor: selected ? C.green : pressed ? C.line : C.white,
         justifyContent: "center",
       })}
     >
       <Text
         style={{
-          fontFamily: "Archivo_600SemiBold",
+          fontFamily: "Archivo_500Medium",
           fontSize: 14,
           lineHeight: 22,
           color: selected ? C.onPrimary : C.muted,
@@ -319,7 +346,7 @@ export function Choice({
         backgroundColor: selected ? C.pitchSoft : pressed ? C.soft : C.white,
       })}
     >
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <Text style={s.h3}>{label}</Text>
         {detail ? <Text style={s.small}>{detail}</Text> : null}
       </View>
@@ -387,27 +414,28 @@ export function SearchField({
   onChangeText: (s: string) => void;
 }) {
   const { C } = useTheme();
+  const { text } = useLocale();
 
   return (
     <View
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
+        gap: 12,
         backgroundColor: C.white,
         borderWidth: 1,
         borderColor: C.lineStrong,
         borderRadius: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         minHeight: 52,
       }}
     >
-      <Search size={19} color={C.muted} />
+      <Search size={18} color={C.muted} strokeWidth={1.5} />
       <TextInput
-        accessibilityLabel="Search drills"
+        accessibilityLabel={text("Search drills")}
         value={value}
         onChangeText={onChangeText}
-        placeholder="Search drills"
+        placeholder={text("Search drills")}
         placeholderTextColor={C.muted}
         style={{
           flex: 1,
@@ -444,9 +472,12 @@ export function DrillRow({
   trailing?: React.ReactNode;
 }) {
   const { C, s } = useTheme();
+  const { text, locale } = useLocale();
 
   const Icon = categoryIcons[drill.skill] || CircleDot;
   const media = drillMedia(drill);
+  const { data } = useApp();
+  const videoAvailable = hasAvailableDrillVideo(drill.id, data.profile.ageBand);
   return (
     <View
       style={{
@@ -459,7 +490,15 @@ export function DrillRow({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${action || "View"} ${drill.name}${media?.video ? ", video demo available" : ""}`}
+        accessibilityLabel={template(
+          "drill.row",
+          {
+            action: action || text("View"),
+            name: drillName(drill, locale),
+            video: videoAvailable ? text(", video demo available") : "",
+          },
+          locale,
+        )}
         onPress={() => {
           haptic(feedback ?? "selection");
           onPress();
@@ -469,42 +508,46 @@ export function DrillRow({
           flexDirection: "row",
           alignItems: "center",
           gap: 12,
-          paddingVertical: 14,
+          paddingVertical: 16,
           backgroundColor: pressed ? C.soft : "transparent",
         })}
       >
         {media ? (
-          <DrillArtwork drill={drill} showPlayBadge={showArtworkPlayBadge} />
+          <DrillArtwork
+            drill={drill}
+            showPlayBadge={showArtworkPlayBadge}
+            videoAvailable={videoAvailable}
+          />
         ) : (
           <View
             style={{
-              width: 42,
-              height: 42,
-              borderRadius: 12,
-              backgroundColor: C.white,
-              borderWidth: 1,
-              borderColor: C.line,
+              width: 44,
+              height: 44,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Icon size={20} color={C.green} strokeWidth={1.7} />
+            <Icon size={18} color={C.muted} strokeWidth={1.5} />
           </View>
         )}
-        <View style={{ flex: 1, gap: 3 }}>
-          <Text style={s.h3}>{drill.name}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={s.h3}>{drillName(drill, locale)}</Text>
           <Text style={s.small}>
             {duration ? `${duration} · ` : ""}
             {drill.gear.length
               ? drill.gear
                   .map((g) =>
-                    g === "wall" ? "Wall" : g === "markers" ? "Markers" : "Partner",
+                    g === "wall"
+                      ? text("Wall")
+                      : g === "markers"
+                        ? text("Markers")
+                        : text("Partner"),
                   )
                   .join(" + ")
-              : "Ball only"}
+              : text("Ball only")}
           </Text>
         </View>
-        {!trailing ? <ChevronRight size={17} color={C.muted} /> : null}
+        {!trailing ? <ChevronRight size={18} color={C.muted} strokeWidth={1.5} /> : null}
       </Pressable>
       {trailing}
     </View>
@@ -547,13 +590,13 @@ export function SettingRow({
       })}
     >
       {Icon ? (
-        <Icon size={20} color={danger ? C.danger : C.green} strokeWidth={1.8} />
+        <Icon size={18} color={danger ? C.danger : C.muted} strokeWidth={1.5} />
       ) : null}
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={[s.h3, danger ? { color: C.danger } : null]}>{label}</Text>
         {value ? <Text style={s.small}>{value}</Text> : null}
       </View>
-      <ChevronRight size={17} color={C.muted} />
+      <ChevronRight size={18} color={C.muted} strokeWidth={1.5} />
     </Pressable>
   );
 }
@@ -567,6 +610,81 @@ export function Disclosure({
   const { C, s } = useTheme();
 
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [contentHeight, setContentHeight] = useState<number | null>(null);
+  // Prefer instant changes until the asynchronous system preference is known.
+  const [reduceMotion, setReduceMotion] = useState(true);
+  const [progress] = useState(() => new Animated.Value(0));
+  const [height] = useState(() => new Animated.Value(0));
+  const [transition] = useState(createDisclosureTransition);
+  const contentRef = useRef<React.ComponentRef<typeof View>>(null);
+
+  useEffect(() => {
+    let alive = true;
+    let preferenceChanged = false;
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      (enabled) => {
+        preferenceChanged = true;
+        setReduceMotion(enabled);
+      },
+    );
+    void AccessibilityInfo.isReduceMotionEnabled().then(
+      (enabled) => {
+        if (alive && !preferenceChanged) setReduceMotion(enabled);
+      },
+      () => {},
+    );
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (Platform.OS === "web" && contentRef.current) {
+      // aria-hidden alone does not remove closing inputs from keyboard traversal.
+      (contentRef.current as unknown as { inert: boolean }).inert = !open;
+    }
+  }, [open, mounted]);
+
+  useEffect(() => {
+    if (!mounted || (open && contentHeight === null)) return;
+    transition.update(
+      open,
+      (complete) => {
+        const toValue = open ? 1 : 0;
+        const targetHeight = open ? (contentHeight ?? 0) : 0;
+        if (reduceMotion) {
+          progress.setValue(toValue);
+          height.setValue(targetHeight);
+          complete();
+          return () => {};
+        }
+        // Height is the accordion exception: it moves surrounding content rather
+        // than scaling text. Opacity and rotation use the native driver.
+        const timing = { duration: 180, easing: Easing.bezier(0.22, 0.61, 0.36, 1) };
+        const animation = Animated.parallel([
+          Animated.timing(progress, { ...timing, toValue, useNativeDriver: true }),
+          Animated.timing(height, {
+            ...timing,
+            toValue: targetHeight,
+            useNativeDriver: false,
+          }),
+        ]);
+        animation.start(({ finished }) => {
+          if (finished) complete();
+        });
+        return () => animation.stop();
+      },
+      () => {
+        setMounted(false);
+        setContentHeight(null);
+      },
+    );
+    return transition.cancel;
+  }, [open, mounted, contentHeight, reduceMotion, progress, height, transition]);
+
   return (
     <View>
       <Pressable
@@ -574,29 +692,64 @@ export function Disclosure({
         accessibilityState={{ expanded: open }}
         onPress={() => {
           haptic("selection");
-          setOpen(!open);
+          if (!open) setMounted(true);
+          setOpen((current) => !current);
         }}
         style={[s.row, { minHeight: 48 }]}
       >
-        <Text style={s.h3}>{label}</Text>
-        <ChevronDown
-          size={18}
-          color={C.muted}
-          style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}
-        />
+        <Text style={[s.h3, { flex: 1 }]}>{label}</Text>
+        <Animated.View
+          style={{
+            transform: [
+              {
+                rotate: progress.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: ["0deg", "180deg"],
+                }),
+              },
+            ],
+          }}
+        >
+          <ChevronDown size={18} color={C.muted} strokeWidth={1.5} />
+        </Animated.View>
       </Pressable>
-      {open ? (
-        <View style={{ gap: 12, paddingTop: 8, paddingBottom: 16 }}>{children}</View>
+      {mounted ? (
+        <Animated.View
+          ref={contentRef}
+          pointerEvents={open ? "auto" : "none"}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+          aria-hidden={!open}
+          style={{ height, overflow: "hidden" }}
+        >
+          <Animated.View
+            onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              gap: 12,
+              paddingTop: 8,
+              paddingBottom: 16,
+              opacity: progress,
+            }}
+          >
+            {children}
+          </Animated.View>
+        </Animated.View>
       ) : null}
     </View>
   );
 }
 export function Steps({ drill }: { drill: Drill }) {
   const { C, s } = useTheme();
+  const { locale } = useLocale();
+  const shown = presentDrill(drill, locale);
 
   return (
     <View style={{ gap: 16 }}>
-      {drill.steps.map((step, i) => (
+      {shown.steps.map((step, i) => (
         <View key={step} style={{ flexDirection: "row", gap: 12 }}>
           <Text style={[s.small, { width: 16, paddingTop: 2 }]}>{i + 1}</Text>
           <Text style={[s.body, { flex: 1, color: C.ink }]}>{step}</Text>
@@ -701,11 +854,13 @@ export function Diagram({ drill }: { drill?: Drill; small?: boolean }) {
   );
 }
 export function Disclaimer() {
+  const { text, locale } = useLocale();
   const { s } = useTheme();
   return (
     <Text style={s.small}>
-      Starter drills are illustrative, not coach reviewed. Use a clear space and stop if
-      you feel pain.
+      {text(
+        "Starter drills are illustrative, not coach reviewed. Use a clear space and stop if you feel pain.",
+      )}
     </Text>
   );
 }

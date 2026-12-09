@@ -1,3 +1,5 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { analysisCoachStatus } from "../i18n/analysisCoachCopy";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 import Svg, { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
@@ -25,6 +27,7 @@ export function ShotPoseOverlay({
   contentFit?: PreviewFit;
   viewportSize?: { width: number; height: number };
 }) {
+  const { locale } = useLocale();
   const [viewport, setViewport] = useState({ width: 350, height: 420 });
   const bounds = viewportSize ?? viewport;
   const frame = shotPoseAt(pose, time);
@@ -137,7 +140,7 @@ export function ShotPoseOverlay({
               <SvgTextCallout
                 key={item.label}
                 {...{ x, y, width, height, labelX, labelY, font, endX, scale }}
-                label={item.label}
+                label={analysisCoachStatus(item.label, locale)}
               />
             );
           })

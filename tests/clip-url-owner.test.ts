@@ -43,6 +43,9 @@ test("same-turn repeated saves cannot escape cancellation and persist after unmo
       await wait;
       rows.set(row.id, row);
     },
+    update: async (row) => {
+      rows.set(row.id, row);
+    },
     open: async () => "",
     release: () => {},
     remove: async (id) => {

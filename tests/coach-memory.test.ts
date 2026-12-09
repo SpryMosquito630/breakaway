@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCoachRequest, ChatGeneration, utf8Bytes } from "../src/coachAi/memory";
+import {
+  buildCoachRequest,
+  ChatGeneration,
+  utf8Bytes,
+  CHAT_BODY_BYTES,
+} from "../src/coachAi/memory";
 import type { ChatTurn } from "../src/coachAi/conversation";
 
 const scope = "private-identity-scope-never-send";
@@ -26,6 +31,17 @@ function history(turns: ChatTurn[]) {
   const request = buildCoachRequest({ ...input, turns });
   return "history" in request ? request.history : [];
 }
+test("hosted eligibility metadata counts toward the complete serialized request budget", () => {
+  const context = { text: "" };
+  const overhead = utf8Bytes(JSON.stringify({ message: "x", context }));
+  context.text = "a".repeat(CHAT_BODY_BYTES - overhead);
+  const base = { ...input, turns: [], message: "x", context, memoryAvailable: false };
+  assert.equal(utf8Bytes(JSON.stringify(buildCoachRequest(base))), CHAT_BODY_BYTES);
+  assert.throws(
+    () => buildCoachRequest({ ...base, eligibility: { ageBand: "adult" } }),
+    /too large/,
+  );
+});
 
 test("Recent completed AI exchanges retain roles, order and attached drill references", () => {
   const rows = history([turn(1), turn(2)]);

@@ -20,6 +20,7 @@ export function buildCoachRequest({
   message,
   context,
   memoryAvailable,
+  eligibility,
 }: {
   turns: ChatTurn[];
   scope: string;
@@ -28,8 +29,9 @@ export function buildCoachRequest({
   message: string;
   context: unknown;
   memoryAvailable: boolean;
+  eligibility?: { ageBand: "adult" };
 }) {
-  const base = { message, context };
+  const base = { message, context, ...(eligibility ? { eligibility } : {}) };
   if (utf8Bytes(JSON.stringify(base)) > CHAT_BODY_BYTES)
     throw Error(
       "Your question and training context are too large. Shorten the question or start a new chat.",

@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04T23:29:40.880Z",
+  "scope": "Approved forest/off-white/lime artwork applied to all39 development-app badges; original artwork retained; no native build, AppStore submission, backend, theme-token, or achievement-count changes.",
+  "assets": 39,
+  "staticV3Requires": 39,
+  "missing": [],
+  "unknown": [],
+  "oldFilesVerified": 78,
+  "oldFilesChanged": [],
+  "approvedThreeReusedExactly": true,
+  "rootVisualInspection": "All39 individually inspected and final contact sheet reviewed.",
+  "rootPixelInspection": "All39 distinct512x512 PNGs with minAlpha0, maxAlpha>=200, and zero half-alpha edge pixels.",
+  "renderedQA": {
+    "environment": "Isolated 127.0.0.1:8094 synthetic QA profile; owner8086 data untouched",
+    "width": 390,
+    "activeBadgeImages": 20,
+    "loadedBadgeImages": 20,
+    "allActiveBadgeSourcesV3": true,
+    "earnedDark": "PASS: Showing Up full lime/off-white/forest",
+    "earnedLight": "PASS: Showing Up full lime/off-white/forest",
+    "lockedLight": "PASS: Safe Hands gray silhouette, lock and labels",
+    "consoleErrors": 0,
+    "nativeDeviceUI": "Not run; Mac locked, browser QA remained available."
+  },
+  "iosExpoBundle": {
+    "httpStatus": 200,
+    "bytes": 15146200,
+    "port": 8086,
+    "publicTunnelStatus": "packager-status:running"
+  },
+  "format": "PASS src/social/achievementArtwork.ts",
+  "behaviorTests": "Not rerun: asset recolor + static path update only; achievement logic/rendering source unchanged.",
+  "proof": "assets/achievements/v3/contact-sheet-final.png",
+  "manifest": "assets/achievements/v3/manifest-v3.json",
+  "cleanup": {
+    "ownQATab": "Closed",
+    "viewport": "Reset",
+    "own8094Server": "Stopped",
+    "owner8086PhoneServer": "Left running"
+  },
+  "sourceHash": "5442408e4a59a38d8140d54ba03e3cb657c5a40933f16f6aa5c63e82bed2d8bf"
+}

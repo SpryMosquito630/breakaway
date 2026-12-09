@@ -1,0 +1,23 @@
+{
+  "appId": "6832437565",
+  "name": "Breakaway: Soccer Training",
+  "version": "1.0.0",
+  "approvedBuild": "12",
+  "appleBuildId": "8371177c-aa9b-4334-82b5-b12aa19d5dbf",
+  "releaseRequest": {
+    "method": "POST",
+    "path": "/v1/appStoreVersionReleaseRequests",
+    "status": 201,
+    "at": "2026-12-04T02:43:28Z"
+  },
+  "verifiedState": {
+    "appStoreState": "READY_FOR_SALE",
+    "appVersionState": "READY_FOR_DISTRIBUTION",
+    "downloadable": true
+  },
+  "newBuildCreated": false,
+  "newUpload": false,
+  "newReviewSubmission": false,
+  "screenshotsReplaced": false,
+  "source": "Authenticated Apple API result reported by release_approved_breakaway agent; credentials not retained in this receipt."
+}

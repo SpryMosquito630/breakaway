@@ -1,3 +1,9 @@
+import { sanitizeScheduleOverrides, type ScheduleOverride } from "./trainingSchedule";
+import {
+  programDrillIds,
+  sanitizeTrainingProgram,
+  sanitizeProgramTag,
+} from "./trainingProgram";
 import { allowed, days, goals, type AppData, type Drill, type Profile } from "./model";
 import { localDateKey, planForDate } from "./planning";
 export type Playlist = {
@@ -7,15 +13,17 @@ export type Playlist = {
 };
 export type TrainingPreferences = {
   pathId?: string;
+  scheduleOverrides?: ScheduleOverride[];
   weeklyTarget: number;
   matchDays: string[];
 };
 export type DailyReadiness = {
   date: string;
   energy: "Low" | "Usual" | "High";
+  space?: "Small space" | "Open space";
   gear: string[];
 };
-export const keeperDrills: Drill[] = [
+const keeperBase: Drill[] = [
   {
     id: "keeper-hold",
     recommendedPositions: ["Goalkeeper"],
@@ -51,6 +59,32 @@ export const keeperDrills: Drill[] = [
     version: 1,
   },
 ];
+const keeperTasks: Record<string, readonly string[]> = {
+  "keeper-hold": [
+    "Make one gentle self-toss to face height, catch softly and hold in balance before resetting.",
+    "Repeat two gentle self-tosses, resetting your feet after each catch; keep the same toss height.",
+    "Look toward a clear point before the self-toss, return your eyes to the ball and catch; stay grounded throughout.",
+  ],
+  "keeper-roll": [
+    "Look at your partner, roll gently to their feet, then reset before receiving the return.",
+    "Alternate rolling hands at the same short distance; wait for the ball to stop before picking it up.",
+    "Ask your partner to take one small sideways step between repetitions. Look at their new position before your gentle ground roll.",
+  ],
+};
+export const keeperDrills: Drill[] = keeperBase.map((drill) => ({
+  ...drill,
+  version: 2,
+  difficulty: 1,
+  variants: ([1, 2, 3] as const).map((difficulty, index) => ({
+    difficulty,
+    label: ["Easier", "Build", "Harder"][index],
+    target:
+      "One balanced repetition at a time. Work for up to 20 seconds, then rest for 20 seconds; rests stay inside the block.",
+    cue: drill.cue,
+    steps: [...drill.steps, keeperTasks[drill.id][index]],
+    tip: drill.tip,
+  })),
+}));
 export const trainingPaths = [
   {
     id: "keeper",
@@ -175,6 +209,16 @@ export function combinedCatalog(
   ];
 }
 export function sanitizeTrainingFields(raw: Record<string, any>, catalog: Drill[]) {
+  const program = sanitizeTrainingProgram(raw.trainingProgram);
+  if (program) raw.trainingProgram = program;
+  else delete raw.trainingProgram;
+  const restoreTag = (row: any) => {
+    const tag = sanitizeProgramTag(row.program);
+    const { program: _, ...rest } = row;
+    return tag ? { ...rest, program: tag } : rest;
+  };
+  if (raw.active) raw.active = restoreTag(raw.active);
+  raw.history = raw.history.map(restoreTag);
   const known = (id: unknown): id is string =>
     typeof id === "string" && catalog.some((d) => d.id === id);
   raw.favorites = Array.isArray(raw.favorites)
@@ -200,6 +244,7 @@ export function sanitizeTrainingFields(raw: Record<string, any>, catalog: Drill[
   const t = raw.trainingPreferences;
   raw.trainingPreferences = object(t)
     ? {
+        scheduleOverrides: sanitizeScheduleOverrides(t.scheduleOverrides),
         weeklyTarget:
           Number.isInteger(t.weeklyTarget) &&
           Number(t.weeklyTarget) >= 1 &&
@@ -221,12 +266,23 @@ export function sanitizeTrainingFields(raw: Record<string, any>, catalog: Drill[
     ["Low", "Usual", "High"].includes(String(r.energy)) &&
     Array.isArray(r.gear) &&
     r.gear.every((g) => ["markers", "wall", "partner"].includes(String(g)))
-      ? { date: r.date, energy: r.energy, gear: [...new Set(r.gear)] }
+      ? {
+          date: r.date,
+          energy: r.energy,
+          gear: [...new Set(r.gear)],
+          ...(["Small space", "Open space"].includes(String(r.space))
+            ? { space: r.space }
+            : {}),
+        }
       : undefined;
 }
 export function profileForToday(data: AppData, now = new Date()): Profile {
   return data.dailyReadiness?.date === localDateKey(now)
-    ? { ...data.profile, gear: data.dailyReadiness.gear }
+    ? {
+        ...data.profile,
+        gear: data.dailyReadiness.gear,
+        space: data.dailyReadiness.space ?? data.profile.space,
+      }
     : data.profile;
 }
 export function weeklyReview(data: AppData, now = new Date()) {
@@ -284,6 +340,8 @@ export function trainingPlanToday(data: AppData, catalog: Drill[], now = new Dat
   // An explicitly edited plan always takes precedence over a selected path.
   if (data.planCustomized)
     return base.filter((id) => catalog.some((d) => d.id === id && allowed(d, profile)));
+  const program = programDrillIds(data, catalog, now);
+  if (program) return program;
   const preferred = path ? [...path.stages[pathStage(data, now)]] : [];
   const focus = base
     .filter((id) => catalog.find((d) => d.id === id)?.skill === profile.goal)
@@ -319,4 +377,38 @@ export function deleteCustomDrill(data: AppData, id: string): AppData {
     customDrills: data.customDrills?.filter((d) => d.id !== id),
     favorites: data.favorites?.filter((x) => x !== id),
   };
+}
+
+/** Explain the inputs that actually shape the next session, without inferring skill. */
+export function trainingAdaptation(data: AppData, now = new Date()) {
+  if (data.active) return "Your active session keeps its saved setup and timing.";
+  const profile = profileForToday(data, now);
+  const messages: string[] = [];
+  if (data.dailyReadiness?.date === localDateKey(now)) {
+    if (data.dailyReadiness.energy === "Low")
+      messages.push("Low energy keeps today at 10 minutes or less.");
+    if (
+      profile.space !== data.profile.space ||
+      profile.gear.join() !== data.profile.gear.join()
+    )
+      messages.push("Today’s drills use the equipment and space selected here.");
+  }
+  const review = weeklyReview(data, now);
+  if (review.minutes < data.profile.minutes)
+    messages.push(
+      `Two saved recaps felt challenging; try ${review.minutes} minutes. Apply the shorter time below.`,
+    );
+  if (!messages.length)
+    messages.push(
+      "Your usual time stays the same. Drill choices use your focus, position and available setup.",
+    );
+  return messages.join(" ");
+}
+
+export function reorderDrill(ids: string[], index: number, direction: -1 | 1) {
+  const target = index + direction;
+  if (index < 0 || index >= ids.length || target < 0 || target >= ids.length) return ids;
+  const next = [...ids];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
 }

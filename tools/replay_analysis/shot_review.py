@@ -30,7 +30,22 @@ Never estimate speed, injury risk, medical status, OVR, professional accuracy, s
 def invalid():
     return CoachingError('invalid_provider_output', 'The AI review could not be validated. Try a clearer clip.')
 
-def validate(value, duration, timestamps):
+def validate(value, duration, timestamps, target=None):
+    regions=None; target_confirmed=None
+    if target is not None:
+        if not isinstance(value,dict): raise invalid()
+        value=dict(value)
+        target_confirmed=value.pop("targetConfirmed",None)
+        if type(target_confirmed) is not bool: raise invalid()
+        echo=value.pop("target",None)
+        if echo != target: raise invalid()
+        regions=value.pop("bodyRegions",None)
+        if not isinstance(regions,list) or len(regions)!=5: raise invalid()
+        for expected,row in zip(("head","torso","hips","legs","feet"),regions):
+            if not isinstance(row,dict) or set(row)!={"region","observation","timestampSeconds"} or row["region"]!=expected: raise invalid()
+            if row["observation"] is None:
+                if row["timestampSeconds"] is not None: raise invalid()
+            elif not isinstance(row["observation"],str) or not row["observation"].strip() or len(row["observation"])>700 or type(row["timestampSeconds"]) not in (int,float) or row["timestampSeconds"] not in timestamps: raise invalid()
     if not isinstance(value, dict) or set(value) != set(SCHEMA['properties']): raise invalid()
     confidence, style = value['confidence'], value['shotStyle']
     if confidence not in ('low', 'medium', 'high') or style not in STYLES: raise invalid()
@@ -50,16 +65,22 @@ def validate(value, duration, timestamps):
         timestamp = stamp(row['timestampSeconds'], True)
         if score is not None and timestamp is None: raise invalid()
         categories.append({'id': expected, 'score': score * 25 if score is not None else None, 'reason': bounded_text(row['reason'], 700), 'timestampSeconds': timestamp})
-    adequate = confidence != 'low' and style != 'unknown' and all(evidence.values()) and all(row['score'] is not None for row in categories)
+    adequate = (target is None or target_confirmed) and confidence != 'low' and style != 'unknown' and all(evidence.values()) and all(row['score'] is not None for row in categories)
     if not adequate:
         for row in categories: row['score'] = None
     improvement = value['improvement']
     if improvement is not None:
         if not isinstance(improvement, dict) or set(improvement) != {'text', 'timestampSeconds'}: raise invalid()
         improvement = {'text': bounded_text(improvement['text'], 700), 'timestampSeconds': stamp(improvement['timestampSeconds'])}
-    return {'source': 'gemini', 'subjective': True, 'label': 'AI coaching estimate', 'score': round(sum(row['score'] for row in categories)/3) if adequate else None, 'confidence': confidence if adequate else 'low', 'shotStyle': style, 'summary': bounded_text(value['summary'], 1200), 'limitations': 'Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. ' + bounded_text(value['limitations'], 1000), 'categories': categories, 'improvement': improvement if adequate else None, 'durationSeconds': duration, 'sampledFrames': len(timestamps)}
+    if target is not None and not target_confirmed:
+        regions=[{'region':r['region'],'observation':None,'timestampSeconds':None} for r in regions]
+        value['summary']='The selected player could not be confirmed consistently. Trim the clip or reselect the player.'
+        style='unknown'
+        for row in categories:
+            row.update(reason='Selected player could not be confirmed in these frames.',timestampSeconds=None)
+    return {**({'target':target,'targetConfirmed':target_confirmed,'bodyRegions':regions} if target is not None else {}),'source': 'gemini', 'subjective': True, 'label': 'AI coaching estimate', 'score': round(sum(row['score'] for row in categories)/3) if adequate else None, 'confidence': confidence if adequate else 'low', 'shotStyle': style, 'summary': bounded_text(value['summary'], 1200), 'limitations': 'Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. ' + bounded_text(value['limitations'], 1000), 'categories': categories, 'improvement': improvement if adequate else None, 'durationSeconds': duration, 'sampledFrames': len(timestamps)}
 
-def review(path, transport=None, *, authorized=False):
+def review(path, transport=None, *, authorized=False, selection=None):
     # The parent reserves quota first; do not recheck remaining quota in this worker.
     if chat_provider() != 'gemini' or not (authorized or auth_config() or os.environ.get('ALLOW_DEV_AI') == '1'):
         raise CoachingError('ai_unconfigured', 'Shot review needs Gemini server credentials and account configuration.')
@@ -68,13 +89,32 @@ def review(path, transport=None, *, authorized=False):
     from worker import InvalidVideo
     frames, duration, _, _ = sample_video(path, 5)
     selected = [frames[round(i*(len(frames)-1)/(MAX_FRAMES-1))] for i in range(MAX_FRAMES)] if len(frames) > MAX_FRAMES else frames
+    target=None; association=None; schema=SCHEMA; prompt=PROMPT
+    if selection is not None:
+        from coaching_worker import joints
+        from target_tracking import selection_hash, validate_selection, source_hash
+        validate_selection(selection,source_hash(path),duration)
+        pose=joints(path,selection=selection)
+        association=pose['targetAssociation']
+        if any(row['status']!='tracked' for row in association['frames']):
+            raise CoachingError('target_lost','The chosen body cannot be associated throughout this clip. Trim the clip or reselect; no AI review was requested.')
+        by_time={r['timestampSeconds']:r for r in association['frames']}
+        target={'sourceSha256':selection['sourceSha256'],'selectionHash':selection_hash(selection)}
+        schema=obj({**SCHEMA['properties'],'targetConfirmed':{'type':'boolean'},'target':obj({k:{'type':'string','enum':[v]} for k,v in target.items()}),'bodyRegions':{'type':'array','minItems':5,'maxItems':5,'items':obj({'region':{'type':'string','enum':['head','torso','hips','legs','feet']},'observation':{'type':['string','null']},'timestampSeconds':STAMP})}})
+        prompt += '\nReview ONLY the body outlined TARGET in every full-context frame. Geometry is not identity verification: abstain if continuity, identity, or striking player is ambiguous. Echo target exactly. Set targetConfirmed true only if the marked body is consistently the same visible striking player; otherwise false, all scores and region observations null. Provide bodyRegions in head,torso,hips,legs,feet order: a specific visible observation and exact supplied timestamp, or both null when unseen. Never invent a position, biomechanical measurement, or generic tip for an unseen region.'
+        parts_target='Target contract '+json.dumps(target)+'. Association method conservative_geometry; every supplied frame has tracked status. This does not prove identity.'
     timestamps = [t for t, _ in selected]
     parts = [{'text': f'Clip duration {duration:.4f}s. {len(selected)} sparse frames follow. Category order: '+', '.join(CATEGORY_IDS)}]
+    if target: parts.append({'text':parts_target})
     for t, frame in selected:
+        if target:
+            frame=frame.copy(); box=by_time[t]['box']; height,width=frame.shape[:2]
+            a=(round(box['x']*width),round(box['y']*height)); b=(round((box['x']+box['width'])*width),round((box['y']+box['height'])*height))
+            cv2.rectangle(frame,a,b,(0,255,255),2); cv2.putText(frame,'TARGET',a,cv2.FONT_HERSHEY_SIMPLEX,.45,(0,255,255),1)
         ok, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
         if not ok: raise InvalidVideo('A sampled frame could not be encoded.')
         parts.extend([{'text': f'Frame timestampSeconds={t:.4f}'}, {'inlineData': {'mimeType': 'image/jpeg', 'data': base64.b64encode(jpeg).decode()}}])
-    payload = {'systemInstruction': {'parts': [{'text': PROMPT}]}, 'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'maxOutputTokens': 3500, 'responseMimeType': 'application/json', 'responseJsonSchema': SCHEMA}}
+    payload = {'systemInstruction': {'parts': [{'text': prompt}]}, 'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'maxOutputTokens': 3500, 'responseMimeType': 'application/json', 'responseJsonSchema': schema}}
     request = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+os.environ['GEMINI_MODEL']+':generateContent', data=json.dumps(payload).encode(), headers={'x-goog-api-key': os.environ['GEMINI_API_KEY'], 'Content-Type': 'application/json'}, method='POST')
     try:
         with (transport or urllib.request.urlopen)(request, timeout=55) as response: raw = response.read(256*1024+1)
@@ -86,7 +126,9 @@ def review(path, transport=None, *, authorized=False):
         if candidate.get('finishReason') != 'STOP': raise CoachingError('provider_incomplete', 'Gemini did not complete this review. Try a shorter clip.')
         parts = candidate.get('content', {}).get('parts', [])
         value = json.loads(''.join(part.get('text', '') for part in parts if not part.get('thought')))
-        return validate(value, duration, timestamps)
+        result=validate(value, duration, timestamps,target)
+        if target: result.update(targetSelection=selection,targetAssociation=association)
+        return result
     except CoachingError: raise
     except (urllib.error.URLError, TimeoutError, OSError): raise CoachingError('provider_unavailable', 'Gemini is unavailable. Try again later.') from None
     except (ValueError, TypeError, AttributeError, IndexError, KeyError): raise invalid() from None

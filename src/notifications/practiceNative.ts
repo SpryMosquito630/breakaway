@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n/catalog";
+import { practiceNotificationCopy } from "../i18n/practiceNotifications";
 import { Platform } from "react-native";
 import { PRACTICE_NOTIFICATION_ID, createPracticeNotifier } from "./practiceSchedule";
 
@@ -12,10 +14,10 @@ function permitted(
 ) {
   return p.granted || p.ios?.status === n.IosAuthorizationStatus.PROVISIONAL;
 }
-async function channel(n: Notifications) {
+async function channel(n: Notifications, locale: Locale) {
   if (Platform.OS === "android")
     await n.setNotificationChannelAsync(CHANNEL, {
-      name: "Practice block complete",
+      name: practiceNotificationCopy[locale].channel,
       importance: n.AndroidImportance.DEFAULT,
       sound: "default",
     });
@@ -26,10 +28,10 @@ export async function backgroundPracticeAllowed() {
   return permitted(await n.getPermissionsAsync(), n);
 }
 /** Only invoked by the explicit setup toggle. Startup never requests permission. */
-export async function allowBackgroundPractice(): Promise<boolean> {
+export async function allowBackgroundPractice(locale: Locale = "en"): Promise<boolean> {
   if (!supported) return false;
   const n = await native();
-  await channel(n);
+  await channel(n, locale);
   let permission = await n.getPermissionsAsync();
   if (!permitted(permission, n) && permission.canAskAgain)
     permission = await n.requestPermissionsAsync({
@@ -50,17 +52,17 @@ export const practiceNotifications = createPracticeNotifier(
       if (supported)
         await (await native()).cancelScheduledNotificationAsync(PRACTICE_NOTIFICATION_ID);
     },
-    async schedule(deadline) {
+    async schedule(deadline, locale = "en") {
       if (!supported) return;
       const n = await native();
       if (!permitted(await n.getPermissionsAsync(), n))
         throw Error("Notifications unavailable");
-      await channel(n);
+      await channel(n, locale);
       await n.scheduleNotificationAsync({
         identifier: PRACTICE_NOTIFICATION_ID,
         content: {
-          title: "Drill complete",
-          body: "Your practice block is complete. Open Breakaway when you’re ready for the next drill.",
+          title: practiceNotificationCopy[locale].title,
+          body: practiceNotificationCopy[locale].body,
           sound: "default",
         },
         trigger: {

@@ -88,58 +88,87 @@
     {
       "file": "dribbling.webp",
       "drillId": "carry-scan",
-      "sourceId": "commons-79676257",
-      "photographIdentity": "commons-79676257",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg",
-      "author": "Sven Mandel",
-      "credit": "Sven Mandel · CC BY-SA 4.0 · cropped/resized",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "verifiedOn": "2026-11-14",
-      "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg/1920px-2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg",
-      "downloadSha256": "da8565f4b4041ea25307013114e7f8cf5b967229dec2055490a80643b7c7a9a0",
+      "sourceId": "commons-69064494",
+      "photographIdentity": "commons-69064494",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Training_2018-05-08_FC_Bayern_Muenchen-3.jpg",
+      "author": "Rufus46",
+      "credit": "Rufus46 · CC BY-SA 3.0 · cropped/resized",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "verifiedOn": "2026-11-28",
+      "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Training_2018-05-08_FC_Bayern_Muenchen-3.jpg/1280px-Training_2018-05-08_FC_Bayern_Muenchen-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "originalDownloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/62/Training_2018-05-08_FC_Bayern_Muenchen-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadSha256": "2e95602aff045145b2c128228e7a7718393151da4516701490818a7c68092f9b",
       "downloadDimensions": [
-        1920,
-        1280
+        1280,
+        1013
+      ],
+      "originalDimensions": [
+        4070,
+        3220
       ],
       "transform": {
         "cropBoxPx": [
-          150,
-          0,
-          1856,
-          1280
+          15,
+          40,
+          1265,
+          990
         ],
+        "cropCoordinates": "left, top, right, bottom in downloaded rendition pixels",
         "format": "WebP",
         "quality": 78,
         "method": 6,
         "resizedMaxWidth": 900,
-        "metadata": "stripped",
-        "generativeEdits": false
+        "metadata": "stripped; source and rights metadata retained here and in app credits",
+        "generativeEdits": false,
+        "command": [
+          "cwebp",
+          "-quiet",
+          "-q",
+          "78",
+          "-m",
+          "6",
+          "-metadata",
+          "none",
+          "-crop",
+          "15",
+          "40",
+          "1250",
+          "950",
+          "-resize",
+          "900",
+          "684",
+          "work/media-shortlist-2026-11-28/commons/selected-2.jpg",
+          "-o",
+          "assets/drill-photos/dribbling.webp"
+        ]
       },
       "dimensions": [
         900,
-        675
+        684
       ],
-      "bytes": 43214,
-      "sha256": "ae5d56e023db057acd89021ceb475907f1200fa4cb781abed12b6830ee1addb0",
-      "contextNote": "Alphonso Davies carrying a grounded ball for Bayern Munich in real match action. Player, face, boots and full ball are retained. A still cannot establish the timing of each scan; use the written carry-and-scan steps.",
-      "rightsReview": "Primary Commons file-specific license and creator metadata rechecked. Cropped/resized derivative retains the source CC license and required attribution. Professional-player photograph is a practice reference only; depicted players, clubs, federations and sponsors do not endorse or affiliate with Breakaway. No independent model release is claimed.",
+      "bytes": 88002,
+      "sha256": "639e28ef5b0a1c3e45be14f7abd12dcb2fada19f437dc52dab279c736f9140ff",
+      "contextNote": "Adult Bayern Munich players practising close control with a grounded football at their training ground. The players’ bodies, boots and ball are visible; this still does not establish when to scan or the complete carry-and-scan drill.",
+      "rightsReview": "Primary Commons file metadata grants CC BY-SA 3.0; credit, license link and crop/resize disclosure retained. Image derivative distributed under the same license. Used as contextual training reference in authored instruction UI. No affiliation or endorsement by players, teams or equipment brands; no independent model or trademark release is asserted.",
       "licenseEvidence": {
-        "filePage": "https://commons.wikimedia.org/wiki/File:2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg",
+        "filePage": "https://commons.wikimedia.org/wiki/File:Training_2018-05-08_FC_Bayern_Muenchen-3.jpg",
         "originalCredit": "Own work",
-        "licenseShortName": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+        "licenseShortName": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "evidenceFile": "work/media-shortlist-2026-11-28/commons/selected-sources.json"
       },
       "photographic": true,
       "professionalAction": true,
+      "adultTrainingContext": true,
       "subjects": [
-        "Alphonso Davies"
+        "FC Bayern München players (individual identities not inferred)"
       ],
       "subjectEvidence": {
-        "primaryPhotoPage": "https://commons.wikimedia.org/wiki/File:2019147193617_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_1548_-_B70I9847.jpg",
-        "sourceDescription": "during 1.FC Kaiserslautern vs FC Bayern München at Fritz-Walter-Stadion, Kaiserslautern, Rheinland-Pfalz, Germany on 2019-05-27, Photo: Sven Mandel"
+        "primaryPhotoPage": "https://commons.wikimedia.org/wiki/File:Training_2018-05-08_FC_Bayern_Muenchen-3.jpg",
+        "sourceDescription": "Training auf dem Gelände des FC Bayern München"
       },
-      "framingReview": "Full player head/face, body and ball retained in the real4:3 source crop. No generated extension, synthetic blur/padding or upscaling."
+      "framingReview": "25:19 crop matches the existing 100×76 library thumbnail. Ball, visible contact/approach feet and useful body balance retained. Cropping/resizing/encoding only; no logos, people or scene content digitally removed or fabricated."
     },
     {
       "file": "gate-setup.webp",
@@ -396,58 +425,87 @@
     {
       "file": "partner.webp",
       "drillId": "partner",
-      "sourceId": "commons-70124870",
-      "photographIdentity": "commons-70124870",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Iran_and_Spain_match_at_the_FIFA_World_Cup_(2018-06-20)_35.jpg",
-      "author": "Meghdad Madadi.",
-      "credit": "Meghdad Madadi / Tasnim News Agency · CC BY 4.0 · cropped/resized",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "verifiedOn": "2026-11-14",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/Iran_and_Spain_match_at_the_FIFA_World_Cup_%282018-06-20%29_35.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "downloadSha256": "2f557d74db3461af32bf4bfabc7bc8f529061a966be0a38db5541d8f6ef7c371",
+      "sourceId": "commons-67143657",
+      "photographIdentity": "commons-67143657",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg",
+      "author": "Hanson K Joseph",
+      "credit": "Hanson K Joseph · CC BY-SA 4.0 · cropped/resized",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "verifiedOn": "2026-11-28",
+      "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg/1280px-Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "originalDownloadUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadSha256": "d3b4fd02a40bda732dcaa06484caac98ca598c0aba78cb50af83c601a64bbc87",
       "downloadDimensions": [
-        800,
-        557
+        1280,
+        887
+      ],
+      "originalDimensions": [
+        4068,
+        2819
       ],
       "transform": {
         "cropBoxPx": [
-          0,
-          25,
-          704,
-          553
+          60,
+          10,
+          1210,
+          884
         ],
+        "cropCoordinates": "left, top, right, bottom in downloaded rendition pixels",
         "format": "WebP",
         "quality": 78,
         "method": 6,
         "resizedMaxWidth": 900,
-        "metadata": "stripped",
-        "generativeEdits": false
+        "metadata": "stripped; source and rights metadata retained here and in app credits",
+        "generativeEdits": false,
+        "command": [
+          "cwebp",
+          "-quiet",
+          "-q",
+          "78",
+          "-m",
+          "6",
+          "-metadata",
+          "none",
+          "-crop",
+          "60",
+          "10",
+          "1150",
+          "874",
+          "-resize",
+          "900",
+          "684",
+          "work/media-shortlist-2026-11-28/commons/selected-0.jpg",
+          "-o",
+          "assets/drill-photos/partner.webp"
+        ]
       },
       "dimensions": [
-        704,
-        528
+        900,
+        684
       ],
-      "bytes": 36078,
-      "sha256": "8a9c9cd9499580970562ce31230a932722d9fd5fbe043e3f411b167fca574766",
-      "contextNote": "Sergio Busquets preparing to pass a grounded ball for Spain in real match action. Professional passing/body-position reference; the receiving partner and the drill’s sideways step are outside this still.",
-      "rightsReview": "Primary Commons file-specific license and creator metadata rechecked. Cropped/resized derivative retains the source CC license and required attribution. Professional-player photograph is a practice reference only; depicted players, clubs, federations and sponsors do not endorse or affiliate with Breakaway. No independent model release is claimed.",
+      "bytes": 97066,
+      "sha256": "d89e868c440f4dd6fc7500f49a636fb532ac00ae8dee45db70b73deaed51df67",
+      "contextNote": "Adult Bayern Munich players in a real training passing circle, with a grounded football between them. Group-passing context; this photograph does not establish a completed partner pass or the drill’s sideways step.",
+      "rightsReview": "Primary Commons file metadata grants CC BY-SA 4.0; credit, license link and crop/resize disclosure retained. Image derivative distributed under the same license. Used as contextual training reference in authored instruction UI. No affiliation or endorsement by players, teams or equipment brands; no independent model or trademark release is asserted.",
       "licenseEvidence": {
-        "filePage": "https://commons.wikimedia.org/wiki/File:Iran_and_Spain_match_at_the_FIFA_World_Cup_(2018-06-20)_35.jpg",
-        "originalCredit": "https://www.tasnimnews.ir/en/media/2018/06/21/1754913/spain-s-accidental-goal-breaches-iran-s-great-defense-in-world-cup-2018",
-        "licenseShortName": "CC BY 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+        "filePage": "https://commons.wikimedia.org/wiki/File:Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg",
+        "originalCredit": "Own work",
+        "licenseShortName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "evidenceFile": "work/media-shortlist-2026-11-28/commons/selected-sources.json"
       },
       "photographic": true,
       "professionalAction": true,
+      "adultTrainingContext": true,
       "subjects": [
-        "Sergio Busquets"
+        "FC Bayern München players; source caption identifies Arjen Robben"
       ],
       "subjectEvidence": {
-        "primaryPhotoPage": "https://commons.wikimedia.org/wiki/File:Iran_and_Spain_match_at_the_FIFA_World_Cup_(2018-06-20)_35.jpg",
-        "sourceDescription": "Iran and Spain match at the FIFA World Cup 2018 in Russia."
+        "primaryPhotoPage": "https://commons.wikimedia.org/wiki/File:Bayern_M%C3%BCnchen_training_in_Doha_2018_A54J1169.jpg",
+        "sourceDescription": "arjen robben"
       },
-      "framingReview": "Full player head/face, body and ball retained in the real4:3 source crop. No generated extension, synthetic blur/padding or upscaling."
+      "framingReview": "25:19 crop matches the existing 100×76 library thumbnail. Ball, visible contact/approach feet and useful body balance retained. Cropping/resizing/encoding only; no logos, people or scene content digitally removed or fabricated."
     },
     {
       "file": "gate-pass.webp",
@@ -1447,6 +1505,15 @@
       "receive-across"
     ],
     "reservedHeroSource": "Kevin De Bruyne / Steffen Prößdorf source is reserved for Train hero, not repeated in drill photos.",
-    "policy": "Prefer recognizable professional match action for suitable carry, control, cuts and passing references. Keep precise real wall/sole/V/L/gates/handling references where a pro match image would obscure the setup. No endorsement or exact-drill-demo claims."
+    "policy": "Prefer clear adult professional match or training action for suitable carry, control, cuts and passing references. Keep precise real wall/sole/V/L/gates/handling references when generic action would obscure setup. Adult recreational training is labeled separately; no endorsement or exact-drill-demo claims."
+  },
+  "adultTrainingUpgrade": {
+    "verifiedOn": "2026-11-28",
+    "drillIds": [
+      "partner",
+      "carry-scan"
+    ],
+    "notPromoted": "The earlier five Franco Monsalvo/Pexels candidates were not installed because their branded kits conflict with current Pexels commercial-use terms §5.",
+    "policy": "Two distinct Commons originals showing actual professional club training, with explicit context limitations. Push restored after review rejected recreational Brastad imagery; keeper and movement-specific photographs unchanged."
   }
 }

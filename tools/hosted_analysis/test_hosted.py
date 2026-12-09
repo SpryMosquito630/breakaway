@@ -213,6 +213,11 @@ class EndpointTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
+    def test_pose_and_selected_player_runtime_dependency_is_staged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = stage(directory)
+            self.assertIn('tools/replay_analysis/target_tracking.py', manifest)
+
     def test_build_context_contains_only_explicit_public_sources(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest = stage(directory)

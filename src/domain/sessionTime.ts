@@ -1,3 +1,4 @@
+import { programCatalog, programTagForToday } from "./trainingProgram";
 import { trainingPlanToday } from "./training";
 import { makeSession, type AppData, type Drill, type TodaySession } from "./model";
 import { localDateKey, planForDate } from "./planning";
@@ -47,13 +48,15 @@ export function setTodayMinutes(
 
 export function sessionForToday(data: AppData, catalog: Drill[], now = new Date()) {
   return (
-    data.active ??
-    makeSession(
-      trainingPlanToday(data, catalog, now),
-      sessionMinutesToday(data, now),
-      now.getTime(),
-      catalog,
-    )
+    data.active ?? {
+      ...makeSession(
+        trainingPlanToday(data, catalog, now),
+        sessionMinutesToday(data, now),
+        now.getTime(),
+        programCatalog(data, catalog, now),
+      ),
+      program: programTagForToday(data, now),
+    }
   );
 }
 
@@ -63,4 +66,40 @@ export function millisecondsUntilTomorrow(now = new Date()) {
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() -
     now.getTime()
   );
+}
+
+/** Planned work/rest allocation, never a measurement of what the player actually did. */
+export function sessionTimingPreview(ids: string[], minutes: number, catalog: Drill[]) {
+  const duration = makeSession(ids, minutes).duration;
+  let work = 0,
+    rest = 0,
+    unstructured = 0;
+  for (const id of ids) {
+    const drill = catalog.find((item) => item.id === id);
+    const target = drill?.variants?.find(
+      (variant) => variant.difficulty === (drill.difficulty ?? 1),
+    )?.target;
+    const round =
+      target?.match(/per (\d+)-second work round\. Rest (\d+) seconds/) ??
+      target?.match(/Work for up to (\d+) seconds, then rest for (\d+) seconds/i);
+    if (!round) {
+      unstructured += duration;
+      continue;
+    }
+    const working = Number(round[1]),
+      resting = Number(round[2]);
+    const cycles = Math.floor(duration / (working + resting));
+    const plannedWork =
+      cycles * working + Math.min(working, duration % (working + resting));
+    work += plannedWork;
+    rest += duration - plannedWork;
+  }
+  return {
+    duration,
+    warmup: ids.length ? 120 : 0,
+    work,
+    rest,
+    unstructured,
+    total: ids.length ? 120 + duration * ids.length : 0,
+  };
 }

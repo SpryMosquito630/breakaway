@@ -1,3 +1,7 @@
+import { presentMediaLimit, presentMediaDescription } from "../i18n/mediaCopy";
+import { presentLocalNotice } from "../i18n/localNotices";
+import { template } from "../i18n/templates";
+import { useLocale } from "../i18n/LocaleProvider";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Linking, Pressable, Text, View } from "react-native";
 import { Pause, Play } from "lucide-react-native";
@@ -14,6 +18,7 @@ import { Button, Chip, Disclosure, Link, useTheme } from "./ui";
 // Mounted in pre-practice guidance, always paused initially. Keep player events
 // local: video playback never publishes updates to the practice clock/app state.
 const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo }) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const focused = useIsFocused();
   const [playing, setPlaying] = useState(false);
@@ -103,7 +108,7 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
             backgroundColor: "#101812",
             borderRadius: 12,
           }}
-          accessibilityLabel={demo.description}
+          accessibilityLabel={presentMediaDescription(demo.description, locale)}
         />
         {!started || error ? (
           <Image
@@ -117,7 +122,7 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
         {!started && !error ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Play ${demo.title}`}
+            accessibilityLabel={template("media.play", { title: demo.title }, locale)}
             accessibilityState={{ disabled }}
             disabled={disabled}
             onPress={() => {
@@ -152,10 +157,10 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
       </View>
       {error ? (
         <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-          {error}
+          {presentLocalNotice(error, locale)}
         </Text>
       ) : loading || (demo.kind === "local" && !ready) ? (
-        <Text style={s.small}>Loading demo…</Text>
+        <Text style={s.small}>{text("Loading demo…")}</Text>
       ) : null}
       <View
         style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" }}
@@ -165,27 +170,34 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
             kind="secondary"
             label={
               playing
-                ? "Pause demo"
+                ? text("Pause demo")
                 : error
-                  ? "Retry demo"
+                  ? text("Retry demo")
                   : loading
-                    ? "Loading demo…"
-                    : "Play demo"
+                    ? text("Loading demo…")
+                    : text("Play demo")
             }
             icon={playing ? Pause : Play}
             disabled={disabled}
             onPress={() => (playing ? playback.pause() : void start())}
           />
         </View>
-        <Chip label="Slow · 0.5×" selected={slow} onPress={() => setSlow(!slow)} />
+        <Chip
+          label={text("Slow · 0.5×")}
+          selected={slow}
+          onPress={() => setSlow(!slow)}
+        />
       </View>
       {demo.kind === "remote" ? (
         <Text style={s.small}>
-          Loads from {new URL(demo.source.uri).hostname} when you play · Internet
-          required.
+          {template(
+            "media.loadFrom",
+            { host: new URL(demo.source.uri).hostname },
+            locale,
+          )}
         </Text>
       ) : null}
-      <Text style={s.small}>{demo.limit}</Text>
+      <Text style={s.small}>{presentMediaLimit(demo.limit, locale)}</Text>
     </View>
   );
 });
@@ -197,6 +209,7 @@ export const DrillDemo = memo(function DrillDemo({
   id: string;
   expanded?: boolean;
 }) {
+  const { text, locale } = useLocale();
   const demo = getDrillDemo(id);
   if (!demo) return null;
   const content =
@@ -210,13 +223,14 @@ export const DrillDemo = memo(function DrillDemo({
       {expanded ? (
         content
       ) : (
-        <Disclosure label="Watch movement demo">{content}</Disclosure>
+        <Disclosure label={text("Watch movement demo")}>{content}</Disclosure>
       )}
     </View>
   );
 });
 
 export function DrillDemoCredit({ id }: { id: string }) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const [error, setError] = useState("");
   const demo = getDrillDemo(id);
@@ -229,21 +243,23 @@ export function DrillDemoCredit({ id }: { id: string }) {
     return (
       <View style={{ gap: 8 }}>
         <Text style={s.small}>
-          {demo.credit} · YouTube original. Official player/link only; no offline
-          redistribution.
+          {demo.credit} ·{" "}
+          {text(
+            "YouTube original. Official player/link only; no offline redistribution.",
+          )}
         </Text>
-        <Link label="View original video" onPress={() => openLink(demo.page)} />
+        <Link label={text("View original video")} onPress={() => openLink(demo.page)} />
         <Link
-          label="YouTube terms"
+          label={text("YouTube terms")}
           onPress={() => openLink("https://www.youtube.com/t/terms")}
         />
         <Link
-          label="Google privacy policy"
+          label={text("Google privacy policy")}
           onPress={() => openLink("https://policies.google.com/privacy")}
         />
         {error ? (
           <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-            {error}
+            {presentLocalNotice(error, locale)}
           </Text>
         ) : null}
       </View>
@@ -251,14 +267,14 @@ export function DrillDemoCredit({ id }: { id: string }) {
   return (
     <View style={{ gap: 8 }}>
       <Text style={s.small}>
-        {demo.credit} · {demo.license.name}. {demo.license.changes} No coaching
-        endorsement.
+        {demo.credit} · {demo.license.name}. {demo.license.changes}{" "}
+        {text("No coaching endorsement.")}
       </Text>
-      <Link label="View source footage" onPress={() => openLink(demo.page)} />
+      <Link label={text("View source footage")} onPress={() => openLink(demo.page)} />
       <Link label={demo.license.name} onPress={() => openLink(demo.license.url)} />
       {error ? (
         <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-          {error}
+          {presentLocalNotice(error, locale)}
         </Text>
       ) : null}
     </View>

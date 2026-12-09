@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-17",
+  "scope": "Overnight visual, accessibility, motion and development-web performance pass",
+  "direction": "Latest DESIGN.md forest/volt, pill actions and four tabs. No new decoration, animation, navigation or widgets.",
+  "fixes": [
+    {
+      "files": [
+        "src/components/ProgressSkillProfile.tsx",
+        "src/components/SkillProfile.tsx",
+        "src/components/PersonalRating.tsx"
+      ],
+      "change": "Hide redundant SVG geometry with aria-hidden on web and preserve accessible=false on native, avoiding a non-boolean accessible DOM prop warning. Existing labels, buttons and native behavior remain."
+    }
+  ],
+  "verified": {
+    "matrix": "36 captures: 320/390/768 x dark/light x Train, long custom drill, skill profile empty/full, populated report, empty notebook. Source fingerprints unchanged during capture. Following root singular-copy and session-link fixes, affected12 captures refreshed, re-reviewed and passed a second stable-source gate; remaining24 unchanged.",
+    "renderedChecks": "No horizontal document/element overflow; no named interactive target below 44 CSS pixels; no unnamed measured controls; no failing flat-background computed text contrasts; no unexpected video/iframe mounts; no page or console errors.",
+    "manualReview": "All captures inspected through six contact sheets; selected full-size captures inspected. Narrow report period controls wrap, custom drill title wraps without truncation, six-axis labels and explicit unrated/full states remain legible. Phone navigation stays visible. Tablet content scrolls below the fold.",
+    "media": "Local filmed demo starts paused; explicit Play advances video time; half-speed applies to actual media element; navigation back removes media; running practice has no media. No online-provider requests in local practice/report flows. Cumulative request observer saw two local MP4 requests and zero provider requests across all flows.",
+    "keyboard": "Tab gives Settings a visible 1px auto outline. Enter on Passing opens assessment setup.",
+    "motion": "Reduced-motion matrix remains usable. Navigation fade is intentional; short active animations are diagnostic, not failed. Skill profile itself has no animation. Guide/player-card source guards reduced-motion, background/unfocus and unmount. No generic stagger, hover-scale or decorative pulse introduced.",
+    "largeData": "1,000 history rows plus 600 assessments load and report navigates; all 1,000 history rows retained. WARM DEVELOPMENT WEB single sample on final rerun: reload-to-Train 363ms, report navigation 72ms, explicit demo play-to-time-advance 42ms. These are sanity measurements, not native performance or before/after claims.",
+    "regressionHarness": "Strict PNG hash and semantic comparator passes all 36 reviewed captures and correctly rejects a deliberately injected 20px control-size fault. Does not update manifests or user goldens. Also rejects an injected PNG hash mismatch."
+  },
+  "findings": [
+    {
+      "severity": "P3",
+      "file": "src/screens/ProgressReport.tsx",
+      "finding": "Singular-count copy found during review and fixed by root; refreshed captures verify 1 practice day and 1 completed session.",
+      "status": "resolved"
+    }
+  ],
+  "limits": [
+    "No native build, upload, paid AI calls, deploy, server restart or new dependencies performed.",
+    "Raw typecheck reports only pre-existing sync duplicate tests/clip-url-owner.test 2.ts missing ReplayDriver.update; owned source files have no reported type errors.",
+    "This is web-preview evidence. Native Dynamic Type, VoiceOver/TalkBack, gestures, lock screen, haptics and physical-device performance remain separate release gates.",
+    "Contrast is computed for flat DOM text backgrounds; disabled controls are excluded. It is not complete WCAG certification.",
+    "PNG hashes are strict and platform/browser/font specific. Expo development lightning overlay appears intermittently in some screenshot corners; its changes require review rather than automatic baseline promotion.",
+    "Initial viewport screenshots do not replace interactive scrolling or native visual checks; semantic bounds cover rendered offscreen elements."
+  ]
+}

@@ -1,3 +1,4 @@
+import { expansionDrillMovements } from "./catalog-expansion";
 export type Movement = {
   path: string;
   caption: string;
@@ -7,6 +8,7 @@ export type Movement = {
 // Top-down schematics of ball travel, not filmed demonstrations. Arrows describe
 // direction only; spacing is deliberately not presented as a measured scale.
 export const drillMovements: Record<string, Movement> = {
+  ...expansionDrillMovements,
   sole: {
     path: "M95 90 L225 90 M225 105 L95 105",
     caption: "Sole rolls across → opposite foot stops → switch feet.",

@@ -1,4 +1,7 @@
 import { sanitizeOnboardingAnswers } from "./onboardingFlow";
+import { pitchPositions } from "./playerStyles";
+import { restoreAchievementTrackLedger } from "../social/achievementTrackLedger";
+import { sanitizePracticeNotes } from "./practiceJournal";
 import { restorePracticeClock } from "./practiceClock";
 import {
   combinedCatalog,
@@ -95,6 +98,8 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
   }
   p.profile = profile;
   const onboardingAnswers = sanitizeOnboardingAnswers(p.onboardingAnswers);
+  if (p.practiceNotes !== undefined)
+    p.practiceNotes = sanitizePracticeNotes(p.practiceNotes);
   if (onboardingAnswers) p.onboardingAnswers = onboardingAnswers;
   else delete p.onboardingAnswers;
   if (!positions.includes(profile.position)) delete profile.position;
@@ -127,8 +132,23 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
     p.planCustomized,
   );
   p.backgroundPractice = p.backgroundPractice === true;
+  if (
+    typeof p.achievementPositionDetail !== "string" ||
+    !(pitchPositions as readonly string[]).includes(p.achievementPositionDetail)
+  )
+    delete p.achievementPositionDetail;
+  if (p.achievementProgress)
+    p.achievementProgress = restoreAchievementTrackLedger(
+      p.achievementProgress,
+      new Date(now),
+    );
   if (p.active) {
     const a = p.active;
+    if (record(a)) {
+      const context = sanitizeAchievementContext(a.achievementContext);
+      if (context) a.achievementContext = context;
+      else delete a.achievementContext;
+    }
     if (
       !isRecord(a) ||
       typeof a.id !== "string" ||
@@ -187,18 +207,23 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
         h.done >= 0 &&
         h.done <= h.total,
     )
-    .map((h: any) => ({
-      ...h,
-      skipped:
-        Number.isInteger(h.skipped) && h.skipped >= 0 && h.skipped <= h.total
-          ? h.skipped
-          : Math.max(0, h.total - h.done),
-      completed: h.completed === true && h.done === h.total,
-      effort: ["Easy", "Just right", "Challenging"].includes(h.effort)
-        ? h.effort
-        : undefined,
-      drills: results(h.drills),
-    }));
+    .map((h: any) => {
+      const context = sanitizeAchievementContext(h.achievementContext);
+      delete h.achievementContext;
+      return {
+        ...h,
+        ...(context ? { achievementContext: context } : {}),
+        skipped:
+          Number.isInteger(h.skipped) && h.skipped >= 0 && h.skipped <= h.total
+            ? h.skipped
+            : Math.max(0, h.total - h.done),
+        completed: h.completed === true && h.done === h.total,
+        effort: ["Easy", "Just right", "Challenging"].includes(h.effort)
+          ? h.effort
+          : undefined,
+        drills: results(h.drills),
+      };
+    });
   p.benchmarks = p.benchmarks.filter(
     (b: any) =>
       record(b) &&
@@ -210,6 +235,16 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
       b.count >= 0 &&
       b.count <= 999,
   );
+  if (p.practiceNotes) {
+    const sessionIds = new Set(p.history.map((h: any) => h.id));
+    p.practiceNotes = p.practiceNotes.map(
+      (note: import("./practiceJournal").PracticeNote) => {
+        if (!note.sessionId || sessionIds.has(note.sessionId)) return note;
+        const { sessionId: _, ...unlinked } = note;
+        return unlinked;
+      },
+    );
+  }
   sanitizeTrainingFields(p, catalog);
   p.assessments = sanitizeAssessments(p.assessments);
   const todaySession = sanitizeTodaySession(p.todaySession);
@@ -243,3 +278,4 @@ export function classifyPlanCustomization(
     plan.length === originalPlan.length && plan.every((id, i) => id === originalPlan[i])
   );
 }
+import { sanitizeAchievementContext } from "./achievementContext";

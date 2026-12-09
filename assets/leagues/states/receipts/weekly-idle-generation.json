@@ -1,0 +1,22 @@
+{
+  "asset": "assets/leagues/states/weekly-idle.png",
+  "mode": "built-in image_gen",
+  "generationCount": 1,
+  "transparentBackground": true,
+  "originalSource": "/Users/chris_tian/.codex/generated_images/01a25665-ebe9-7a10-8cdc-b2c1ef03f510/exec-b934838e-e6d4-49f5-80ad-bfbddda4c959.png",
+  "originalCopy": "assets/leagues/states/weekly-idle-original.png",
+  "originalSize": [1254, 1254],
+  "runtimeSize": [512, 512],
+  "runtimeProcessing": "macOS sips resize only, alpha preserved",
+  "prompt": "weekly-idle-prompt.txt",
+  "qa": {
+    "runtimeHasAlpha": true,
+    "runtimeSamplesPerPixel": 4,
+    "transparentPixels": 184685,
+    "partiallyTransparentPixels": 76931,
+    "opaquePixels": 528,
+    "alphaAbovePointOneBoundingBox": [44, 135, 467, 394],
+    "inspection": "Original and 512px PNG inspected; no text, mascot, logo or additional props. Display-sized 144x128 composites inspected against forest #080F0B and warm off-white; equipment silhouette clear and visible edge colors clean at display scale. Native transparent pixels contain incidental edge RGB noise that does not show in the composites.",
+    "composite": "weekly-idle-128px-qa.png"
+  }
+}

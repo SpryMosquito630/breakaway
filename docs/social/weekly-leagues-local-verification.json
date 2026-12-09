@@ -1,0 +1,23 @@
+{
+  "checkedAtUtc": "2026-12-05T03:32:07.501432+00:00",
+  "scope": "Disposable PostgreSQL17-alpine; no hosted fixtures or credentials used",
+  "deploymentSha256": "8f9e65038304cd3543faaf1f23aad809fe92a8b2b4e486bd9359e2a9689bab6b",
+  "checks": {
+    "existingSocialRlsRegression": true,
+    "partialCohorts1Through17": true,
+    "soloNoPromotionNoPodium": true,
+    "bronzeSummitProtection": true,
+    "tieVisibilityPrivacyDeletion": true,
+    "historicalReplayExcluded": true,
+    "privateHelpersTierWritesDenied": true,
+    "additiveDeploymentTwiceActivationPreserved": true,
+    "concurrent36EnrollmentsTwoCohorts18": true,
+    "concurrentReplayNoAdditionalXp": true,
+    "concurrent36Settlement36Results12Promotions8Demotions6Podiums": true,
+    "localReadOnlyPostflightExpected": true
+  },
+  "containersRemoved": true,
+  "hostedDeploymentPerformedByThisAgent": false,
+  "hostedAuthHttpIntegrationPerformedByThisAgent": false,
+  "hostedAdvisorsPerformedByThisAgent": false
+}

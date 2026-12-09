@@ -12,14 +12,13 @@
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": true,
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "icon": "./assets/icon.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#214B38",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#09110B",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": true
     },
@@ -45,7 +44,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a practice video or meal photo when you want to attach one.",
+          "photosPermission": "Choose a profile photo, practice video or meal photo when you want to add one.",
           "cameraPermission": "Record practice videos and scan food labels when you choose these features.",
           "microphonePermission": "Record audio with your practice video."
         }

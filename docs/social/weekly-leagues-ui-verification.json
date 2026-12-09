@@ -1,0 +1,44 @@
+{
+  "copy": {
+    "scope": "Breakaway app screens; English and Spanish",
+    "focused_tests_passed": 25,
+    "canonical_typescript": "pass",
+    "formatting": "pass",
+    "rendered_checks": [
+      "Coach offline status retains no-AI disclosure",
+      "Empty practice history and Train action",
+      "Name step",
+      "All ten focus options remain",
+      "Priority shows only selected focus areas"
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "console_errors": 0
+  },
+  "league_ui": {
+    "fixtures_only": true,
+    "real_components": true,
+    "external_api_requests_blocked": true,
+    "focused_tests_passed": 21,
+    "canonical_typescript": "pass",
+    "formatting": "pass",
+    "dark_390": [
+      "Silver promotion divider between6and7",
+      "Silver demotion divider between14and15",
+      "Bronze no demotion",
+      "Summit no promotion",
+      "Solo no zones",
+      "Hidden ranks5,promotion,8,14,demotion,16 remain absolute"
+    ],
+    "light_spanish_320": "promotion zone fits and localizes",
+    "console_errors": 0
+  },
+  "limits": [
+    "League render uses isolated synthetic fixtures, not invented production participants",
+    "Native interaction not observed",
+    "Authenticated client-to-hosted HTTP not tested; hosted authenticated SQL-role rollback smoke separately verified"
+  ],
+  "release": "Development/Expo Go changes only; no new native build or App Store submission"
+}

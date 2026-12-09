@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-12-05T03:59:38.247722+00:00",
+  "expoGoUrl": "exp://10.0.0.247:8087",
+  "metroPid": 92849,
+  "bundleUrl": "http://10.0.0.247:8087/index.ts.bundle?platform=ios&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+  "httpStatus": 200,
+  "bundleBytes": 12491004,
+  "elapsedSeconds": 2.92,
+  "containsGetWeeklyLeague": true,
+  "containsLeaguePresentation": true,
+  "containsMinimalSocialCopyKeys": true,
+  "status": "passed",
+  "serverRestarted": false,
+  "ownerDataModified": false,
+  "notes": [
+    "The earlier 45-second timeout coincided with a cold iOS incremental build that completed in 49.141 seconds.",
+    "Warm exact manifest bundle fetches now return HTTP 200; same LAN URL and Metro process retained.",
+    "Physical phone runtime UI has not been inspected in this check."
+  ]
+}

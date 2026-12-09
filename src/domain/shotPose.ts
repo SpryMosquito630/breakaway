@@ -1,3 +1,4 @@
+import { validTargetMetadata } from "./shotTarget";
 import type { Joint, JointResult } from "../coachAi/service";
 
 export const BODY_EDGES = [
@@ -38,6 +39,7 @@ export function validShotPose(value: unknown): value is JointResult {
   if (!value || typeof value !== "object") return false;
   const pose = value as JointResult;
   return (
+    validTargetMetadata(pose, pose.durationSeconds) &&
     Number.isFinite(pose.width) &&
     pose.width > 0 &&
     Number.isFinite(pose.height) &&

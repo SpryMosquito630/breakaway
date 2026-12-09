@@ -1,0 +1,33 @@
+{
+  "project": "vrlbvqeockemumnwjsuz",
+  "plan": "Free",
+  "schemaSha256": "d91363c2555cf28a7381ba2bb14774281415ac824201173ff359fb05db49e8ae",
+  "schemaQuery": "70f61cd7-e571-4002-8b9f-d27ad91c9aeb",
+  "verificationQuery": "8739294a-7fae-45f1-9db6-3a74a8cad9c5",
+  "checks": {
+    "private_tables": 6,
+    "rls_on_all": true,
+    "no_client_table_grants": true,
+    "anonymous_rpc_allowed": false,
+    "authenticated_rpc_allowed": true,
+    "wrapper_invoker": true
+  },
+  "emailDelivery": "Updated: SMTP/Token templates saved; three provider-log Delivered events; actual web signup OTP verification and sign-out passed; inbox/password-login/recovery-save remain unverified.",
+  "paceProjectDeletedWithUserConfirmation": "ddhozsejadonfgvmsomx",
+  "apiChecks": {
+    "anonymousRpc": {
+      "status": 401,
+      "code": "42501",
+      "message": "permission denied for function breakaway_social_call"
+    },
+    "privateSchema": {
+      "status": 406,
+      "code": "PGRST106",
+      "exposed": [
+        "public",
+        "graphql_public"
+      ]
+    }
+  },
+  "emailVerificationFollowup": "social-email-verification-2026-12-03.json"
+}

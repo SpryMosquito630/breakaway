@@ -2,13 +2,14 @@
 export function createHostedOperationIds(uuid: () => string) {
   let clipId: string | null = null;
   const ids = new Map<string, string>();
-  return (clip: string, mode: "shot-review" | "pose") => {
+  return (clip: string, mode: "shot-review" | "pose", targetKey = "unseeded") => {
     if (clip !== clipId) {
       ids.clear();
       clipId = clip;
     }
-    const id = ids.get(mode) ?? uuid();
-    ids.set(mode, id);
+    const key = `${mode}:${targetKey}`;
+    const id = ids.get(key) ?? uuid();
+    ids.set(key, id);
     return id;
   };
 }

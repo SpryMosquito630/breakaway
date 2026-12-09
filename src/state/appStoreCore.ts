@@ -1,6 +1,11 @@
 import { drills } from "../data/drills";
 import { initialData, type AppData, type Active } from "../domain/model";
 import { restoreAppData } from "../domain/storage";
+import {
+  readTrainingBackup,
+  trainingBackup,
+  trainingBackupSummary,
+} from "../domain/trainingBackup";
 
 export const APP_STORAGE_KEY = "player-accelerator-v1";
 export const APP_RECOVERY_BACKUP_KEY = `${APP_STORAGE_KEY}-recovery-backup`;
@@ -19,7 +24,14 @@ type Snapshot = {
 };
 
 /** All writes pass through the same read/recovery fence, including lifecycle checkpoints. */
-export function createAppStoreCore(storage: Storage) {
+export function createAppStoreCore(
+  storage: Storage,
+  options: {
+    onPersistedTransition?: (before: AppData, after: AppData) => unknown;
+    onCommittedRestore?: (data: AppData) => unknown;
+    onAgeTransition?: (before: AppData, after: AppData) => void;
+  } = {},
+) {
   let snapshot: Snapshot = {
     data: initialData(),
     loading: true,
@@ -27,12 +39,15 @@ export function createAppStoreCore(storage: Storage) {
     error: null,
   };
   let latestData: AppData = snapshot.data;
+  let persistedData = latestData;
   let readable = false;
   let loading: Promise<void> | null = null;
   let resetting: Promise<void> | null = null;
   let tail: Promise<unknown> = Promise.resolve();
   const listeners = new Set<() => void>();
   function publish(next: Snapshot) {
+    if (!snapshot.loading && snapshot.data.profile.ageBand !== next.data.profile.ageBand)
+      options.onAgeTransition?.(snapshot.data, next.data);
     snapshot = next;
     listeners.forEach((listener) => listener());
   }
@@ -74,6 +89,13 @@ export function createAppStoreCore(storage: Storage) {
       // a later read must never discard an already accepted edit.
       try {
         await storage.setItem(APP_STORAGE_KEY, JSON.stringify(data));
+        const before = persistedData;
+        persistedData = data;
+        try {
+          await options.onPersistedTransition?.(before, data);
+        } catch {
+          /* Diagnostics cannot interrupt training. */
+        }
         if (snapshot.error !== null) publish({ ...snapshot, error: null });
       } catch {
         publish({
@@ -108,6 +130,7 @@ export function createAppStoreCore(storage: Storage) {
         }
         readable = true;
         latestData = data;
+        persistedData = data;
         publish({ data, loading: false, recovery: false, error: null });
       } catch {
         if (raw !== null && !backedUp && !backupFailed) {
@@ -134,6 +157,7 @@ export function createAppStoreCore(storage: Storage) {
   return {
     getSnapshot: () => snapshot,
     getData: (): AppData => latestData,
+    getPersistedData: (): AppData => persistedData,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -149,6 +173,81 @@ export function createAppStoreCore(storage: Storage) {
       void persist(data);
     },
     /** Export the untouched source, not a parsed/repaired/re-serialized profile. */
+    restoreTrainingBackup(raw: string): Promise<void> {
+      if (!readable || snapshot.loading || snapshot.recovery || resetting)
+        return Promise.reject(new Error("Wait for saved training to finish loading."));
+      if (snapshot.error)
+        return Promise.reject(
+          new Error("Save your current changes before restoring a backup."),
+        );
+      if (latestData.active)
+        return Promise.reject(
+          new Error("Finish your current session before restoring a backup."),
+        );
+      let imported: AppData;
+      try {
+        imported = readTrainingBackup(raw, drills, latestData);
+      } catch (error) {
+        return Promise.reject(error);
+      }
+      readable = false;
+      resetting = queue(async () => {
+        // Accepted writes ahead of this action may have failed since admission.
+        if (snapshot.error)
+          throw new Error("Save your current changes before restoring a backup.");
+        const original = await storage.getItem(APP_STORAGE_KEY);
+        if (original !== null) await preserveRaw(original);
+        await storage.setItem(APP_STORAGE_KEY, JSON.stringify(imported));
+        latestData = imported;
+        persistedData = imported;
+        try {
+          await options.onCommittedRestore?.(imported);
+        } catch {
+          /* Feature persistence cannot discard a committed training restore. */
+        }
+        publish({ data: imported, loading: false, recovery: false, error: null });
+      }).finally(() => {
+        readable = true;
+        resetting = null;
+      });
+      return resetting;
+    },
+    async listTrainingRecoveryCopies() {
+      if (!readable || snapshot.loading || snapshot.recovery || resetting)
+        throw new Error("Wait for saved training to finish loading.");
+      return queue(async () => {
+        const keys = [
+          APP_RECOVERY_BACKUP_KEY,
+          ...((await storage.getAllKeys?.()) ?? [])
+            .filter((key) => key.startsWith(APP_RECOVERY_ARCHIVE_PREFIX))
+            .sort(),
+        ];
+        const copies = [];
+        for (const key of keys) {
+          try {
+            const raw = await storage.getItem(key);
+            if (raw === null) continue;
+            const data = restoreAppData(raw, drills);
+            if (!data.onboarded) continue;
+            copies.push({ key, goal: data.profile.goal, ...trainingBackupSummary(data) });
+          } catch {
+            // Unreadable originals stay preserved for raw recovery, never overwritten.
+          }
+        }
+        return copies;
+      });
+    },
+    async readTrainingRecoveryCopy(key: string): Promise<string> {
+      if (key !== APP_RECOVERY_BACKUP_KEY && !key.startsWith(APP_RECOVERY_ARCHIVE_PREFIX))
+        throw new Error("Choose a saved recovery copy.");
+      if (!readable || snapshot.loading || snapshot.recovery || resetting)
+        throw new Error("Wait for saved training to finish loading.");
+      return queue(async () => {
+        const raw = await storage.getItem(key);
+        if (raw === null) throw new Error("This saved copy is no longer available.");
+        return trainingBackup(restoreAppData(raw, drills));
+      });
+    },
     exportRecoveryRaw(): Promise<string> {
       if (snapshot.loading || resetting)
         return Promise.reject(
@@ -185,6 +284,7 @@ export function createAppStoreCore(storage: Storage) {
         const data = initialData();
         await storage.setItem(APP_STORAGE_KEY, JSON.stringify(data));
         latestData = data;
+        persistedData = data;
         completed = true;
         readable = true;
         publish({ data, loading: false, recovery: false, error: null });
@@ -211,6 +311,7 @@ export function createAppStoreCore(storage: Storage) {
         const data = initialData();
         await storage.setItem(APP_STORAGE_KEY, JSON.stringify(data));
         latestData = data;
+        persistedData = data;
         publish({ data, loading: false, recovery: false, error: null });
       }).finally(() => {
         readable = true;

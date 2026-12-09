@@ -1,3 +1,5 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { positionLabel, goalLabel, weekdayLabel } from "../i18n/domainLabels";
 import { haptic } from "../utils/haptics";
 import { Text, View, ScrollView, Pressable } from "react-native";
 import { Profile, days, goals, positions } from "../domain/model";
@@ -15,6 +17,7 @@ export function PreferenceFields({
   section?: "all" | "position" | "goal" | "experience" | "schedule" | "setup";
 }) {
   const { C, s } = useTheme();
+  const { text, locale } = useLocale();
   const set = <K extends keyof Profile>(key: K, value: Profile[K] | undefined) =>
     onChange({ ...profile, [key]: value });
   const toggle = (key: "days" | "gear", v: string) => {
@@ -26,46 +29,46 @@ export function PreferenceFields({
     <View style={{ gap: 28 }}>
       {section === "all" || section === "position" ? (
         <View style={s.stack}>
-          {section === "all" ? <Text style={s.h2}>Position</Text> : null}
+          {section === "all" ? <Text style={s.h2}>{text("Position")}</Text> : null}
           {positions.map((position) => (
             <Choice
               key={position}
-              label={position}
+              label={positionLabel(position, locale)}
               selected={profile.position === position}
               detail={
                 position === "Goalkeeper"
-                  ? "Ball work and distribution"
+                  ? text("Ball work and distribution")
                   : position === "Defender"
-                    ? "Receiving and playing out"
+                    ? text("Receiving and playing out")
                     : position === "Midfielder"
-                      ? "Passing and both-foot confidence"
+                      ? text("Passing and both-foot confidence")
                       : position === "Forward"
-                        ? "Dribbling and close control"
-                        : "Keep your training balanced"
+                        ? text("Dribbling and close control")
+                        : text("Keep your training balanced")
               }
               onPress={() => set("position", position)}
             />
           ))}
           <Text style={s.small}>
-            Your focus comes first. Position helps choose supporting drills.
+            {text("Your focus comes first. Position helps choose supporting drills.")}
           </Text>
         </View>
       ) : null}
       {section === "all" || section === "goal" ? (
         <View style={s.stack}>
-          {section === "all" ? <Text style={s.h2}>Focus</Text> : null}
+          {section === "all" ? <Text style={s.h2}>{text("Focus")}</Text> : null}
           {goals.map((g) => (
             <Choice
               key={g}
-              label={g}
+              label={goalLabel(g, locale)}
               detail={
                 g === "Ball control"
-                  ? "Close touches and receiving"
+                  ? text("Close touches and receiving")
                   : g === "Dribbling"
-                    ? "Turns and changes of direction"
+                    ? text("Turns and changes of direction")
                     : g === "Passing"
-                      ? "Weight, accuracy and receiving"
-                      : "Build confidence on both sides"
+                      ? text("Weight, accuracy and receiving")
+                      : text("Build confidence on both sides")
               }
               selected={profile.goal === g}
               onPress={() => set("goal", g)}
@@ -75,15 +78,19 @@ export function PreferenceFields({
       ) : null}
       {section === "all" || section === "experience" ? (
         <View style={s.stack}>
-          {section === "all" ? <Text style={s.h2}>Experience</Text> : null}
+          {section === "all" ? <Text style={s.h2}>{text("Experience")}</Text> : null}
           {["New to training", "Some experience"].map((v) => (
             <Choice
               key={v}
-              label={v}
+              label={
+                v === "New to training"
+                  ? text("New to training")
+                  : text("Some experience")
+              }
               detail={
                 v === "New to training"
-                  ? "Start with the foundations"
-                  : "Build on a familiar routine"
+                  ? text("Start with the foundations")
+                  : text("Build on a familiar routine")
               }
               selected={profile.experience === v}
               onPress={() => set("experience", v)}
@@ -94,7 +101,7 @@ export function PreferenceFields({
       {section === "all" || section === "schedule" ? (
         <View style={{ gap: 20 }}>
           <View style={s.stack}>
-            <Text style={s.h3}>Training days</Text>
+            <Text style={s.h3}>{text("Training days")}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -104,7 +111,7 @@ export function PreferenceFields({
                 <Pressable
                   key={d}
                   accessibilityRole="checkbox"
-                  accessibilityLabel={d}
+                  accessibilityLabel={weekdayLabel(d, locale)}
                   accessibilityState={{
                     checked: profile.days?.includes(d) ?? false,
                   }}
@@ -131,17 +138,19 @@ export function PreferenceFields({
                       },
                     ]}
                   >
-                    {d.slice(0, 1)}
+                    {weekdayLabel(d, locale).slice(0, 1)}
                   </Text>
                 </Pressable>
               ))}
             </ScrollView>
             {profile.days !== undefined && !profile.days.length ? (
-              <Text style={[s.small, { color: C.danger }]}>Choose at least one day.</Text>
+              <Text style={[s.small, { color: C.danger }]}>
+                {text("Choose at least one day.")}
+              </Text>
             ) : null}
           </View>
           <View style={s.stack}>
-            <Text style={s.h3}>Session length</Text>
+            <Text style={s.h3}>{text("Session length")}</Text>
             <View style={s.row}>
               {[15, 20, 30].map((n) => (
                 <View style={{ flex: 1 }} key={n}>
@@ -159,15 +168,15 @@ export function PreferenceFields({
       {section === "all" || section === "setup" ? (
         <View style={{ gap: 24 }}>
           <View style={s.stack}>
-            <Text style={s.h3}>Space</Text>
+            <Text style={s.h3}>{text("Space")}</Text>
             {["Small space", "Open space"].map((v) => (
               <Choice
                 key={v}
-                label={v}
+                label={v === "Small space" ? text("Small space") : text("Open space")}
                 detail={
                   v === "Small space"
-                    ? "Room for a few steps and a turn"
-                    : "Room to move between markers"
+                    ? text("Room for a few steps and a turn")
+                    : text("Room to move between markers")
                 }
                 selected={profile.space === v}
                 onPress={() => set("space", v)}
@@ -175,11 +184,13 @@ export function PreferenceFields({
             ))}
           </View>
           <View style={s.stack}>
-            <Text style={s.h3}>Equipment</Text>
-            <Text style={s.small}>A ball is included. Select your equipment.</Text>
+            <Text style={s.h3}>{text("Equipment")}</Text>
+            <Text style={s.small}>
+              {text("A ball is included. Select your equipment.")}
+            </Text>
             {explicitEquipment ? (
               <Choice
-                label="Ball only"
+                label={text("Ball only")}
                 multiple
                 selected={profile.gear !== undefined && profile.gear.length === 0}
                 onPress={() =>
@@ -193,9 +204,9 @@ export function PreferenceFields({
               />
             ) : null}
             {[
-              ["markers", "Markers"],
-              ["wall", "Safe wall"],
-              ["partner", "A partner"],
+              ["markers", text("Markers")],
+              ["wall", text("Safe wall")],
+              ["partner", text("A partner")],
             ].map(([v, l]) => (
               <Choice
                 key={v}

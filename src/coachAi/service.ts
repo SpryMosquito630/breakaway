@@ -1,9 +1,26 @@
+import { runAnalysisRequest } from "./analysisRequestLifecycle";
+import { recordDiagnostic } from "../diagnostics/state";
+import { validShotPose } from "../domain/shotPose";
+import { validShotTechnique } from "../domain/shotTechnique";
+import { assertTargetUploadSource, checkedTargetResponse } from "./shotTargetRequest";
+import { digest, CryptoDigestAlgorithm } from "expo-crypto";
+import {
+  targetSelectionAvailable,
+  targetSelectionBytes,
+  type ShotTargetSelection,
+  type TargetResultMetadata,
+} from "../domain/shotTarget";
 import { Platform } from "react-native";
 import {
   HOSTED_ANALYSIS_CONFIG,
   HOSTED_ANALYSIS_REQUESTED,
 } from "../config/hostedAnalysis";
 import { hostedIdentity } from "./hostedIdentity";
+import { HOSTED_COACH_CONFIG, HOSTED_COACH_REQUESTED } from "../config/hostedCoach";
+import { hostedCoachIdentity, hostedCoachIdentityScope } from "./hostedCoachIdentity";
+import { requestHostedCoach } from "./hostedCoachTransport";
+import { discoverHostedCoach } from "./hostedCoachDiscovery";
+import type { AgeBand } from "../domain/model";
 import { requestHostedAnalysis } from "./hostedTransport";
 import Constants from "expo-constants";
 import { File } from "expo-file-system";
@@ -34,6 +51,9 @@ export type ServiceState = {
   base: string;
   token: string;
   hosted?: boolean;
+  hostedCoach?: boolean;
+  hostedAgeBand?: AgeBand;
+  chatUserDailyLimit?: number;
   aiAvailable: boolean;
   chatAvailable?: boolean;
   chatProvider?: "openai" | "gemini";
@@ -46,6 +66,9 @@ export type ServiceState = {
   chatPairStoreRevision?: number;
   jointViewAvailable: boolean;
   shotReviewAvailable?: boolean;
+  targetSelectionAvailable?: boolean;
+  targetSelectionContractVersion?: number;
+  bodyRegionFeedbackAvailable?: boolean;
 };
 export type Feedback = {
   source: "openai";
@@ -59,7 +82,7 @@ export type Feedback = {
   }[];
 };
 export type Joint = { x: number; y: number; visibility: number };
-export type JointResult = {
+export type JointResult = TargetResultMetadata & {
   durationSeconds: number;
   width: number;
   height: number;
@@ -78,6 +101,16 @@ function baseURL() {
   return host
     ? `${/exp\.direct|on\.expo\.app|ngrok/.test(host) ? "https" : "http"}://${host}/api/replay`
     : null;
+}
+/** A configured cloud Coach never falls back to the laptop or its public bearer. */
+export async function discoverCoachService(
+  signal?: AbortSignal,
+  ageBand?: AgeBand,
+): Promise<ServiceState | null> {
+  if (!HOSTED_COACH_REQUESTED) return discoverService(signal);
+  const config = HOSTED_COACH_CONFIG;
+  if (!config) return null;
+  return discoverHostedCoach(config.base, ageBand, signal, fetch);
 }
 export async function discoverService(
   signal?: AbortSignal,
@@ -103,6 +136,9 @@ export async function discoverService(
         chatMemoryAvailable: body.chatMemoryAvailable === true,
         jointViewAvailable: body.jointViewAvailable === true,
         shotReviewAvailable: body.shotReviewAvailable === true,
+        targetSelectionAvailable: body.targetSelectionAvailable === true,
+        targetSelectionContractVersion: body.targetSelectionContractVersion,
+        bodyRegionFeedbackAvailable: body.bodyRegionFeedbackAvailable === true,
       }
     : null;
 }
@@ -114,7 +150,89 @@ export async function requestService<T>(
   json = false,
   identity?: CoachRequestIdentity,
   hostedRequestId?: string,
+  target?: ShotTargetSelection,
 ): Promise<T> {
+  return runAnalysisRequest<T>({
+    signal,
+    enabled: path === "pose" || path === "shot-review",
+    record: (event) => void recordDiagnostic(event),
+    perform: (onDispatch) =>
+      performServiceRequest<T>(
+        service,
+        path,
+        body,
+        signal,
+        json,
+        identity,
+        hostedRequestId,
+        target,
+        onDispatch,
+      ),
+    accept: (value) => {
+      const duration =
+        value && typeof value === "object" && "durationSeconds" in value
+          ? value.durationSeconds
+          : NaN;
+      if (
+        (path === "pose" && !validShotPose(value)) ||
+        (path === "shot-review" &&
+          !validShotTechnique(value, typeof duration === "number" ? duration : NaN))
+      )
+        throw new ServiceError(
+          "This analysis result could not be validated. Retry your video.",
+          "invalid_analysis_result",
+        );
+      return value;
+    },
+  });
+}
+async function performServiceRequest<T>(
+  service: ServiceState,
+  path: string,
+  body: BodyInit,
+  signal: AbortSignal,
+  json = false,
+  identity?: CoachRequestIdentity,
+  hostedRequestId?: string,
+  target?: ShotTargetSelection,
+  onDispatch: () => void = () => {},
+): Promise<T> {
+  if (service.hostedCoach) {
+    if (
+      path !== "chat" ||
+      typeof body !== "string" ||
+      !hostedRequestId ||
+      !identity?.userId
+    )
+      throw new ServiceError(
+        "Send your Coach question again to review sharing.",
+        "request_id_required",
+      );
+    return requestHostedCoach<T>({
+      base: service.base,
+      body,
+      signal,
+      requestId: hostedRequestId,
+      expectedScope: identity.userId,
+      currentScope: hostedCoachIdentityScope,
+      identity: () => hostedCoachIdentity(identity.userId!, signal),
+      currentAgeBand: identity.currentHostedAgeBand ?? (() => undefined),
+      currentPermission: identity.currentHostedPermission ?? (() => false),
+      currentPermissionRevision: identity.currentHostedPermissionRevision ?? (() => -1),
+      send: (Platform.OS === "web" ? fetch : expoFetch) as typeof fetch,
+    });
+  }
+  if (
+    target &&
+    (!targetSelectionAvailable(service) || !["pose", "shot-review"].includes(path))
+  )
+    throw new ServiceError(
+      "Player selection is unavailable on this connection.",
+      "target_unavailable",
+    );
+  const selectionHash = target ? await shotTargetHash(target) : undefined;
+  const checked = (value: T): T =>
+    checkedTargetResponse(value, target, selectionHash, path);
   if (service.hosted) {
     if (!["shot-review", "pose"].includes(path) || typeof body !== "object" || !body)
       throw new ServiceError(
@@ -126,15 +244,19 @@ export async function requestService<T>(
         "Retry your video from the analysis screen.",
         "request_id_required",
       );
-    return requestHostedAnalysis<T>({
-      base: service.base,
-      path,
-      body,
-      signal,
-      requestId: hostedRequestId,
-      identity: () => hostedIdentity(signal),
-      send: (Platform.OS === "web" ? fetch : expoFetch) as typeof fetch,
-    });
+    return checked(
+      await requestHostedAnalysis<T>({
+        base: service.base,
+        path,
+        body,
+        signal,
+        requestId: hostedRequestId,
+        target,
+        onDispatched: onDispatch,
+        identity: () => hostedIdentity(signal),
+        send: (Platform.OS === "web" ? fetch : expoFetch) as typeof fetch,
+      }),
+    );
   }
   const pair =
     path === "chat" && identity?.pairRevision !== undefined
@@ -160,6 +282,7 @@ export async function requestService<T>(
     throw error;
   }
   const send = Platform.OS === "web" ? fetch : expoFetch;
+  onDispatch();
   const response = await send(`${service.base}/${path}`, {
     method: "POST",
     body,
@@ -173,11 +296,12 @@ export async function requestService<T>(
       (service.chatPairExpiresAt ?? 0) > Date.now()
         ? { "X-Coach-Pair": service.chatPairToken }
         : {}),
+      ...(target ? { "X-Shot-Target": JSON.stringify(target) } : {}),
       ...(json ? { "Content-Type": "application/json" } : {}),
       ...(path === "shot-review" ? { "X-Include-Pose": "1" } : {}),
     },
   });
-  return readServiceResponse<T>(response);
+  return checked(await readServiceResponse<T>(response));
 }
 
 export const forgetCoachPair = forgetStoredCoachPair;
@@ -298,8 +422,16 @@ export async function validateClipAsset(asset: ImagePickerAsset) {
     );
   return file;
 }
-export async function clipForm(asset: ImagePickerAsset, context?: unknown) {
+export async function clipForm(
+  asset: ImagePickerAsset,
+  context?: unknown,
+  target?: ShotTargetSelection,
+) {
   const file = await validateClipAsset(asset);
+  if (target)
+    await assertTargetUploadSource(file, target, async (bytes) =>
+      hex(await digest(CryptoDigestAlgorithm.SHA256, bytes)),
+    );
   const form = new FormData();
   if (Platform.OS === "web") form.append("video", file, "recording.mp4");
   // Expo 58 fetch accepts File/Blob parts, not React Native's URI descriptor.
@@ -362,4 +494,20 @@ export async function estimateFoodPhoto(
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+function hex(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, "0")).join(
+    "",
+  );
+}
+async function sourceFileHash(file: Blob | File) {
+  const buffer = await file.arrayBuffer();
+  return hex(await digest(CryptoDigestAlgorithm.SHA256, buffer));
+}
+export async function shotSourceHash(asset: ImagePickerAsset) {
+  return sourceFileHash(await validateClipAsset(asset));
+}
+export async function shotTargetHash(selection: ShotTargetSelection) {
+  return hex(await digest(CryptoDigestAlgorithm.SHA256, targetSelectionBytes(selection)));
 }

@@ -22,4 +22,9 @@ export const playerStyleImages = {
   "andrew-robertson": require("../../assets/player-styles/andrew-robertson.jpg"),
   "theo-hernandez": require("../../assets/player-styles/theo-hernandez.jpg"),
   "alphonso-davies": require("../../assets/player-styles/alphonso-davies.jpg"),
+  "lionel-messi": require("../../assets/player-styles/lionel-messi.jpg"),
+  "son-heung-min": require("../../assets/player-styles/son-heung-min.jpg"),
+  "joshua-kimmich": require("../../assets/player-styles/joshua-kimmich.jpg"),
+  "david-alaba": require("../../assets/player-styles/david-alaba.jpg"),
+  ederson: require("../../assets/player-styles/ederson.jpg"),
 } satisfies Record<PlayerStyleId, number>;

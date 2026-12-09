@@ -3,6 +3,7 @@ import {
   days,
   matchPlan,
   positionPriority,
+  positionPlan,
   recommendedForPosition,
   type Drill,
   type History,
@@ -51,6 +52,8 @@ export function planForDate(
     date.getDate() - dayIndex(date),
   );
   const week = Math.floor(monday / (7 * 86400000));
+  const positioned = positionPlan(eligible, profile, week + slot, week + slot * 2);
+  if (positioned) return positioned;
   const rotate = (list: Drill[], offset: number) =>
     list.map((_, i) => list[(i + (offset % list.length) + list.length) % list.length]);
   const primary = rotate(focus, week + slot)

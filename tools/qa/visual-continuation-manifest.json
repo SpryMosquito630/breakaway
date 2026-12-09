@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-18T07:07:35.375090+00:00",
+  "environment": "Chromium / Expo development web preview, 844px height; reduced-motion; viewport CSS pixels; no native claims",
+  "captureDirectory": "output/playwright/visual-continuation-2026-11-17",
+  "review": "Coordinator accepted after independent36-case visual review, contact-sheet and full-size narrow/report/tablet review, zero semantic/runtime failures. Adaptive and milestones actions and accessible back are intentional. Train crop now retains the player face at tablet width; sixaffectedTrain captures refreshed and reviewed. Original baseline unchanged.",
+  "limitations": [
+    "Web preview only; no native hardware or complete screen-reader/contrast certification.",
+    "Loaded nonlazy browser bundle frozen; repository edited concurrently; no aggregate repository source hash claimed.",
+    "SixTrain captures refreshed after final crop correction; other30 measured screenshots unchanged."
+  ],
+  "captures": [
+    {
+      "name": "320-dark-train",
+      "sha256": "0f1d4d45c83728bdadab8dd505f1ef96c5e2af5bd36861cdf57789453de9d9dc",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-library-long",
+      "sha256": "37e5bc47cd4c52fabc2937298209f6b1238db47c310d32b19d7acac872ef45e8",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-progress-full",
+      "sha256": "06bd1c8bfadf39d9fb3397553800e0b7dd66a5927f287d4252e96456f25188c3",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-report-full",
+      "sha256": "72c217759fd1a3ebfc77de6b343c776297112b821bf144148634df75e93d613d",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-progress-empty",
+      "sha256": "144e6771bae998128d86d465eccc79f3dea65f87389de9c4a69d57ecf2dc442d",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-dark-notebook-empty",
+      "sha256": "d8cbd4dc05db4b54470235047d1264cf0cc527b4ff595eb3d7aae21f05f0e381",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-train",
+      "sha256": "660ffb55e214e471bae0997a8181c09ca7975068a5ee099557c60288715ca045",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-library-long",
+      "sha256": "55a88df60b0a7eb0596ba9f103272cf40640441440c80273b6895c85980f1a45",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-progress-full",
+      "sha256": "3d4fda87f703a3be6696056827d5740a6532e34f34ddbe6eadef07aadb54d042",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-report-full",
+      "sha256": "663f0983cdadfc20f2cfae2d4b3041f8b6a25f45374e9419a0c0c8d12b75e81d",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-progress-empty",
+      "sha256": "17164daf6c597e4198dd8e1cb617b976610e0dd43516f5a69617d4981bafd94a",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "320-light-notebook-empty",
+      "sha256": "0fb1834273551a66ee7cf25dac90a7fbc62c4eb70b3ff52011e8a5a2d1444758",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-train",
+      "sha256": "bbde353a9727edc0495512b75502d878e0299db3840d620d93451ad58ba0838a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-library-long",
+      "sha256": "0d0c3db0333df4d8f89c9785d07eb51b8030c02196920b6c03fb1d76e18e12f0",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-progress-full",
+      "sha256": "4a56b3b1827fad860a54f3a5d5bfeed3d9036a61ed25ccbad35c251e4aa16a17",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-report-full",
+      "sha256": "0d194e4b05fc4a80470e55112cba5522841276af2608a7df240ce677da017902",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-progress-empty",
+      "sha256": "ec15f450daa066cd7bb19819e0c74b715686ef51db1a4a4fb34aa57088bea0a3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-dark-notebook-empty",
+      "sha256": "1c49f03aac694307008af6955bd3e2215bdaf8ae4a15ec328db6e3dbc4936017",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-train",
+      "sha256": "d3ee1f66b9018068271e32415cb6a8f63e036c9985fc078f7dc55e1c2fdc20ad",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-library-long",
+      "sha256": "623148c4afbd31d04cf1a39c6a70fc0707e3745151900262303ae46ad771fee2",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-progress-full",
+      "sha256": "c4c788d4183030399e75b9722165f5ebf7aaef0ac763f1d9187dd97e0c63ceb7",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-report-full",
+      "sha256": "c21bb1438490f7ab39f0bf1a2c1c5a91af91d2bf743eb5d60f6a080fc8adb1c9",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-progress-empty",
+      "sha256": "ee19e8f48008000bcb8ba4e0ed42a6b07f9c86180643636458c718fcd085de24",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "390-light-notebook-empty",
+      "sha256": "8eed8af4c321524e7c072bc3463a09d0c1c86e3dfaeb98647292848c0c8b2cbd",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-train",
+      "sha256": "4a035f32b4da1badd25dee1b02e07c108f8788fae5098833ccad8530d0935ef3",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-library-long",
+      "sha256": "476112455d2f8589eac0c441357b06203f12c86a6f51eb0a14bdce54623e4d00",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-progress-full",
+      "sha256": "42381e4a9c607de7028be9d60135c0307da3f8dacaab7ae84c173da2cefc5d86",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-report-full",
+      "sha256": "1fc2c40f5477555e0d193a7b39375490fafb14d560a34bba85236b8c472da0dc",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-progress-empty",
+      "sha256": "7f7e449653e86d9e6e4150e64fd9963a46910063af419c2422e907d191faf562",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-dark-notebook-empty",
+      "sha256": "c7cf9042971cd6451ece42a8b3ffdb52d7a699ded85faf7c3a1eac532330977c",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-train",
+      "sha256": "a3132b91df040bfff357994b14a2e0bd2f6e664ac7a23f7a4250d025c340763e",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-library-long",
+      "sha256": "1cde8e3a41668f168cc709710ff953ad7e996c7401ec64e748e866bec4cd4a24",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-progress-full",
+      "sha256": "2fe273c7bfcb82f2891c9a7455713f4c27d455473d72a3278ef11f94a0dd5680",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-report-full",
+      "sha256": "609651fd51780b2fed243d2dade33bbdb50d32afa6d312799823ca45b01c5a37",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-progress-empty",
+      "sha256": "d2b6c5798a5a94205e3a707d0f39b6790c7090f1a6cb454b026bb0558f2838ad",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    },
+    {
+      "name": "768-light-notebook-empty",
+      "sha256": "92352caa47be75cf3900c0e56ee9961cc523c71244dbf7d27ee1193b840bb17b",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      }
+    }
+  ]
+}

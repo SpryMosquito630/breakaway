@@ -1,0 +1,29 @@
+{
+  "showing-up": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-35b48164-a399-419e-ab81-07c48437e2fb.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/showing-up.png",
+    "original": "originals/showing-up.png",
+    "file": "showing-up.png",
+    "reusedApprovedSample": true,
+    "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png"
+  },
+  "both-feet": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-efc9da91-571e-4613-b3d9-a97165aa33d6.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/both-feet.png",
+    "original": "originals/both-feet.png",
+    "file": "both-feet.png",
+    "reusedApprovedSample": true,
+    "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+  },
+  "film-student": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-654b58f8-3f80-43b2-a781-059f185dfbf4.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/film-student.png",
+    "original": "originals/film-student.png",
+    "file": "film-student.png",
+    "reusedApprovedSample": true,
+    "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+  }
+}

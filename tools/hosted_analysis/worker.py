@@ -16,16 +16,18 @@ def main():
     parser.add_argument('video')
     parser.add_argument('result')
     parser.add_argument('--include-pose', action='store_true')
+    parser.add_argument('--target')
     args = parser.parse_args()
+    selection=json.loads(Path(args.target).read_text()) if args.target else None
     try:
         if args.mode == 'pose':
-            value = joints(args.video)
+            value = joints(args.video,selection=selection)
         else:
             from shot_review import review
-            value = review(args.video, authorized=True)
+            value = review(args.video, authorized=True, selection=selection)
             if args.include_pose:
                 try:
-                    value['pose'] = joints(args.video)
+                    value['pose'] = joints(args.video,selection=selection)
                 except Exception:
                     value['pose'] = None
         output = {'ok': True, 'analysis': value}

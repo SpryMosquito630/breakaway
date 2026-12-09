@@ -1,0 +1,114 @@
+{
+  "recordedAtUtc": "2026-12-05T03:51:06.339876+00:00",
+  "projectRef": "vrlbvqeockemumnwjsuz",
+  "deployment": {
+    "status": "applied",
+    "operator": "root agent via existing authenticated Supabase SQL editor",
+    "queryId": "422d387c-10d0-4aec-a51f-5f44a61403b9",
+    "sourceSha256": "8f9e65038304cd3543faaf1f23aad809fe92a8b2b4e486bd9359e2a9689bab6b",
+    "exactPastedCharacters": 23896,
+    "activatedAtUtc": "2026-12-05T03:40:58.588834+00:00",
+    "supabaseMigrationHistoryWritten": false
+  },
+  "rootObservedPostflight": {
+    "queryId": "c9d5cb63-3c92-4924-a59a-77507e219f0a",
+    "dispatcherMd5": "3388e36606cde19de45af9ba23725035",
+    "leagueTables": 5,
+    "allRls": true,
+    "noClientTableGrants": true,
+    "anonymousRpcGrant": false,
+    "authCount": 4,
+    "profileCount": 2,
+    "practiceEventCount": 0,
+    "baselineCountsUnchanged": true
+  },
+  "rootObservedAdvisors": {
+    "health": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "security": {
+      "errors": 0,
+      "warnings": 3,
+      "warningDetails": [
+        "Existing public.rls_auto_enable SECURITY DEFINER execution available publicly",
+        "Existing public.rls_auto_enable SECURITY DEFINER execution available to signed-in roles",
+        "Leaked password protection disabled"
+      ],
+      "info": 11,
+      "infoDetails": "RLS without policies: six baseline and five new deliberately private tables"
+    },
+    "securityAfterHardening": {
+      "errors": 0,
+      "warnings": 1,
+      "warningDetails": [
+        "Leaked password protection disabled"
+      ],
+      "info": 11,
+      "helperExecutionWarningsCleared": 2
+    }
+  },
+  "liveAnonymousHttp": {
+    "status": 401,
+    "denied": true,
+    "publishableKeyOnly": true,
+    "credentialsRecorded": false
+  },
+  "authenticatedHttpTested": false,
+  "hostedQaSqlRoleSmoke": {
+    "status": "passed and rolled back",
+    "queryId": "fc918750-cb94-40fd-8b5e-b81d87b1017b",
+    "accountSelection": "existing hidden confirmed QA profile pattern; no identity recorded",
+    "result": {
+      "status": "unranked",
+      "tier": 1,
+      "capacity": 18,
+      "participantCount": 0,
+      "visibleRowCount": 0,
+      "personalRank": null,
+      "historyCount": 0,
+      "podiumCount": 0,
+      "promotionCount": 0,
+      "demotionCount": 0
+    },
+    "rolledBack": true,
+    "newUsersOrEmailsOrCredentials": false,
+    "provesAuthenticatedHttp": false
+  },
+  "eventTriggerHardening": {
+    "status": "applied by root via authenticated SQL editor",
+    "queryId": "bec65194-3adc-4baa-a711-b5044b47e85d",
+    "anonymousExecute": false,
+    "authenticatedExecute": false,
+    "ownerExecute": true,
+    "triggerEnabled": "O",
+    "functionBodyOrOwnerOrRegistrationChanged": false,
+    "authCount": 4,
+    "profileCount": 2,
+    "practiceEventCount": 0,
+    "semanticPrivilegeRestoreIfNeeded": "GRANT EXECUTE ON FUNCTION public.rls_auto_enable() TO PUBLIC;",
+    "restoreExecuted": false
+  },
+  "authSettingsChanged": false,
+  "hostedFixturesCreated": false,
+  "updatedAtUtc": "2026-12-05T03:57:18.200218+00:00",
+  "eventTriggerInspection": {
+    "queryId": "f2c8a1de-64aa-4f1b-a4c7-1166fa794864",
+    "owner": "postgres",
+    "returnType": "event_trigger",
+    "argumentCount": 0,
+    "securityDefiner": true,
+    "originalAcl": null,
+    "originalAclMeaning": "PostgreSQL default PUBLIC EXECUTE",
+    "trigger": {
+      "name": "ensure_rls",
+      "event": "ddl_command_end",
+      "enabled": "O",
+      "tags": [
+        "CREATE TABLE",
+        "CREATE TABLE AS",
+        "SELECT INTO"
+      ]
+    }
+  }
+}

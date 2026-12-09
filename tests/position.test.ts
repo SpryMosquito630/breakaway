@@ -8,11 +8,15 @@ import {
   updateTrainingProfile,
   completeOnboarding,
   correctSavedAgeRange,
+  goals,
+  makeSession,
+  type AppData,
 } from "../src/domain/model";
 import { isOnboardingStepReady, profileFromDraft } from "../src/domain/onboarding";
 import { planForDate } from "../src/domain/planning";
 import { restoreAppData } from "../src/domain/storage";
 import { drills } from "../src/data/drills";
+import { combinedCatalog, trainingPlanToday } from "../src/domain/training";
 const monday = new Date(2026, 10, 2, 12);
 
 test("position is an explicit required onboarding answer, including exploring; no answer is inferred", () => {
@@ -101,7 +105,7 @@ test("all position plans honor space and equipment constraints without duplicate
         }
       }
 });
-test("position-only edits and replay preserve customized plans and all data; unrelated legacy edits stay possible", () => {
+test("position edits and replay replace a manual plan; unchanged position preserves it", () => {
   const state = {
     ...initialData(),
     onboarded: true,
@@ -110,15 +114,15 @@ test("position-only edits and replay preserve customized plans and all data; unr
   };
   const profile = { ...state.profile, position: "Forward" as const };
   const edited = updateTrainingProfile(state, profile, drills);
-  assert.deepEqual(edited.plan, state.plan);
-  assert.equal(edited.planCustomized, true);
+  assert.deepEqual(edited.plan, matchPlan(drills, profile));
+  assert.equal(edited.planCustomized, false);
   assert.deepEqual(
     completeOnboarding(state, profile, matchPlan(drills, profile), true).plan,
-    state.plan,
+    edited.plan,
   );
   assert.deepEqual(
     planForDate(drills, profile, edited.plan, monday, edited.planCustomized),
-    state.plan,
+    planForDate(drills, profile, [], monday, false),
   );
   const legacyEdit = updateTrainingProfile(
     initialData(),
@@ -129,10 +133,222 @@ test("position-only edits and replay preserve customized plans and all data; unr
   assert.equal(legacyEdit.profile.minutes, 20);
   // Canonical comparison must not depend on object key insertion order.
   const positionFirst = { position: "Forward" as const, ...state.profile };
-  assert.equal(
-    updateTrainingProfile({ ...edited }, positionFirst, drills).planCustomized,
-    true,
+  const manual = { ...edited, plan: state.plan, planCustomized: true };
+  assert.equal(updateTrainingProfile(manual, positionFirst, drills).plan, manual.plan);
+  assert.equal(updateTrainingProfile(manual, positionFirst, drills).planCustomized, true);
+});
+
+test("every generated position plan reserves real role work alongside every eligible focus", () => {
+  const catalog = combinedCatalog(drills, initialData());
+  const roleWork = {
+    Goalkeeper: [
+      "keeper-hold",
+      "keeper-roll",
+      "keeper-lateral-set-catch",
+      "keeper-one-bounce-track",
+      "keeper-ground-collect",
+      "keeper-support-angle",
+      "keeper-backpass-exit",
+      "keeper-throw-reset",
+    ],
+    Defender: [
+      "defend-jockey",
+      "defend-close-set",
+      "shield-turn",
+      "pass-brake",
+      "defend-screen-gate",
+      "defend-read-intercept",
+      "defend-recover-inside",
+      "defend-deny-turn",
+      "defend-intercept-release",
+      "defend-press-or-drop",
+      "pass-driven-ground",
+    ],
+    Midfielder: [
+      "receive-across",
+      "wall-open",
+      "partner-first",
+      "pass-angle",
+      "gate-pass",
+      "weak",
+      "receive-moving-gate",
+      "pass-support-triangle",
+      "pass-wall-switch-target",
+      "pass-carry-release",
+      "pass-reverse-angle",
+      "weak-release-support",
+    ],
+    Forward: [
+      "finish-set-place",
+      "finish-touch-wall",
+      "turn",
+      "inside-cut",
+      "outside-cut",
+      "carry-scan",
+      "gates",
+      "finish-first-time-ground",
+      "finish-arrive-cutback",
+      "finish-back-goal-turn",
+      "finish-combination-run",
+      "finish-diagonal-arrival",
+      "dribble-two-gate-duel",
+      "defend-curve-screen",
+    ],
+  } as const;
+  for (const position of Object.keys(roleWork) as (keyof typeof roleWork)[])
+    for (const goal of goals)
+      for (const experience of ["New to training", "Some experience"])
+        for (const space of ["Small space", "Open space"])
+          for (const gear of [
+            [],
+            ["wall"],
+            ["markers", "partner"],
+            ["wall", "markers", "partner"],
+          ]) {
+            const profile = {
+              ...initialData().profile,
+              position,
+              goal,
+              experience,
+              space,
+              gear,
+            };
+            const eligible = catalog.filter((d) => allowed(d, profile));
+            const generated = {
+              ...initialData(),
+              profile,
+              plan: matchPlan(catalog, profile),
+            };
+            for (const plan of [
+              generated.plan,
+              ...[2, 4, 6].map((day) =>
+                trainingPlanToday(generated, catalog, new Date(2026, 10, day, 12)),
+              ),
+            ]) {
+              const label = `${position}/${goal}/${experience}/${space}/${gear.join()}`;
+              assert.equal(plan.length, 3, label);
+              assert.equal(new Set(plan).size, 3, label);
+              assert.ok(
+                plan.every((id) => eligible.some((d) => d.id === id)),
+                label,
+              );
+              assert.ok(
+                plan.some((id) => (roleWork[position] as readonly string[]).includes(id)),
+                label,
+              );
+              const focusCount = plan.filter(
+                (id) => catalog.find((d) => d.id === id)?.skill === goal,
+              ).length;
+              assert.ok(
+                focusCount >=
+                  Math.min(2, eligible.filter((d) => d.skill === goal).length),
+                label,
+              );
+              if (position !== "Goalkeeper")
+                assert.ok(
+                  plan.every((id) => !id.startsWith("keeper-")),
+                  label,
+                );
+            }
+            assert.deepEqual(generated.profile, profile);
+          }
+});
+
+test("each position produces distinct repeatable sessions even when all focus slots could otherwise fill the plan", () => {
+  const catalog = combinedCatalog(drills, initialData());
+  for (const goal of ["Ball control", "Passing", "Dribbling", "Weaker foot"] as const) {
+    const plans = ["Goalkeeper", "Defender", "Midfielder", "Forward"].map((position) => {
+      const profile = {
+        ...initialData().profile,
+        goal,
+        position: position as AppData["profile"]["position"],
+      };
+      const sessions = [2, 4, 6].map((day) =>
+        planForDate(catalog, profile, [], new Date(2026, 10, day, 12), false),
+      );
+      assert.equal(new Set(sessions.map((ids) => ids.join())).size, 3);
+      assert.deepEqual(sessions[0], planForDate(catalog, profile, [], monday, false));
+      return sessions[0].join();
+    });
+    assert.equal(new Set(plans).size, 4, goal);
+  }
+});
+
+test("confirmed position changes replace old overrides and preserve saved practice and frozen session content", () => {
+  const catalog = combinedCatalog(drills, initialData());
+  const state: AppData = {
+    ...initialData(),
+    onboarded: true,
+    profile: {
+      ...initialData().profile,
+      position: "Midfielder",
+      goal: "Weaker foot",
+      experience: "Some experience",
+      gear: ["wall"],
+    },
+    plan: ["weak", "inside", "sole"],
+    planCustomized: true,
+    trainingProgram: { id: "midfielder-4-week", startedAt: "2026-11-01T12:00:00Z" },
+    trainingPreferences: { pathId: "midfielder", weeklyTarget: 4, matchDays: ["Sun"] },
+    history: [
+      {
+        id: "saved",
+        date: "2026-11-01T12:00:00Z",
+        seconds: 180,
+        done: 1,
+        skipped: 0,
+        total: 1,
+        completed: true,
+      },
+    ],
+    benchmarks: [{ id: "saved", date: "2026-11-01T12:00:00Z", count: 12 }],
+    practiceNotes: [
+      {
+        id: "note-saved",
+        date: "2026-11-01T12:00:00Z",
+        kind: "training",
+        focus: "left foot",
+        next: "repeat",
+      },
+    ],
+  };
+  state.active = makeSession(state.plan, 15, 12345, catalog);
+  const incoming = { ...state.profile, position: "Forward" as const };
+  const updated = updateTrainingProfile(state, incoming, catalog);
+  assert.deepEqual(updated.profile, incoming);
+  assert.equal(updated.planCustomized, false);
+  assert.deepEqual(updated.plan, matchPlan(catalog, incoming));
+  assert.deepEqual(updated.trainingProgram, { ...state.trainingProgram, paused: true });
+  assert.equal(updated.trainingPreferences?.pathId, undefined);
+  assert.equal(updated.trainingPreferences?.weeklyTarget, 4);
+  assert.deepEqual(updated.trainingPreferences?.matchDays, ["Sun"]);
+  for (const key of ["active", "history", "benchmarks", "practiceNotes"] as const)
+    assert.equal(updated[key], state[key], key);
+  const restored = restoreAppData(JSON.stringify(updated), drills);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(restored.active)),
+    JSON.parse(JSON.stringify(updated.active)),
   );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(restored.history)),
+    JSON.parse(JSON.stringify(updated.history)),
+  );
+  assert.equal(restored.planCustomized, false);
+  assert.deepEqual(
+    trainingPlanToday(restored, catalog, monday),
+    planForDate(catalog, incoming, [], monday, false),
+  );
+  const matching = updateTrainingProfile(
+    {
+      ...state,
+      trainingProgram: { ...state.trainingProgram!, id: "forward-4-week" },
+      trainingPreferences: { ...state.trainingPreferences!, pathId: "weak-foot" },
+    },
+    incoming,
+    catalog,
+  );
+  assert.equal(matching.trainingProgram?.id, "forward-4-week");
+  assert.equal(matching.trainingPreferences?.pathId, "weak-foot");
 });
 
 test("replaying onboarding or editing training cannot upgrade a saved under-13 restriction", () => {

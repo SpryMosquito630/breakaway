@@ -1,0 +1,249 @@
+{
+  "passed": true,
+  "scope": [
+    "bronze",
+    "silver",
+    "gold",
+    "platinum"
+  ],
+  "assets": {
+    "bronze-i": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 187008,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        95,
+        97,
+        417,
+        415
+      ],
+      "minimumPadding": 95,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": true,
+      "pixelSha256": "c222136e4bd64db631303228e2383f717fa497c39c25052a4217390f162d1571",
+      "fileSha256": "1816ecfc2b1fbace53dbf0414fc56323d4ab939e16d7d69bd56b4faf7e695fac"
+    },
+    "bronze-ii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 179818,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        59,
+        96,
+        454,
+        416
+      ],
+      "minimumPadding": 58,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": true,
+      "pixelSha256": "8f3bc5d4085ae422b2ab546047323c74bd038de6aa879f88ef378b6066f90713",
+      "fileSha256": "52e772dc8616c998a56be7f750b5c48f2b43f9e495d605a9a751c3909fa99adc"
+    },
+    "bronze-iii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 177564,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        54,
+        96,
+        459,
+        430
+      ],
+      "minimumPadding": 53,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": true,
+      "pixelSha256": "cf5f38ad8d43385ee63dd64269457820632c978dcd40ddf983a31e49b236f4b9",
+      "fileSha256": "b1e8244aebb71344d8c92f4669c5d69333c37daff34c247eff7ff5c340479592"
+    },
+    "silver-i": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 158208,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        66,
+        106,
+        446,
+        406
+      ],
+      "minimumPadding": 66,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "c17bca529dac0c2644d2038f88a9de4665770ae0bf932944e52ade6ccec70bba",
+      "fileSha256": "5d7253ab0aa11efc4ae73055cc6e0a38f5368de0a8e00adcf37764ab92d05aa4"
+    },
+    "gold-i": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 217846,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        123,
+        87,
+        389,
+        425
+      ],
+      "minimumPadding": 87,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "94e104b3c10d29520976e369e1d32913320003da32ccc0e8510d623b533d0f96",
+      "fileSha256": "96719ddc03cc371afa4c5398da5944a4729706072ebaab4cb01e118d33f5cd76"
+    },
+    "silver-ii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 159413,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        34,
+        105,
+        478,
+        406
+      ],
+      "minimumPadding": 34,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "c90793bfeead946d3dabd096b95d4d8eee1a8875a9c7882e07a4a403024dbb11",
+      "fileSha256": "fbf375d77840518673db770248a55e7029752bfd2aa0f301f741a00a37605070"
+    },
+    "silver-iii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 122305,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        32,
+        106,
+        479,
+        425
+      ],
+      "minimumPadding": 32,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "9ab343293cfe185984e950dc0d9340907fb2ddda9a9a06fe635a005995aa0fd4",
+      "fileSha256": "631d05df6119d55eaebd5b44ecd9012611b766dc552b5a2f310bcc8e42a38445"
+    },
+    "gold-ii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 211950,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        85,
+        87,
+        426,
+        426
+      ],
+      "minimumPadding": 85,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "9bb9b0f31d1f0b975fc76813434327d0dae5aae54c49b4e0cf481b64e692b39d",
+      "fileSha256": "4fef1ff0394e658bde67daac1daa18ecaaf093e932c118a7b57a7a2843da21f9"
+    },
+    "gold-iii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 207925,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        80,
+        87,
+        431,
+        437
+      ],
+      "minimumPadding": 75,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "cd3817b798d4f0083f49d7ad34864b56fcc958258ed2c78359eff1db5c131e9a",
+      "fileSha256": "7178c0b0a15432289ec245440095445eeecd1518baefd3a945baa7ed5f26fafe"
+    },
+    "platinum-i": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 179324,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        102,
+        98,
+        410,
+        415
+      ],
+      "minimumPadding": 97,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "4b6e993109a3f698cd14e9a83f6cb9a85d363967fc4359c35ac1c36da44d7437",
+      "fileSha256": "4d26081b24c631f01bfec3fd426ee95f172a300341c47d7d075bf0f19d24974b"
+    },
+    "platinum-ii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 170902,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        56,
+        96,
+        456,
+        416
+      ],
+      "minimumPadding": 56,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "2d0db410b399ad927c834796067aae06ab30b788cb019dd82f44276624a793a0",
+      "fileSha256": "50eff462b916fb7c1f30f67f544b7523c701aa647f4e52b50f8be0b23362b4ef"
+    },
+    "platinum-iii": {
+      "width": 512,
+      "height": 512,
+      "transparentPixels": 168342,
+      "maxAlpha": 255,
+      "visibleEdgePixels": 0,
+      "boundsAtHalfAlpha": [
+        49,
+        96,
+        463,
+        436
+      ],
+      "minimumPadding": 49,
+      "nativeBytesPreserved": true,
+      "approvedPackageBytesPreserved": null,
+      "pixelSha256": "33bb67933d0d0c8b410903a4079d150230914a7cba9c0b921f35cd2ceb4f7d4b",
+      "fileSha256": "f96ca9c44535a2cffdd6636863a8018e22c68e365218319b8aa601be252ecd0b"
+    }
+  },
+  "leagueChecks": {
+    "bronze": {
+      "threeUniqueImages": true,
+      "fixedCoreScale": true,
+      "outputCoreDimension": 320
+    },
+    "silver": {
+      "threeUniqueImages": true,
+      "fixedCoreScale": true,
+      "outputCoreDimension": 300
+    },
+    "gold": {
+      "threeUniqueImages": true,
+      "fixedCoreScale": true,
+      "outputCoreDimension": 340
+    },
+    "platinum": {
+      "threeUniqueImages": true,
+      "fixedCoreScale": true,
+      "outputCoreDimension": 320
+    }
+  }
+}

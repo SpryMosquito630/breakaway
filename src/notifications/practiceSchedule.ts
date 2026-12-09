@@ -1,10 +1,11 @@
+import type { Locale } from "../i18n/catalog";
 import { practiceDeadline } from "../domain/practiceClock";
 import type { Active } from "../domain/model";
 
 export const PRACTICE_NOTIFICATION_ID = "breakaway-practice-block-v1";
 export interface PracticeNotifier {
   cancel(): Promise<void>;
-  schedule(deadline: number): Promise<void>;
+  schedule(deadline: number, locale?: Locale): Promise<void>;
 }
 /** Serialize native work and invalidate pending schedules immediately on every new intent. */
 export function createPracticeNotifier(
@@ -16,17 +17,19 @@ export function createPracticeNotifier(
   let tail: Promise<void> = Promise.resolve();
   let desiredKey = "";
   return {
-    sync(active: Active | null) {
+    sync(active: Active | null, locale: Locale = "en") {
       const deadline = practiceDeadline(active);
       const key =
-        deadline === null ? "off" : `${active!.id}:${active!.index}:${deadline}`;
+        deadline === null
+          ? "off"
+          : `${active!.id}:${active!.index}:${deadline}:${locale}`;
       if (key === desiredKey) return tail;
       desiredKey = key;
       const revision = ++generation;
       const work = async () => {
         await api.cancel();
         if (revision !== generation || deadline === null || deadline <= now()) return;
-        await api.schedule(deadline);
+        await api.schedule(deadline, locale);
         // A pause/reset may arrive while the native scheduler is still resolving.
         if (revision !== generation) await api.cancel();
       };

@@ -1,0 +1,61 @@
+{
+  "retrievedAt": "2026-12-02T16:09:36.328Z",
+  "expiresAt": "2027-01-01T16:09:36.328Z",
+  "endpoint": "https://www.googleapis.com/youtube/v3/videos",
+  "part": "id,status,snippet,contentDetails",
+  "source": "Official YouTube Data API v3 videos.list; one batch request",
+  "refreshPolicy": "Refresh or delete cached API data within 30 days. Missing status remains unknown; never infer false.",
+  "response": {
+    "kind": "youtube#videoListResponse",
+    "etag": "9hFoJcOBaQ42wlavXy30o1wa7T4",
+    "items": [
+      {
+        "id": "ObncYq18lMw",
+        "snippet": {
+          "publishedAt": "2019-09-11T14:00:07Z",
+          "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+          "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+          "channelTitle": "7mlc"
+        },
+        "contentDetails": {
+          "duration": "PT13M36S",
+          "contentRating": {}
+        },
+        "status": {
+          "uploadStatus": "processed",
+          "privacyStatus": "public",
+          "embeddable": true,
+          "madeForKids": false
+        }
+      },
+      {
+        "id": "LHBtCXuA4zI",
+        "snippet": {
+          "publishedAt": "2023-12-25T14:00:13Z",
+          "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+          "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+          "channelTitle": "7mlc"
+        },
+        "contentDetails": {
+          "duration": "PT10M32S",
+          "contentRating": {}
+        },
+        "status": {
+          "uploadStatus": "processed",
+          "privacyStatus": "public",
+          "embeddable": true,
+          "madeForKids": false
+        }
+      }
+    ],
+    "pageInfo": {
+      "totalResults": 2,
+      "resultsPerPage": 2
+    }
+  },
+  "documentation": {
+    "madeForKids": "https://developers.google.com/youtube/data/guides/made_for_kids_status",
+    "refreshPolicy": "https://developers.google.com/youtube/terms/developer-policies#e.-handling-youtube-data-and-content",
+    "quota": "https://developers.google.com/youtube/data/reference/rest/v3/videos/list"
+  }
+}

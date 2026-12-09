@@ -1,0 +1,170 @@
+{
+  "assetCount": 12,
+  "assets": {
+    "role-passing": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 188452,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "f0473771d2f5814e3a3aa60e36ed91ec50af1a16c6e82daafcda23a9542dde47",
+      "originalExists": true
+    },
+    "role-turning-away": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 157729,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "18430b322793f139359a83dcfcd0f608f0957f53196c249390176165e41f9017",
+      "originalExists": true
+    },
+    "role-turning": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 126792,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "f6bb844ccb734166023cc1699724088c5b5002ed34be2139bdb61ece1c8d4c04",
+      "originalExists": true
+    },
+    "role-ball-carrying": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 170838,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "97844165b6d3fe943240bc0c0202ca0800fec2fa9ec8a238aa4e9a19eceaa7ae",
+      "originalExists": true
+    },
+    "role-creating-chances": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 100844,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "a37212822ede7640e8e7fe9103c892fc46e1660a5f721091b1038f17faa1e8d2",
+      "originalExists": true
+    },
+    "role-beating-player": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 145787,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "7c7745cf10a4890e030e7108ae0f41684d5cf558e1626028b71ce0c68fefbbfe",
+      "originalExists": true
+    },
+    "role-finishing": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 110048,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "13d492aa089dfb8c606379d1163c3e75960d7d61dc2c18f6f8f199d7256cf6ce",
+      "originalExists": true
+    },
+    "role-close-control": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 144893,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "d9275dd4ab2b25b80911206763eed0c56233e12704985e4a02a529936f9a202d",
+      "originalExists": true
+    },
+    "role-one-on-one-moves": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 143824,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "32307d685471996c89dd8a17cae5331a8b71d8a67882b2fe15396007fa2ee9da",
+      "originalExists": true
+    },
+    "role-attacking-movement": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 150602,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "c3a16818f616fc1d7d81237a0de238c34361fc3b764eede5cfbb80a652efd03d",
+      "originalExists": true
+    },
+    "role-two-foot-finishing": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 135304,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "d64960866f13f9dbd4ab69fd62be3d8a9b0876350eb3815b46b19c861381b540",
+      "originalExists": true
+    },
+    "training-partner": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 139825,
+      "opaquePixels": 0,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "e96fb6515aba6f7c79585c047f496d3d101ea0d8a5213fb1957056981c7a4d89",
+      "originalExists": true
+    }
+  },
+  "passed": true,
+  "distinctDecodedImages": 12,
+  "checks": [
+    "12 distinct decoded illustrations",
+    "512x512 true alpha",
+    "foreground alpha>=200",
+    "no alpha>=128 pixels on packed canvas edge",
+    "all native originals preserved"
+  ]
+}

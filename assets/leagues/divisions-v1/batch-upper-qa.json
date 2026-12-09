@@ -1,0 +1,225 @@
+{
+  "allNineUnique": true,
+  "assets": [
+    {
+      "alphaZeroPixels": 195753,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 96,
+      "name": "amethyst-i",
+      "partialAlphaPixels": 65567,
+      "rgbaSha256": "d21522b79be0b6c9deb945e52fd6ee223bab6d88f27a946d81cab67fda14cf2d",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        105,
+        96,
+        406,
+        415
+      ]
+    },
+    {
+      "alphaZeroPixels": 192402,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 77,
+      "name": "amethyst-ii",
+      "partialAlphaPixels": 68963,
+      "rgbaSha256": "7d3e3004edf9955e3042807daff7e6ab1ef8716626f0fcf4b1d88124fd549def",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        78,
+        95,
+        434,
+        415
+      ]
+    },
+    {
+      "alphaZeroPixels": 189725,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 68,
+      "name": "amethyst-iii",
+      "partialAlphaPixels": 72090,
+      "rgbaSha256": "0e8eb45b8f78ebc6cfabefe3559bd969c83d0bee61c47eba70b81b9a4d86d1f9",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        68,
+        96,
+        443,
+        428
+      ]
+    },
+    {
+      "alphaZeroPixels": 220970,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 96,
+      "name": "diamond-i",
+      "partialAlphaPixels": 40910,
+      "rgbaSha256": "bb4118a0feb80fca92a44efa9421572d89593b1d010227cf7223e56d2591fc1e",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        96,
+        141,
+        415,
+        370
+      ]
+    },
+    {
+      "alphaZeroPixels": 217539,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 96,
+      "name": "diamond-ii",
+      "partialAlphaPixels": 44458,
+      "rgbaSha256": "116f3a39f876d3723aef4f9bf75bbde66169f1c5a0ea9a6a0ca10009d2d24b74",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        96,
+        140,
+        415,
+        370
+      ]
+    },
+    {
+      "alphaZeroPixels": 213823,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 95,
+      "name": "diamond-iii",
+      "partialAlphaPixels": 48012,
+      "rgbaSha256": "c6ff2ed12853459799cf1baece9d5e219263b577fea6b076207b858f608e03be",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        97,
+        140,
+        416,
+        382
+      ]
+    },
+    {
+      "alphaZeroPixels": 213268,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 96,
+      "name": "summit-i",
+      "partialAlphaPixels": 48445,
+      "rgbaSha256": "3ed844ee7c567554bf5aecd0bcff34bb23e6729ed5cad75b626aac14023432bd",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        96,
+        107,
+        415,
+        406
+      ]
+    },
+    {
+      "alphaZeroPixels": 209429,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 96,
+      "name": "summit-ii",
+      "partialAlphaPixels": 52413,
+      "rgbaSha256": "5c6eb3184f9398577b50b3500f25a86c1891ae8f9177cb5729529d5b988324c3",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        97,
+        105,
+        415,
+        406
+      ]
+    },
+    {
+      "alphaZeroPixels": 207048,
+      "coreOutputMaxDimension": 320,
+      "dimensions": [
+        512,
+        512
+      ],
+      "edgeNonzeroAlphaPixels": 0,
+      "hasAlpha": true,
+      "minVisiblePadding": 90,
+      "name": "summit-iii",
+      "partialAlphaPixels": 54526,
+      "rgbaSha256": "9e9abe59e5b052866d701d0f07b1d0e1046213bb93f0d199e79f0242c85949ff",
+      "samplesPerPixel": 4,
+      "visibleBoundsAlphaGtPoint01": [
+        96,
+        106,
+        416,
+        421
+      ]
+    }
+  ],
+  "board": "preview-upper.png",
+  "packaging": "AppKit native alpha-preserving resample only; core landmarks matched independently of added outer attachments; no artwork generation or recoloring",
+  "uniqueRgbaHashes": 9,
+  "existingNativeICorePreservation": {
+    "amethyst": {
+      "source": "assets/leagues/v1/originals/amethyst.png",
+      "preservedByteIdentical": true,
+      "sha256": "9d2cf1497b48d46c0a9e012babe7ffc3b078395983e65aab725c948007e815c2"
+    },
+    "diamond": {
+      "source": "assets/leagues/v1/originals/diamond.png",
+      "preservedByteIdentical": true,
+      "sha256": "5cc49a2895fa6aa36d702d6fcd909c5370453e7d0a56b7f3093366b7c7f171ac"
+    },
+    "summit": {
+      "source": "assets/leagues/v1/originals/summit.png",
+      "preservedByteIdentical": true,
+      "sha256": "74f664e05cc24ae913e53aa85fef747530e2b2312b11852a17467f20f1f87c3d"
+    }
+  },
+  "visualReview": {
+    "board": "preview-upper.png",
+    "result": "passed",
+    "notes": [
+      "I core max dimension matched at 320px across all divisions with independent core landmarks; outer attachments not normalized",
+      "Amethyst retains open interlocking octagonal ring; II has one lateral rear plate each side; III has two steps and bottom chevron",
+      "Diamond intrinsic platinum fins unchanged; extra division footings beneath lower wings distinguish II and III",
+      "Summit retains five crystal peaks; II rear footing each side; III two rear steps and bottom chevron",
+      "Dark #080F0B composite clean; reviewed large and 64/80px samples; fine step separation is clearer at 80px"
+    ]
+  }
+}

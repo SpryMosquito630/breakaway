@@ -1,3 +1,5 @@
+import { expansionDrillInstructions } from "./catalog-expansion";
+import { focusDrillInstructions } from "./focus-drills";
 export type DrillInstruction = {
   /** Something the player can deliberately observe; never an assessed result. */
   watch: string;
@@ -7,6 +9,8 @@ export type DrillInstruction = {
 // Authored practice prompts based on the catalog's written steps. These are
 // self-checks, not automated feedback or coach-reviewed technique assessments.
 export const drillInstructions: Record<string, DrillInstruction> = {
+  ...focusDrillInstructions,
+  ...expansionDrillInstructions,
   "keeper-hold": {
     watch:
       "Catch a gentle face-height self-toss with relaxed arms and both feet grounded.",

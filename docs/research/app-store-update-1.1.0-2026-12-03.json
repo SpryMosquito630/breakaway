@@ -1,0 +1,277 @@
+{
+  "recordedAt": "2026-12-04T23:57:35.157888+00:00",
+  "status": "RELEASED_READY_FOR_DISTRIBUTION",
+  "app": {
+    "name": "Breakaway: Soccer Training",
+    "appleAppId": "6832437565",
+    "bundleIdentifier": "com.sprymosquito630.breakaway",
+    "version": "1.1.0",
+    "build": "13"
+  },
+  "existingPublicVersion": {
+    "version": "1.0.0",
+    "build": "12",
+    "receipt": "docs/research/app-store-release-2026-12-03.json",
+    "receiptUnchangedSha256": "8294f811b5e660c8c8cbc1819cb90f8d82496860e52177b7eee7c2286d0992ef",
+    "note": "Historical 1.0.0 (12) release receipt preserved unchanged. Apple has now released 1.1.0 (13); the first post-release US public lookup still reported 1.0.0 while storefront metadata propagates."
+  },
+  "source": {
+    "candidateRoot": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/work/release-pre-social-2026-12-03",
+    "commit": "21e423aa2b9647201b64900d77efc759eeb719a1",
+    "gitCleanWhenReceiptWritten": true,
+    "selection": "Latest canonical working tree with entire Dec 3 social batch surgically excluded; reconstructed feature boundary, not a pristine historical snapshot",
+    "provenance": "work/release-pre-social-2026-12-03/release-provenance.json",
+    "sourceHashes": "work/release-pre-social-2026-12-03/release-files.sha256",
+    "ownerWorkspacePreserved": true
+  },
+  "scope": {
+    "tabs": ["Train", "Analyze", "Coach", "Progress"],
+    "included": [
+      "100 authored drills and latest 100 online reference mappings/45 original sources plus Dec3 framing",
+      "Train plan/drills segmented screen; permanent Analyze/Coach/Progress tabs",
+      "Player card, starting50 ratings, local photo management and Dec1 picker fix",
+      "Earlier onboarding/planner/program/localization/report/replay/backup/notebook/diagnostic improvements",
+      "Existing progression local XP, scheduleStreak, history, milestones and assessments"
+    ],
+    "excluded": [
+      "League fifth tab, shared standings and demo-player social profiles",
+      "Followers/following/public profiles/social signup/password recovery/blocking/Supabase social client config",
+      "New social achievement trophy case and lifetime award persistence",
+      "New Train streak header/detail/lifetime streak persistence and social training recorders"
+    ],
+    "offlineVideoCoverage": {
+      "mappedDrills": 19,
+      "missingDrillVideos": 81
+    },
+    "productionFlags": {
+      "EXPO_PUBLIC_HOSTED_ANALYSIS_ENABLED": "false",
+      "EXPO_PUBLIC_DEVELOPER_FEATURES": "false",
+      "EXPO_PUBLIC_COACH_REMOTE_ENABLED": "false",
+      "EXPO_PUBLIC_HOSTED_COACH_ENABLED": "false",
+      "EXPO_PUBLIC_COACH_DEV_ENABLED": "false",
+      "EXPO_PUBLIC_SHOT_POSE_ANALYSIS": "false"
+    },
+    "productionBehavior": {
+      "coach": "Built-in offline catalog guide; live AI disabled.",
+      "analyze": "Local video import/capture/replay, manual speed review and saved reports. Upload/remote analysis controls disabled without hosted configuration or explicit debug preview."
+    },
+    "releaseHardening": [
+      "Microphone description consistently configured for expo-audio/expo-camera and actual local+hosted prebuild tested",
+      "Upload-only Analyze affordances and direct service discovery require valid hosted config or explicit debug-only local preview; saved reports and local replay remain available",
+      "Localized provider contact/terms agreement and YouTube terms/Google privacy/Breakaway privacy links precede explicit player load",
+      "Native YouTube WebView incognito=true, sharedCookiesEnabled=false, thirdPartyCookiesEnabled=false, enhanced host and autoplay0 preserved"
+    ]
+  },
+  "verification": {
+    "tests": {
+      "passed": 664,
+      "failed": 0,
+      "files": 126,
+      "excludedSocialOnlyCases": 27,
+      "addedReleaseRegressionCases": 5
+    },
+    "typecheck": "PASS",
+    "format": "PASS",
+    "localAndHostedPermissionPrebuild": "PASS",
+    "productionIosHermesExport": {
+      "status": "PASS",
+      "path": "work/export-ios-release/_expo/static/js/ios/index-f7604d07243dc74a5aba2e4b3af8d55d.hbc",
+      "bytes": 7737683,
+      "sha256": "4c9414ddb05447cdaf01e84e090a35e195da03daea7bc63858a14869eaec909a"
+    },
+    "archive": {
+      "status": "PASS",
+      "files": 776,
+      "sourceFilesCompared": 774,
+      "hashMismatches": [],
+      "forbiddenFiles": [],
+      "receipt": "work/release-pre-social-2026-12-03/work/release-checks/eas-archive-verification.json"
+    },
+    "signedIpaInspection": {
+      "status": "9_OF_9_PASS",
+      "receipt": "outputs/release-1.1.0-2026-12-03/artifact-inspection.json",
+      "checks": {
+        "identityPass": true,
+        "teamPass": true,
+        "sdkAtLeast27": true,
+        "allRequestedPermissionsPresent": true,
+        "compiledHermesPass": true,
+        "codeSignaturePass": true,
+        "signedResourceHashesPass": true,
+        "appIconPass": true,
+        "candidateCommitPass": true
+      },
+      "sdk": "27.2",
+      "xcode": "27.2",
+      "minimumIos": "16.4",
+      "ipaSha256": "e927c9e2f53ba19968a873429ffdc99dcbcfa530566fde1b2293a997cb36cbd5",
+      "ipaBytes": 48554696,
+      "compiledHermesSha256": "d3f4e2fe8bc20fbf5c1eea5b2c552440646b35c9d486d2236faf46cd0c0910fd"
+    },
+    "screenshotExport": {
+      "status": "PASS",
+      "pngs": 16,
+      "slides": 4,
+      "sizes": 4,
+      "freshNativeExpoGoSources": 3,
+      "processingCompletedForBothUploadedSets": true,
+      "receipt": "outputs/app-store-1.1.0-fresh-2026-12-03/export-QA.json"
+    }
+  },
+  "easBuild": {
+    "id": "4d27d765-bc1d-4b94-86c6-77035b03cc4c",
+    "status": "FINISHED",
+    "distribution": "STORE",
+    "buildProfile": "production",
+    "appVersion": "1.1.0",
+    "appBuildVersion": "13",
+    "gitCommitHash": "21e423aa2b9647201b64900d77efc759eeb719a1",
+    "createdAt": "2026-12-04T05:01:47.962Z",
+    "completedAt": "2026-12-04T05:05:44.832Z",
+    "sdkVersion": "58.0.0"
+  },
+  "easSubmission": {
+    "id": "4ba5e9f6-8ea6-4465-aae3-7ade0855cbd7",
+    "status": "UPLOAD_SUCCEEDED",
+    "source": "Release coordinator reported authenticated EAS submission result."
+  },
+  "appStoreConnect": {
+    "appleBuildId": "7e1bdbd9-2a29-4391-a7cd-7ff55ae0a296",
+    "attachedToVersion": "1.1.0",
+    "buildSelectionSaved": true,
+    "submittedForAppReview": true,
+    "approved": true,
+    "released": true,
+    "screenshotUploadStatus": "COMPLETE",
+    "source": "Authenticated official Apple API: exact 1.1.0/build13 was PENDING_DEVELOPER_RELEASE before the user-authorized release POST; HTTP201 accepted; immediate GET returned READY_FOR_SALE and READY_FOR_DISTRIBUTION with downloadable=true.",
+    "submittedAt": "2026-12-04T05:22:47Z",
+    "releaseMode": "MANUAL",
+    "reviewUrl": "https://appstoreconnect.apple.com/apps/6832437565/distribution/ios/version/inflight",
+    "submissionActions": ["Add for Review", "Submit for Review"],
+    "agreementOrValidationErrors": false,
+    "screenshots": {
+      "locale": "English (U.S.)",
+      "status": "UPLOADED_PROCESSING_COMPLETE",
+      "sets": [
+        {
+          "pixels": "1206x2622",
+          "uploaded": 4,
+          "capacity": 10
+        },
+        {
+          "pixels": "1320x2868",
+          "uploaded": 4,
+          "capacity": 10
+        }
+      ],
+      "orderedFilenames": [
+        "01-hero.png",
+        "02-two-devices.png",
+        "03-device-top.png",
+        "04-no-device.png"
+      ],
+      "revision": "R2 approved and promoted before upload",
+      "priorVersionAssignmentsRemoved": 5,
+      "priorAssetsPreservedInAssetLibrary": true,
+      "outputDirectory": "outputs/app-store-1.1.0-fresh-2026-12-03/FINAL",
+      "exportQa": "outputs/app-store-1.1.0-fresh-2026-12-03/export-QA.json",
+      "zip": "outputs/app-store-1.1.0-fresh-2026-12-03/Breakaway-1.1.0-App-Store-FINAL-2026-12-03.zip",
+      "exportQaResult": {
+        "status": "PASS",
+        "pngs": 16,
+        "slides": 4,
+        "sizes": 4,
+        "freshNativeExpoGoSources": 3,
+        "oldFinishedSlidesReused": false
+      }
+    },
+    "buildUiStatusWhenAttached": "Ready to Submit",
+    "versionStatusAtSubmission": "1.1.0 Waiting for Review",
+    "priorPublicVersionUiStatusAtSubmission": "1.0.0 Ready for Distribution",
+    "appStoreVersionId": "d42b3b83-a980-4b2d-bea2-4350c03ca646",
+    "appStoreState": "READY_FOR_SALE",
+    "appVersionState": "READY_FOR_DISTRIBUTION",
+    "downloadable": true,
+    "releaseRequestedAt": "2026-12-04T23:49:47.166Z",
+    "releaseRequest": {
+      "method": "POST",
+      "path": "/v1/appStoreVersionReleaseRequests",
+      "status": 201,
+      "at": "2026-12-04T23:49:47.166Z",
+      "versionId": "d42b3b83-a980-4b2d-bea2-4350c03ca646"
+    }
+  },
+  "privacy": {
+    "policyUrl": "https://sprymosquito630.github.io/breakaway-support/privacy.html",
+    "supportCommit": "1a51b1e3f10a5ff2a9afba7b101c58d9c1ae571a",
+    "policyPublication": "Pushed to support main and live, per release coordinator.",
+    "applePrivacyPublication": {
+      "status": "PUBLISHED",
+      "declaredDataTypeCount": 5,
+      "source": "Release coordinator reported authenticated App Store Connect publication."
+    },
+    "trackingDeclaration": {
+      "value": "No",
+      "basis": "Configuration-specific inference for the isolated privacy-enhanced provider setup; not independently measured network tracking behavior."
+    }
+  },
+  "limitations": [
+    "Simulator UI/capture evidence uses Expo Go; it is not an execution test of the signed App Store IPA.",
+    "No physical-device testing was performed for this update. VoiceOver, Dynamic Type, silent switch, background/lock notification delivery, capture/sharing/filesystem behavior and device-specific provider playback remain unverified.",
+    "Literal Hermes marker scans support source exclusion but do not prove semantic absence of every social feature.",
+    "Cloud-built and local export Hermes hashes differ; byte-for-byte reproducible build equivalence was not measured.",
+    "Apple reports 1.1.0 Ready for Distribution after release. The first direct US public lookup still showed 1.0.0; storefront metadata and search indexing may propagate separately. Public 1.1.0 availability was not yet confirmed by that lookup."
+  ],
+  "pending": [
+    "Public App Store storefront metadata/search propagation; Apple release itself is complete."
+  ],
+  "evidenceSources": [
+    "Frozen candidate provenance and final test logs",
+    "Final isolated EAS archive verification",
+    "Direct signed IPA artifact inspection",
+    "Release coordinator authenticated EAS/App Store Connect/privacy/publication results"
+  ],
+  "releaseVerification": {
+    "action": "RELEASE_REQUEST_ACCEPTED",
+    "requestReceipt": "outputs/release-1.1.0-2026-12-03/apple-release-action-2026-12-04.json",
+    "before": {
+      "id": "d42b3b83-a980-4b2d-bea2-4350c03ca646",
+      "version": "1.1.0",
+      "appStoreState": "PENDING_DEVELOPER_RELEASE",
+      "appVersionState": "PENDING_DEVELOPER_RELEASE",
+      "releaseType": "MANUAL",
+      "downloadable": true,
+      "buildId": "7e1bdbd9-2a29-4391-a7cd-7ff55ae0a296",
+      "buildNumber": "13"
+    },
+    "after": {
+      "id": "d42b3b83-a980-4b2d-bea2-4350c03ca646",
+      "versionString": "1.1.0",
+      "appStoreState": "READY_FOR_SALE",
+      "appVersionState": "READY_FOR_DISTRIBUTION",
+      "downloadable": true,
+      "buildId": "7e1bdbd9-2a29-4391-a7cd-7ff55ae0a296",
+      "buildNumber": "13"
+    },
+    "newBuildCreated": false,
+    "newUpload": false,
+    "newReviewSubmission": false,
+    "otherAppChanges": false
+  },
+  "publicStorefrontVerification": {
+    "checkedAt": "2026-12-04T23:50:12.136Z",
+    "method": "GET",
+    "url": "https://itunes.apple.com/lookup?id=6832437565&country=us",
+    "httpStatus": 200,
+    "found": true,
+    "appId": "6832437565",
+    "bundleId": "com.sprymosquito630.breakaway",
+    "name": "Breakaway: Soccer Training",
+    "version": "1.0.0",
+    "currentVersionReleaseDate": "2026-12-04T02:43:29Z",
+    "storeUrl": "https://apps.apple.com/us/app/breakaway-soccer-training/id6832437565?uo=4",
+    "limitation": "Direct official US lookup confirms this endpoint’s storefront metadata only; App Store search indexing and other regional caches may update separately.",
+    "receipt": "outputs/release-1.1.0-2026-12-03/public-storefront-verification-2026-12-04.json",
+    "updateVisible": false
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "activeCount": 21,
+  "archivedCount": 9,
+  "active": [
+    {
+      "id": "bronze-i",
+      "league": "Bronze",
+      "division": "I",
+      "label": "Bronze I",
+      "file": "bronze-i.png"
+    },
+    {
+      "id": "bronze-ii",
+      "league": "Bronze",
+      "division": "II",
+      "label": "Bronze II",
+      "file": "bronze-ii.png"
+    },
+    {
+      "id": "bronze-iii",
+      "league": "Bronze",
+      "division": "III",
+      "label": "Bronze III",
+      "file": "bronze-iii.png"
+    },
+    {
+      "id": "silver-i",
+      "league": "Silver",
+      "division": "I",
+      "label": "Silver I",
+      "file": "silver-i.png"
+    },
+    {
+      "id": "silver-ii",
+      "league": "Silver",
+      "division": "II",
+      "label": "Silver II",
+      "file": "silver-ii.png"
+    },
+    {
+      "id": "silver-iii",
+      "league": "Silver",
+      "division": "III",
+      "label": "Silver III",
+      "file": "silver-iii.png"
+    },
+    {
+      "id": "gold-i",
+      "league": "Gold",
+      "division": "I",
+      "label": "Gold I",
+      "file": "gold-i.png"
+    },
+    {
+      "id": "gold-ii",
+      "league": "Gold",
+      "division": "II",
+      "label": "Gold II",
+      "file": "gold-ii.png"
+    },
+    {
+      "id": "gold-iii",
+      "league": "Gold",
+      "division": "III",
+      "label": "Gold III",
+      "file": "gold-iii.png"
+    },
+    {
+      "id": "sapphire-i",
+      "league": "Sapphire",
+      "division": "I",
+      "label": "Sapphire I",
+      "file": "sapphire-i.png"
+    },
+    {
+      "id": "sapphire-ii",
+      "league": "Sapphire",
+      "division": "II",
+      "label": "Sapphire II",
+      "file": "sapphire-ii.png"
+    },
+    {
+      "id": "sapphire-iii",
+      "league": "Sapphire",
+      "division": "III",
+      "label": "Sapphire III",
+      "file": "sapphire-iii.png"
+    },
+    {
+      "id": "ruby-i",
+      "league": "Ruby",
+      "division": "I",
+      "label": "Ruby I",
+      "file": "ruby-i.png"
+    },
+    {
+      "id": "ruby-ii",
+      "league": "Ruby",
+      "division": "II",
+      "label": "Ruby II",
+      "file": "ruby-ii.png"
+    },
+    {
+      "id": "ruby-iii",
+      "league": "Ruby",
+      "division": "III",
+      "label": "Ruby III",
+      "file": "ruby-iii.png"
+    },
+    {
+      "id": "emerald-i",
+      "league": "Emerald",
+      "division": "I",
+      "label": "Emerald I",
+      "file": "emerald-i.png"
+    },
+    {
+      "id": "emerald-ii",
+      "league": "Emerald",
+      "division": "II",
+      "label": "Emerald II",
+      "file": "emerald-ii.png"
+    },
+    {
+      "id": "emerald-iii",
+      "league": "Emerald",
+      "division": "III",
+      "label": "Emerald III",
+      "file": "emerald-iii.png"
+    },
+    {
+      "id": "amethyst",
+      "league": "Amethyst",
+      "division": null,
+      "label": "Amethyst",
+      "file": "amethyst-iii.png"
+    },
+    {
+      "id": "diamond",
+      "league": "Diamond",
+      "division": null,
+      "label": "Diamond",
+      "file": "diamond-iii.png"
+    },
+    {
+      "id": "summit",
+      "league": "Summit",
+      "division": null,
+      "label": "Summit",
+      "file": "summit-iii.png"
+    }
+  ],
+  "archived": [
+    {
+      "id": "amethyst-i",
+      "file": "amethyst-i.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "amethyst-ii",
+      "file": "amethyst-ii.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "diamond-i",
+      "file": "diamond-i.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "diamond-ii",
+      "file": "diamond-ii.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "summit-i",
+      "file": "summit-i.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "summit-ii",
+      "file": "summit-ii.png",
+      "reason": "Earlier concept; this league now uses only its final emblem."
+    },
+    {
+      "id": "platinum-i",
+      "file": "platinum-i.png",
+      "reason": "Retired league; preserved as original artwork."
+    },
+    {
+      "id": "platinum-ii",
+      "file": "platinum-ii.png",
+      "reason": "Retired league; preserved as original artwork."
+    },
+    {
+      "id": "platinum-iii",
+      "file": "platinum-iii.png",
+      "reason": "Retired league; preserved as original artwork."
+    }
+  ]
+}

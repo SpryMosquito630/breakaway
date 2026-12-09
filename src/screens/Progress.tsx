@@ -1,6 +1,12 @@
+import { ProfileSocial } from "../components/ProfileSocial";
+import { drillName } from "../i18n/drillNames";
+import { template } from "../i18n/templates";
+import { effortLabel } from "../i18n/domainLabels";
+import { useLocale } from "../i18n/LocaleProvider";
+import { AdaptivePractice } from "../components/AdaptivePractice";
 import { ProgressionSummary } from "./Progression";
 import { ProgressSkillProfile } from "../components/ProgressSkillProfile";
-import { SkillProfile } from "../components/SkillProfile";
+import { ProgressPlayerCard } from "../components/ProgressPlayerCard";
 import { PersonalRating } from "../components/PersonalRating";
 import { haptic } from "../utils/haptics";
 import { useEffect, useRef, useState } from "react";
@@ -14,10 +20,11 @@ import { useBenchmarkClock } from "../hooks/useBenchmarkClock";
 
 export function Progress({ navigation }: { navigation: any }) {
   return (
-    <Page contentStyle={{ paddingTop: 8 }}>
-      <ProgressSkillProfile
+    <Page contentStyle={{ paddingTop: 24, paddingBottom: 24 }}>
+      <ProgressPlayerCard
         onAssess={(skill) => navigation.navigate("Assessment", { skill })}
       />
+      <ProfileSocial navigation={navigation} />
     </Page>
   );
 }
@@ -25,7 +32,10 @@ export function Progress({ navigation }: { navigation: any }) {
 export function SkillProfileScreen({ navigation }: { navigation: any }) {
   return (
     <Page>
-      <SkillProfile onAssess={(skill) => navigation.navigate("Assessment", { skill })} />
+      <ProgressSkillProfile
+        onAssess={(skill) => navigation.navigate("Assessment", { skill })}
+      />
+      <AdaptivePractice onOpen={(id) => navigation.navigate("Detail", { id })} />
     </Page>
   );
 }
@@ -49,7 +59,8 @@ export function PracticeMilestones({ navigation }: { navigation: any }) {
 }
 export function SessionHistory({ navigation }: { navigation: any }) {
   const { C, s } = useTheme();
-  const { data } = useApp();
+  const { text, locale } = useLocale();
+  const { data, catalog } = useApp();
   const history = [...data.history].sort(
     (a, b) => Date.parse(b.date) - Date.parse(a.date),
   );
@@ -66,32 +77,52 @@ export function SessionHistory({ navigation }: { navigation: any }) {
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={s.h3}>
-                {h.completed ? "Session complete" : "Partial session"}
+                {h.completed ? text("Session complete") : text("Partial session")}
               </Text>
               <Text style={s.small}>
-                {new Date(h.date).toLocaleDateString(undefined, {
+                {new Date(h.date).toLocaleDateString(locale, {
                   month: "short",
                   day: "numeric",
                   year: "numeric",
                 })}{" "}
-                · {h.done}/{h.total} drills{h.effort ? " · " + h.effort : ""}
+                · {h.done}/{h.total} {text("Drills").toLowerCase()}
+                {h.effort ? " · " + effortLabel(h.effort, locale) : ""}
               </Text>
               {h.drills?.map((drill, i) => (
                 <Text key={`${drill.id}:${i}`} style={s.small}>
-                  {drill.id} · level {drill.difficulty} · {drill.status} ·{" "}
-                  {time(drill.seconds)}
+                  {catalog.find((d) => d.id === drill.id)
+                    ? drillName(
+                        catalog.find((d) => d.id === drill.id)!,
+                        locale,
+                      )
+                    : text("Archived drill")}{" "}
+                  · {template("practice.stage", { stage: drill.difficulty }, locale)} ·{" "}
+                  {drill.status === "done"
+                    ? text("Complete")
+                    : drill.status === "partial"
+                      ? text("Partial")
+                      : text("Skipped")}{" "}
+                  · {time(drill.seconds)}
                 </Text>
               ))}
+              <Link
+                label={text("Add a practice note")}
+                onPress={() =>
+                  navigation.navigate("PracticeNotebook", { sessionId: h.id })
+                }
+              />
             </View>
             <Text style={s.small}>{time(h.seconds)}</Text>
           </View>
         ))
       ) : (
         <>
-          <Text style={s.body}>Your sessions will appear here after practice.</Text>
+          <Text style={s.body}>{text("No sessions yet.")}</Text>
           <Button
-            label="Go to Train"
-            onPress={() => navigation.navigate("Main", { screen: "Today" })}
+            label={text("Go to Train")}
+            onPress={() =>
+              navigation.popTo("Main", { screen: "Today", params: { pane: "Plan" } })
+            }
           />
         </>
       )}
@@ -100,6 +131,7 @@ export function SessionHistory({ navigation }: { navigation: any }) {
 }
 export function Benchmark({ navigation }: { navigation: any }) {
   const { C, s } = useTheme();
+  const { text, locale } = useLocale();
   const { update } = useApp();
   const { run, start: startClock, cancel } = useBenchmarkClock();
   const [count, setCount] = useState("");
@@ -124,7 +156,7 @@ export function Benchmark({ navigation }: { navigation: any }) {
         footer={
           phase === "entry" ? (
             <Button
-              label="Save result"
+              label={text("Save result")}
               feedback={false}
               disabled={!valid}
               onPress={() => {
@@ -148,7 +180,7 @@ export function Benchmark({ navigation }: { navigation: any }) {
             />
           ) : (
             <Button
-              label={live ? "Cancel test" : "Start touch test"}
+              label={live ? text("Cancel test") : text("Start touch test")}
               feedback={live ? "warning" : false}
               kind={live ? "secondary" : "primary"}
               onPress={live ? cancel : start}
@@ -157,31 +189,34 @@ export function Benchmark({ navigation }: { navigation: any }) {
         }
       >
         <Title
-          title="30-second touch test"
-          body="Count controlled inside touches. If the ball escapes, reset and keep going."
+          title={text("30-second touch test")}
+          body={text(
+            "Count controlled inside touches. If the ball escapes, reset and keep going.",
+          )}
         />
         {phase === "ready" || phase === "cancelled" ? (
           <>
             <Text style={s.body}>
-              Get set for a 3–2–1 countdown, then 30 seconds of touches.
+              {text("Get set for a 3–2–1 countdown, then 30 seconds of touches.")}
             </Text>
             <Text style={s.small}>
-              Use the same space and technique each time. Sound and vibration mark the
-              start and finish.
+              {text(
+                "Use the same space and technique each time. Sound and vibration mark the start and finish.",
+              )}
             </Text>
             {phase === "cancelled" ? (
               <Text accessibilityLiveRegion="polite" style={s.small}>
-                Test cancelled. Start again when you’re ready.
+                {text("Test cancelled. Start again when you’re ready.")}
               </Text>
             ) : null}
           </>
         ) : phase === "entry" ? (
           <>
             <Text accessibilityRole="header" style={s.h2}>
-              Test complete
+              {text("Test complete")}
             </Text>
             <Field
-              label="Controlled touches"
+              label={text("Controlled touches")}
               value={count}
               onChangeText={setCount}
               number
@@ -189,19 +224,19 @@ export function Benchmark({ navigation }: { navigation: any }) {
             />
             {count && !valid ? (
               <Text style={[s.small, { color: C.danger }]}>
-                Enter a whole number from 0 to 999.
+                {text("Enter a whole number from 0 to 999.")}
               </Text>
             ) : null}
-            <Link label="Try again" feedback={false} onPress={start} />
+            <Link label={text("Try again")} feedback={false} onPress={start} />
           </>
         ) : (
           <View style={{ alignItems: "center", gap: 12, paddingVertical: 32 }}>
             <Text accessibilityLiveRegion="polite" style={s.h2}>
               {phase === "countdown"
-                ? "Get ready"
+                ? text("Get ready")
                 : value <= 10
-                  ? "10 seconds or less"
-                  : "Count your touches"}
+                  ? text("10 seconds or less")
+                  : text("Count your touches")}
             </Text>
             <Text
               accessibilityLabel={
@@ -219,7 +254,9 @@ export function Benchmark({ navigation }: { navigation: any }) {
               {phase === "countdown" ? value : time(value)}
             </Text>
             <Text style={s.small}>
-              {phase === "countdown" ? "Start on the signal" : "Keep the ball close"}
+              {phase === "countdown"
+                ? text("Start on the signal")
+                : text("Keep the ball close")}
             </Text>
           </View>
         )}

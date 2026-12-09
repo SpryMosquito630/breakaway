@@ -1,0 +1,109 @@
+{
+  "scope": "Separate Breakaway Supabase Free project; one owner-authorized private Auth email test",
+  "status": "Live web signup OTP verification and sign-out passed; recovery code staged for human password save",
+  "plan": {
+    "supabaseFree": true,
+    "brevoFree": true,
+    "paidPlanSelected": false,
+    "supportActivationRequestSent": false
+  },
+  "configuration": {
+    "smtpSavedByOwner": true,
+    "storedSmtpPasswordHiddenInDashboard": true,
+    "signupTemplateMatchesRepositoryHtml": true,
+    "recoveryTemplateMatchesRepositoryHtml": true,
+    "templatePreviewsShowBreakawayAndToken": true,
+    "oldConfirmationUrlContentPresent": false
+  },
+  "publicAuthSettings": {
+    "httpStatus": 200,
+    "emailEnabled": true,
+    "mailerAutoconfirm": false,
+    "disableSignup": false
+  },
+  "signup": {
+    "atUtc": "2026-12-04T03:47:05.824Z",
+    "httpStatus": 200,
+    "bareUserResponse": true,
+    "nestedUserResponse": false,
+    "sessionIssued": false,
+    "emailConfirmed": false
+  },
+  "recoveryRequest": {
+    "atUtc": "2026-12-04T03:48:34.852Z",
+    "httpStatus": 200,
+    "passwordChanged": false
+  },
+  "providerDelivery": {
+    "logRefreshed": true,
+    "delivered": 3,
+    "bounced": 0,
+    "signupRowLocalTime": "2026-12-03 19:47 America/Los_Angeles",
+    "recoveryRowLocalTime": "2026-12-03 19:48 America/Los_Angeles",
+    "managedSenderRewriteObserved": true,
+    "senderLocalPartRetained": true,
+    "senderIsAnonymous": false,
+    "latestAppRecoveryRowLocalTime": "2026-12-03 19:59 America/Los_Angeles",
+    "providerFromAndReplyToInspected": true,
+    "replyToUsesOriginalInbox": true
+  },
+  "testDataScope": {
+    "recipientExplicitlyAuthorized": true,
+    "publicProfileCreated": false,
+    "publicListingCreated": false,
+    "practiceEventsCreated": false,
+    "onePrivateAuthAccountCreated": true,
+    "initiallyUnconfirmed": true,
+    "currentlyConfirmed": true
+  },
+  "notVerified": {
+    "inboxPlacement": true,
+    "actualMessageHeaders": true,
+    "signupOtpVerification": false,
+    "signIn": true,
+    "passwordRecoveryOtpVerification": true,
+    "actualPasswordChange": true
+  },
+  "inboxAccess": {
+    "gmailConnectorReauthenticationRequired": true,
+    "inboxRead": false,
+    "codeReadFromProviderPreview": true
+  },
+  "localRegression": {
+    "bareUserSignupNormalizationFixed": true,
+    "focusedAuthTestsPassed": 10,
+    "focusedStrictTypecheckPassed": true,
+    "changedFileFormattingPassed": true
+  },
+  "artifactPrivacy": {
+    "recipientAddressRecorded": false,
+    "authUserIdRecorded": false,
+    "passwordRecorded": false,
+    "otpRecorded": false,
+    "smtpKeyRecorded": false,
+    "accessOrRefreshTokenRecorded": false
+  },
+  "privateWorkflowProvenance": {
+    "smtpKeyPreviouslySharedByOwnerInChat": true,
+    "replacementRecommended": true,
+    "replacementDeclined": true,
+    "credentialLiteralRepeatedInArtifacts": false
+  },
+  "latestProviderRowLocalTime": "2026-12-03 19:59 America/Los_Angeles",
+  "liveAppVerification": {
+    "scope": "Actual localhost:8086 web app in a separate browser tab; no mocked requests",
+    "signupOtpVerification": true,
+    "liveSignupSessionReached": true,
+    "publicOptInFieldsBlank": true,
+    "publicJoinSubmitted": false,
+    "signOut": true,
+    "recoveryCodeRequestedInApp": true,
+    "recoveryCodePrefilled": true,
+    "newPasswordFieldEmpty": true,
+    "saveNewPasswordDisabled": true,
+    "humanPasswordSavePending": true,
+    "nativeExpoGoTested": false,
+    "serverRestarted": false,
+    "sourceChangedDuringLiveUiTest": false
+  }
+}

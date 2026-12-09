@@ -169,20 +169,101 @@ export const playerStyles = [
     description: "Explosive dribbling, recovery runs, stretching the flank.",
     tags: ["Pace", "Dribbling", "Recovery"],
   },
+  {
+    id: "lionel-messi",
+    name: "Lionel Messi",
+    position: "RW · AM · ST",
+    role: "CREATIVE FINISHER",
+    description: "Close control, disguised passes, finding space to finish.",
+    tags: ["Control", "Vision", "Finishing"],
+  },
+  {
+    id: "son-heung-min",
+    name: "Son Heung-Min",
+    position: "LW · RW · ST",
+    role: "TWO-FOOTED RUNNER",
+    description: "Runs beyond defenders, quick combinations, finishing with either foot.",
+    tags: ["Movement", "Pace", "Finishing"],
+  },
+  {
+    id: "joshua-kimmich",
+    name: "Joshua Kimmich",
+    position: "DM · CM · RB",
+    role: "COMPLETE ORGANIZER",
+    description: "Scanning, precise distribution, covering space for teammates.",
+    tags: ["Awareness", "Passing", "Positioning"],
+  },
+  {
+    id: "david-alaba",
+    name: "David Alaba",
+    position: "CB · LB · DM",
+    role: "PROGRESSIVE DEFENDER",
+    description: "Reading play, stepping into midfield, passing through the lines.",
+    tags: ["Anticipation", "Passing", "Versatility"],
+  },
+  {
+    id: "ederson",
+    name: "Ederson",
+    position: "GK",
+    role: "DISTRIBUTING KEEPER",
+    description: "Calm possession, accurate long passes, quick decisions off the line.",
+    tags: ["Distribution", "Composure", "Decisions"],
+  },
 ] as const;
 export type PlayerStyle = (typeof playerStyles)[number];
 export type PlayerStyleId = PlayerStyle["id"];
 
 // Haaland stays in the catalog for saved-name compatibility, outside visible rosters.
-const strikers = ["harry-kane", "kylian-mbappe"] as const;
-const wingers = ["kylian-mbappe", "mohamed-salah", "bukayo-saka"] as const;
-const creators = ["kevin-de-bruyne", "pedri", "bukayo-saka"] as const;
-const midfielders = ["kevin-de-bruyne", "pedri", "declan-rice"] as const;
-const anchors = ["sergio-busquets", "declan-rice"] as const;
-const centreBacks = ["virgil-van-dijk", "william-saliba", "jules-kounde"] as const;
-const leftBacks = ["andrew-robertson", "theo-hernandez", "alphonso-davies"] as const;
-const fullbacks = ["achraf-hakimi", "trent-alexander-arnold", "jules-kounde"] as const;
-const keepers = ["manuel-neuer", "alisson-becker", "thibaut-courtois"] as const;
+// Keep familiar choices first; additions extend the roster without moving a saved choice.
+const strikers = [
+  "harry-kane",
+  "kylian-mbappe",
+  "lionel-messi",
+  "son-heung-min",
+] as const;
+const wingers = [
+  "kylian-mbappe",
+  "mohamed-salah",
+  "bukayo-saka",
+  "son-heung-min",
+] as const;
+const creators = ["kevin-de-bruyne", "pedri", "bukayo-saka", "lionel-messi"] as const;
+const midfielders = [
+  "kevin-de-bruyne",
+  "pedri",
+  "declan-rice",
+  "joshua-kimmich",
+] as const;
+const anchors = [
+  "sergio-busquets",
+  "declan-rice",
+  "joshua-kimmich",
+  "david-alaba",
+] as const;
+const centreBacks = [
+  "virgil-van-dijk",
+  "william-saliba",
+  "jules-kounde",
+  "david-alaba",
+] as const;
+const leftBacks = [
+  "andrew-robertson",
+  "theo-hernandez",
+  "alphonso-davies",
+  "david-alaba",
+] as const;
+const fullbacks = [
+  "achraf-hakimi",
+  "trent-alexander-arnold",
+  "jules-kounde",
+  "joshua-kimmich",
+] as const;
+const keepers = [
+  "manuel-neuer",
+  "alisson-becker",
+  "thibaut-courtois",
+  "ederson",
+] as const;
 const exploring = ["kylian-mbappe", "pedri", "virgil-van-dijk", "manuel-neuer"] as const;
 const detailGroups = {
   ST: strikers,
@@ -202,9 +283,9 @@ const detailGroups = {
 export type PitchPosition = keyof typeof detailGroups;
 export const pitchPositions = Object.keys(detailGroups) as PitchPosition[];
 const broadGroups: Record<Position, readonly PlayerStyleId[]> = {
-  Forward: ["harry-kane", "kylian-mbappe", "mohamed-salah"],
+  Forward: ["harry-kane", "kylian-mbappe", "mohamed-salah", "son-heung-min"],
   Midfielder: midfielders,
-  Defender: ["virgil-van-dijk", "andrew-robertson", "achraf-hakimi"],
+  Defender: ["virgil-van-dijk", "andrew-robertson", "achraf-hakimi", "david-alaba"],
   Goalkeeper: keepers,
   "Still exploring": exploring,
 };

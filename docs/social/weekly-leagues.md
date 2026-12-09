@@ -1,0 +1,91 @@
+# Real weekly leagues
+
+`breakaway_social_call('getWeeklyLeague', {})` is the authenticated API. Existing global/following weekly leaderboard and follow APIs keep their behavior. Only this new endpoint describes real promotion/demotion cohorts. Client starter profiles never enter these tables.
+
+## API contract
+
+```ts
+{
+  status: 'unranked' | 'active';
+  tier: number; // Stable ID in [1,2,3,5,6,7,8,9,10]; use explicit lookup, never tier - 1
+  start: string; end: string; // Monday 00:00 UTC ISO timestamps
+  cohortId: string | null;
+  participantCount: number; capacity: 18;
+  promotionCount: number; demotionCount: number;
+  promotionRankEnd: number | null; demotionRankStart: number | null;
+  items: { player: PublicPlayer; xp: number; rank: number;
+           zone: 'promotion' | 'hold' | 'demotion' }[];
+  nextCursor: null;
+  personalRank: number | null; personalXp: number;
+  history: { start: string; end: string; tier: number; rank: number;
+             participantCount: number; xp: number;
+             outcome: 'promoted' | 'held' | 'demoted';
+             nextTier: number; podium: boolean }[];
+  podiumCount: number;
+}
+```
+
+Active tiers: Bronze 1, Silver 2, Gold 3, Sapphire 5, Ruby 6, Emerald 7, Amethyst 8, Diamond 9, Summit 10. ID 4 is retired; IDs are stable identifiers, not display indexes. Gold promotes to Sapphire and Sapphire demotes to Gold. Legacy ID 4 is projected as Sapphire (5) for compatibility; historical storage is preserved. History returns the caller's latest 20 settled competitions. `podiumCount` counts their lifetime real settled top-three positive-XP finishes. The full visible cohort fits in one response. Hidden or blocked identities are omitted; competition ranks retain gaps. Counts and zone bounds always describe the entire competition, including anonymous slots. Do not derive cutoffs from visible rows or page length. `player.weeklyXp` remains the global score; the row's `xp` is the league score.
+
+## Enrollment and scores
+
+A confirmed, nonanonymous real account with a listed public profile enters on its first newly accepted current-week completed-practice record that earns positive capped XP after activation. Merely viewing a league, creating a profile, restoring/replaying accepted events or syncing older history never enrolls. Each user starts Bronze; server-owned tier state determines later cohorts. Cohorts fill in ordinal order with at most 18 members per UTC week/tier and never shuffle after enrollment.
+
+Activation is persisted once in `league_config`; deployment retries preserve it. Records completed before activation do not earn league XP even if uploaded afterward. League XP is the positive increase actually accepted by the existing daily XP cap, counted only for current-week post-activation records. The existing practice record validation, deduplication and 200-XP/day cap remain intact. This evidence is self-reported practice, not independently verified performance or a cheat-proof competition. An existing historical record can consume the global daily cap; only a subsequent positive accepted increment can enter/score in the league.
+
+## Ranking and settlement
+
+Rank by league XP descending, then stable server enrollment time, then random member UUID ascending. A singleton cohort has no promotion. With at least 2 members, promotion slots are `min(6, ceil(participantCount/3), positiveXpCount)`; Summit has none. Demotion applies only to full 18-player cohorts, at ranks 15–18; Bronze has none. Positive XP is required for promotion and podium; podiums also require at least 2 participants. Partial cohorts never demote. Boundaries are provisional until the week closes and may change as real players join or score.
+
+The next league read or accepted eligible practice after Monday 00:00 UTC lazily settles every elapsed unsettled cohort under one transaction advisory lock. Results, movement and podiums are written together exactly once. There is no paid scheduler dependency. A result becomes available on the first such request after rollover, using the elapsed week's frozen league XP; late historical uploads cannot alter it. New-week enrollment waits for a new eligible practice; inactivity does not automatically enter another competition or repeatedly demote. No pre-feature placements, trophies or promotions are backfilled.
+
+The UTC week is sampled with `clock_timestamp()` after acquiring the lock, preventing a transaction waiting across Monday from crediting a settled prior week. A single global league lock deliberately favors correctness at initial scale; high traffic can later partition locks by week/tier with a dedicated settlement worker.
+
+## Privacy, withdrawal and deletion
+
+Hiding a public profile stops new league credit/enrollment and hides the player from other callers. An existing cohort place and accepted score remain in the competition through settlement, including potential demotion; re-listing can resume current-week credit. Blocking affects identity visibility only. This avoids changing other players' ranks/results when someone hides or blocks them.
+
+Deleting an Auth account cascades its personal profile, global evidence and tier record through existing rules. Its league membership retains an anonymous slot (`user_id = null`), accepted score and eventual result. No UUID or profile is returned for that slot. This preserves competitors' placement and immutable results; the deleted player's history can no longer be requested. There is no client endpoint to erase/reassign a league slot, change tier, rewrite XP or settle arbitrary dates.
+
+All five league tables have RLS and no client table grants or policies. All three private league helpers use invoker rights and have client execution revoked. The existing identity-checked private dispatcher is the sole privileged entry, behind the existing invoker public wrapper. No new public security-definer endpoint is added.
+
+## Deployment and verification
+
+Desired state lives in `supabase/schemas/social.sql` and `weekly_leagues.sql`. `python3 tools/db/render-weekly-leagues.py` generates the reviewed additive `supabase/deploy/weekly_leagues.sql`; this is a guarded transaction for the existing hosted social schema. It creates only league objects and replaces the dispatcher after checking the exact approved old/new function hashes. It does not create Supabase migration-history entries. The repository has no configured CLI local stack or existing tracked social migration baseline, so no fictitious migration history is introduced.
+
+Original dispatcher MD5: `f471929603d0562a6f40c68f536c9f37`; new dispatcher MD5: `3388e36606cde19de45af9ba23725035` (PostgreSQL 17 `pg_get_functiondef`). If either definition drifts, review it and update the guard deliberately. Hosted preflight confirmed the original hash, PostgreSQL 17.12, 4 Auth accounts, 2 profiles and 0 practice events before deployment; no identities were returned.
+
+`python3 tools/db/test-weekly-leagues.py` creates and removes an isolated Docker PostgreSQL 17-alpine instance. It applies the desired schemas, runs existing social RLS regression and the new league suite, tests the generated upgrade twice with unchanged activation, then runs 36 concurrent actual practice enrollments, concurrent replay and 36 simultaneous lazy settlement reads. Fixture manipulations never target production. The new SQL suite covers n 1..17 partial bounds, full cohorts, tier limits, ties, privacy gaps, private helper/tier denial, historical-upload exclusion, deletion tombstones and settlement idempotency.
+
+Run `supabase/deploy/verify_weekly_leagues.sql` after hosted deployment; it returns only structure/grant/activation flags and aggregate counts. Expected: dispatcherMatches=true, activationRows=1, privateLeagueTables=5, clientTablePrivileges=0, clientHelperPrivileges=0, authenticatedRpc=true, anonymousRpc=false. Cohorts/members/results stay 0 until real new eligible practice. Hosted Supabase Auth/HTTP integration and Database Advisors are separate from disposable Postgres verification.
+
+Official docs checked 2026-12-04: [changelog](https://supabase.com/changelog.md), [declarative schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas), [database functions](https://supabase.com/docs/guides/database/functions). No relevant breaking change affected these SQL functions; CLI 3.5.0 commands were discovered via help.
+
+## Hosted deployment receipt
+
+Root applied the exact reviewed 23,896-character query (SHA256 `8f9e65038304cd3543faaf1f23aad809fe92a8b2b4e486bd9359e2a9689bab6b`) through the existing authenticated SQL editor, query `422d387c-10d0-4aec-a51f-5f44a61403b9`. Activation is `2026-12-05T03:40:58.588834+00:00`. Root's postflight query `c9d5cb63-3c92-4924-a59a-77507e219f0a` confirmed the new dispatcher hash, five private RLS league tables, no client table grants and no anonymous RPC grant. Counts remained 4 Auth accounts, 2 profiles and 0 practice events. No production fixture or email was created.
+
+Root observed Health Advisors: 0 errors/0 warnings. Security Advisors: 0 errors/3 warnings (two execution-grant warnings for the existing `public.rls_auto_enable` security-definer helper, plus disabled leaked-password protection). Eleven informational RLS-without-policy findings comprise six baseline private tables and five new deliberately private league tables. No Auth setting or paid-plan change was made.
+
+A live publishable-key-only anonymous HTTP request to `getWeeklyLeague` returned 401. Authenticated HTTP is **not tested**. `supabase/deploy/smoke_weekly_league_qa.sql` prepares a rollback-only SQL-role smoke using an existing hidden confirmed QA profile, returning only aggregate league fields. The read action has incidental rate-limit writes, so this is not a READ ONLY transaction; every effect rolls back. This checks the database role/RPC path without claiming Auth/HTTP coverage. Root executed it successfully and rolled back all effects (query `fc918750-cb94-40fd-8b5e-b81d87b1017b`). The existing hidden QA account returned unranked, Bronze tier 1, capacity 18, zero participants/visible rows/history/podiums/promotions/demotions and null personal rank. No account, email or credential was created.
+
+The existing auto-RLS helper can be inspected without application data using `inspect_rls_auto_enable.sql`. If it is a registered enabled zero-argument `event_trigger` function, `harden_rls_auto_enable.sql` revokes PUBLIC/anon/authenticated EXECUTE while retaining its owner, body and event registration. PostgreSQL 17's event-trigger engine invokes registered function OIDs directly without a function ACL check, so this grant cleanup preserves trigger firing; this is a source-based assessment, not a hosted fixture-DDL test. Save the original ACL before applying for exact reversibility. See [PostgreSQL event-trigger source](https://raw.githubusercontent.com/postgres/postgres/REL_17_STABLE/src/backend/commands/event_trigger.c) (`EventTriggerInvoke`) and [event-trigger return-type documentation](https://www.postgresql.org/docs/17/event-trigger-definition.html). Root inspected the helper in query `f2c8a1de-64aa-4f1b-a4c7-1166fa794864`: owner `postgres`, return type `event_trigger`, zero arguments, security definer, and null original ACL (default PUBLIC EXECUTE). Its enabled `ensure_rls` registration handles `ddl_command_end` for CREATE TABLE, CREATE TABLE AS and SELECT INTO. Root applied guarded hardening in query `bec65194-3adc-4baa-a711-b5044b47e85d`: anon/authenticated execution is now false, owner execution remains true and the trigger stays enabled (`O`). Counts remain 4 Auth accounts, 2 profiles and 0 practice events. If needed, `GRANT EXECUTE ON FUNCTION public.rls_auto_enable() TO PUBLIC;` semantically restores the original default execution grants; this restoration was not run. The explicit ACL representation would differ from the original null ACL while restoring effective privileges.
+
+After hardening, root refreshed Security Advisors: **0 errors, 1 warning**, with both helper execution warnings cleared. The remaining warning is disabled leaked-password protection; all 11 informational private-table RLS findings remain. Health Advisors previously showed 0 errors/0 warnings. Auth settings are unchanged. Authenticated SQL-role RPC behavior is verified with rollback; authenticated Supabase Auth/HTTP integration remains untested.
+
+
+## Retiring the former fourth tier
+
+Desired-state helpers now skip stable ID 4 for new movement and enrollment. `python3 tools/db/render-platinum-retirement.py` generates the focused transaction `supabase/deploy/retire_platinum.sql`, plus read-only aggregate preflight and postflight queries. Use this focused transaction to upgrade an already deployed weekly-league backend; `weekly_leagues.sql` remains the bootstrap deployment for an existing social backend without league storage. The dispatcher, public wrapper, access model, activation, accepted practice evidence, caps and replay rules do not change.
+
+Run `preflight_platinum_retirement.sql` in the intended project first. All four reviewed-definition flags must be true; inspect fresh aggregate counts rather than assuming the initial deployment's empty state. The transaction obtains the existing league advisory lock and table write locks, rejects helper body/security configuration drift or an unexpected private dispatcher, and aborts atomically if a fresh Sapphire cohort ordinal would overflow. Helpers may match the reviewed former definition or the new definition to support retries.
+
+Account tiers 4 become 5. Every unsettled tier-4 cohort becomes Sapphire, including an elapsed cohort awaiting settlement. Cohort IDs, member IDs, membership, accepted XP and join timestamps remain exact. Each migrated cohort receives its own ordinal after the maximum existing Sapphire ordinal in that UTC week, including settled Sapphire cohorts; cohorts never merge. This preserves each competition's ranks, capacity, provisional cutoffs, and deletion tombstones. The tier transition itself creates no practice, rank result or podium. A former fourth-tier participant starts competing as Sapphire immediately, retaining current XP and placement. An elapsed unsettled competition subsequently settles with Sapphire movement rules.
+
+Settled cohort and result rows remain untouched, including their internal legacy IDs and awards. The API aliases historical tier/nextTier 4 to Sapphire 5 without rewriting outcomes or podium totals. Old clients already understand ID 5 as Sapphire; updated clients use the nine-entry explicit ID mapping. ID 10 remains Summit.
+
+After applying, run `verify_platinum_retirement.sql`. Expected: all three `*Installed` flags and `dispatcherReviewed` true, `retiredUserTiers=0`, `openRetiredCohorts=0`, `privateLeagueTables=5`, no client table/helper privileges, authenticated RPC allowed, anonymous RPC denied. Compare activation and aggregate Auth/profile/event/member/XP/result/podium counts with preflight; retirement itself preserves them. Normal concurrent practice or lazy settlement after the transaction may legitimately change subsequent counts. Settled historical tier-4 cohorts may remain. Retrying the retirement transaction changes no rows after the first successful application.
+
+Local verification uses the frozen old declarative baseline in `supabase/tests/fixtures/weekly_leagues_before_platinum_retirement.sql` and disposable fixture `supabase/tests/platinum_retirement_fixture.sql`. The runner tests conflicting ordinals, multiple live tier-4 cohorts, elapsed competitions, settled legacy history, deletion tombstones, exact row preservation, retry, source/security guards, ordinal overflow rollback, Gold/Sapphire movement, subsequent accepted practice/replay, existing RLS checks and concurrent enrollment/settlement. No fixture targets hosted storage.
+
+Official [changelog](https://supabase.com/changelog.md), [declarative-schema documentation](https://supabase.com/docs/guides/local-development/declarative-database-schemas) and [API security documentation](https://supabase.com/docs/guides/api/securing-your-api) checked 2026-12-08 UTC. Recent SDK, branch-permission and CLI-default changes do not affect this private PostgreSQL function update. Supabase CLI is unavailable in the current shell; generation follows this repository's existing desired-state renderer workflow and writes no migration-history entries. Hosted application and verification are recorded separately by the operator; local success alone does not claim a hosted deployment.

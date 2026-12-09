@@ -1,0 +1,65 @@
+{
+  "annotationMethod": "Agent visual inspection of real decoded contact sheets; target descriptions and seed points chosen from visible clothing/position before evaluating association. These are not independently human-validated labels.",
+  "fixtures": [
+    {
+      "id": "marker-visible",
+      "path": "assets/drill-demos/marker-slalom.mp4",
+      "sourceSha256": "8db8646c1bcd52f800f9f8a00673b949f53ada707ceeb94f650f6aa73906411d",
+      "provenance": "assets/drill-demos/provenance.json",
+      "expectedTarget": "Foreground athlete in dark kit; upper body cropped in first ~3 s; whole-body section from ~3.3 s.",
+      "seed": {
+        "timestampSeconds": 4.5833,
+        "point": {
+          "x": 0.47,
+          "y": 0.4
+        }
+      },
+      "annotationStatus": "Contact sheets inspected manually by the coding agent. No human annotator or identity benchmark."
+    },
+    {
+      "id": "partner-black",
+      "path": "assets/drill-clips/partner-two-touch.mp4",
+      "sourceSha256": "da888829ca35d83036232d88be947066dd36abc20c529bfa8c2b27ec210c6f18",
+      "provenance": "assets/drill-clips/provenance.json",
+      "expectedTarget": "Nearer passer wearing black; farther white-shirt passer stays separated left throughout.",
+      "seed": {
+        "timestampSeconds": 4.004,
+        "point": {
+          "x": 0.59,
+          "y": 0.43
+        }
+      },
+      "annotationStatus": "Contact sheets inspected manually by the coding agent. No human annotator or identity benchmark."
+    },
+    {
+      "id": "goal-keeper",
+      "path": "work/position-goal-review/43495.mp4",
+      "sourceSha256": "3c5a82931e98fcb5907a35546fc8368aa44f7d917b1ed177677332f5fed0d166",
+      "provenance": "assets/position-confirmation/provenance.json",
+      "expectedTarget": "Near blue-shirt goalkeeper on right behind foreground net; burgundy shooter remains far left.",
+      "seed": {
+        "timestampSeconds": 0.2085,
+        "point": {
+          "x": 0.79,
+          "y": 0.55
+        }
+      },
+      "annotationStatus": "Contact sheets inspected manually by the coding agent. No human annotator or identity benchmark."
+    },
+    {
+      "id": "goal-shooter",
+      "path": "work/position-goal-review/43495.mp4",
+      "sourceSha256": "3c5a82931e98fcb5907a35546fc8368aa44f7d917b1ed177677332f5fed0d166",
+      "provenance": "assets/position-confirmation/provenance.json",
+      "expectedTarget": "Far burgundy-shirt shooter left, not foreground blue-shirt keeper. Small scale and net occlusion are expected detector limits.",
+      "seed": {
+        "timestampSeconds": 2.0854,
+        "point": {
+          "x": 0.16,
+          "y": 0.5
+        }
+      },
+      "annotationStatus": "Contact sheets inspected manually by the coding agent. No human annotator or identity benchmark."
+    }
+  ]
+}

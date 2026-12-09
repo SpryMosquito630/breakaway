@@ -1,5 +1,9 @@
 # Drill media verification
 
+## November 16 active coverage correction
+
+The current registry covers **19 of 30 drill IDs with 16 distinct active clips; 11 filming gaps remain**. The 18/15/12 figures in the historical November 14 section below predate `wall-open`. No clip was added on November 16: fresh source research did not establish another accessible, accurate, licensed routine. All 16 active MP4s passed full decode and codec/hash/size inspection; active video payload is 10,234,305 bytes. See the [dated source review and machine-checked inventory](drill-video-gap-search-2026-11-16.md), plus the [exact filming shot list](drill-filming-gaps.md). An isolated 390×844 browser session on verified Breakaway 8086 confirmed All = 30, Videos = 19 and actual bundled `wall-open` playback, mute/loop, half speed and release on leaving detail. Native-device playback remains unverified.
+
 ## Current November 14 in-app clips and refined analysis
 
 18 of 30 drill IDs now have in-app filmed core-action examples, using 15 distinct active clips. This includes 14 ballwork IDs, wall passing, partner passing, partner first touch and marker slalom. The new sole demonstration supersedes the earlier one-foot contact example. Weaker-foot variants reuse the relevant actual technique with explicit learner-foot instructions; no demonstrator dominance is inferred. All 30 distinct library photographs remain.

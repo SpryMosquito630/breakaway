@@ -49,7 +49,7 @@ class ContractTests(unittest.TestCase):
    for _ in range(24):writer.write(np.zeros((240,320,3),np.uint8))
    writer.release();original=cv2.VideoCapture
    class PrerollCapture:
-    def __init__(self,path):self.cap=original(path);self.first=True
+    def __init__(self,path,*args):self.cap=original(path,*args);self.first=True
     def get(self,key):
      if key==cv2.CAP_PROP_POS_MSEC and self.first:self.first=False;return -33.4
      return self.cap.get(key)

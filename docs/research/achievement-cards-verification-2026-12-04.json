@@ -1,0 +1,76 @@
+{
+  "verifiedAt": "2026-12-04T17:05:45.301876+00:00",
+  "scope": "Current development app only; no native build, App Store submission, or backend schema changes.",
+  "artwork": {
+    "activeCardsPerPlayer": 20,
+    "distinctIllustrations": 39,
+    "workflow": "Built-in ChatGPT imagegen, Sereno style reference, transparent source PNGs, 512px alpha-preserving contain packaging, static Metro requires, expo-image tint silhouette/full-color earned state",
+    "rootVisualReview": "All 39 illustrations individually inspected; final 39-art contact sheet inspected.",
+    "rootIndependentPixelCheck": {
+      "checked": 39,
+      "all512Square": true,
+      "allRealTransparency": true,
+      "allForegroundAlphaAtLeast200": true,
+      "opaqueCanvasEdgePixels": 0
+    },
+    "staticMapping": {
+      "expected": 39,
+      "uniqueRequires": 39,
+      "missing": 0,
+      "unknown": 0
+    },
+    "proof": "assets/achievements/v2/contact-sheet-final.png",
+    "provenance": "assets/achievements/v2/manifest-v2.json",
+    "historicModelAndPrompt": "Not recovered; exact historical model/prompt identity is not claimed."
+  },
+  "automated": {
+    "canonicalTypecheck": "PASS",
+    "canonicalTests": 709,
+    "failures": 0,
+    "canonicalTestFiles": 130,
+    "canonicalFormat": "PASS",
+    "logs": "work/canonical-check/",
+    "excluded": "Existing unchanged sync duplicate files named * 2.*; original duplicates preserved."
+  },
+  "renderedUI": {
+    "environment": "Isolated Expo Web origin 127.0.0.1:8094 with synthetic QA fixtures; original 8086 phone data untouched.",
+    "observed": [
+      "Fresh zero state: 20 locked active cards and no earned role archive.",
+      "First unlock fixture: 17 of 20 unlocked, correct next cumulative targets and both one-time cards.",
+      "Intermediate fixture: 20 active cards with mixed intermediate levels, one card per track.",
+      "Maximum fixture: all 18 progressive tracks level 6 and both one-time cards complete.",
+      "Position change fixture: four active forward tracks; three previously earned CM cards retained under Past positions.",
+      "Real Settings position change to goalkeeper showed confirmation and four locked goalkeeper cards.",
+      "Actual full-color earned artwork and alpha-tinted locked artwork rendered in both grid and detail.",
+      "320px and 390px widths; English/dark and Spanish/light checked; no horizontal page overflow at 320px.",
+      "Restoring zero/older training after maximum preserved all 20 earned active cards.",
+      "Normal backup export downloaded a valid file carrying portable achievementProgress with 112 preserved earned level records.",
+      "No captured browser console errors at end of isolated run."
+    ],
+    "liveSocialEvents": "Community fixture evidence is synthetic; no new live follows were created by these UI checks. Earlier live two-account verification is documented separately.",
+    "nativeDeviceUI": "Not run in this pass; iOS Metro compilation checked."
+  },
+  "iosExpoBundle": {
+    "httpStatus": 200,
+    "bytes": 15146200,
+    "port": 8086,
+    "publicTunnelStatus": "packager-status:running"
+  },
+  "cleanup": {
+    "isolated8094Server": "Stopped",
+    "ownQATab": "Closed",
+    "browserViewport": "Reset",
+    "owner8086PhoneServer": "Left running",
+    "syntheticUIExport": "outputs/achievement-qa/ui-export-roundtrip.json"
+  },
+  "sourceHashes": {
+    "src/social/achievementArtwork.ts": "d55f5d0311b81aba7be4c0ca4d45e1c3128fcf97d9d44b125b8c42345de00c3d",
+    "src/social/achievementTracks.ts": "0e8fc06aaed673cc9ddb5010ca111b97d3d1ac43a1a388ff0b471b902162d773",
+    "src/social/achievementTrackLedger.ts": "824e0de9d3b3d45b4b1aaf3a79eea29dcf426c33ba7a94a2401709401ee2ace5",
+    "src/components/ProfileSocial.tsx": "3791f1d622b91f86b6642d5b44f8f48851948858db5363289035213be0d60cf0",
+    "src/screens/Social.tsx": "7c5683aaa021828a7a030a2a035c097f9997e0f8cc93518a782a5180dac9980f",
+    "src/i18n/achievementTracks.ts": "7029e0e96aac55f0867c056b7b6676be811b3775d939320f01e0ec9a737b7a78"
+  },
+  "finalCopyPolish": "Spanish count-header plural corrected after rendered QA; individual one-time status remains singular. Two-file formatting checked.",
+  "releaseCandidate": "Frozen pre-social candidate remains clean; git status verified."
+}

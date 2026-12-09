@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,15 +41,34 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
       reads++;
       return files.get(this.uri)!.bytes;
     }
+    async arrayBuffer() {
+      const value = await this.bytes();
+      return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+    }
   }
   const modules = new Map<string, any>();
   const mocks: Record<string, any> = {
     "react-native": { Platform: { OS: os } },
     "expo-constants": { default: {} },
     "expo-file-system": { File: LocalFile },
-    "expo-crypto": { randomUUID: () => "synthetic-request-id" },
+    "expo-crypto": {
+      randomUUID: () => "synthetic-request-id",
+      CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+      digest: async (_algorithm: string, bytes: ArrayBuffer | Uint8Array) => {
+        const value = createHash("sha256").update(new Uint8Array(bytes)).digest();
+        return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+      },
+    },
     [path.join(root, "src/config/hostedAnalysis.ts")]: {
       HOSTED_ANALYSIS_CONFIG: hosted ? { base: "https://hosted.example.com" } : null,
+    },
+    [path.join(root, "src/config/hostedCoach.ts")]: {
+      HOSTED_COACH_CONFIG: null,
+      HOSTED_COACH_REQUESTED: false,
+    },
+    [path.join(root, "src/coachAi/hostedCoachIdentity.ts")]: {
+      hostedCoachIdentity: () => assert.fail("Media must not request Coach identity"),
+      hostedCoachIdentityScope: () => assert.fail("Media must not use Coach identity"),
     },
     [path.join(root, "src/coachAi/hostedIdentity.ts")]: {
       hostedIdentity: async () => ({
@@ -98,7 +118,27 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
           this.cleanup();
           if (this.stopped)
             throw Object.assign(new Error("Stopped"), { name: "AbortError" });
-          return { accepted: true };
+          return {
+            source: "gemini",
+            subjective: true,
+            label: "AI coaching estimate",
+            score: null,
+            confidence: "low",
+            shotStyle: "unknown",
+            summary: "Synthetic transport response; no technique judgment.",
+            limitations: "Mocked provider response for binary upload serialization only.",
+            categories: ["body_control", "striking_action", "follow_through"].map(
+              (id) => ({
+                id,
+                score: null,
+                reason: "No visible evidence in a transport fixture.",
+                timestampSeconds: null,
+              }),
+            ),
+            improvement: null,
+            durationSeconds: 1,
+            sampledFrames: 1,
+          };
         }
         abort() {
           this.stopped = true;
@@ -247,7 +287,8 @@ test("native video reaches Expo's native request with binary multipart, context 
         form,
         new AbortController().signal,
       );
-      assert.deepEqual(result, { accepted: true });
+      assert.equal(result.source, "gemini");
+      assert.equal(result.score, null);
       assert.equal(h.reads(), 1);
       const request = h.requests[0];
       assert.equal(request.url, `${service.base}/shot-review`);
@@ -408,6 +449,30 @@ test("native food multipart uses File bytes and enforces the actual-file 5 MB bo
     else process.env.EXPO_PUBLIC_ANALYSIS_URL = originalURL;
     if (originalToken === undefined) delete process.env.EXPO_PUBLIC_ANALYSIS_TOKEN;
     else process.env.EXPO_PUBLIC_ANALYSIS_TOKEN = originalToken;
+    h.restore();
+  }
+});
+
+test("native selected-player upload hashes the same File bytes and rejects changed sources before dispatch", async () => {
+  const h = uploadHarness("ios");
+  try {
+    h.files.set(uri, { bytes });
+    const sourceSha256 = await h.service.shotSourceHash({ uri });
+    assert.equal(sourceSha256, createHash("sha256").update(bytes).digest("hex"));
+    const selection = {
+      version: 1,
+      sourceSha256,
+      timestampSeconds: 0,
+      point: { x: 0.2, y: 0.4 },
+    };
+    await h.service.clipForm({ uri }, undefined, selection);
+    assert.equal(h.requests.length, 0);
+    h.files.set(uri, { bytes: new Uint8Array([1, 2, 3]) });
+    await assert.rejects(h.service.clipForm({ uri }, undefined, selection), {
+      code: "invalid_target",
+    });
+    assert.equal(h.requests.length, 0);
+  } finally {
     h.restore();
   }
 });

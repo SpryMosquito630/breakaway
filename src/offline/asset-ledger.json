@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-16",
+  "delivery": "native-bundle",
+  "assets": [
+    {
+      "file": "assets/drill-clips/ballwork-inside-cut-poster.jpg",
+      "kind": "poster",
+      "bytes": 35414,
+      "sha256": "cfc2ffed2d8b8c47215465c74b02ae3e5d5c3202cd497971944dfbcfafb29916",
+      "drillIds": ["inside-cut", "weak-cut"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside-cut.mp4",
+      "kind": "video",
+      "bytes": 213965,
+      "sha256": "5e243e2d8242a1ceaaef09852a6556cbb266a9c28cee494346b60c06419bec4c",
+      "drillIds": ["inside-cut", "weak-cut"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside-out-poster.jpg",
+      "kind": "poster",
+      "bytes": 88761,
+      "sha256": "7dd86d006327b1b0632120bc0d1ec8690a51c0ac5a7de90ed2a180f4ba81c85e",
+      "drillIds": ["inside-out", "weak"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside-out.mp4",
+      "kind": "video",
+      "bytes": 776893,
+      "sha256": "e8a49c8064a441b83b6bfd308cf5343e8193482625c07e29d9dcc8c294a21d5b",
+      "drillIds": ["inside-out", "weak"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside-poster.jpg",
+      "kind": "poster",
+      "bytes": 54177,
+      "sha256": "f9fe3bcfa9dfcd57a1e5f90bbbc06e00137a1f6a478dff53dc9babf64a4d6849",
+      "drillIds": ["inside"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside.mp4",
+      "kind": "video",
+      "bytes": 363644,
+      "sha256": "7fda57606201942784e277aad31709cac5d9a63f6414c75edd03d0b4da569c8b",
+      "drillIds": ["inside"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-l-turn-poster.jpg",
+      "kind": "poster",
+      "bytes": 93823,
+      "sha256": "3c6cccf023b50d3c38df4a2d8fb123e078932206ffd977905dbd0e232ea36cc0",
+      "drillIds": ["l-turn"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-l-turn.mp4",
+      "kind": "video",
+      "bytes": 665415,
+      "sha256": "31434d77ed8fed211ab6a8332ecffcad0dcad0cd5a74e786295d937915e2e2d0",
+      "drillIds": ["l-turn"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-outside-cut-poster.jpg",
+      "kind": "poster",
+      "bytes": 27259,
+      "sha256": "456fc50c990f6845e0219b8ca3e231257b4adc94cd11b4660709bc719fa2ca02",
+      "drillIds": ["outside-cut"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-outside-cut.mp4",
+      "kind": "video",
+      "bytes": 587444,
+      "sha256": "647c5b4508d267f9bf9fdb88abd989fd42b64469585c88e9889aba4e1d64c1e8",
+      "drillIds": ["outside-cut"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-receive-across-poster.jpg",
+      "kind": "poster",
+      "bytes": 34890,
+      "sha256": "8ddf12e61475500df9e3abcb4e89b20ffdaf11b3610c2f1b5ede4fc70b77948a",
+      "drillIds": ["receive-across"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-receive-across.mp4",
+      "kind": "video",
+      "bytes": 337208,
+      "sha256": "cce5e68a2b49417089d0920fc54df3aa0840efdddbd3d31243ae626d0fc77e54",
+      "drillIds": ["receive-across"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-sole-poster.jpg",
+      "kind": "poster",
+      "bytes": 32693,
+      "sha256": "967a0b1880fa2837c69c31c65ebab40f872f42f998520cd94c2a9549087a55c8",
+      "drillIds": ["sole"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-sole.mp4",
+      "kind": "video",
+      "bytes": 945325,
+      "sha256": "90ae6e3952e6fc9f751ea78d3366151d5db85239fc1ba4990fc1acb439b22c4c",
+      "drillIds": ["sole"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-step-over-poster.jpg",
+      "kind": "poster",
+      "bytes": 22266,
+      "sha256": "59208af114623470505aa9de0080058d2d073d308891ed7ae46270604d4b82de",
+      "drillIds": ["step-over"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-step-over.mp4",
+      "kind": "video",
+      "bytes": 480156,
+      "sha256": "1f7e99dabac90373cd236cdae63913206d9713d8761efd79b6c03cbde21dfc92",
+      "drillIds": ["step-over"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-toe-taps-poster.jpg",
+      "kind": "poster",
+      "bytes": 120870,
+      "sha256": "1cd9cc1a6f78b5912b7b72e0b6c5d42c2ec29a7c0e9ac723577b733d645db550",
+      "drillIds": ["toe-taps"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-toe-taps.mp4",
+      "kind": "video",
+      "bytes": 544633,
+      "sha256": "90aa1119c7d8e424abdf0d9893ddb67c339e18441265339b0fa48f13b8636dd5",
+      "drillIds": ["toe-taps"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-turn-poster.jpg",
+      "kind": "poster",
+      "bytes": 42831,
+      "sha256": "fb58dd177665468fbceebbe3c5cbe063c8f7bbf1c1bd249a3aee31ea5b7199b6",
+      "drillIds": ["turn"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-turn.mp4",
+      "kind": "video",
+      "bytes": 173066,
+      "sha256": "a4bef8a8c00fed8252b5655a383aedbf2a8577f4f7c568f3a5f1b20273c24370",
+      "drillIds": ["turn"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-v-pull-poster.jpg",
+      "kind": "poster",
+      "bytes": 27435,
+      "sha256": "6bba202353e423e36f161fbcfba87759e7d5fc3b67b2c728613b76423c0b49f3",
+      "drillIds": ["v-pull", "weak-v"]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-v-pull.mp4",
+      "kind": "video",
+      "bytes": 941078,
+      "sha256": "725e2519dfa52315967f97a5306eec0dd53a51bd6795df272cde7e99cb76b48a",
+      "drillIds": ["v-pull", "weak-v"]
+    },
+    {
+      "file": "assets/drill-clips/partner-two-touch-poster.jpg",
+      "kind": "poster",
+      "bytes": 122164,
+      "sha256": "71bf7e08eb14cdc2e583faf869666a5c352ea19db3cc1cad18ab87d2ca27ef44",
+      "drillIds": ["partner"]
+    },
+    {
+      "file": "assets/drill-clips/partner-two-touch.mp4",
+      "kind": "video",
+      "bytes": 646548,
+      "sha256": "da888829ca35d83036232d88be947066dd36abc20c529bfa8c2b27ec210c6f18",
+      "drillIds": ["partner"]
+    },
+    {
+      "file": "assets/drill-clips/receive-side-pass-poster.jpg",
+      "kind": "poster",
+      "bytes": 56978,
+      "sha256": "459c2375c058c6d02dbd2114179841f1ebcdab3b1f21414bd13b9978843c1727",
+      "drillIds": ["partner-first"]
+    },
+    {
+      "file": "assets/drill-clips/receive-side-pass.mp4",
+      "kind": "video",
+      "bytes": 503466,
+      "sha256": "45d6a938449f8d804230b04711c72a8b996eeeb2387795cba65aaac790f4d50c",
+      "drillIds": ["partner-first"]
+    },
+    {
+      "file": "assets/drill-clips/wall-open-out-poster.jpg",
+      "kind": "poster",
+      "bytes": 46428,
+      "sha256": "96c465d5af1be3cc289c2a6629f5893194b66fc7310b4d0bcd2fdf3be3dfe84c",
+      "drillIds": ["wall-open"]
+    },
+    {
+      "file": "assets/drill-clips/wall-open-out.mp4",
+      "kind": "video",
+      "bytes": 550306,
+      "sha256": "d4ff625384e4095a714e9732f9987c1e7e6606d8906a45d18bc69811ec3e4729",
+      "drillIds": ["wall-open"]
+    },
+    {
+      "file": "assets/drill-clips/wall-pass-receive-poster.jpg",
+      "kind": "poster",
+      "bytes": 115924,
+      "sha256": "73798937e8a6f788aeaf8cb39b954e9cdf025c770c69b417c5ffdbcf0666cd7d",
+      "drillIds": ["wall"]
+    },
+    {
+      "file": "assets/drill-clips/wall-pass-receive.mp4",
+      "kind": "video",
+      "bytes": 1083960,
+      "sha256": "808d3a376fad283d111757b8f108f027e97df6079cbc2184737f2b65a4f298e9",
+      "drillIds": ["wall"]
+    },
+    {
+      "file": "assets/drill-demos/marker-slalom-poster.jpg",
+      "kind": "photo",
+      "bytes": 60967,
+      "sha256": "cd0739502a5b8e5cd2e052d4f92f6ae0233fe891cb59623aadc5819447be3e12",
+      "drillIds": ["slalom"]
+    },
+    {
+      "file": "assets/drill-demos/marker-slalom.mp4",
+      "kind": "video",
+      "bytes": 1421198,
+      "sha256": "8db8646c1bcd52f800f9f8a00673b949f53ada707ceeb94f650f6aa73906411d",
+      "drillIds": ["slalom"]
+    },
+    {
+      "file": "assets/drill-demos/sole-contact-poster.jpg",
+      "kind": "photo",
+      "bytes": 51012,
+      "sha256": "a93df47040294611aa7f13dc228c02be1540a44a2e0953f367d680f9ee002dcc",
+      "drillIds": ["sole"]
+    },
+    {
+      "file": "assets/drill-photos/dribbling.webp",
+      "kind": "photo",
+      "bytes": 88002,
+      "sha256": "639e28ef5b0a1c3e45be14f7abd12dcb2fada19f437dc52dab279c736f9140ff",
+      "drillIds": ["carry-scan"]
+    },
+    {
+      "file": "assets/drill-photos/gate-pass.webp",
+      "kind": "photo",
+      "bytes": 92884,
+      "sha256": "72c6d5378fd1706eef0e434350bc5178ad1d07de061e56fa932b258d25ff5aef",
+      "drillIds": ["gate-pass"]
+    },
+    {
+      "file": "assets/drill-photos/gate-setup.webp",
+      "kind": "photo",
+      "bytes": 73402,
+      "sha256": "505a3f16d28705b233284cd9609aa916ccdf091763bd2b0cdb44894246e511bc",
+      "drillIds": ["gates"]
+    },
+    {
+      "file": "assets/drill-photos/ground-ball-training.webp",
+      "kind": "photo",
+      "bytes": 35156,
+      "sha256": "1c7167fff8fae687a60ca6e9a9b2e159712b20f493388d32a61c992edcf7575b",
+      "drillIds": ["push"]
+    },
+    {
+      "file": "assets/drill-photos/inside-cut.webp",
+      "kind": "photo",
+      "bytes": 53908,
+      "sha256": "51fdf7bd067c0e043868b277969b694c144e5b04d8ec6dff1c182b33446d8753",
+      "drillIds": ["inside-cut"]
+    },
+    {
+      "file": "assets/drill-photos/inside-out.webp",
+      "kind": "photo",
+      "bytes": 67516,
+      "sha256": "54b65a416b58a56978d89e18718ad9adf4b94648248753f8f765819d28c28244",
+      "drillIds": ["inside-out"]
+    },
+    {
+      "file": "assets/drill-photos/inside.webp",
+      "kind": "photo",
+      "bytes": 31504,
+      "sha256": "e81c2d616543495e65ca2cec6703daf5938e35b9a45fbf37c58addc00c5c4a8b",
+      "drillIds": ["inside"]
+    },
+    {
+      "file": "assets/drill-photos/keeper-hold.webp",
+      "kind": "photo",
+      "bytes": 59684,
+      "sha256": "3c0de2f61230f1227f9eed56ea0faabf6759fae119541975e318053207a0616a",
+      "drillIds": ["keeper-hold"]
+    },
+    {
+      "file": "assets/drill-photos/keeper-roll.webp",
+      "kind": "photo",
+      "bytes": 29864,
+      "sha256": "919177332cf941ce1a04e1910f0369320631fc96cae905dab8f006ffb4318ce1",
+      "drillIds": ["keeper-roll"]
+    },
+    {
+      "file": "assets/drill-photos/l-turn.webp",
+      "kind": "photo",
+      "bytes": 24734,
+      "sha256": "488d99ae9e4cde146673eef571a67f16f9e96ff8d1d7819d4877fb52a5c93bd2",
+      "drillIds": ["l-turn"]
+    },
+    {
+      "file": "assets/drill-photos/outside-cut.webp",
+      "kind": "photo",
+      "bytes": 82758,
+      "sha256": "452d37cd3577afb53d1cf82f3067825eafd015cf049ebce07df612717444cdf9",
+      "drillIds": ["outside-cut"]
+    },
+    {
+      "file": "assets/drill-photos/partner-first.webp",
+      "kind": "photo",
+      "bytes": 33838,
+      "sha256": "67526e2b584a4e1e734ae29354b5adb735bf3bcfe6e7a9d5c6e435030751ef0a",
+      "drillIds": ["partner-first"]
+    },
+    {
+      "file": "assets/drill-photos/partner.webp",
+      "kind": "photo",
+      "bytes": 97066,
+      "sha256": "d89e868c440f4dd6fc7500f49a636fb532ac00ae8dee45db70b73deaed51df67",
+      "drillIds": ["partner"]
+    },
+    {
+      "file": "assets/drill-photos/pass-angle.webp",
+      "kind": "photo",
+      "bytes": 45240,
+      "sha256": "128f00d3a1d1cc9c217fac4d2c55160a39b5f093997794f71bb578f54b0dccc1",
+      "drillIds": ["pass-angle"]
+    },
+    {
+      "file": "assets/drill-photos/pass-brake.webp",
+      "kind": "photo",
+      "bytes": 55436,
+      "sha256": "9fb9b9b62760497a038abafc5fbd462dde393d6fea44e8caaa440d42cf2f89cd",
+      "drillIds": ["pass-brake"]
+    },
+    {
+      "file": "assets/drill-photos/receive-across.webp",
+      "kind": "photo",
+      "bytes": 33336,
+      "sha256": "c2475864b9547626a024d838fa23b2505bd45a4b856599d43224bb3d3d13dfd4",
+      "drillIds": ["receive-across"]
+    },
+    {
+      "file": "assets/drill-photos/shield-turn.webp",
+      "kind": "photo",
+      "bytes": 55424,
+      "sha256": "1d8913c09a9da866ec8e76d0c132847c75399117e1c9def5f3427cc011ece0e7",
+      "drillIds": ["shield-turn"]
+    },
+    {
+      "file": "assets/drill-photos/sole-control.webp",
+      "kind": "photo",
+      "bytes": 63044,
+      "sha256": "4c3cd2e0e394464ff644ff73748fdd2005baf5d10ea770384b92ce352184d21d",
+      "drillIds": ["foundation-stop"]
+    },
+    {
+      "file": "assets/drill-photos/step-over.webp",
+      "kind": "photo",
+      "bytes": 48960,
+      "sha256": "48e6a581a0c79b7e7ccbfbfd63596eaf0eaacb4181890371988bf462e35debe0",
+      "drillIds": ["step-over"]
+    },
+    {
+      "file": "assets/drill-photos/toe-taps.webp",
+      "kind": "photo",
+      "bytes": 79082,
+      "sha256": "a1afa436dda3dcbfaa70ab80afd1696ff08f1cc9aa17975ba0ab016492977522",
+      "drillIds": ["toe-taps"]
+    },
+    {
+      "file": "assets/drill-photos/turn.webp",
+      "kind": "photo",
+      "bytes": 72440,
+      "sha256": "5c2afd271b87638a8a2cab518ed882bd019d11ef12631a57ef3be10f1ad3d7d0",
+      "drillIds": ["turn"]
+    },
+    {
+      "file": "assets/drill-photos/v-pull.webp",
+      "kind": "photo",
+      "bytes": 94868,
+      "sha256": "06dabc40235981be8fd151f59e36e37808c409d2788237d0f1d0c85e991fdbd8",
+      "drillIds": ["v-pull"]
+    },
+    {
+      "file": "assets/drill-photos/wall-open.webp",
+      "kind": "photo",
+      "bytes": 10206,
+      "sha256": "be6a6007e5294908388ff530f91634e06d7d4b451ca024f288bd8fb46849ed7d",
+      "drillIds": ["wall-open"]
+    },
+    {
+      "file": "assets/drill-photos/wall.webp",
+      "kind": "photo",
+      "bytes": 9828,
+      "sha256": "1c6e58fd7bd31c828e64c3f15532b3a679d3febbd5fda543c7dc5f6b799483c0",
+      "drillIds": ["wall"]
+    },
+    {
+      "file": "assets/drill-photos/weak-cut.webp",
+      "kind": "photo",
+      "bytes": 90452,
+      "sha256": "1babe0e14310ed33cfb0df756468ca7c99d7e04ed061a62c0405eaab63a477fc",
+      "drillIds": ["weak-cut"]
+    },
+    {
+      "file": "assets/drill-photos/weak-roll.webp",
+      "kind": "photo",
+      "bytes": 43152,
+      "sha256": "d6562de03e32fb4896aa1dbb4d50bdbf8c01c74a24d3b7ce2ac67eb61359f0d8",
+      "drillIds": ["weak-roll"]
+    },
+    {
+      "file": "assets/drill-photos/weak-v.webp",
+      "kind": "photo",
+      "bytes": 38158,
+      "sha256": "660bbd174c8d1b8851063f25ad2058b76ad500130f141243d0627dd8ff44521b",
+      "drillIds": ["weak-v"]
+    },
+    {
+      "file": "assets/drill-photos/weak.webp",
+      "kind": "photo",
+      "bytes": 31784,
+      "sha256": "149787d429d54c772337f3723e29fcdf72682a417cb6dbdbdacdcbc0bd883d61",
+      "drillIds": ["weak"]
+    }
+  ]
+}

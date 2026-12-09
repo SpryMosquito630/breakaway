@@ -1,0 +1,555 @@
+{
+  "atUtc": "2026-12-04T15:58:15.253Z",
+  "scope": "Actual hosted public Auth/RPC with current development networkCore plus actual development Expo web UI at localhost:8092; no mocked requests",
+  "phase": "PASS: all live checks and teardown complete",
+  "results": [
+    {
+      "check": "Explicit QA public profiles and discovery",
+      "pass": true
+    },
+    {
+      "check": "Follow updates both accounts and relationship lists",
+      "pass": true
+    },
+    {
+      "check": "Duplicate follow remains one edge",
+      "pass": true
+    },
+    {
+      "check": "Fresh client hydration preserves follow",
+      "pass": true
+    },
+    {
+      "check": "Forced actual Auth token refresh preserves follow",
+      "pass": true
+    },
+    {
+      "check": "Sign out rejects access; password re-auth preserves follow",
+      "pass": true
+    },
+    {
+      "check": "Unfollow and repeated unfollow update both accounts",
+      "pass": true
+    },
+    {
+      "check": "Self, demo and invalid desired follow requests rejected",
+      "pass": true
+    },
+    {
+      "check": "Hidden profile cannot be discovered or followed",
+      "pass": true
+    },
+    {
+      "check": "Block removes both directions and rejects further follow",
+      "pass": true
+    },
+    {
+      "check": "Unblock restores visibility without restoring follow",
+      "pass": true
+    },
+    {
+      "check": "Teardown clears both edges and blocks, hides QA profiles, signs out",
+      "pass": true
+    }
+  ],
+  "requestCount": 82,
+  "requests": [
+    {
+      "path": "/auth/v1/signup",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/signup",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/verify",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/verify",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/token",
+      "status": 400
+    },
+    {
+      "path": "/auth/v1/token",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/token",
+      "status": 400
+    },
+    {
+      "path": "/auth/v1/recover",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/verify",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "searchPlayers",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getFollowers",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/token",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/token",
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 400
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 400
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 400
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 403
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "searchPlayers",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "blockPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 403
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 403
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getBlocked",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "unblockPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "unblockPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "unblockPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "setFollowing",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "savePublicProfile",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/breakaway_social_call",
+      "action": "getPlayer",
+      "status": 200
+    }
+  ],
+  "accounts": [
+    {
+      "label": "A",
+      "signupRequested": true,
+      "verified": true
+    },
+    {
+      "label": "B",
+      "signupRequested": true,
+      "verified": true
+    }
+  ],
+  "secretsRecorded": false,
+  "emailsRecorded": false,
+  "authIdsRecorded": false,
+  "productUiFollowTested": true,
+  "nativeTested": false,
+  "schemaOrSettingsChanged": false,
+  "requestCountScope": "82 requests recorded by loopback QA harness only; excludes separately observed Expo UI and dashboard traffic",
+  "productUiEvidence": {
+    "observer": "Root agent using actual browser UI; separate clean development origin with adult QA onboarding and empty training history",
+    "origin": "http://localhost:8092",
+    "normalPasswordLoginA": true,
+    "normalPasswordLoginB": true,
+    "bFollowsA_updatesTargetFollowerAndOwnFollowingCounts": true,
+    "bFollowsA_survivesFullBrowserReload": true,
+    "aFollowersListShowsB": true,
+    "bOwnProgressShowsOneFollowingZeroFollowers": true,
+    "bUnfollowsA_targetReturnsZeroFollowers": true,
+    "blockAfterFollowingHidesTarget": true,
+    "unblockRestoresProfileWithoutFollow": true,
+    "bOwnProgressReturnsZeroFollowingZeroFollowers": true,
+    "signOutB_andSignInA": true,
+    "aFollowsB_updatesTargetFollowers": true,
+    "aFollowsB_survivesFullBrowserReload": true,
+    "aUnfollowsB_targetReturnsZeroFollowers": true,
+    "zeroFollowersListShowsEmptyState": true,
+    "starterMayaShowsGeneratedNoticeAndNoFollow": true,
+    "edgesAndBlocksClearedBeforeAutomatedSuite": true
+  },
+  "authTroubleshooting": {
+    "accountAInitialPasswordLogin": "Hosted Auth returned HTTP400 with numeric code400 and error_code invalid_credentials; no tokens",
+    "accountBCreatedPasswordLoginPassed": true,
+    "accountACreatedNewTodayConfirmedInDashboard": true,
+    "dashboardConfirmationResendOccurredForAccountA": true,
+    "causeOfAccountAInitialCredentialFailure": "Unresolved; the intervening administrator confirmation resend may be relevant. No product password bug established.",
+    "accountANormalSelfServiceRecoveryRequested": true,
+    "accountARecoveryOtpVerifiedInCurrentNetworkCore": true,
+    "accountANewQaPasswordGeneratedAndSetOnlyInServerMemory": true,
+    "accountANormalProductUiPasswordLoginAfterRecoveryPassed": true,
+    "ownerOrPreExistingAccountPasswordChanged": false,
+    "developmentErrorMappingFix": "Prefer string error_code over numeric HTTP code, with legacy string-code fallback"
+  },
+  "localRegression": {
+    "command": "tsx --test tests/social-network.test.ts tests/practice-social.test.ts",
+    "testsPassed": 14,
+    "strictFocusedTypecheckPassed": true,
+    "formattedChangedFiles": true,
+    "fullCanonicalSuiteRerun": false
+  },
+  "teardown": {
+    "bothFollowDirectionsZero": true,
+    "bothQaBlocksCleared": true,
+    "bothQaProfilesUnlisted": true,
+    "crossAccountProfileReadsReturnNullAfterHiding": true,
+    "harnessClientsSignedOut": true,
+    "qaAuthAccountsRetainedConfirmedAndUnlisted": true,
+    "accountsDeleted": false,
+    "harnessStopped": true,
+    "actualWebUiSessionCleared": true,
+    "harnessPasswordAndTokenMemoryDestroyed": true,
+    "temporaryNodeDebuggerStopped": true,
+    "clipboardCleared": true,
+    "rootObservedHiddenProfileAfterReloadBeforeSignout": true,
+    "rootObservedEmptyEmailPasswordSignInAfterSignout": true
+  },
+  "notVerified": [
+    "Native phone build, accessibility, gestures and hardware behavior",
+    "Offline or transport-failure product UI recovery",
+    "App Store submitted binary: this social development batch is excluded from submitted 1.1.0 (13)"
+  ],
+  "runtimeNote": "Harness started before the display-only Auth error-code mapping fix; live follow and recovery paths used the unchanged networkCore behavior. The development web app picked up the error mapping fix.",
+  "referencesChecked": [
+    {
+      "url": "https://supabase.com/changelog.md",
+      "when": "Before live harness implementation and subsequent fix; no relevant breaking Auth change identified"
+    },
+    {
+      "url": "https://supabase.com/docs/reference/javascript/auth-signup",
+      "when": "Before live harness implementation"
+    },
+    {
+      "url": "https://supabase.com/docs/reference/javascript/auth-verifyotp",
+      "when": "Before live harness implementation"
+    },
+    {
+      "url": "https://supabase.com/docs/guides/auth/debugging/error-codes",
+      "when": "Final fix verification; SDK error codes and HTTP status are separate concepts"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/supabase/auth/master/internal/api/errors.go",
+      "when": "Final verification: server preserves legacy HTTPError and newer string-code response formats"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Coach chat
 
+> Historical private-preview notes: the age-independent pairing behavior below
+> describes the local development connection. Public hosted Coach follows the
+> separate [adult-only preparation policy](hosted-coach-client.md) and remains
+> disabled. These notes do not establish live OpenAI readiness.
+
 Coach is the fifth tab beside Train, Drills, Analyze and Progress. With `EXPO_PUBLIC_COACH_REMOTE_ENABLED=true`, it opens with a neutral **Coach Breakaway · AI training assistant** header and a message composer. No network or provider request runs on open. Without remote configuration, it opens in **Offline guide · no AI** mode.
 
 ## Age-independent Coach
@@ -96,3 +101,13 @@ The secret travels in the URL fragment, after `/--/coach-connect`, so it is abse
 Credentials remain bound to an exact service base. A changing Expo tunnel cannot be trusted merely because it presents a public health ID; only an explicit new private launch link can rebind the saved credential. The same owner capability is reused in newly generated private links while unexpired. Native ordinary relaunch/reload at that base then needs no code. Native Expo Go delivery of URL fragments still requires device verification; local parser tests and browser QA do not establish this behavior on a phone.
 
 Provider consent and the existing five-request development quota are unchanged. A public bundle bearer without a valid private capability still gets `pair_required` before any provider request or quota increment. The eight-digit owner code remains a fallback. A verified account continues to use the existing authenticated path instead of this development mechanism.
+
+## Saved training context (November 16, 2026)
+
+Coach starts with up to three compact local question suggestions. They reflect whether an effective plan, real saved practice, and self-reported tests exist. Selecting one fills the composer without sending. After a recommendation, one optional follow-up names a real returned catalog drill; it also only fills the composer.
+
+The AI disclosure now offers **Include saved training**, off by default. Approval applies only to the current connection/account consent identity and current chat. New chat clears that choice and asks again before the next remote question. Without this opt-in, the request remains preferences and eligible catalog only. With it, a dedicated allowlist adds effective current plan IDs, the last eight valid practice records (date, elapsed seconds, completed/total drills, completion flag), and the last twelve valid manual protocol tests (date, skill, value, protocol title/unit). Dates are reduced to days. Future/invalid records are omitted. No journal, effort notes, nickname, body measurements, onboarding reflections, benchmark guesses, clips, or video observations enter this context.
+
+Whole records count against the existing 16,000 Python JSON character context cap; eligible drill records are added only while they fit. Current plan drills take precedence in catalog ordering. Whole serialized requests retain the 24,000 UTF-8 byte cap and bounded memory trimming. Provider instructions distinguish eligible catalog from the effective plan, practice activity from skill improvement, and manual tests from video measurements. Missing saved fields mean they were not shared, never proof of absence. Replies can ask one concise follow-up grounded in supplied facts and cannot claim completed plan actions.
+
+Verification: 55 targeted TypeScript contracts cover context, Unicode budgets, memory, send flow, recommendations, real plan add/undo and existing local coach/team domain. New mocked OpenAI/Gemini transport contracts verify the saved context reaches each provider with grounding instructions; existing Gemini contracts pass. Browser fixture checks use an isolated Playwright session with intercepted health/chat requests, never paid inference. Primary source typecheck excludes duplicate `* 2.*` files; ordinary typecheck still encounters the pre-existing duplicate replay-driver test missing `update`.

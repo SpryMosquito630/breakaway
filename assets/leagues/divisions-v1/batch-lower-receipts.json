@@ -1,0 +1,80 @@
+{
+  "tool": "built-in ChatGPT image_gen.imagegen",
+  "backendModelIdentifier": null,
+  "transparent_background": true,
+  "mode": "artwork previews only; no ranking or app integration",
+  "assets": {
+    "bronze-i": {
+      "generatedPath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/originals/bronze-i.png",
+      "original": "originals/bronze-i.png",
+      "file": "bronze-i.png",
+      "copiedApprovedPackage": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/bronze-i.png"
+    },
+    "bronze-ii": {
+      "generatedPath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/originals/bronze-ii.png",
+      "original": "originals/bronze-ii.png",
+      "file": "bronze-ii.png",
+      "copiedApprovedPackage": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/bronze-ii.png"
+    },
+    "bronze-iii": {
+      "generatedPath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/originals/bronze-iii.png",
+      "original": "originals/bronze-iii.png",
+      "file": "bronze-iii.png",
+      "copiedApprovedPackage": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/bronze-iii.png"
+    },
+    "silver-i": {
+      "generatedPath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/originals/silver-i.png",
+      "original": "originals/silver-i.png",
+      "file": "silver-i.png",
+      "reusedApprovedCore": true
+    },
+    "gold-i": {
+      "generatedPath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/emblem-stylized-previews-v1/originals/gold.png",
+      "original": "originals/gold-i.png",
+      "file": "gold-i.png",
+      "reusedApprovedCore": true
+    },
+    "silver-ii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-85b881ee-de2c-45af-b293-67c18f9fe438.png",
+      "original": "originals/silver-ii.png",
+      "file": "silver-ii.png",
+      "mode": "precise-object edit"
+    },
+    "silver-iii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-f9a55406-7917-4585-87c4-21cae58f8187.png",
+      "original": "originals/silver-iii.png",
+      "file": "silver-iii.png",
+      "mode": "precise-object edit"
+    },
+    "gold-ii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-17326f46-13da-4e99-896b-649aabca8e99.png",
+      "original": "originals/gold-ii.png",
+      "file": "gold-ii.png",
+      "mode": "precise-object edit"
+    },
+    "gold-iii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-ca2ccb43-9628-4da0-b30c-330a6f29eab3.png",
+      "original": "originals/gold-iii.png",
+      "file": "gold-iii.png",
+      "mode": "precise-object edit"
+    },
+    "platinum-i": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-7aa208cb-5779-42a7-8d19-8e9a3d8c3014.png",
+      "original": "originals/platinum-i.png",
+      "file": "platinum-i.png",
+      "mode": "new generation"
+    },
+    "platinum-ii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-61d9dd8b-6681-4a0d-8d0b-a7224c93c986.png",
+      "original": "originals/platinum-ii.png",
+      "file": "platinum-ii.png",
+      "mode": "precise-object edit"
+    },
+    "platinum-iii": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a252f2-de3d-7472-b744-5e33591a960d/exec-a8f5851f-b31a-4830-b2d6-a03d9994ff33.png",
+      "original": "originals/platinum-iii.png",
+      "file": "platinum-iii.png",
+      "mode": "precise-object edit"
+    }
+  }
+}

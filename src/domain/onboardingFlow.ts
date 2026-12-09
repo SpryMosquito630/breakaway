@@ -1,10 +1,22 @@
-import { type AppData, type Drill, completeOnboarding, matchPlan } from "./model";
+import {
+  type AppData,
+  type Drill,
+  allowed,
+  recommendedForPosition,
+  completeOnboarding,
+  matchPlan,
+} from "./model";
 import { type OnboardingDraft, profileFromDraft } from "./onboarding";
 import { playerStyles, playerStylesForPosition, pitchPositions } from "./playerStyles";
+import {
+  sanitizeTrainingNeeds,
+  supportedGoalForPriority,
+  type TrainingNeedAnswers,
+} from "./trainingNeeds";
 export { playerStyles } from "./playerStyles";
 
 /** Optional on-device reflections, never a source of measured skill ratings. */
-export type OnboardingAnswers = {
+export type OnboardingAnswers = TrainingNeedAnswers & {
   frequency?: string;
   club?: string;
   clubName?: string;
@@ -58,7 +70,7 @@ export function trainingSetupForLocation(
   return choice
     ? {
         space: choice.space,
-        gear: [...(knownGear ?? [])],
+        gear: knownGear ? [...knownGear] : undefined,
         answers: { trainingLocation: choice.label },
       }
     : null;
@@ -178,23 +190,58 @@ const legacyFlowSteps = [
   "plan",
 ] as const;
 // Legacy identifiers remain readable for persisted reflections and old replay data.
-export type FlowStep = (typeof legacyFlowSteps)[number] | "playerCard" | "name";
+export type FlowStep =
+  | (typeof legacyFlowSteps)[number]
+  | "playerCard"
+  | "name"
+  | "priority"
+  | "obstacles"
+  | "trainingLocation";
 export const flowSteps: readonly FlowStep[] = [
   "welcome",
+  "name",
   "focus",
+  "priority",
+  "obstacles",
   "position",
   "playstyle",
   "experience",
+  "trainingLocation",
   "equipment",
   "days",
-  "name",
   "identity",
   "measurements",
   "plan",
   "playerCard",
 ];
-/** Simple single choices advance; merged forms retain an explicit Continue action. */
-export const autoAdvanceSteps: readonly FlowStep[] = ["focus", "position", "experience"];
+
+/** A single explicit help choice already answers the priority question. */
+export function flowStepsForDraft(draft: FlowDraft): readonly FlowStep[] {
+  return sanitizeTrainingNeeds(draft.answers ?? {}).helpAreas?.length === 1
+    ? flowSteps.filter((step) => step !== "priority")
+    : flowSteps;
+}
+
+/** Keep canonical scene indexes stable while omitting conditional questions. */
+export function adjacentFlowStepIndex(
+  index: number,
+  draft: FlowDraft,
+  direction: 1 | -1,
+): number {
+  const active = flowStepsForDraft(draft);
+  let next = index + direction;
+  while (next > 0 && next < flowSteps.length - 1 && !active.includes(flowSteps[next]))
+    next += direction;
+  return Math.max(0, Math.min(flowSteps.length - 1, next));
+}
+
+/** Explicit discrete answers advance; browsing, text, wheels and merged forms retain Continue. */
+export const autoAdvanceSteps: readonly FlowStep[] = [
+  "position",
+  "experience",
+  "trainingLocation",
+  "identity",
+];
 
 /** Required training setup has no broad skip; reminders/card styling stay optional inline. */
 export const referenceSecondaryActions: Partial<Record<FlowStep, string>> = {};
@@ -205,6 +252,7 @@ export function sanitizeOnboardingAnswers(raw: unknown): OnboardingAnswers | und
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const value = raw as Record<string, unknown>;
   const result: Record<string, unknown> = {};
+  Object.assign(result, sanitizeTrainingNeeds(value));
   for (const [key, options] of Object.entries(answerOptions))
     if (
       typeof value[key] === "string" &&
@@ -278,6 +326,33 @@ export function patchFlowDraft(draft: FlowDraft, patch: Partial<FlowDraft>): Flo
     ...(patch.answers ? { answers: { ...draft.answers, ...patch.answers } } : {}),
   };
   if (
+    patch.answers &&
+    ["helpAreas", "priority", "obstacles"].some((key) => key in patch.answers!)
+  ) {
+    const previousPriority = draft.answers?.priority;
+    let needs = sanitizeTrainingNeeds(next.answers ?? {});
+    if (patch.answers.helpAreas) {
+      const areas = needs.helpAreas ?? [];
+      const previousAreas = sanitizeTrainingNeeds(draft.answers ?? {}).helpAreas;
+      // A sole choice is sufficient. Adding alternatives reopens the explicit choice.
+      const priority =
+        areas.length === 1
+          ? areas[0]
+          : previousAreas?.length === 1 && !("priority" in patch.answers)
+            ? undefined
+            : needs.priority;
+      needs = sanitizeTrainingNeeds({ ...next.answers, priority });
+    }
+    if (needs.priority !== previousPriority) delete needs.obstacles;
+    next.answers = {
+      ...next.answers,
+      helpAreas: needs.helpAreas,
+      priority: needs.priority,
+      obstacles: needs.obstacles,
+    };
+    next.goal = supportedGoalForPriority(needs.priority) ?? undefined;
+  }
+  if (
     next.position !== draft.position &&
     patch.answers?.positionDetail === undefined &&
     next.answers
@@ -300,7 +375,32 @@ export function patchFlowDraft(draft: FlowDraft, patch: Partial<FlowDraft>): Flo
   }
   return next;
 }
-export function isFlowStepReady(d: FlowDraft, step: FlowStep): boolean {
+/** A requested focus must have a real drill that fits the player's setup. */
+export function hasEligiblePriorityDrill(d: FlowDraft, catalog: Drill[]): boolean {
+  const goal = supportedGoalForPriority(d.answers?.priority);
+  if (!goal) return false;
+  const profile = {
+    ...d,
+    goal,
+    experience: d.experience ?? "New to training",
+    days: d.days ?? [],
+    minutes: d.minutes ?? 15,
+    gear: d.gear ?? [],
+    space: d.space ?? "Small space",
+  };
+  return catalog.some(
+    (drill) =>
+      drill.skill === goal &&
+      allowed(drill, profile) &&
+      recommendedForPosition(drill, profile),
+  );
+}
+
+export function isFlowStepReady(
+  d: FlowDraft,
+  step: FlowStep,
+  catalog?: Drill[],
+): boolean {
   switch (step) {
     case "name":
       return true; // A nickname is optional and never substitutes for the age choice.
@@ -313,7 +413,11 @@ export function isFlowStepReady(d: FlowDraft, step: FlowStep): boolean {
         (player) => player.name === d.answers?.playstyle,
       );
     case "focus":
-      return !!d.goal;
+      return !!sanitizeTrainingNeeds(d.answers ?? {}).helpAreas?.length;
+    case "priority":
+      return !!sanitizeTrainingNeeds(d.answers ?? {}).priority;
+    case "obstacles":
+      return !!sanitizeTrainingNeeds(d.answers ?? {}).obstacles?.length;
     case "experience":
       return ["New to training", "Some experience"].includes(d.experience ?? "");
     case "days":
@@ -322,17 +426,22 @@ export function isFlowStepReady(d: FlowDraft, step: FlowStep): boolean {
       return [15, 20, 30].includes(d.minutes ?? 0);
     case "space":
       return ["Small space", "Open space"].includes(d.space ?? "");
+    case "trainingLocation":
+      return trainingLocations.some(
+        (location) =>
+          location.label === d.answers?.trainingLocation && location.space === d.space,
+      );
     case "equipment":
       return (
         Array.isArray(d.gear) &&
-        trainingLocations.some(
-          (location) =>
-            location.label === d.answers?.trainingLocation && location.space === d.space,
-        )
+        isFlowStepReady(d, "trainingLocation") &&
+        (!catalog || hasEligiblePriorityDrill(d, catalog))
       );
     case "plan":
     case "playerCard":
-      return profileFromDraft(d) !== null;
+      return (
+        profileFromDraft(d) !== null && (!catalog || hasEligiblePriorityDrill(d, catalog))
+      );
     default: {
       // Diet is an optional private note: Continue can leave it unanswered.
       if (step === "diet") return true;
@@ -349,7 +458,19 @@ export function finishOnboardingDraft(
   catalog: Drill[],
   replay = false,
 ): AppData | null {
-  const profile = profileFromDraft(draft);
+  const hasTrainingNeeds = ["helpAreas", "priority", "obstacles"].some(
+    (key) => draft.answers && key in draft.answers,
+  );
+  if (
+    hasTrainingNeeds &&
+    (!(["focus", "priority", "obstacles"] as const).every((step) =>
+      isFlowStepReady(draft, step),
+    ) ||
+      !hasEligiblePriorityDrill(draft, catalog))
+  )
+    return null;
+  const goal = supportedGoalForPriority(draft.answers?.priority);
+  const profile = profileFromDraft(goal ? { ...draft, goal } : draft);
   if (!profile) return null;
   return {
     ...completeOnboarding(data, profile, matchPlan(catalog, profile), replay),

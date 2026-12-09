@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createHash } from "node:crypto";
 import {
   centeredPlayerStyleIndex,
   playerStyles,
@@ -38,23 +39,24 @@ const names = (
 
 test("every detailed pitch role has deliberately chosen inspirations", () => {
   const expected = {
-    ST: ["Harry Kane", "Kylian Mbappé"],
-    LW: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka"],
-    RW: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka"],
-    LM: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka"],
-    RM: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka"],
-    AM: ["Kevin De Bruyne", "Pedri", "Bukayo Saka"],
-    CM: ["Kevin De Bruyne", "Pedri", "Declan Rice"],
-    DM: ["Sergio Busquets", "Declan Rice"],
-    LB: ["Andrew Robertson", "Theo Hernández", "Alphonso Davies"],
-    RB: ["Achraf Hakimi", "Trent Alexander-Arnold", "Jules Koundé"],
-    CB: ["Virgil van Dijk", "William Saliba", "Jules Koundé"],
-    GK: ["Manuel Neuer", "Alisson Becker", "Thibaut Courtois"],
+    ST: ["Harry Kane", "Kylian Mbappé", "Lionel Messi", "Son Heung-Min"],
+    LW: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka", "Son Heung-Min"],
+    RW: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka", "Son Heung-Min"],
+    LM: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka", "Son Heung-Min"],
+    RM: ["Kylian Mbappé", "Mohamed Salah", "Bukayo Saka", "Son Heung-Min"],
+    AM: ["Kevin De Bruyne", "Pedri", "Bukayo Saka", "Lionel Messi"],
+    CM: ["Kevin De Bruyne", "Pedri", "Declan Rice", "Joshua Kimmich"],
+    DM: ["Sergio Busquets", "Declan Rice", "Joshua Kimmich", "David Alaba"],
+    LB: ["Andrew Robertson", "Theo Hernández", "Alphonso Davies", "David Alaba"],
+    RB: ["Achraf Hakimi", "Trent Alexander-Arnold", "Jules Koundé", "Joshua Kimmich"],
+    CB: ["Virgil van Dijk", "William Saliba", "Jules Koundé", "David Alaba"],
+    GK: ["Manuel Neuer", "Alisson Becker", "Thibaut Courtois", "Ederson"],
     Exploring: ["Kylian Mbappé", "Pedri", "Virgil van Dijk", "Manuel Neuer"],
   };
   assert.deepEqual([...pitchPositions].sort(), Object.keys(expected).sort());
   for (const [detail, choices] of Object.entries(expected)) {
     assert.deepEqual(names(undefined, detail), choices, detail);
+    assert.ok(choices.length >= 4, detail);
     assert.equal(new Set(choices).size, choices.length);
     for (const playstyle of choices)
       assert.equal(
@@ -68,17 +70,42 @@ test("every detailed pitch role has deliberately chosen inspirations", () => {
   }
 });
 
+test("all 13 rendered pitch markers have at least four distinct photo-backed choices", () => {
+  const source = readFileSync(resolve("src/screens/Onboarding.tsx"), "utf8");
+  const markers = source
+    .match(/const pitches:[\s\S]*?= \[([\s\S]*?)\];/)![1]
+    .matchAll(/short: "([A-Z]+)"/g);
+  const details = [...markers].map((match) => match[1]);
+  assert.equal(details.length, 13);
+  assert.equal(details.filter((detail) => detail === "CB").length, 2);
+  for (const detail of details) {
+    const roster = playerStylesForPosition(undefined, detail);
+    assert.ok(roster.length >= 4, detail);
+    assert.equal(new Set(roster.map((player) => player.id)).size, roster.length, detail);
+    for (const player of roster)
+      assert.ok(
+        existsSync(resolve("assets/player-styles", `${player.id}.jpg`)),
+        player.id,
+      );
+  }
+});
+
 test("broad-only and legacy unknown pitch roles use representative fallbacks", () => {
   for (const position of positions) {
     const choices = names(position);
-    assert.ok(choices.length >= 3, position);
+    assert.ok(choices.length >= 4, position);
     assert.deepEqual(names(position, "legacy-unknown"), choices);
     assert.equal(isFlowStepReady({ position }, "playstyle"), false);
   }
   assert.deepEqual(names(undefined), names("Still exploring"));
   assert.deepEqual(names("Goalkeeper"), names("Goalkeeper", "GK"));
   assert.ok(names("Defender").includes("Andrew Robertson"));
-  assert.deepEqual(names("Forward"), ["Harry Kane", "Kylian Mbappé", "Mohamed Salah"]);
+  assert.deepEqual(names("Forward"), [
+    "Harry Kane",
+    "Kylian Mbappé",
+    "Mohamed Salah",
+    "Son Heung-Min",
+  ]);
 });
 
 test("changing role atomically clears incompatible inspiration and retains compatible choices", () => {
@@ -174,7 +201,14 @@ test("all existing and new inspiration names round-trip without touching history
 test("every catalog photo has a stable bundled image and a linked license credit", () => {
   const manifest = JSON.parse(
     readFileSync(resolve("assets/player-styles/manifest.json"), "utf8"),
-  ) as { file: string; author: string; sourceUrl: string; licenseUrl: string }[];
+  ) as {
+    file: string;
+    author: string;
+    sourceUrl: string;
+    licenseUrl: string;
+    bytes: number;
+    sha256: string;
+  }[];
   const mapping = readFileSync(resolve("src/data/playerStyleImages.ts"), "utf8");
   for (const player of playerStyles) {
     const file = `${player.id}.jpg`;
@@ -184,6 +218,13 @@ test("every catalog photo has a stable bundled image and a linked license credit
     assert.ok(credit?.author, file);
     assert.match(credit.sourceUrl, /^https:\/\/commons.wikimedia.org\/wiki\/File:/);
     assert.match(credit.licenseUrl, /^https:\/\/creativecommons.org\//);
+    const bytes = readFileSync(resolve("assets/player-styles", file));
+    assert.equal(bytes.length, credit.bytes, `${file} byte size`);
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      credit.sha256,
+      `${file} checksum`,
+    );
   }
 });
 

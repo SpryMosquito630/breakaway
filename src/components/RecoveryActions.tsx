@@ -1,3 +1,5 @@
+import { presentLocalNotice } from "../i18n/localNotices";
+import { useLocale } from "../i18n/LocaleProvider";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Platform, Text, View } from "react-native";
 import { exportRawRecovery } from "../recovery/exportRaw";
@@ -12,6 +14,7 @@ export function RecoveryActions({
   readRaw: () => Promise<string>;
   startFresh: () => Promise<void>;
 }) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const [busy, setBusy] = useState<"export" | "confirm" | "fresh" | null>(null);
   const [error, setError] = useState("");
@@ -78,8 +81,9 @@ export function RecoveryActions({
         finish();
       }
     };
-    const message =
-      "Replace your active training with a new setup? A verified raw backup stays on this device. Export a copy first if you want one outside the app.";
+    const message = text(
+      "Replace your active training with a new setup? A verified raw backup stays on this device. Export a copy first if you want one outside the app.",
+    );
     if (Platform.OS === "web") {
       try {
         if (window.confirm(message)) void proceed();
@@ -91,11 +95,11 @@ export function RecoveryActions({
     }
     let decided = false;
     Alert.alert(
-      "Start fresh?",
+      text("Start fresh?"),
       message,
       [
         {
-          text: "Cancel",
+          text: text("Cancel"),
           style: "cancel",
           onPress: () => {
             decided = true;
@@ -103,7 +107,7 @@ export function RecoveryActions({
           },
         },
         {
-          text: "Start fresh",
+          text: text("Start fresh"),
           style: "destructive",
           onPress: () => {
             decided = true;
@@ -122,25 +126,29 @@ export function RecoveryActions({
   return (
     <View style={{ gap: 12 }}>
       <Button
-        label={busy === "export" ? "Preparing export…" : "Export my data"}
+        label={busy === "export" ? text("Preparing export…") : text("Export my data")}
         disabled={busy !== null}
         kind="secondary"
         onPress={() => void exportData()}
       />
       <Button
-        label={busy === "fresh" ? "Starting fresh…" : "Start fresh (keeps a backup)"}
+        label={
+          busy === "fresh"
+            ? text("Starting fresh…")
+            : text("Start fresh (keeps a backup)")
+        }
         disabled={busy !== null}
         kind="secondary"
         onPress={confirmFresh}
       />
       {error ? (
         <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-          {error}
+          {presentLocalNotice(error, locale)}
         </Text>
       ) : null}
       {status ? (
         <Text accessibilityRole="alert" style={s.small}>
-          {status}
+          {presentLocalNotice(status, locale)}
         </Text>
       ) : null}
     </View>

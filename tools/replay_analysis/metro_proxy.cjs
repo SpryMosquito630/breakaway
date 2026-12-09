@@ -93,6 +93,9 @@ module.exports = function analysisMiddleware(
       "x-user-token": req.headers["x-user-token"] || "",
       "x-coach-pair": req.headers["x-coach-pair"] || "",
       "x-include-pose": req.headers["x-include-pose"] === "1" ? "1" : "0",
+      ...(req.headers["x-shot-target"]
+        ? { "x-shot-target": req.headers["x-shot-target"] }
+        : {}),
       connection: "close",
     };
     if (req.headers["content-length"])

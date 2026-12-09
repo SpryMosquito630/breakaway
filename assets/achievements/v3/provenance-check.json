@@ -1,0 +1,324 @@
+{
+  "date": "2026-12-04",
+  "passed": true,
+  "rasterCount": 79,
+  "missingRecords": 0,
+  "records": [
+    {
+      "file": "showing-up.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/showing-up.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "on-a-roll.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/on-a-roll.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "plan-keeper.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/plan-keeper.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "long-game.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/long-game.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "drill-finisher.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/drill-finisher.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "session-finisher.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/session-finisher.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "time-on-ball.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/time-on-ball.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "explorer.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/explorer.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "both-feet.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/both-feet.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "focused.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/focused.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "benchmark.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/benchmark.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "personal-best.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/personal-best.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "film-student.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/film-student.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "reflective-player.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/reflective-player.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "first-connection.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/first-connection.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "training-partner.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/training-partner.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-safe-hands.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-safe-hands.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-keeper-footwork.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-keeper-footwork.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-distribution.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-distribution.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-shot-stopping.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-shot-stopping.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-one-on-one-defending.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-one-on-one-defending.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-reading-play.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-reading-play.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-defensive-footwork.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-defensive-footwork.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-playing-out.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-playing-out.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-recovery-movement.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-recovery-movement.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-delivery.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-delivery.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-winning-it-back.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-winning-it-back.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-first-touch.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-first-touch.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-passing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-passing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-turning-away.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-turning-away.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-turning.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-turning.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-ball-carrying.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-ball-carrying.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-creating-chances.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-creating-chances.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-beating-player.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-beating-player.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-finishing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-finishing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-close-control.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-close-control.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-one-on-one-moves.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-one-on-one-moves.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-attacking-movement.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-attacking-movement.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "role-two-foot-finishing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "originals/role-two-foot-finishing.png",
+      "exactPromptMatch": true
+    },
+    {
+      "file": "contact-sheet-final.png",
+      "promptPresent": true
+    }
+  ]
+}

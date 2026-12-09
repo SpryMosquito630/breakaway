@@ -84,6 +84,7 @@ export function createLocalStoreCore<T>(options: LocalStoreOptions<T>, storage: 
   return {
     load,
     get: () => snapshot.data,
+    getGeneration: () => epoch,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);

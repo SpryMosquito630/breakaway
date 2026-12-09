@@ -1,0 +1,250 @@
+{
+  "requestedRun": "overnight expansion in quality-gated batches",
+  "workspaceState": "local preview; uncommitted; not built/uploaded/deployed/pushed",
+  "verification": {
+    "canonicalTests": 535,
+    "typecheck": "pass in disposable canonical source copy; untouched sync duplicates preserved",
+    "format": "pass in disposable canonical source copy",
+    "visualCaptures": 36,
+    "trainingBrowserChecks": 32,
+    "compatibilityFixtures": 10,
+    "nativeDevice": "not performed; native hardware remains release gate",
+    "continuationTests": "535/535 TypeScript tests, TypeScript check, formatting and diff whitespace pass. Independent 19 Python target/review/context tests pass; additional hosted/target contracts documented by owner.",
+    "continuationBrowser": {
+      "training": 32,
+      "media": 11,
+      "notebookReport": 8,
+      "coachExchange": 9,
+      "visualCaptures": 36,
+      "coachSpanishOffline": 35
+    },
+    "visualBaseline": "tools/qa/visual-continuation-manifest.json reviewed and passes strict comparator; original baseline unchanged",
+    "nativeJavaScript": "iOS development JavaScript bundle HTTP200; no native build/upload/deployment"
+  },
+  "footage": {
+    "builtInDrills": 30,
+    "videoCoveredDrillIds": 19,
+    "distinctBundledClips": 16,
+    "remainingVideoGaps": 11,
+    "newlyAcceptedClipsThisRun": 0
+  },
+  "items": [
+    {
+      "id": 1,
+      "idea": "Position programs",
+      "status": "implemented",
+      "detail": "Five four-week curricula over the existing 30 drill IDs; authored setup alternatives and persisted program identity.",
+      "evidence": "src/domain/trainingProgram.ts"
+    },
+    {
+      "id": 2,
+      "idea": "Larger drill library",
+      "status": "partial",
+      "detail": "All 30 existing drills now have movement-specific stages. Adding 50\u2013100 more is held because accurate licensed video coverage is already incomplete.",
+      "evidence": "docs/drill-filming-gaps.md"
+    },
+    {
+      "id": 3,
+      "idea": "Equipment-aware sessions",
+      "status": "implemented",
+      "detail": "Today-only equipment and space, eligible alternatives, independent of saved profile.",
+      "evidence": "src/domain/training.ts"
+    },
+    {
+      "id": 4,
+      "idea": "Session builder",
+      "status": "expanded_existing",
+      "detail": "Saved playlists support explicit ordering and actual warm-up/work/rest allocation; practice uses saved order.",
+      "evidence": "src/screens/Training.tsx"
+    },
+    {
+      "id": 5,
+      "idea": "Adaptive recommendations",
+      "status": "implemented",
+      "detail": "Saved-effort/time review, earned drill stages and recent versioned manual-test practice options. Explicit Add/Undo uses eligible real catalog drills and preserves program/active-session guards; scores do not automatically increase stage/workload.",
+      "evidence": "docs/adaptive-practice.md"
+    },
+    {
+      "id": 6,
+      "idea": "Match-week scheduling",
+      "status": "implemented",
+      "detail": "Move a training intention within its week; match days remain fixed; no catch-up stacking.",
+      "evidence": "src/domain/trainingSchedule.ts"
+    },
+    {
+      "id": 7,
+      "idea": "Training-session experience",
+      "status": "verified_existing",
+      "detail": "32 browser flow checks; fixed recap partial-drill summary. Physical lock-screen/audio/haptics remain device checks.",
+      "evidence": "tools/qa/training-flow.js"
+    },
+    {
+      "id": 8,
+      "idea": "Benchmark center",
+      "status": "expanded_existing",
+      "detail": "Existing six versioned manual assessments and touch check remain authoritative, now reachable alongside results/history; no invented protocols.",
+      "evidence": "src/screens/ProgressReport.tsx"
+    },
+    {
+      "id": 9,
+      "idea": "Long-term progress",
+      "status": "implemented",
+      "detail": "7/30/90-day and all-time raw results, period bests, negative changes, practice totals, history.",
+      "evidence": "src/domain/progressReport.ts"
+    },
+    {
+      "id": 10,
+      "idea": "Football journal",
+      "status": "implemented",
+      "detail": "Local training/match notes, session links, search, edit/delete, unsaved changes guard, orphan-link repair.",
+      "evidence": "src/screens/PracticeNotebook.tsx"
+    },
+    {
+      "id": 11,
+      "idea": "Player selection",
+      "status": "partial",
+      "detail": "Exact-source seeded conservative target-association backend, gated client selection and request/cache binding implemented. Three licensed real fixtures reviewed; crowded crossings/identity continuity unverified, backend public capability remains false.",
+      "evidence": "docs/analysis-target-tracking-evaluation.md"
+    },
+    {
+      "id": 12,
+      "idea": "Analysis timeline",
+      "status": "implemented",
+      "detail": "Only actual validated provider timestamps become chronological, tappable pause/seek observations.",
+      "evidence": "src/components/ShotEvidence.tsx"
+    },
+    {
+      "id": 13,
+      "idea": "Compare attempts",
+      "status": "implemented",
+      "detail": "Two saved clips, explicit manual alignment, shared bounded playback, lifecycle cleanup; no calibrated improvement claim.",
+      "evidence": "src/components/ShotComparison.tsx"
+    },
+    {
+      "id": 14,
+      "idea": "Interactive technique breakdown",
+      "status": "partial",
+      "detail": "Category moments plus gated selected-player body-region observations and association loss/ambiguity moments. Source/seed/evidence validation added; backend feature gate remains false pending crowded evaluation. No invented joint-angle/speed measurement.",
+      "evidence": "src/components/ShotTargetEvidence.tsx"
+    },
+    {
+      "id": 15,
+      "idea": "Analysis to practice",
+      "status": "implemented",
+      "detail": "Curated compatible drills from validated review areas; explicit Add/Undo only.",
+      "evidence": "src/components/ShotPracticeOptions.tsx"
+    },
+    {
+      "id": 16,
+      "idea": "Video compatibility lab",
+      "status": "implemented",
+      "detail": "Ten generated offline media fixtures, ffprobe/full decode checks, actual metadata import guidance; not device codec certification.",
+      "evidence": "tools/replay_analysis/compatibility_lab.py"
+    },
+    {
+      "id": 17,
+      "idea": "Replay library",
+      "status": "implemented",
+      "detail": "Search, title/tags, review filters, bounded storage and safe original-video/report exports.",
+      "evidence": "src/components/ShotReplayLibrary.tsx"
+    },
+    {
+      "id": 18,
+      "idea": "Shareable progress reports",
+      "status": "implemented",
+      "detail": "Actual HTML report export verified; native PDF/share adapter implemented, device validation remains.",
+      "evidence": "src/screens/ProgressReport.tsx"
+    },
+    {
+      "id": 19,
+      "idea": "Coach conversations",
+      "status": "expanded_existing",
+      "detail": "Contextual prompts and followups; explicitly opted-in bounded saved context, private notes excluded; mocked transport verified.",
+      "evidence": "docs/companion-content-capabilities.md"
+    },
+    {
+      "id": 20,
+      "idea": "Coach/parent companion",
+      "status": "partial",
+      "detail": "Explicit local progress snapshot sharing and coach session-file creation/import/preview/Apply/Undo implemented. No linked guardian accounts, authenticated sender, invitations or remote permission service.",
+      "evidence": "docs/coach-exchange.md"
+    },
+    {
+      "id": 21,
+      "idea": "Visual system",
+      "status": "refined",
+      "detail": "Pinned forest/volt system retained across new surfaces; reviewed matrix rather than replacing identity or adding decorative screens.",
+      "evidence": "tools/qa/visual-review.json"
+    },
+    {
+      "id": 22,
+      "idea": "Motion system",
+      "status": "audited",
+      "detail": "Reduced-motion/focus/background behavior audited; no unnecessary animation introduced.",
+      "evidence": "tools/qa/visual-review.json"
+    },
+    {
+      "id": 23,
+      "idea": "Accessibility",
+      "status": "audited",
+      "detail": "Web target/name/contrast/overflow/keyboard checks and SVG prop fix; native screen readers and Dynamic Type unverified.",
+      "evidence": "tools/qa/visual-review.json"
+    },
+    {
+      "id": 24,
+      "idea": "Offline training packages",
+      "status": "implemented",
+      "detail": "Real selected-program ZIP export with authored stages, local photos/available licensed videos, attribution/checksums and standalone offline player. Browser download/cancel/retry and extracted offline playback verified. Native JS bundles; physical share/file-viewer verification remains.",
+      "evidence": "docs/offline-program-packages.md"
+    },
+    {
+      "id": 25,
+      "idea": "Backup/export/restore",
+      "status": "partial",
+      "detail": "Portable training+notes/recovery backup plus phone file-picker import; paired replay video/report archives with staged atomic batch restore, checksum verification and no silent eviction. Separate training and replay files, not a single atomic full-device archive.",
+      "evidence": "docs/replay-archives-batch5.md"
+    },
+    {
+      "id": 26,
+      "idea": "Performance optimization",
+      "status": "profiled",
+      "detail": "Media mount/release and 1000-history/600-assessment dev-web sanity checks. No invented native or before/after speed gains.",
+      "evidence": "tools/qa/media-performance.js"
+    },
+    {
+      "id": 27,
+      "idea": "Internal content editor",
+      "status": "implemented",
+      "detail": "Separate staff CLI for authored programs/drills/stages/setup/media rights, validated edits/revision snapshots, real HTML preview, hashed review-ready export and validated import. Publishing to the player catalog remains a separate reviewed release.",
+      "evidence": "tools/content_authoring/README.md"
+    },
+    {
+      "id": 28,
+      "idea": "Localization",
+      "status": "partial",
+      "detail": "Public English/Spanish preview with persisted selector, twelve onboarding scenes, 30 drills/90 stages, five programs, Coach/Analyze/Progress/secondary controls and local notifications. Tests and actual data/timer continuity verified. Qualified language/device review and photo-alt/developer/legacy coverage remain; standalone packages retain English.",
+      "evidence": "docs/localization-preview.md"
+    },
+    {
+      "id": 29,
+      "idea": "Product measurement",
+      "status": "implemented",
+      "detail": "Default-off payload-free local operation measurement at persisted training and dispatched analysis boundaries, grouped report/export, storage-failure blocking, UTC retention/clear/reset. Independent totals never masquerade as unique-user conversion rates; no remote analytics.",
+      "evidence": "docs/local-product-measurement.md"
+    },
+    {
+      "id": 30,
+      "idea": "Visual regression system",
+      "status": "implemented",
+      "detail": "36 reviewed captures, source-fingerprint gate, strict hash plus semantic comparator; never auto-promotes goldens.",
+      "evidence": "tools/qa/visual-manifest.json"
+    }
+  ],
+  "remainingScope": [
+    "11 real drill videos remain missing; larger catalog held to real-footage quality requirement.",
+    "Selected-person association/body-region capability remains disabled pending real crossing/occlusion benchmarks and provider/device validation.",
+    "Coach/parent companion uses explicit local files; linked guardian accounts/invitations/remote permissions not shipped.",
+    "Training and paired replay backups are separate; not one atomic full-device archive.",
+    "Spanish remains a preview with documented coverage/review limits; physical native delivery/share/gesture checks remain."
+  ]
+}

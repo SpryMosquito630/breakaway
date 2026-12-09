@@ -2,15 +2,15 @@ import { useLayoutEffect, useMemo } from "react";
 import { Animated, AppState, Easing, Platform } from "react-native";
 import type { FlowStep } from "../domain/onboardingFlow";
 
-// Observed ordering, with tuned durations rather than recovered source constants.
-const entrances: Partial<Record<FlowStep, readonly number[]>> = {
-  planComparison: [0, 120, 120, 280],
-  comparison: [0, 120, 120, 280],
-  assessment: [0, 350, 650, 950, 1250, 1550, 1850, 2150, 2750],
-  strengths: [0, 350, 850, 1350],
-  growth: [0, 350, 850, 1350, 1850],
-  fuel: [0, 250, 450, 650, 850, 1050],
-};
+// Editorial scenes may enter as one group; reading never waits for a stagger.
+const entranceSteps = new Set<FlowStep>([
+  "planComparison",
+  "comparison",
+  "assessment",
+  "strengths",
+  "growth",
+  "fuel",
+]);
 
 /** Each scene owns its values; outgoing scenes keep their frozen entrance frame. */
 export function useOnboardingEntrance(
@@ -18,37 +18,28 @@ export function useOnboardingEntrance(
   focused: boolean,
   reducedMotion: boolean,
 ) {
-  const delays = entrances[step];
-  const values = useMemo(
-    () =>
-      Array.from(
-        { length: 10 },
-        () => new Animated.Value(delays && !reducedMotion ? 0 : 1),
-      ),
+  const enters = entranceSteps.has(step);
+  const value = useMemo(
+    () => new Animated.Value(enters && !reducedMotion ? 0 : 1),
     [step],
   );
+  const values = useMemo(() => Array.from({ length: 10 }, () => value), [value]);
   useLayoutEffect(() => {
-    const settle = () =>
-      values.forEach((value) => {
-        value.stopAnimation();
-        value.setValue(1);
-      });
-    if (!delays || reducedMotion || !focused || AppState.currentState !== "active") {
+    const settle = () => {
+      value.stopAnimation();
+      value.setValue(1);
+    };
+    if (!enters || reducedMotion || !focused || AppState.currentState !== "active") {
       settle();
       return;
     }
-    const bars = step === "planComparison" || step === "comparison";
-    const animation = Animated.parallel(
-      values.map((value, index) =>
-        Animated.timing(value, {
-          toValue: 1,
-          delay: delays[index] ?? delays.at(-1) ?? 0,
-          duration: bars && (index === 1 || index === 2) ? 750 : 450,
-          easing: Easing.bezier(0.22, 0.61, 0.36, 1),
-          useNativeDriver: Platform.OS !== "web",
-        }),
-      ),
-    );
+    const animation = Animated.timing(value, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: Platform.OS !== "web",
+      isInteraction: false,
+    });
     animation.start();
     const state = AppState.addEventListener("change", (next) => {
       if (next !== "active") {
@@ -60,11 +51,11 @@ export function useOnboardingEntrance(
       state.remove();
       animation.stop();
     };
-  }, [step, values, delays, focused, reducedMotion]);
+  }, [step, value, enters, focused, reducedMotion]);
   return values;
 }
 
-export function entranceStyle(value: Animated.Value, distance = 14) {
+export function entranceStyle(value: Animated.Value, distance = 8) {
   return {
     opacity: value,
     transform: [

@@ -1,0 +1,89 @@
+{
+  "checkedAtUtc": "2026-12-08T01:31:44.700Z",
+  "dateLocal": "2026-12-07",
+  "projectRef": "vrlbvqeockemumnwjsuz",
+  "deployed": true,
+  "migration": "supabase/deploy/retire_platinum.sql",
+  "migrationBytes": 10302,
+  "migrationSha256": "96237bd57f6b94e57db87a3d18e02f80e265f900b557b8c5c3c9c5cd691fac9b",
+  "supabaseQuery": "7e30c8b2-f163-48b3-bc15-40ebfff4d5af",
+  "method": "Authenticated Supabase SQL Editor; exact source checked through editor select-all/copy before execution",
+  "preflight": {
+    "cohorts": 0,
+    "members": 0,
+    "podiums": 0,
+    "results": 0,
+    "database": "postgres",
+    "leagueXp": 0,
+    "authCount": 4,
+    "activatedAt": "2026-12-05T03:40:58.588834+00:00",
+    "profileCount": 2,
+    "retiredUserTiers": 0,
+    "dispatcherReviewed": true,
+    "openRetiredCohorts": 0,
+    "openRetiredMembers": 0,
+    "practiceEventCount": 0,
+    "league_viewReviewed": true,
+    "league_creditReviewed": true,
+    "league_settleReviewed": true,
+    "settledHistoricalRetiredCohorts": 0
+  },
+  "postflight": {
+    "cohorts": 0,
+    "members": 0,
+    "podiums": 0,
+    "results": 0,
+    "database": "postgres",
+    "leagueXp": 0,
+    "authCount": 4,
+    "activatedAt": "2026-12-05T03:40:58.588834+00:00",
+    "anonymousRpc": false,
+    "profileCount": 2,
+    "authenticatedRpc": true,
+    "retiredUserTiers": 0,
+    "dispatcherReviewed": true,
+    "openRetiredCohorts": 0,
+    "openRetiredMembers": 0,
+    "practiceEventCount": 0,
+    "privateLeagueTables": 5,
+    "league_viewInstalled": true,
+    "clientTablePrivileges": 0,
+    "clientHelperPrivileges": 0,
+    "league_creditInstalled": true,
+    "league_settleInstalled": true,
+    "settledHistoricalRetiredCohorts": 0
+  },
+  "dataCountsAndActivationPreserved": true,
+  "activeTierIds": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "retiredAlias": {
+    "4": 5
+  },
+  "advisorReview": {
+    "criticalAndWarningFilter": [
+      "Leaked Password Protection Disabled Auth (existing)"
+    ],
+    "otherFindings": [
+      "11 RLS Enabled No Policy entries on intentionally private schema tables",
+      "2 unused index entries"
+    ],
+    "authSettingsChanged": false
+  },
+  "cleanup": {
+    "ownBrowserTabsClosed": true,
+    "ownerFirebaseTabPreserved": true
+  },
+  "limits": [
+    "Hosted league tables were empty; preservation with populated legacy/cohort rows was verified in disposable PostgreSQL17.",
+    "No authenticated phone-to-server HTTP session test was performed."
+  ]
+}

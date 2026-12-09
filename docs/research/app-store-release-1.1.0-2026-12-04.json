@@ -1,0 +1,43 @@
+{
+  "appId": "6832437565",
+  "version": "1.1.0",
+  "build": "13",
+  "appleBuildId": "7e1bdbd9-2a29-4391-a7cd-7ff55ae0a296",
+  "appStoreVersionId": "d42b3b83-a980-4b2d-bea2-4350c03ca646",
+  "releaseRequest": {
+    "method": "POST",
+    "path": "/v1/appStoreVersionReleaseRequests",
+    "status": 201,
+    "at": "2026-12-04T23:49:47.166Z",
+    "versionId": "d42b3b83-a980-4b2d-bea2-4350c03ca646"
+  },
+  "verifiedState": {
+    "id": "d42b3b83-a980-4b2d-bea2-4350c03ca646",
+    "versionString": "1.1.0",
+    "appStoreState": "READY_FOR_SALE",
+    "appVersionState": "READY_FOR_DISTRIBUTION",
+    "downloadable": true,
+    "buildId": "7e1bdbd9-2a29-4391-a7cd-7ff55ae0a296",
+    "buildNumber": "13"
+  },
+  "publicStorefrontVerification": {
+    "checkedAt": "2026-12-04T23:50:12.136Z",
+    "method": "GET",
+    "url": "https://itunes.apple.com/lookup?id=6832437565&country=us",
+    "httpStatus": 200,
+    "found": true,
+    "appId": "6832437565",
+    "bundleId": "com.sprymosquito630.breakaway",
+    "name": "Breakaway: Soccer Training",
+    "version": "1.0.0",
+    "currentVersionReleaseDate": "2026-12-04T02:43:29Z",
+    "storeUrl": "https://apps.apple.com/us/app/breakaway-soccer-training/id6832437565?uo=4",
+    "limitation": "Direct official US lookup confirms this endpoint’s storefront metadata only; App Store search indexing and other regional caches may update separately.",
+    "receipt": "outputs/release-1.1.0-2026-12-03/public-storefront-verification-2026-12-04.json",
+    "updateVisible": false
+  },
+  "newBuildCreated": false,
+  "newUpload": false,
+  "newReviewSubmission": false,
+  "source": "Authenticated official Apple API release/GET and official public US iTunes lookup; no credentials retained."
+}

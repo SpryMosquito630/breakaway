@@ -1,0 +1,51 @@
+{
+  "reviewedOn": "2026-11-16",
+  "scope": "Additional independent source review; no candidate accepted or new app media registered",
+  "newClipsAccepted": 0,
+  "candidates": [
+    {
+      "id": "VQkURHwZiTE",
+      "title": "Ball Mastery Drills - Lateral Training Foot Skills With Bells",
+      "uploader": "The Soccer Specialist",
+      "channel_url": "https://www.youtube.com/channel/UCV1-S1j8lIwI7SlL_2Qbi2w",
+      "webpage_url": "https://www.youtube.com/watch?v=VQkURHwZiTE",
+      "upload_date": "20200317",
+      "duration": 133,
+      "license": null,
+      "playable_in_embed": true,
+      "metadataSha256": "5f4bfd43100a70f2f693e01c7a49e2f7b4cc8d63f47d819c0410b03e9625a72e",
+      "review": "Creator primary PDF recommends Bells / Stop chapter. Provider storyboard reviewed at approximately 1.956-second intervals; foundations and sole stops visible but camera crops head, exact three-touch cycle not established. No reuse license in creator metadata. Existing external reference retained; no offline acquisition.",
+      "sourceVideoAcquired": false,
+      "integrated": false
+    },
+    {
+      "id": "ejMKHzEOGA4",
+      "title": "Ball Mastery and Turns: Warm Up",
+      "uploader": "The Coaching Manual",
+      "channel_url": "https://www.youtube.com/channel/UCHCkQnt7cQqA6ZC41f1W4cA",
+      "webpage_url": "https://www.youtube.com/watch?v=ejMKHzEOGA4",
+      "upload_date": "20150818",
+      "duration": 357,
+      "license": "Creative Commons Attribution license (reuse allowed)",
+      "playable_in_embed": true,
+      "metadataSha256": "e906d279a22b1800280c68f3467864f23ed3a376624dfeeb9d8d13d1f84e3e6e",
+      "review": "Creator CC BY field verified. Ordinary public format18 download returned HTTP403; stopped without bypass/retry. All three provider storyboard sheets reviewed at approximately 4.890-second intervals: group warm-up around scattered single cones, dribbling and turns. No verified paired-gate choice sequence or exact unfilled routine. No mapping.",
+      "sourceVideoAcquired": false,
+      "integrated": false
+    },
+    {
+      "id": "pexels-8813016",
+      "title": "A Boy Catching a Football",
+      "creator": "Kampus Production",
+      "page": "https://www.pexels.com/video/a-boy-catching-a-football-8813016/",
+      "downloadUrl": "https://videos.pexels.com/video-files/8813016/8813016-uhd_2560_1440_25fps.mp4",
+      "license": "Pexels License",
+      "licenseUrl": "https://www.pexels.com/license/",
+      "sourceSha256": "7d2ff0c179ad3246a74f28a48a78ba9bf5ab5b7090d6b3db38c795c970f2dc2a",
+      "sourceBytes": 14504284,
+      "sourceVideoAcquired": true,
+      "review": "Full10-second source sampled chronologically at2fps. Incoming ground ball collected in a crouch; performer raises ball overhead and executes two-handed overhead throw. No face-height self-toss/catch-to-chest cycle; no low ground hand roll/return/foot-stop/pickup cycle. Rejected for both keeper gaps.",
+      "integrated": false
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { validCoachPair } from "./pairing";
+import type { AgeBand } from "../domain/model";
 
 export class ServiceError extends Error {
   constructor(
@@ -9,7 +10,13 @@ export class ServiceError extends Error {
     this.name = "ServiceError";
   }
 }
-export type CoachRequestIdentity = { userId: string | null; pairRevision?: number };
+export type CoachRequestIdentity = {
+  userId: string | null;
+  pairRevision?: number;
+  currentHostedAgeBand?: () => AgeBand | undefined;
+  currentHostedPermission?: () => boolean;
+  currentHostedPermissionRevision?: () => number;
+};
 
 /** Memory-only sharing scope: a paired grant and account are independent identities. */
 export function coachConsentKey(service: {
@@ -18,8 +25,10 @@ export function coachConsentKey(service: {
   chatMemoryAvailable?: boolean;
   coachIdentity?: string;
   chatPairToken?: string;
+  hostedCoach?: boolean;
+  hostedAgeBand?: AgeBand;
 }) {
-  return `chat-v2-${service.chatMemoryAvailable ? "memory" : "single"}|${service.base}|${service.chatProvider}|${service.coachIdentity ?? ""}|${service.chatPairToken ?? ""}`;
+  return `chat-v2-${service.chatMemoryAvailable ? "memory" : "single"}|${service.base}|${service.chatProvider}|${service.coachIdentity ?? ""}|${service.chatPairToken ?? ""}${service.hostedCoach ? `|adult-policy-v1:${service.hostedAgeBand ?? "unknown"}` : ""}`;
 }
 
 /** Never place provider HTML, objects or unbounded diagnostics into a UI message. */

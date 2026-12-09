@@ -1,8 +1,28 @@
+import { socialCopy } from "../i18n/social";
+import { trainingLifetime } from "../social/lifetimeStores";
+import { profilePhotoStore, useProfilePhoto } from "../profilePhoto/store";
+import { profilePhotoCopy } from "../i18n/profilePhoto";
+import { presentReminderMessage } from "../i18n/reminders";
+import { presentLocalNotice } from "../i18n/localNotices";
+import { goalLabel, positionLabel, weekdayLabel } from "../i18n/domainLabels";
+import { programName } from "../i18n/presentProgram";
+import { template } from "../i18n/templates";
+import { useLocale } from "../i18n/LocaleProvider";
 import { DEVELOPER_FEATURES } from "../config/features";
 import { trainHero } from "../data/train-hero";
 import { replays } from "../replays/storage";
 import { resetFeatureStores } from "../features/localStore";
 import { haptic } from "../utils/haptics";
+import { AppAlert } from "../utils/alerts";
+import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
+import { coachPermissionStore, useCoachPermission } from "../coachAi/permissionStore";
+import { permissionMatches } from "../coachAi/permission";
+import { coachPermissionCopy } from "../i18n/coachPermission";
+import { createPreferencesSave, positionChangeConfirmation } from "./preferencesSave";
+import { programProgress } from "../domain/trainingProgram";
+import { profileForToday } from "../domain/training";
+import { sanitizeOnboardingAnswers } from "../domain/onboardingFlow";
+import { useLocalDay } from "../hooks/useLocalDay";
 import { useState } from "react";
 import {
   Alert,
@@ -22,6 +42,14 @@ import {
   RotateCcw,
   ListChecks,
   Compass,
+  FolderArchive,
+  Download,
+  ChartNoAxesColumn,
+  UserRound,
+  ClipboardCheck,
+  BookOpen,
+  History,
+  FileChartColumn,
 } from "lucide-react-native";
 import { useApp } from "../state/AppState";
 import {
@@ -53,19 +81,26 @@ const playerPhotoCredits = require("../../assets/player-styles/manifest.json") a
 
 export function Settings({ navigation }: { navigation: any }) {
   const { data, update, reset } = useApp();
+  const { text, locale } = useLocale();
+  const now = useLocalDay();
   const { C, s, mode, setMode, error: themeError } = useTheme();
   const reminders = useReminders();
   const [resetError, setResetError] = useState("");
   const [linkError, setLinkError] = useState("");
+  const permission = useCoachPermission();
+  const [permissionPopup, setPermissionPopup] = useState(false);
+  const permissionText = (key: Parameters<typeof coachPermissionCopy>[0]) =>
+    coachPermissionCopy(key, locale);
   function openLink(url: string) {
     setLinkError("");
     void Linking.openURL(url).catch(() =>
-      setLinkError("Could not open the page. Check your connection and try again."),
+      setLinkError(text("Could not open the page. Check your connection and try again.")),
     );
   }
   function resetData() {
     setResetError("");
     haptic("warning");
+    trainingLifetime.pause();
     void replays
       .clear()
       .then(async () => {
@@ -74,98 +109,99 @@ export function Settings({ navigation }: { navigation: any }) {
         await reset();
       })
       .catch(() =>
-        setResetError("Reset could not finish. Free device space and try again."),
-      );
+        setResetError(text("Reset could not finish. Free device space and try again.")),
+      )
+      .finally(() => trainingLifetime.resume());
   }
   function confirmReset() {
-    const message =
-      "Your local preferences, sessions, assessments, notebooks, photos and saved replay videos will be permanently cleared. Your online account is not deleted.";
+    const message = text(
+      "Your local preferences, sessions, assessments, notebooks, photos and saved replay videos will be permanently cleared. Your online account is not deleted.",
+    );
     if (Platform.OS === "web") {
-      if (window.confirm(`Reset all data? ${message}`)) resetData();
+      if (window.confirm(`${text("Reset all data?")} ${message}`)) resetData();
     } else
-      Alert.alert("Reset all data?", message, [
-        { text: "Cancel", style: "cancel" },
-        { text: "Reset all data", style: "destructive", onPress: resetData },
+      Alert.alert(text("Reset all data?"), message, [
+        { text: text("Cancel"), style: "cancel" },
+        { text: text("Reset all data"), style: "destructive", onPress: resetData },
       ]);
   }
   return (
     <Page>
+      <CoachPermissionPopup
+        visible={permissionPopup}
+        ageBand={data.profile.ageBand}
+        onDone={() => setPermissionPopup(false)}
+      />
       <View style={s.group}>
         <SettingRow
+          icon={UserRound}
+          label={locale === "es" ? "Datos del jugador" : "Player details"}
+          value={data.onboardingAnswers?.name?.trim() || text("Your game")}
+          onPress={() => navigation.navigate("Preferences", { section: "player" })}
+        />
+        {data.profile.ageBand === "adult" || data.profile.ageBand === "13to17" ? (
+          <SettingRow
+            label={socialCopy("playerAccount", locale)}
+            onPress={() => navigation.navigate("SocialAccount")}
+          />
+        ) : null}
+        <SettingRow
           icon={SlidersHorizontal}
-          label="Training preferences"
-          value={`${data.profile.goal} · ${data.profile.position ?? "Position not set"}`}
+          label={text("Training preferences")}
+          value={`${goalLabel(data.profile.goal, locale)} · ${data.profile.position ? positionLabel(data.profile.position, locale) : text("Position not set")}`}
           onPress={() => navigation.navigate("Preferences", { section: "all" })}
         />
         <SettingRow
           icon={SlidersHorizontal}
-          label="Age range"
+          label={text("Age range")}
           value={
             data.profile.ageBand === "under13"
-              ? "Under 13"
+              ? text("Under 13")
               : data.profile.ageBand === "13to17"
-                ? "13–17"
+                ? text("13–17")
                 : data.profile.ageBand === "adult"
-                  ? "18 or older"
-                  : "Not set"
+                  ? text("18 or older")
+                  : text("Not set")
           }
           onPress={() => navigation.navigate("Preferences", { section: "age" })}
         />
         <SettingRow
           icon={ListChecks}
-          label="My plan"
+          label={text("My plan")}
+          value={
+            data.trainingProgram && !data.trainingProgram.paused
+              ? template(
+                  "home.program",
+                  {
+                    name: programName(data.trainingProgram.id, locale),
+                    week: (programProgress(data, now)?.week ?? 0) + 1,
+                  },
+                  locale,
+                )
+              : goalLabel(profileForToday(data, now).goal, locale)
+          }
           onPress={() => navigation.navigate("MyPlan")}
         />
-        {DEVELOPER_FEATURES ? (
+        {data.profile.ageBand === "adult" || data.profile.ageBand === "13to17" ? (
           <SettingRow
-            icon={Compass}
-            label="Developer tools"
-            onPress={() => navigation.navigate("Tools")}
+            icon={SlidersHorizontal}
+            label={permissionText("OpenAI Coach permission")}
+            value={
+              permission.error ||
+              !permissionMatches(permission.record, data.profile.ageBand)
+                ? permissionText("No permission saved")
+                : permission.record?.decision === "declined"
+                  ? permissionText("Built-in guidance selected")
+                  : data.profile.ageBand === "adult"
+                    ? permissionText("Allowed for adults")
+                    : permissionText("Parent declaration saved · teen access pending")
+            }
+            onPress={() => setPermissionPopup(true)}
           />
         ) : null}
-      </View>
-      <View style={{ gap: 12 }}>
-        <Text style={s.h2}>Appearance</Text>
-        <View style={s.chips}>
-          {(["system", "light", "dark"] as const).map((value) => (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: mode === value }}
-              aria-checked={mode === value}
-              onPress={() => {
-                if (mode === value) return;
-                haptic("selection");
-                setMode(value);
-              }}
-              style={({ pressed }) => ({
-                minHeight: 48,
-                paddingHorizontal: 18,
-                justifyContent: "center",
-                borderRadius: 24,
-                borderWidth: 1,
-                borderColor: mode === value ? C.green : C.lineStrong,
-                backgroundColor: mode === value ? C.green : C.white,
-                opacity: pressed ? 0.7 : 1,
-              })}
-            >
-              <Text style={[s.h3, { color: mode === value ? C.onPrimary : C.ink }]}>
-                {value === "system" ? "System" : value === "light" ? "Light" : "Dark"}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        {themeError ? (
-          <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-            {themeError}
-          </Text>
-        ) : null}
-      </View>
-      <ReminderSettings />
-      <View style={s.group}>
         <SettingRow
           icon={RotateCcw}
-          label="Replay onboarding"
+          label={text("Replay onboarding")}
           onPress={() => {
             if (data.active?.running)
               update((st) => ({
@@ -175,16 +211,157 @@ export function Settings({ navigation }: { navigation: any }) {
             navigation.navigate("ReplayOnboarding");
           }}
         />
+        {DEVELOPER_FEATURES ? (
+          <SettingRow
+            icon={Compass}
+            label={text("Developer tools")}
+            onPress={() => navigation.navigate("Tools")}
+          />
+        ) : null}
+      </View>
+      {permission.record || permission.error ? (
+        <Link
+          label={permissionText("Clear OpenAI Coach permission")}
+          onPress={() => {
+            void coachPermissionStore.clear();
+          }}
+        />
+      ) : null}
+      {permission.error ? (
+        <Text accessibilityLiveRegion="polite" style={s.small}>
+          {permissionText(
+            "Permission could not be cleared from storage. Online Coach is blocked for this session; try again.",
+          )}
+        </Text>
+      ) : null}
+      <View style={{ gap: 12 }}>
+        <Text accessibilityRole="header" style={s.h3}>
+          {text("Progress")}
+        </Text>
+        <View style={s.group}>
+          <SettingRow
+            icon={ClipboardCheck}
+            label={text("Skill tests")}
+            onPress={() => navigation.navigate("SkillProfile")}
+          />
+          <SettingRow
+            icon={ClipboardCheck}
+            label={text("Touch test")}
+            onPress={() => navigation.navigate("TouchProgress")}
+          />
+          <SettingRow
+            icon={FileChartColumn}
+            label={text("Results & reports")}
+            onPress={() => navigation.navigate("ProgressReport")}
+          />
+          <SettingRow
+            icon={History}
+            label={text("Practice history")}
+            onPress={() => navigation.navigate("SessionHistory")}
+          />
+          <SettingRow
+            icon={History}
+            label={text("Practice milestones")}
+            onPress={() => navigation.navigate("PracticeMilestones")}
+          />
+          <SettingRow
+            icon={BookOpen}
+            label={text("Practice notebook")}
+            onPress={() => navigation.navigate("PracticeNotebook")}
+          />
+        </View>
+      </View>
+      <View style={{ gap: 24, paddingVertical: 4 }}>
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={s.h3}>
+            {text("Appearance")}
+          </Text>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={text("Appearance")}
+            style={{ flexDirection: "row", gap: 8 }}
+          >
+            {(["system", "light", "dark"] as const).map((value) => (
+              <Pressable
+                key={value}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: mode === value }}
+                aria-checked={mode === value}
+                onPress={() => {
+                  if (mode === value) return;
+                  haptic("selection");
+                  setMode(value);
+                }}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  minHeight: 48,
+                  paddingHorizontal: 12,
+                  paddingVertical: 12,
+                  justifyContent: "center",
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: mode === value ? C.green : C.lineStrong,
+                  backgroundColor: mode === value ? C.green : C.white,
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <Text
+                  style={[
+                    s.h3,
+                    { color: mode === value ? C.onPrimary : C.ink, textAlign: "center" },
+                  ]}
+                >
+                  {value === "system"
+                    ? text("System")
+                    : value === "light"
+                      ? text("Light")
+                      : text("Dark")}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {themeError ? (
+            <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
+              {presentLocalNotice(themeError, locale)}
+            </Text>
+          ) : null}
+        </View>
+        <View style={s.rule} />
+        <LanguageSettings />
+        <View style={s.rule} />
+        <ReminderSettings />
       </View>
       <View style={s.group}>
+        <SettingRow
+          icon={FolderArchive}
+          label={text("Coach exchange")}
+          onPress={() => navigation.navigate("CoachExchange")}
+        />
+        <SettingRow
+          icon={FolderArchive}
+          label={text("Training backup")}
+          onPress={() => navigation.navigate("TrainingBackup")}
+        />
+        <SettingRow
+          icon={Download}
+          label={text("Offline library")}
+          onPress={() => navigation.navigate("OfflineLibrary")}
+        />
+        <SettingRow
+          icon={ChartNoAxesColumn}
+          label={text("Local diagnostics")}
+          onPress={() => navigation.navigate("LocalDiagnostics")}
+        />
+      </View>
+      <View style={[s.group, { paddingHorizontal: 16 }]}>
         <Link
-          label="Privacy policy"
+          label={text("Privacy policy")}
           onPress={() =>
             openLink("https://sprymosquito630.github.io/breakaway-support/privacy.html")
           }
         />
         <Link
-          label="Support"
+          label={text("Support")}
           onPress={() => openLink("https://sprymosquito630.github.io/breakaway-support/")}
         />
         {linkError ? (
@@ -193,38 +370,48 @@ export function Settings({ navigation }: { navigation: any }) {
           </Text>
         ) : null}
       </View>
-      <Disclosure label="Player photo credits">
+      <Disclosure label={text("Player photo credits")}>
         <Text style={s.small}>
-          Playing-style inspiration. No affiliation or endorsement. Photos are cropped,
-          resized and recompressed; individual source and change details follow.
+          {text(
+            "Playing-style inspiration. No affiliation or endorsement. Photos are cropped, resized and recompressed; individual source and change details follow.",
+          )}
         </Text>
         {playerPhotoCredits.map((credit) => (
           <View key={credit.file} style={{ gap: 8, paddingVertical: 8 }}>
             <Text style={s.small}>{credit.attribution}</Text>
             <Text style={s.small}>{credit.changes}</Text>
             <Link
-              label={`Photo source · ${credit.author}`}
+              label={template("photo.source", { author: credit.author }, locale)}
               onPress={() => openLink(credit.sourceUrl)}
             />
             <Link label={credit.license} onPress={() => openLink(credit.licenseUrl)} />
           </View>
         ))}
       </Disclosure>
-      <Disclosure label="Privacy & practice notes">
+      <Disclosure label={text("Privacy & practice notes")}>
         <Text style={s.small}>
-          Your training preferences and progress stay on this device. Reset all data
-          clears this device’s saved training.
+          {text(
+            "Your training preferences and progress stay on this device. Reset all data clears this device’s saved training.",
+          )}
         </Text>
         <Disclaimer />
         <Text style={s.small}>{trainHero.credit}</Text>
-        <Link label="Train photo source" onPress={() => openLink(trainHero.page)} />
         <Link
-          label="CC BY-SA 4.0 photo license"
+          label={text("Train photo source")}
+          onPress={() => openLink(trainHero.page)}
+        />
+        <Link
+          label={text("CC BY-SA 4.0 photo license")}
           onPress={() => openLink(trainHero.license)}
         />
       </Disclosure>
       <View style={s.group}>
-        <SettingRow icon={Trash2} label="Reset all data" danger onPress={confirmReset} />
+        <SettingRow
+          icon={Trash2}
+          label={text("Reset all data")}
+          danger
+          onPress={confirmReset}
+        />
       </View>
       {resetError ? (
         <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
@@ -235,10 +422,14 @@ export function Settings({ navigation }: { navigation: any }) {
   );
 }
 export function EditPreferences({ navigation, route }: { navigation: any; route: any }) {
+  const photo = useProfilePhoto();
   const { data, update, catalog } = useApp();
+  const { text, locale } = useLocale();
   const { s } = useTheme();
   const [profile, setProfile] = useState(data.profile);
+  const [playerName, setPlayerName] = useState(data.onboardingAnswers?.name ?? "");
   const [ageChoice, setAgeChoice] = useState<AgeBand | undefined>(data.profile.ageBand);
+  const [savePreferences] = useState(createPreferencesSave);
   const section = route.params?.section || "all";
   return (
     <Page
@@ -249,14 +440,56 @@ export function EditPreferences({ navigation, route }: { navigation: any; route:
               ? !ageChoice || ageChoice === data.profile.ageBand
               : !profile.days.length
           }
-          label={section === "age" ? "Save age range" : "Save changes"}
-          feedback="success"
+          label={section === "age" ? text("Save age range") : text("Save changes")}
+          feedback={false}
           onPress={() => {
             if (section === "age") {
               if (!ageChoice) return;
+              if (ageChoice !== data.profile.ageBand) void coachPermissionStore.clear();
               update((st) => correctSavedAgeRange(st, ageChoice));
-            } else update((st) => updateTrainingProfile(st, profile, catalog));
-            navigation.goBack();
+              haptic("success");
+              navigation.goBack();
+              return;
+            }
+            savePreferences({
+              savedProfile: data.profile,
+              draftProfile: profile,
+              confirm: ({ onConfirm, onCancel }) => {
+                const copy = positionChangeConfirmation(
+                  profile.position,
+                  !!data.active,
+                  locale,
+                );
+                AppAlert.alert(
+                  copy.title,
+                  copy.message,
+                  [
+                    { text: copy.cancel, style: "cancel", onPress: onCancel },
+                    { text: copy.confirm, onPress: onConfirm },
+                  ],
+                  { cancelable: true, onDismiss: onCancel },
+                );
+              },
+              save: () => {
+                update((st) => {
+                  const next =
+                    section === "player" && st.profile.position === profile.position
+                      ? st
+                      : updateTrainingProfile(st, profile, catalog);
+                  return section === "player"
+                    ? {
+                        ...next,
+                        onboardingAnswers: {
+                          ...next.onboardingAnswers,
+                          name: sanitizeOnboardingAnswers({ name: playerName })?.name,
+                        },
+                      }
+                    : next;
+                });
+                haptic("success");
+                navigation.goBack();
+              },
+            });
           }}
         />
       }
@@ -265,23 +498,59 @@ export function EditPreferences({ navigation, route }: { navigation: any; route:
         <Title
           title={
             section === "age"
-              ? "Age range"
+              ? text("Age range")
               : section === "schedule"
-                ? "Your schedule"
-                : section === "position"
-                  ? "Your position"
-                  : "Training focus"
+                ? text("Your schedule")
+                : section === "player"
+                  ? locale === "es"
+                    ? "Datos del jugador"
+                    : "Player details"
+                  : section === "position"
+                    ? text("Your position")
+                    : text("Training focus")
           }
         />
       ) : null}
-      {section === "age" ? (
+      {section === "player" ? (
+        <View style={{ gap: 24 }}>
+          <View style={{ gap: 8 }}>
+            <Text style={s.h3}>{locale === "es" ? "Apodo" : "Nickname"}</Text>
+            <TextInput
+              accessibilityLabel={locale === "es" ? "Apodo" : "Nickname"}
+              value={playerName}
+              maxLength={40}
+              autoCapitalize="words"
+              onChangeText={setPlayerName}
+              style={s.input}
+            />
+          </View>
+          {photo.photo ? (
+            <Button
+              kind="secondary"
+              label={profilePhotoCopy("remove", locale)}
+              disabled={photo.busy}
+              onPress={() => {
+                void profilePhotoStore.remove().then(() => {
+                  const error = profilePhotoStore.getSnapshot().error;
+                  if (error)
+                    AppAlert.alert(
+                      profilePhotoCopy("title", locale),
+                      profilePhotoCopy(error, locale),
+                    );
+                });
+              }}
+            />
+          ) : null}
+          <Text style={s.h3}>{text("Position")}</Text>
+          <Preferences profile={profile} onChange={setProfile} section="position" />
+        </View>
+      ) : section === "age" ? (
         <View style={s.stack}>
-          <Text style={s.body}>Review and correct your saved age range.</Text>
           {(
             [
-              ["under13", "Under 13"],
-              ["13to17", "13–17"],
-              ["adult", "18 or older"],
+              ["under13", text("Under 13")],
+              ["13to17", text("13–17")],
+              ["adult", text("18 or older")],
             ] as const
           ).map(([value, label]) => (
             <Choice
@@ -296,13 +565,95 @@ export function EditPreferences({ navigation, route }: { navigation: any; route:
         <Preferences profile={profile} onChange={setProfile} section={section} />
       )}
       {data.active && section !== "age" ? (
-        <Text style={s.small}>Changes apply after your current session.</Text>
+        <Text style={s.small}>{text("Changes apply after your current session.")}</Text>
       ) : null}
     </Page>
   );
 }
 
+function LanguageSettings() {
+  const { C, s } = useTheme();
+  const { locale, text, ready, error, retry, setLocale } = useLocale();
+  const [busy, setBusy] = useState(false);
+  async function change(action: () => Promise<boolean>) {
+    setBusy(true);
+    try {
+      await action();
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header" style={s.h3}>
+        {text("Language")}
+      </Text>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={text("Language")}
+        style={{ gap: 8 }}
+      >
+        {(
+          [
+            ["en", "English"],
+            ["es", "Español (vista previa)"],
+          ] as const
+        ).map(([value, label]) => {
+          const selected = locale === value;
+          const disabled = !ready || busy || !!error;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityLabel={label}
+              accessibilityState={{ checked: selected, disabled }}
+              aria-checked={selected}
+              disabled={disabled}
+              onPress={() => {
+                if (selected) return;
+                haptic("selection");
+                void change(() => setLocale(value));
+              }}
+              style={({ pressed }) => ({
+                minHeight: 48,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: selected ? C.green : C.lineStrong,
+                backgroundColor: selected ? C.green : C.white,
+                opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
+              })}
+            >
+              <Text style={[s.h3, { color: selected ? C.onPrimary : C.ink }]}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {locale === "es" ? (
+        <Text style={s.small}>{text("Spanish is in preview.")}</Text>
+      ) : null}
+      {error ? (
+        <View style={{ gap: 8 }}>
+          <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
+            {text("Language could not be loaded or saved. Try again.")}
+          </Text>
+          <Button
+            label={text("Retry language setting")}
+            kind="secondary"
+            disabled={!ready || busy}
+            onPress={() => void change(retry)}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function ReminderSettings() {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const { data } = useApp();
   const { preferences, busy, ready, supported, message, setEnabled, setTime } =
@@ -313,9 +664,11 @@ function ReminderSettings() {
   return (
     <View style={{ gap: 12 }}>
       <View style={s.row}>
-        <Text style={s.h2}>Training reminders</Text>
+        <Text accessibilityRole="header" style={[s.h3, { flex: 1 }]}>
+          {text("Training reminders")}
+        </Text>
         <Switch
-          accessibilityLabel="Training reminders"
+          accessibilityLabel={text("Training reminders")}
           disabled={!ready || busy || !supported}
           value={preferences.enabled}
           onValueChange={(value) => {
@@ -329,16 +682,18 @@ function ReminderSettings() {
       </View>
       {preferences.enabled ? (
         <Text style={s.small}>
-          On this device · {data.profile.days.join(", ")} · local time
+          {text("On this device")} ·{" "}
+          {data.profile.days.map((day) => weekdayLabel(day, locale)).join(", ")} ·{" "}
+          {text("local time")}
         </Text>
       ) : null}
       {supported && preferences.enabled ? (
         <>
-          <Text style={s.small}>Reminder time (24-hour HH:MM)</Text>
+          <Text style={s.small}>{text("Reminder time (24-hour HH:MM)")}</Text>
           <TextInput
             style={s.input}
             value={draft ?? clock}
-            accessibilityLabel="Reminder time, 24-hour HH:MM"
+            accessibilityLabel={text("Reminder time, 24-hour HH:MM")}
             placeholder="18:00"
             placeholderTextColor={C.muted}
             keyboardType="numbers-and-punctuation"
@@ -356,7 +711,7 @@ function ReminderSettings() {
             </Text>
           ) : null}
           <Button
-            label={busy ? "Updating reminders…" : "Save reminder time"}
+            label={busy ? text("Updating reminders…") : text("Save reminder time")}
             feedback={false}
             kind="secondary"
             disabled={!ready || busy}
@@ -364,7 +719,7 @@ function ReminderSettings() {
               const match = /^(\d{1,2}):(\d{2})$/.exec(draft ?? clock);
               if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
                 haptic("error");
-                setError("Use a time from 00:00 to 23:59.");
+                setError(text("Use a time from 00:00 to 23:59."));
                 return;
               }
               haptic("light");
@@ -376,18 +731,18 @@ function ReminderSettings() {
       ) : null}
       {message ? (
         <Text accessibilityLiveRegion="polite" style={s.small}>
-          {message}
+          {presentReminderMessage(message, locale)}
         </Text>
       ) : null}
       {message.includes("blocked") ? (
         <Button
-          label="Open device Settings"
+          label={text("Open device Settings")}
           kind="secondary"
           onPress={() => {
             void Linking.openSettings().catch(() =>
               Alert.alert(
-                "Open device Settings",
-                "Allow notifications for Breakaway in your device Settings.",
+                text("Open device Settings"),
+                text("Allow notifications for Breakaway in your device Settings."),
               ),
             );
           }}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "sapphire-ii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nSapphire: keep wide saturated royal/cyan blue hex-cut gemstone, thin diagonal silver slash, slate graphite backing and existing silver top/side clasps. New rear plates are compact blue-slate silver bevelled angular tabs, visibly separate from original clasps.\nDivision II: add exactly ONE compact rear plate on EACH side. No bottom chevron. Clear one-step silhouette growth.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/sapphire.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "id": "sapphire-iii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nSapphire: keep wide saturated royal/cyan blue hex-cut gemstone, thin diagonal silver slash, slate graphite backing and existing silver top/side clasps. New rear plates are compact blue-slate silver bevelled angular tabs, visibly separate from original clasps.\nDivision III: add exactly TWO compact staggered/stepped rear plates on EACH side, plus ONE small downward bottom chevron tucked behind the core. Clear two-step silhouette growth, compact and tasteful. Keep original core unchanged and as large as in Division II.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/sapphire.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "id": "ruby-ii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nRuby: keep entire existing tall red split-wing flame emblem, central diagonal black slash, gold V and dark graphite frame. Existing tall red wings are intrinsic core and must not change. Add shorter compact dark graphite/red rear plates behind the outer lower-mid wing roots, visible as small outward angular tabs, NOT new tall horns.\nDivision II: add exactly ONE compact rear plate on EACH side. No bottom chevron. Clear one-step silhouette growth.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/ruby.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "id": "ruby-iii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nRuby: keep entire existing tall red split-wing flame emblem, central diagonal black slash, gold V and dark graphite frame. Existing tall red wings are intrinsic core and must not change. Add shorter compact dark graphite/red rear plates behind the outer lower-mid wing roots, visible as small outward angular tabs, NOT new tall horns.\nDivision III: add exactly TWO compact staggered/stepped rear plates on EACH side, plus ONE small downward bottom chevron tucked behind the core. Clear two-step silhouette growth, compact and tasteful. Keep original core unchanged and as large as in Division II.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/ruby.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "id": "emerald-ii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nEmerald: keep the entire existing wide emerald green stepped-hex emblem and intrinsic horizontal green wings, graphite/silver frame and fine gold seams. Add compact graphite/silver and green bevelled rear tabs behind existing wings. Show additions mainly below the existing wings as descending stepped roots; modest extra width only, never long new wings.\nDivision II: add exactly ONE compact rear plate on EACH side. No bottom chevron. Clear one-step silhouette growth.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/emerald.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "id": "emerald-iii",
+    "prompt": "Use case: precise-object-edit. Asset type: transparent game UI league division emblem. Image 1 is the edit target and must remain the SAME core; image 2 is a reference board ONLY for the approved rear-plate progression. Edit image 1 by ADDING division attachments behind it. Preserve the exact existing central emblem, original shape, palette, facets, diagonal details, front frame, intrinsic wings and material. The existing core stays the SAME SIZE. New attachments originate BEHIND the core, their inner ends occluded by existing front frame, with a subtle contact shadow. Smooth 2.5D game emblem, broad clean facets, simple highlights; no photographic reflections, grain, texture, glow, text, numbers, watermark. Genuine transparent background. One centered isolated asset, full silhouette, ample clear margin.\nEmerald: keep the entire existing wide emerald green stepped-hex emblem and intrinsic horizontal green wings, graphite/silver frame and fine gold seams. Add compact graphite/silver and green bevelled rear tabs behind existing wings. Show additions mainly below the existing wings as descending stepped roots; modest extra width only, never long new wings.\nDivision III: add exactly TWO compact staggered/stepped rear plates on EACH side, plus ONE small downward bottom chevron tucked behind the core. Clear two-step silhouette growth, compact and tasteful. Keep original core unchanged and as large as in Division II.",
+    "referenced_image_paths": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/emerald.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/bronze-divisions-previews-v1/preview.png"
+    ],
+    "transparent_background": true
+  }
+]

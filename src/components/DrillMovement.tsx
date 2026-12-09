@@ -1,3 +1,6 @@
+import { presentDrillMovement } from "../i18n/presentDrill";
+import { drillName } from "../i18n/drillNames";
+import { useLocale } from "../i18n/LocaleProvider";
 import { type ReactNode } from "react";
 import { type LayoutChangeEvent, Text, View } from "react-native";
 import Svg, { Circle, Defs, Line, Marker, Path, Rect } from "react-native-svg";
@@ -20,15 +23,16 @@ export function DrillMovement({
   overlay?: ReactNode;
   onDiagramLayout?: (event: LayoutChangeEvent) => void;
 }) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
-  const movement = drillMovements[drill.id];
+  const movement = presentDrillMovement(drill.id, drillMovements[drill.id], locale);
   if (!movement) return null;
   return (
     <View style={{ gap: 8 }}>
       <View
         onLayout={onDiagramLayout}
         accessible
-        accessibilityLabel={`${drill.name}: ${movement.caption}`}
+        accessibilityLabel={`${drillName(drill, locale)}: ${movement.caption}`}
         style={{ backgroundColor: C.pitchSoft, borderRadius: 12 }}
       >
         <Svg width="100%" height={170} viewBox="0 0 320 180">
@@ -128,8 +132,9 @@ export function DrillMovement({
       {!compact ? <Text style={s.body}>{movement.caption}</Text> : null}
       {!hideLegend ? (
         <Text style={s.small}>
-          Top view · Solid: ball{movement.footPath ? " · Dashed: foot" : ""} · Not to
-          scale
+          {text("Top view · Solid: ball")}
+          {movement.footPath ? text(" · Dashed: foot") : ""}
+          {text(" · Not to scale")}
         </Text>
       ) : null}
     </View>

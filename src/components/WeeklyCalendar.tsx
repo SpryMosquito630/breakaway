@@ -1,3 +1,8 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { weekdayLabel } from "../i18n/domainLabels";
+import { template } from "../i18n/templates";
+import { localDateKey } from "../domain/planning";
+import type { ScheduleOverride } from "../domain/trainingSchedule";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import { days, type Profile } from "../domain/model";
@@ -6,6 +11,8 @@ import { useTheme } from "../theme/ThemeProvider";
 type Props = {
   now: Date;
   scheduledDays: Profile["days"];
+  scheduleOverrides?: ScheduleOverride[];
+  matchDays?: string[];
   completedDays: Profile["days"];
   count: number;
   target: number;
@@ -16,12 +23,15 @@ type Props = {
 export function WeeklyCalendar({
   now,
   scheduledDays,
+  scheduleOverrides,
+  matchDays,
   completedDays,
   count,
   target,
   onEdit,
 }: Props) {
   const { C } = useTheme();
+  const { text, locale } = useLocale();
   const todayIndex = (now.getDay() + 6) % 7;
   const week = days.map((day, index) => {
     // Calendar arithmetic preserves local dates through DST and month/year changes.
@@ -36,22 +46,32 @@ export function WeeklyCalendar({
       date,
       today: index === todayIndex,
       past: index < todayIndex,
-      planned: scheduledDays.includes(day),
+      planned:
+        !matchDays?.includes(day) &&
+        (scheduleOverrides?.find((entry) => entry.date === localDateKey(date))?.kind ===
+          "train" ||
+          (!scheduleOverrides?.some((entry) => entry.date === localDateKey(date)) &&
+            scheduledDays.includes(day))),
       complete: completedDays.includes(day),
+      match: !!matchDays?.includes(day),
     };
   });
   const description = week
     .map(
-      ({ date, today, planned, complete }) =>
-        `${date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${today ? ", today" : ""}, ${complete ? "completed" : planned ? "planned" : "rest day"}`,
+      ({ date, today, planned, complete, match }) =>
+        `${date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}${today ? `, ${text("today")}` : ""}, ${complete ? text("completed") : match ? text("match") : planned ? text("planned") : text("rest day")}`,
     )
     .join(". ");
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Edit weekly schedule. ${count} of ${target} sessions complete this week. ${description}`}
-      accessibilityHint="Opens your training schedule preferences"
+      accessibilityLabel={template(
+        "calendar.progress",
+        { count, target, description },
+        locale,
+      )}
+      accessibilityHint={text("Opens your training schedule preferences")}
       onPress={onEdit}
       style={({ pressed }) => [styles.control, { opacity: pressed ? 0.65 : 1 }]}
     >
@@ -66,7 +86,7 @@ export function WeeklyCalendar({
                 today && styles.todayText,
               ]}
             >
-              {day}
+              {weekdayLabel(day, locale)}
             </Text>
             <View
               style={[
@@ -109,18 +129,25 @@ export function WeeklyCalendar({
 const styles = StyleSheet.create({
   control: { minHeight: 76, paddingTop: 4 },
   week: { flexDirection: "row" },
-  day: { flex: 1, minWidth: 0, alignItems: "center", gap: 7 },
+  day: { flex: 1, minWidth: 0, alignItems: "center", gap: 8 },
   weekday: { fontFamily: "Archivo_400Regular", fontSize: 12, lineHeight: 16 },
   date: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    minWidth: 36,
+    minHeight: 36,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+    borderRadius: 18,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
-  dateText: { fontFamily: "Archivo_500Medium", fontSize: 14, lineHeight: 18 },
-  todayText: { fontFamily: "Archivo_700Bold" },
+  dateText: {
+    fontFamily: "Archivo_500Medium",
+    fontSize: 14,
+    lineHeight: 20,
+    fontVariant: ["tabular-nums"],
+  },
+  todayText: { fontFamily: "Archivo_600SemiBold" },
   completed: {
     position: "absolute",
     bottom: -6,

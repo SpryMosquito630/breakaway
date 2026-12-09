@@ -1,8 +1,16 @@
 # Breakaway App Store submission
 
-Prepared November 8, 2026 for English (U.S.), version 1.0.0. App Store Connect app ID: `6832437565`. Version 1.0.0 (5) has been submitted to App Review and is Waiting for Review. It is not approved or released.
+App Store Connect app ID: `6832437565`.
 
-## Audited build and scope
+## Current release — December 3, 2026
+
+The user authorized releasing the approved version. Apple accepted the release request for **1.0.0 (12)** with HTTP 201 at `2026-12-04T02:43:28Z` (December 3 in Los Angeles). A subsequent authenticated Apple API read confirmed `READY_FOR_SALE`, `READY_FOR_DISTRIBUTION`, and `downloadable: true`. The selected approved build remains `8371177c-aa9b-4334-82b5-b12aa19d5dbf`.
+
+No new binary, upload, review submission, or screenshot replacement was performed for this release. The newer social, leaderboard, streak, and achievement work in the local workspace was not included in the approved binary. Release evidence: [redacted receipt](research/app-store-release-2026-12-03.json).
+
+The sections below are the historical November 8 build-5 preparation and review record. They do not establish the contents, source revision, screenshots, or current status of build 12.
+
+## Historical audited build and scope (build 5)
 
 Final candidate is `1.0.0 (5)`, source `012ad4baf1a1dcc35d3f9e431e7f1fd7c4aa1ee7`, EAS build [`81025a24-0800-4864-bb95-6e281b8d9eab`](https://expo.dev/accounts/sprymosquito630/projects/breakaway/builds/81025a24-0800-4864-bb95-6e281b8d9eab). Native archive/signing succeeded; exact upload [`86784a70-0a22-4417-a78c-acd3c67bb806`](https://expo.dev/accounts/sprymosquito630/projects/breakaway/submissions/86784a70-0a22-4417-a78c-acd3c67bb806) completed; Apple confirms build 5 is VALID / READY_FOR_BETA_TESTING / READY_FOR_BETA_SUBMISSION, matched to that exact EAS build ID. The signed IPA contains both policy/support URLs and the reset guard, version/build is correct, non-exempt encryption is false, and view-controller status-bar appearance is true. Build 5 includes the theme-aware native-stack status bar fix. Build 4 lacks that fix; earlier TestFlight build 3 also lacks the policy links/reset correction. Only build 5 is intended for public review. `eas.json` sets `EXPO_PUBLIC_DEVELOPER_FEATURES=false`. `App.tsx` gates experimental navigation; `metro.config.js` substitutes a disabled developer-screen barrel. The shipping app provides local training, drill instructions, timers, plans/playlists, assessments, practice progress and optional local reminders.
 

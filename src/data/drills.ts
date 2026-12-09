@@ -1,3 +1,5 @@
+import { expandedDrills } from "./catalog-expansion";
+import { focusDrills } from "./focus-drills";
 import { Drill } from "../domain/model";
 const originals: Drill[] = [
   {
@@ -409,12 +411,155 @@ const pacing: Record<
     unit: "controlled first touches",
   },
 };
-export const drills: Drill[] = [...originals, ...extra].map((d) => {
+// Authored movement-specific task changes; counts never replace control or earned progression.
+const stageTasks: Record<string, [string, string, string]> = {
+  "weak-cut": [
+    "Use one weaker-foot touch, then stop under the same sole before resetting.",
+    "Use two weaker-foot touches and one inside cut with that foot, then stop.",
+    "Choose a clear side before starting; link the two touches and cut, retaining the weaker foot throughout.",
+  ],
+  "weak-v": [
+    "Pull back with your weaker sole, pause, then push diagonally with that foot\u2019s inside.",
+    "Link the weaker-foot pull and diagonal push, then stop under that sole.",
+    "Choose the diagonal exit before contact; complete the weaker-foot V, stop and walk around to reset.",
+  ],
+  "weak-roll": [
+    "Roll forward with your weaker sole, stop and reset your stance.",
+    "Link a forward and sideways roll with the weaker sole, then stop.",
+    "Link forward, sideways and backward rolls with the weaker sole; stop and look ahead before repeating.",
+  ],
+  "step-over": [
+    "Circle one foot around the stationary ball, place it down and reset without an exit.",
+    "Add a gentle outside exit with the other foot, then stop within one step.",
+    "Choose the exit side before the step-over; link the circle and exit while retaining walking pace.",
+  ],
+  "inside-cut": [
+    "Start stationary, plant beside the ball and make one gentle inside cut before stopping.",
+    "Add two walking touches before the inside cut; alternate the cutting foot.",
+    "Look toward the exit before approaching, cut across and take one controlled exit touch before stopping.",
+  ],
+  "outside-cut": [
+    "From a stationary ball, cut gently with the outside and stop within one step.",
+    "Add two walking touches before the outside cut; alternate cutting feet.",
+    "Choose the exit before the approach, cut toward it and take one close exit touch before stopping.",
+  ],
+  "foundation-stop": [
+    "Make three inside touches and stop under your comfortable sole; reset your stance.",
+    "Alternate the sole used to stop after each three-touch sequence.",
+    "Choose the stopping foot before three touches; freeze in balance and look ahead before repeating.",
+  ],
+  "inside-out": [
+    "Use one inside contact, stop and reset before one outside contact with the same foot.",
+    "Link one inside and one outside contact, then stop and change feet.",
+    "Make two inside\u2013outside pairs, stop and look ahead; keep the ball within one step.",
+  ],
+  "l-turn": [
+    "From a stationary ball, pull back and pause before tapping behind your standing leg.",
+    "Link the pull and sideways tap; turn in small steps to collect and stop.",
+    "Choose the clear turning side before starting; link the turn to one short exit touch and stop.",
+  ],
+  "v-pull": [
+    "Pull back slowly, stop, then use the same foot\u2019s inside to push diagonally and reset.",
+    "Link the pull and diagonal push, then stop under the same sole; switch feet next time.",
+    "Choose the diagonal exit before the pull, complete the V and stop within one step.",
+  ],
+  "toe-taps": [
+    "Make two light sole contacts on the stationary ball, then settle both feet on the ground.",
+    "Make four alternating contacts before resetting; keep the ball stationary.",
+    "After four contacts, pause and look ahead in balance; restart without moving the ball.",
+  ],
+  slalom: [
+    "Walk around one widely spaced marker and stop before approaching the next.",
+    "Link two widely spaced markers, alternating inside and outside touches, then stop.",
+    "Look toward the next marker between controlled touches; retain the same wide spacing and walking pace.",
+  ],
+  gates: [
+    "Walk through one wide gate, stop the ball and choose the next clear gate.",
+    "Link two gates with close walking touches before stopping to reset.",
+    "Choose the next gate before leaving the current one; keep the gates wide and reset if the lane is blocked.",
+  ],
+  push: [
+    "Push the stationary ball only two walking steps with your weaker instep; walk to collect and stop.",
+    "Use a small weaker-foot setup touch before the gentle push at the same distance.",
+    "Choose a left or right clear target before the setup touch; keep both contacts on your weaker foot.",
+  ],
+  sole: [
+    "Roll with one sole, stop with the other and settle both feet beside the ball.",
+    "Link a roll in each direction before stopping; alternate the first rolling foot.",
+    "Look at a clear point ahead after each pair of rolls, then reset without letting the ball drift.",
+  ],
+  wall: [
+    "Receive a gentle wall return, stop under a sole and reset before passing again.",
+    "Use one receiving touch and one gentle passing touch, alternating feet at the same distance.",
+    "Look toward your receiving side before the return, then receive and pass in two touches; stop if the ball escapes one step.",
+  ],
+  inside: [
+    "Make four gentle inside touches, stop with a sole, then reset your stance before the next four.",
+    "Make four inside touches and one sole stop; alternate the stopping foot each sequence without moving from your spot.",
+    "After four inside touches, stop with a sole and look at a chosen point ahead before restarting. Keep your feet beneath you.",
+  ],
+  weak: [
+    "Use two inside touches with the weaker foot, then stop under that sole. Walk around to reset; use a clear two-step lane.",
+    "Use the weaker foot for one inside touch and one outside touch, then stop under that sole and reset.",
+    "Use the weaker-foot inside/outside pair in one direction, stop, then turn your body and repeat back along the same short lane.",
+  ],
+  "pass-angle": [
+    "From a stationary ball, take a small setup touch, pause, then pass diagonally only two walking steps. Collect and switch sides.",
+    "Remove the pause between setup touch and gentle diagonal pass. Alternate left and right target spots at the same short distance.",
+    "Look toward your chosen diagonal spot before the setup touch; then link setup and pass. Keep the same short distance and walking collection.",
+  ],
+  "wall-open": [
+    "Use a gentle feed from two walking steps away. Receive across with the far foot, stop the ball, then pass back with the other foot.",
+    "Receive across and pass back with the other foot without the extra sole stop. Reset after every return if the ball escapes one step.",
+    "Look toward your receiving side before the wall return arrives, then receive and pass in two touches. Alternate the receiving side each feed.",
+  ],
+  turn: [
+    "Begin from a stationary ball. Pull it back slowly, stop, turn your body and collect; switch the pulling foot next time.",
+    "Take two walking touches into the pull-back; turn only after the pull stays controlled. Alternate the turning foot.",
+    "Choose a clear left or right exit before the approach. After the pull-back turn, take one controlled exit touch and stop within one step.",
+  ],
+  "gate-pass": [
+    "Make the gate a big step wide. Pass from two walking steps away, collect at walking pace and reset; use the comfortable foot first.",
+    "Keep the same gate and distance. Alternate passing feet and count only passes travelling between both markers.",
+    "Add one small sideways setup touch before each pass, alternating setup sides and passing feet. Keep the gate width and pass strength unchanged.",
+  ],
+  "partner-first": [
+    "Agree which side to receive on before each gentle feed. Receive, stop in balance, then return the pass; switch sides after each attempt.",
+    "Alternate receiving sides and remove the extra sole stop: first touch to the side, second touch back to your partner.",
+    "Before the gentle feed, the partner names left or right from your viewpoint. Receive to that clear side, then pass back; pause if the call is late.",
+  ],
+  "carry-scan": [
+    "Walk with three close touches, stop the ball, then look ahead. Check the lane before returning; do not look away while off balance.",
+    "Look ahead after every three walking touches while the ball stays within one step. Stop at the end of your clear lane.",
+    "Choose a clear left or right exit before starting. After three close touches, look ahead, steer toward that exit and stop; keep walking pace.",
+  ],
+  partner: [
+    "Stand three walking steps apart. Receive, stop, then pass to your partner’s foot; take your sideways step only after the pass.",
+    "At the same distance, use one receiving touch and one passing touch. Alternate feet, then take one small sideways step.",
+    "Look at your partner’s new position before the return arrives; receive toward that passing angle, then pass gently in two touches.",
+  ],
+  "receive-across": [
+    "Give yourself a very short gentle forward roll. Let it slow, then cushion across your body with the far foot and stop within one step.",
+    "Alternate the receiving side after each self-roll. Open your body before contact and guide the ball diagonally into a clear step of space.",
+    "Choose the exit before the self-roll. Receive across into it, then add one gentle forward pass and walk to collect. This is a solo setup, not an incoming pass.",
+  ],
+  "pass-brake": [
+    "Use a stationary ball and pass only two walking steps. Walk after it and stop with the opposite inside foot before resetting.",
+    "Alternate passing feet each repetition at the same distance. Stop with the opposite inside foot and hold your balance before the next pass.",
+    "Add a small sideways setup touch before the gentle pass. Alternate sides, walk to collect and stop with the opposite inside foot.",
+  ],
+  "shield-turn": [
+    "Place the ball beside your far foot. Make a short sole roll away from an imaginary defender, stop, then turn with small steps.",
+    "Link the short roll and turn without an extra stop. Alternate the shielding side; keep the ball within one step.",
+    "Look toward a chosen clear exit before rolling away. Turn, take one exit touch and stop; alternate the exit side without any physical opponent.",
+  ],
+};
+const technicalDrills: Drill[] = [...originals, ...extra].map((d) => {
   const pace = pacing[d.id];
   if (!pace) throw new Error(`Missing pacing for ${d.id}`);
   return {
     ...d,
-    version: 3,
+    version: stageTasks[d.id] ? 4 : 3,
     difficulty: 1,
     variants: ([1, 2, 3] as const).map((difficulty, i) => ({
       difficulty,
@@ -424,13 +569,16 @@ export const drills: Drill[] = [...originals, ...extra].map((d) => {
       steps: [
         ...d.steps,
         `Practice for up to ${pace.work} seconds, then rest for ${pace.rest} seconds. Reset as the movement needs; the block timer includes rests.`,
-        [
-          "Go slowly and watch the ball until balanced. A clean movement matters more than the count.",
-          "Alternate sides when the drill allows. Stay on the weaker foot for weaker-foot drills.",
-          "Lift your eyes between movements when balanced. Keep the ball close; reset rather than rushing to reach a count.",
-        ][i],
+        stageTasks[d.id]?.[i] ??
+          [
+            "Go slowly and watch the ball until balanced. A clean movement matters more than the count.",
+            "Alternate sides when the drill allows. Stay on the weaker foot for weaker-foot drills.",
+            "Lift your eyes between movements when balanced. Keep the ball close; reset rather than rushing to reach a count.",
+          ][i],
       ],
       tip: d.tip,
     })),
   };
 });
+
+export const drills: Drill[] = [...technicalDrills, ...focusDrills, ...expandedDrills];

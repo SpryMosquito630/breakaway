@@ -1,0 +1,74 @@
+{
+  "amethyst-i": {
+    "coreCenter": [
+      627,
+      629
+    ],
+    "coreDiameter": 1056,
+    "outputCoreDiameter": 320
+  },
+  "amethyst-ii": {
+    "coreCenter": [
+      627,
+      629
+    ],
+    "coreDiameter": 1056,
+    "outputCoreDiameter": 320
+  },
+  "amethyst-iii": {
+    "coreCenter": [
+      627,
+      627
+    ],
+    "coreDiameter": 1041,
+    "outputCoreDiameter": 320
+  },
+  "diamond-i": {
+    "coreCenter": [
+      627,
+      671.5
+    ],
+    "coreDiameter": 1226,
+    "outputCoreDiameter": 320
+  },
+  "diamond-ii": {
+    "coreCenter": [
+      627,
+      683.5
+    ],
+    "coreDiameter": 1226,
+    "outputCoreDiameter": 320
+  },
+  "diamond-iii": {
+    "coreCenter": [
+      623.5,
+      662
+    ],
+    "coreDiameter": 1201,
+    "outputCoreDiameter": 320
+  },
+  "summit-i": {
+    "coreCenter": [
+      626,
+      620.5
+    ],
+    "coreDiameter": 1149,
+    "outputCoreDiameter": 320
+  },
+  "summit-ii": {
+    "coreCenter": [
+      627,
+      634
+    ],
+    "coreDiameter": 1182,
+    "outputCoreDiameter": 320
+  },
+  "summit-iii": {
+    "coreCenter": [
+      626.5,
+      606.5
+    ],
+    "coreDiameter": 1133,
+    "outputCoreDiameter": 320
+  }
+}

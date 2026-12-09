@@ -1,0 +1,2309 @@
+{
+  "version": 3,
+  "date": "2026-12-04",
+  "assetCount": 39,
+  "tool": "built-in ChatGPT image_gen.imagegen",
+  "mode": "36 precise colour/material edits plus3 approved lime sample edits reused",
+  "backendModelIdentifier": null,
+  "transparentBackground": true,
+  "palette": {
+    "forest": [
+      "#112719",
+      "#31551C"
+    ],
+    "offwhite": "#F5F7F3",
+    "volt": "#B6FF3B"
+  },
+  "packaging": {
+    "tool": "@expo/image-utils.generateImageAsync",
+    "width": 512,
+    "height": 512,
+    "resizeMode": "contain",
+    "backgroundColor": "transparent",
+    "removeTransparency": false
+  },
+  "lockedRendering": "The same source alpha is tinted by expo-image at render time. No separate locked files.",
+  "limitations": "Generative edits closely preserve objects/composition but minor shape and edge differences remain. Exact approved sample decoded pixels are preserved.",
+  "assets": {
+    "showing-up": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-35b48164-a399-419e-ab81-07c48437e2fb.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/showing-up.png",
+      "original": "originals/showing-up.png",
+      "file": "showing-up.png",
+      "reusedApprovedSample": true,
+      "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "concept": "A planted forest-green football boot over a single ivory training-day calendar tile, with a small golden sunrise behind the heel.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: a revised SAMPLE recolour of an existing Breakaway achievement icon.\nInput image 1 is the precise edit target, the previous silver sample. EDIT THIS EXACT IMAGE, do not redesign.\nPrimary request: change ONLY the specified colours and materials so the award feels unlocked and earned. Remove the gray/silver locked-state impression. Recolour the existing silver check mark and entire silver sun with its rays to bright controlled lime/volt #B6FF3B, with tonal light and shadow preserving their dimension. Recolour both silver calendar binder loops to forest green. Change the silver boot heel panel to forest green rubber, and all silver football studs to neutral off-white rubber. Existing green boot, leaves, neutral off-white calendar paper/sole/side-stripe and small lime laces stay as they are. The focal checkmark and sun must read as a coloured earned award.\nPalette: main areas remain restrained forest green (#112719 / #31551C tonal range) and neutral off-white #F5F7F3. Bright lime/volt #B6FF3B appears ONLY in the focal accents explicitly specified above. Do not turn whole main forms neon. No gold, cream, silver, chrome, metallic gray or brushed metal anywhere.\nMaterials: quiet sculpted matte-to-satin rubber/ceramic illustration with soft highlights and dimensional shading. Remove all metallic grain and silver reflections. Do not flatten or change geometry.\nStrict invariants: preserve the exact original composition, proportions, arrangement, silhouette, rounded edges, object count, camera angle, crop, negative space, every boot and football detail, laces, leaves, stripes, folds and seams. Keep their locations and shapes unchanged. Do not add/remove objects, text, badges, sparkles, backing plates, or surrounding cast shadows. Colour and material finish only.\nOutput: square PNG with real alpha transparency, transparent outside the original shapes, same comfortable clear margins as the input. No background colour and no checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/showing-up.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 843569,
+          "visibleBoundsAtHalfAlpha": [
+            161,
+            74,
+            1005,
+            1189
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "97cf82f621ef9d94e1dacd764e4e4fdd8f29b639a59e07496844e42709eecbc1",
+          "fileSha256": "64fc72c6aa2bcea038b9870faa8fbe47717510a18aac5963819c3282da5e84ec",
+          "fileBytes": 1056978,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 140001,
+          "visibleBoundsAtHalfAlpha": [
+            66,
+            30,
+            410,
+            485
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "18500952a028a447e77df06e61a6e2b7efa63dd5c712d6fc7091bd2589508e00",
+          "fileSha256": "aa1dc9205045fe301c63c7c0be469476000ca4276a70d98518a96ece8d8e8b8d",
+          "fileBytes": 197048,
+          "metadataPixelCheck": "unchanged"
+        },
+        "approvedSamplePixelMatch": true,
+        "alphaSilhouetteIntersectionOverUnion": 0.9613115269971416
+      }
+    },
+    "on-a-roll": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-d8f61cf6-d73c-4a5a-8b17-9d4560a9964f.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/on-a-roll.png",
+      "original": "originals/on-a-roll.png",
+      "file": "on-a-roll.png",
+      "concept": "A curling gold-and-forest ribbon path carrying three small footballs in rising sequence, with one stylized warm gold flame integrated at the end.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (on-a-roll). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. The three footballs keep forest green panels, with all cream panels changed to neutral off-white. The ribbon keeps forest green upper surface and neutral off-white underside; replace its gold edging with a thin controlled lime edge. The flame becomes lime on its small outer tongue, neutral off-white inner tongue and forest green lower/side facets. Preserve the flame's exact silhouette; make it bold but avoid turning the entire tall ribbon neon.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/on-a-roll.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1073110,
+          "visibleBoundsAtHalfAlpha": [
+            128,
+            31,
+            1109,
+            1233
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "8c98ef1121d5a39a236dd051ae8bfc897d0f5083906b5f3772f9e6d45931eed8",
+          "fileSha256": "804db8b8803ea447aa9ad25ace49c690435ccbd1d21f2f1ec4d45e295d51cf1f",
+          "fileBytes": 831946,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 178319,
+          "visibleBoundsAtHalfAlpha": [
+            52,
+            13,
+            453,
+            503
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f1dbb788183b21c01d4752922dc57d3fe1ff5a0f70b212d6712129c74e668b93",
+          "fileSha256": "769349b2dafed1be4795a44aaa9b305c20f739d1fc7f39bab6f176fedd7c3e82",
+          "fileBytes": 150982,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9717065980463188
+      }
+    },
+    "plan-keeper": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-5e40fae4-fa09-465c-a3ae-e3f557b61626.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/plan-keeper.png",
+      "original": "originals/plan-keeper.png",
+      "file": "plan-keeper.png",
+      "concept": "A rolled ivory training-plan scroll, three broad forest-green checkboxes, a gold clip and a small football tucked at its base.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (plan-keeper). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Change the gold clip to forest green, and the three gold checkmarks to bright controlled lime #B6FF3B. Scroll, rolled edges and football light panels become neutral off-white instead of warm cream. Preserve green checkbox squares, line bars and surrounding leaves/ribbon, with existing tiny lime detail retained.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/plan-keeper.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 780303,
+          "visibleBoundsAtHalfAlpha": [
+            170,
+            50,
+            1072,
+            1220
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d3c1558e1365c8d2fda715424e7e22d3870a87341351ff38e2e8a0444c3f4418",
+          "fileSha256": "7e5fc4ce2e03e3cc01de6b99de4972701652b0f984f43c19eec8dac376d74d14",
+          "fileBytes": 1128426,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 129902,
+          "visibleBoundsAtHalfAlpha": [
+            69,
+            20,
+            438,
+            498
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "55b05de12233ae4e304b47c95f4bb6159cb0fafa0e0b2608540ec9c034f99bbf",
+          "fileSha256": "f2633826b61f0b47634a3880a41d1f8dfd3baae1b3c3c4ee8594b055825530bb",
+          "fileBytes": 192452,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9835043757476547
+      }
+    },
+    "long-game": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-29f294ff-aded-4117-905b-8ebf1bd063c3.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/long-game.png",
+      "original": "originals/long-game.png",
+      "file": "long-game.png",
+      "concept": "A winding ivory practice trail ascending through three sculpted forest-green stepping stones to a distant gold flag, compact circular composition.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (long-game). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Change gold flag fabric to bright controlled lime #B6FF3B, and its gold pole and round finial to forest green. Winding cream path becomes neutral off-white. Keep all green stones, hill and foliage as forest greens, existing little lime leaves retained.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/long-game.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 873695,
+          "visibleBoundsAtHalfAlpha": [
+            140,
+            76,
+            1105,
+            1181
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "5d02c48bb13ccdf07d86a35fd5e2df4b00e0075ad7ecd75feff90936ead01443",
+          "fileSha256": "b09d269c122f880b75749ac9fd58a650298ee7327e14286cd537cf6f3813d985",
+          "fileBytes": 987974,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 145263,
+          "visibleBoundsAtHalfAlpha": [
+            57,
+            31,
+            451,
+            482
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "8b158e53d7061c4387c80a71a723f8dc1b2cf97901691fc7edacefe55e52d71f",
+          "fileSha256": "a6a182f0076c6e75d3dde44688883cad748df8c871ba902c81d3289bf2ea3da7",
+          "fileBytes": 174755,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9799360638654868
+      }
+    },
+    "drill-finisher": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-e133c685-13cf-44f2-88ce-e3749e0a8709.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/drill-finisher.png",
+      "original": "originals/drill-finisher.png",
+      "file": "drill-finisher.png",
+      "concept": "A forest-and-ivory football crossing a bold gold completion check, with two small stacked training cones behind it.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (drill-finisher). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Change the large gold checkmark to bright controlled lime #B6FF3B with quiet dimensional satin ceramic finish. All cream football panels, cone stripes and orbit ribbon become neutral off-white. Preserve forest green football panels and cones. No metallic materials.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/drill-finisher.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 854270,
+          "visibleBoundsAtHalfAlpha": [
+            57,
+            121,
+            1161,
+            1222
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "49b5770e377d40edab07ba1b7e74984b40e491e7c49c2c2b4e43b76c51e823f3",
+          "fileSha256": "bf37c0f3f696886ac96c31fc1c4a8200929456a0736c003ab94bb8b81bc51105",
+          "fileBytes": 1066234,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 142200,
+          "visibleBoundsAtHalfAlpha": [
+            23,
+            49,
+            474,
+            499
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "6d1af19ae60ce3e80900369c8b765b55f884550fc907e6fc5b3b35489399e975",
+          "fileSha256": "f82abc44ca27c9731a074f68f7bf45f7667d63804102f1bb2749113d41485482",
+          "fileBytes": 195661,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9851866035371118
+      }
+    },
+    "session-finisher": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-ef3391c5-134c-4825-addd-5ae4ce089451.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/session-finisher.png",
+      "original": "originals/session-finisher.png",
+      "file": "session-finisher.png",
+      "concept": "A forest-green training notebook bound with a wide gold completion band, ivory check-shaped bookmark and small football on its cover.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (session-finisher). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Keep the green book cover and curved trail layout. All cream paper pages, bookmark, football light panels and curved trail become neutral off-white. The large gold horizontal wrap and small gold spine bands become forest green with a lighter green edge for separation from the book. The gold round medallion becomes lime #B6FF3B with its existing check remaining off-white. The small gold check on the bookmark becomes lime. Do not add any new details.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/session-finisher.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 705934,
+          "visibleBoundsAtHalfAlpha": [
+            193,
+            87,
+            1050,
+            1165
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3970ef261dfa02dae08937b082dbca2d7c7d73523758d203ffc9a41bba8ffd26",
+          "fileSha256": "5cfdfb6a0b278dd039d90ce0815a5e3321ed579fb8d056cd1f7eb5064aa5e24a",
+          "fileBytes": 1164488,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 117764,
+          "visibleBoundsAtHalfAlpha": [
+            79,
+            36,
+            429,
+            476
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f830177d587aad7f75a306c3406eca14056f4fc0ae668846d1e8739668dda47a",
+          "fileSha256": "1f14107f0d265dd778b8ebd40379cc4fd3c33ab8bc55a3a897aca4179ed34fe4",
+          "fileBytes": 197362,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9844732433588849
+      }
+    },
+    "time-on-ball": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-b6a877fb-a2d0-4bf1-8d65-871efc5c2611.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/time-on-ball.png",
+      "original": "originals/time-on-ball.png",
+      "file": "time-on-ball.png",
+      "concept": "A sculpted gold stopwatch with ivory face, a single forest-green hand and a small football replacing its central pivot.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (time-on-ball). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Change the broad gold stopwatch case/rim and gold crown/button shafts to forest green, with softly lit dimensional bevels. Change all eight gold hour markers to bright controlled lime #B6FF3B. The cream dial and football light panels become neutral off-white. Preserve the dark green hand and green upper loop/button cap. No gray/silver metal.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/time-on-ball.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 821031,
+          "visibleBoundsAtHalfAlpha": [
+            180,
+            40,
+            1053,
+            1215
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d4062b52ae5693f481e48d3bf12881a9b9c3bfdf42858743b13041d650d63ea1",
+          "fileSha256": "d17438b748d8d918e35f0c894b36ac457d388fadfc7b6abaf5306f61314155c2",
+          "fileBytes": 1101505,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 136535,
+          "visibleBoundsAtHalfAlpha": [
+            74,
+            16,
+            430,
+            496
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "ddfa026bb00fa73bd4af56aa975f5cf4c44b4755b94ba08b3065a02066da9e89",
+          "fileSha256": "2b08aa011f1ad7ee19842ea047a33e7a12b4c8af4c655dec9e89a44a06d10623",
+          "fileBytes": 191922,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9741896309358442
+      }
+    },
+    "explorer": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-4023a4ba-5c66-497e-a486-e368190bc9cf.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/explorer.png",
+      "original": "originals/explorer.png",
+      "file": "explorer.png",
+      "concept": "An open folded ivory football-pitch map with two green route branches and one gold compass pin shaped around a football.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (explorer). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. All cream map paper and football light panels become neutral off-white. Change the gold map-pin body and small round base to forest green, but recolour only the circular ring encircling the football on the map-pin head to lime #B6FF3B. Preserve green football panels, pitch lines, two curved route arrows and existing lime arrowheads. Keep the exact original map-pin silhouette.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/explorer.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 608684,
+          "visibleBoundsAtHalfAlpha": [
+            17,
+            100,
+            1238,
+            1172
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "a03c1e07a7f8275e4ac594ef7653d73134724ab1cf586daa8d4c7a7eb8ea8e7f",
+          "fileSha256": "43d8065a6635759fca2698448b5032c8a83cc04074cf7bec0970b67c40be7509",
+          "fileBytes": 1391644,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 101130,
+          "visibleBoundsAtHalfAlpha": [
+            7,
+            41,
+            505,
+            479
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "1beb78680bd71f734116d2d1db6afa36bddbe57e83443dece9452d885775f7c1",
+          "fileSha256": "f16b69023bc0172644387960a961dc6b3cecd88c878b7d3dda6f4a4b372b736e",
+          "fileBytes": 256229,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9793681953789923
+      }
+    },
+    "both-feet": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-efc9da91-571e-4613-b3d9-a97165aa33d6.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/both-feet.png",
+      "original": "originals/both-feet.png",
+      "file": "both-feet.png",
+      "reusedApprovedSample": true,
+      "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "concept": "A clearly paired left and right forest-green football boot with gold soles, symmetrically angled around a small ivory football.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: a revised SAMPLE recolour of an existing Breakaway achievement icon.\nInput image 1 is the precise edit target, the previous silver sample. EDIT THIS EXACT IMAGE, do not redesign.\nPrimary request: change ONLY the specified colours and materials so the award feels unlocked and earned. Remove the gray/silver locked-state impression. Recolour the existing silver outer heel panels on BOTH boots to bright controlled lime/volt #B6FF3B, with dimensional satin-rubber shading. Change ALL silver studs to neutral off-white rubber. Keep existing small lime laces, forest green boot uppers and leaves, neutral off-white ball light panels and soles/side stripes. Preserve all football panel boundaries. A restrained pair of lime heel accents and the existing lime laces should make it read as a coloured earned award.\nPalette: main areas remain restrained forest green (#112719 / #31551C tonal range) and neutral off-white #F5F7F3. Bright lime/volt #B6FF3B appears ONLY in the focal accents explicitly specified above. Do not turn whole main forms neon. No gold, cream, silver, chrome, metallic gray or brushed metal anywhere.\nMaterials: quiet sculpted matte-to-satin rubber/ceramic illustration with soft highlights and dimensional shading. Remove all metallic grain and silver reflections. Do not flatten or change geometry.\nStrict invariants: preserve the exact original composition, proportions, arrangement, silhouette, rounded edges, object count, camera angle, crop, negative space, every boot and football detail, laces, leaves, stripes, folds and seams. Keep their locations and shapes unchanged. Do not add/remove objects, text, badges, sparkles, backing plates, or surrounding cast shadows. Colour and material finish only.\nOutput: square PNG with real alpha transparency, transparent outside the original shapes, same comfortable clear margins as the input. No background colour and no checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/both-feet.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 870403,
+          "visibleBoundsAtHalfAlpha": [
+            49,
+            253,
+            1205,
+            1041
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "376018564f872c5f326fd6cd6ad0a1e2cd7817bd4ce6cae5b03b36c50ee5503f",
+          "fileSha256": "b7b48c4054172bcc47d4300f71052fd2e78508fdcf5cf3d1e9eb63a0c14b0131",
+          "fileBytes": 1122115,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 145048,
+          "visibleBoundsAtHalfAlpha": [
+            20,
+            103,
+            492,
+            425
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "26d80ca6f7bfd24f9a90f1cc894d011132b2beb4b23e540d9648143b1d4088b1",
+          "fileSha256": "3bfb6afd5672c4652d0e4c867c6269c92e57f510951bb3b129fba30dd71131a7",
+          "fileBytes": 206643,
+          "metadataPixelCheck": "unchanged"
+        },
+        "approvedSamplePixelMatch": true,
+        "alphaSilhouetteIntersectionOverUnion": 0.9560425104067806
+      }
+    },
+    "focused": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-82740408-befc-4d97-9404-948491a9da03.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/focused.png",
+      "original": "originals/focused.png",
+      "file": "focused.png",
+      "concept": "A football nested precisely inside a forest-green and gold three-ring practice target, with a broad gold arrow entering the center.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (focused). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Recolour the gold target middle ring to neutral off-white, keeping green rings as forest green. Recolour the gold arrow shaft and arrowhead to controlled bright lime #B6FF3B; its cream tail fins become neutral off-white, preserving the existing small lime fin binding. All cream football light panels become neutral off-white. Preserve exact concentric ring arrangement, arrow and football.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/focused.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 661111,
+          "visibleBoundsAtHalfAlpha": [
+            64,
+            113,
+            1137,
+            1184
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "7236b5693e2c300af2b551fb900b676e8f9604c6e2936a5172b74422924d79cd",
+          "fileSha256": "a26a147ddb93671374eeb3c03d83e87b081ab2773bf5a7d21363955b0dd7782e",
+          "fileBytes": 1311684,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            253
+          ],
+          "transparentPixels": 109920,
+          "visibleBoundsAtHalfAlpha": [
+            26,
+            46,
+            464,
+            484
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "8a7ac2cc43e2c0607f45fecb73d7dd197fcbb7fba3a3140117ae8fd20e9bb32c",
+          "fileSha256": "22ec341fa72df45ff57987e7073e18d1ba45bfb8a286a087d36469d7e48194ad",
+          "fileBytes": 241081,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9865850613726694
+      }
+    },
+    "benchmark": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-57daa1b6-10d9-4d32-a8aa-1af3fdd01bbd.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/benchmark.png",
+      "original": "originals/benchmark.png",
+      "file": "benchmark.png",
+      "concept": "A gold measuring caliper framing an ivory football over a compact forest-green assessment clipboard with one clear check.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (benchmark). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Recolour the gold measurement caliper body/jaws/slider/knob to forest green, using neutral off-white for its existing tick marks to maintain legibility and existing small lime slider window. The gold clipboard clip becomes forest green. The gold broad check becomes bright controlled lime #B6FF3B. All cream paper and football light panels become neutral off-white. Preserve every caliper shape, mark, knob, clip and football panel; no new lettering.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/benchmark.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 743599,
+          "visibleBoundsAtHalfAlpha": [
+            169,
+            30,
+            1160,
+            1198
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "e6db38362ddea16a89f954e96b656d24f3677d05cdfb2b940043b5d98a499ee1",
+          "fileSha256": "a9fc8a6c75c31ce1548ee46e772ebe5c0728f1106ba435577f7e99413e2a6846",
+          "fileBytes": 1162663,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 123851,
+          "visibleBoundsAtHalfAlpha": [
+            69,
+            12,
+            473,
+            489
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d6141491c6c336f4c57cf097940ea14ada2e24af21a70e718cc999a4426e5f7f",
+          "fileSha256": "aa90aa2644102f5476adeead416098c18019c8b9a291d463671b4141543cacb6",
+          "fileBytes": 202954,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9787912455862656
+      }
+    },
+    "personal-best": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-96311b78-3905-4a6f-b2d1-6304ddc56ddc.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/personal-best.png",
+      "original": "originals/personal-best.png",
+      "file": "personal-best.png",
+      "concept": "A rising golden bar crest passing the previous forest-green marker, topped with one ivory football and a sculpted gold star.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (personal-best). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. The highest gold bar becomes forest green, with a subtly lighter green illuminated face to preserve the stepped graph. Change the gold rising arrow and gold star to bright controlled lime #B6FF3B. All cream ribbon undersides and football light panels become neutral off-white. Preserve all four bars, curved arrow/star/football and sweeping green ribbon in exact positions.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/personal-best.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 954787,
+          "visibleBoundsAtHalfAlpha": [
+            193,
+            54,
+            1072,
+            1211
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "2771091918789d9a718fdff4fa91aa663e3c41f04565e3380a6bf682c80eea5f",
+          "fileSha256": "380911c979508e79957ef379ceeeb6544751d57abf2c557b0bc966bf5288d5f1",
+          "fileBytes": 936388,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 158961,
+          "visibleBoundsAtHalfAlpha": [
+            79,
+            22,
+            438,
+            494
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "dc4968209cc3eb1dcd58997a9ce6a233efafa3c9c1ad9e4dc9df6d5cd345df03",
+          "fileSha256": "b76a637d474eac367f59beddfb2453bf480dc7867b6df415e70818d08dd46319",
+          "fileBytes": 162423,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9728508194512113
+      }
+    },
+    "film-student": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-654b58f8-3f80-43b2-a781-059f185dfbf4.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/film-student.png",
+      "original": "originals/film-student.png",
+      "file": "film-student.png",
+      "reusedApprovedSample": true,
+      "copiedFrom": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png",
+      "concept": "A forest-green film clapperboard with ivory diagonal stripes, a gold play triangle and a small folded ivory note attached.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: a revised SAMPLE recolour of an existing Breakaway achievement icon.\nInput image 1 is the precise edit target, the previous silver sample. EDIT THIS EXACT IMAGE, do not redesign.\nPrimary request: change ONLY the specified colours and materials so the award feels unlocked and earned. Remove the gray/silver locked-state impression. Recolour the existing large silver play triangle to bright controlled lime/volt #B6FF3B. Recolour BOTH silver circular pins (the clapper pivot at upper left and small note pin at lower right) to lime/volt too. Keep the forest green clapper and neutral off-white stripes and curled note unchanged. Preserve the triangle shape and the fold. The focal lime play triangle should read as a coloured earned award.\nPalette: main areas remain restrained forest green (#112719 / #31551C tonal range) and neutral off-white #F5F7F3. Bright lime/volt #B6FF3B appears ONLY in the focal accents explicitly specified above. Do not turn whole main forms neon. No gold, cream, silver, chrome, metallic gray or brushed metal anywhere.\nMaterials: quiet sculpted matte-to-satin rubber/ceramic illustration with soft highlights and dimensional shading. Remove all metallic grain and silver reflections. Do not flatten or change geometry.\nStrict invariants: preserve the exact original composition, proportions, arrangement, silhouette, rounded edges, object count, camera angle, crop, negative space, every boot and football detail, laces, leaves, stripes, folds and seams. Keep their locations and shapes unchanged. Do not add/remove objects, text, badges, sparkles, backing plates, or surrounding cast shadows. Colour and material finish only.\nOutput: square PNG with real alpha transparency, transparent outside the original shapes, same comfortable clear margins as the input. No background colour and no checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v1/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 776101,
+          "visibleBoundsAtHalfAlpha": [
+            134,
+            120,
+            1080,
+            1132
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3ab749d807d4258082eb7785c5683af7655754b3691e01f0359bc814897be600",
+          "fileSha256": "bbfcce3b2b7eab6cba8d62cc88e2182ed67ebeb5588f11f2c64e499fe7b9a997",
+          "fileBytes": 1045346,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 129199,
+          "visibleBoundsAtHalfAlpha": [
+            55,
+            49,
+            441,
+            462
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "9e91420219ff26b40911515f7aa67d31c500dc8031660dd1beca19f4e3ba7da8",
+          "fileSha256": "440cd571852819fad5f99422fda1ae29750097b36e20a2c2c91a0d806f066f40",
+          "fileBytes": 172816,
+          "metadataPixelCheck": "unchanged"
+        },
+        "approvedSamplePixelMatch": true,
+        "alphaSilhouetteIntersectionOverUnion": 0.9743387163037639
+      }
+    },
+    "reflective-player": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-614b643a-06d2-43e8-b28e-281f68d703fc.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/reflective-player.png",
+      "original": "originals/reflective-player.png",
+      "file": "reflective-player.png",
+      "concept": "An open ivory training journal with a broad forest-green pencil, one gold folded page corner and a small football impression.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (reflective-player). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. All cream paper pages and carved football motif become neutral off-white. Preserve the carved/embossed notes, line marks, arrow and x using soft neutral shadows, not gold/tan. Change the gold corner bookmark and gold pencil collar to controlled bright lime #B6FF3B, and change the small gold binding at the book bottom to forest green. Preserve the forest green cover and pencil. Exposed cream pencil wood becomes neutral off-white too. Keep exact book, pencil, page folds and markings with no new text.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/reflective-player.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 618509,
+          "visibleBoundsAtHalfAlpha": [
+            47,
+            108,
+            1207,
+            1110
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "18daa94f1213eb2bc83e22b8a4d82c1c6119c16b73cb5854fc8aaf20ca315a8f",
+          "fileSha256": "7915e0b8633c1a2beb4b238638d645298ca5fa10a46647052c8438f30e57732f",
+          "fileBytes": 1304215,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 102666,
+          "visibleBoundsAtHalfAlpha": [
+            19,
+            44,
+            493,
+            453
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "b1c619163328b341bd54c66daac0d7f9b8dcad53ddf4e735fe27f58e7caa3af4",
+          "fileSha256": "a351cbe8ecf984f246c9f8e4eaf73a8a9e67cb082df9672ddccdeb3bb389f2ef",
+          "fileBytes": 221923,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9859255253195447
+      }
+    },
+    "first-connection": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a2434e-2b2d-7162-bbad-b165b08f6b20/exec-b07be9e8-be13-4916-ad30-0989540e209b.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/first-connection.png",
+      "original": "originals/first-connection.png",
+      "file": "first-connection.png",
+      "concept": "Two distinct forest-green player profile medallions connected by a single broad gold chain link; ivory facial silhouettes without detail.",
+      "prompt": "Use case: precise-object-edit.\nAsset type: original Breakaway earned achievement illustration, production colour update.\nInput image 1 is the exact EDIT TARGET (first-connection). Edit this image in place, do not redesign or reinterpret.\nPrimary request: change COLOURS AND MATERIAL FINISH ONLY to the approved earned palette. Recolour the gold connecting link and its two circular attachment rings to bright controlled lime #B6FF3B, with quiet nonmetal satin finish. Recolour the two cream player busts with hair/shirts to neutral off-white, preserving their featureless sculpted appearance and green V collars. Keep both circular medallions forest green with softly lit green edges. Preserve exact double portrait medallion silhouette and connector geometry.\nPalette: main areas forest green based on #112719 and #31551C with dimensional green tones, and neutral off-white #F5F7F3. Controlled bold lime #B6FF3B only for the focal accents specified above. Replace ALL warm cream/ivory with neutral off-white, and remove ALL gold, yellow metal, silver/chrome, gray metal and metallic grain. No all-neon main forms.\nMaterials/light: preserve premium sculpted 2.5D illustrated craftsmanship, rounded bevels, crisp edges, gentle internal shading and soft highlights, but quiet matte-to-satin ceramic/rubber surfaces, no metallic reflections.\nStrict invariants: preserve exact composition, objects, silhouette, proportions, camera angle, orientation, crop, margins, negative space, every football panel, boot lace/stud, crease and subject detail. Keep all existing objects and their count/locations/shapes. No new props, sparkles, text, backing plate or surrounding shadow. Do not simplify or flatten the illustration. No gold/cream/silver.\nOutput: isolated square PNG with genuine alpha around shapes and through all gaps; same framing and transparent margins as input. No solid background and no painted checkerboard.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/first-connection.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 880687,
+          "visibleBoundsAtHalfAlpha": [
+            20,
+            334,
+            1219,
+            985
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "702ece7d0e75dda7f441dcd8d31bd3f6a6b5c8a79f7d0e1144d57704c6f5052c",
+          "fileSha256": "547426c58e180a2912c3d7842a8b9312b662745ad7ecb8b1f0a742c46268ef61",
+          "fileBytes": 1026418,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 146991,
+          "visibleBoundsAtHalfAlpha": [
+            8,
+            136,
+            498,
+            402
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "92a45a78d613992e1a3da7bf011af485eb238bcd0a4efe6c1e59c5c12049424b",
+          "fileSha256": "e6ccdd1993e0a86f3333de1b62039406fd01de37adeeced4b9e345df4013bb13",
+          "fileBytes": 178402,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9805430688276959
+      }
+    },
+    "training-partner": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-20a7eabf-753f-4aa0-b1d6-e764e89f1fb6.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+      "original": "originals/training-partner.png",
+      "file": "training-partner.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "Two forearms meeting in a friendly fist bump above a small ivory-and-forest football, one green cuff and one gold cuff.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing training-partner football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The existing fist-bump hands become neutral off-white sculpted surfaces, keeping all original fingers/knuckles and their exact shapes. Both wrist cuffs become dark forest with bold lime narrow trim. Three small focal radiating marks become bold lime; ball pale panels off-white, dark panels forest; bottom leaves forest. NO gold cuff or warm cream hands and NO all-lime hands. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 841834,
+          "visibleBoundsAtHalfAlpha": [
+            11,
+            104,
+            1241,
+            1096
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "0e1cc6c42ccd7681a971f763f944cc9016ac25cca9b701dedc2a1e603cad74d8",
+          "fileSha256": "ae6e799ea55a1ce3d0984e533593976e25292fb7a85d1b778e16c57c2b4b221a",
+          "fileBytes": 1092705,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 139825,
+          "visibleBoundsAtHalfAlpha": [
+            4,
+            43,
+            507,
+            448
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "e96fb6515aba6f7c79585c047f496d3d101ea0d8a5213fb1957056981c7a4d89",
+          "fileSha256": "c6c57482a172c93778943551eab9f7da25a2b2abf50be5764892de509b3cead7",
+          "fileBytes": 193771,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9502653787678778
+      }
+    },
+    "role-safe-hands": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-5543a8ae-3d7f-4b9c-9758-0d0824ffbde7.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-safe-hands.png",
+      "original": "originals/role-safe-hands.png",
+      "file": "role-safe-hands.png",
+      "concept": "A pair of forest-green goalkeeper gloves with ivory palms securely cradling a small football, gold wrist straps.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the two goalkeeper gloves: warm cream fingers and palm surfaces become neutral off-white, dark green glove backs remain forest; gold wrist cuffs become bold volt-lime satin straps. Preserve centered football with forest and neutral white panels. Tiny side accents lime.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-safe-hands.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 709137,
+          "visibleBoundsAtHalfAlpha": [
+            121,
+            146,
+            1132,
+            1154
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "7de6bdcd6a8f45a88445a738cd2180a863db53baa8fb16123b8a9dfa808dbd47",
+          "fileSha256": "552e1c5d2755cee5a5d73e5c093e19a0fd926774bdd057a614a8f1665026c4ab",
+          "fileBytes": 1304721,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 118100,
+          "visibleBoundsAtHalfAlpha": [
+            49,
+            59,
+            462,
+            471
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "c6027f00de2762583ba5e600ae5377876e3c4f5f79b57eab1e4d69ee84e7920f",
+          "fileSha256": "44b569ba0bcacd2f2191974dfce1a457bb561d893f2e0edf60a6e49f9233a798",
+          "fileBytes": 238829,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.978396142753877
+      }
+    },
+    "role-keeper-footwork": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-77febd3d-c830-459d-b33d-80a10ef3e212.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-keeper-footwork.png",
+      "original": "originals/role-keeper-footwork.png",
+      "file": "role-keeper-footwork.png",
+      "concept": "Two goalkeeper bootprints in forest and ivory moving laterally between two broad gold training markers, compact staggered arrangement.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the two boot-sole footprint shapes forest with neutral off-white tread. Preserve neutral off-white circular movement arrows. Replace the two gold cones with satin forest training cones featuring broad volt-lime base rims and a small lime upper lip; forest dominates cone bodies, not all-neon. Preserve exact object arrangement and orientation.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-keeper-footwork.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1006955,
+          "visibleBoundsAtHalfAlpha": [
+            50,
+            190,
+            1204,
+            1076
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "97681dddae20ee91937cb5fb927f5c039ed6d8a303632d19f3cd67fe487964b2",
+          "fileSha256": "911c372fccc9436e44fd0c44457bf459639fd2c51199ebbedd0cbfd39db33c01",
+          "fileBytes": 928932,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 167521,
+          "visibleBoundsAtHalfAlpha": [
+            20,
+            78,
+            492,
+            439
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "c7bc24e2869f31ebcf520e957f8294933d80a7ba0a07f3445bdb9cdd57fb0621",
+          "fileSha256": "b7d2911e649e1eda18687f8f1533c2f31e4944b6563044d2687c114483da532d",
+          "fileBytes": 169528,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.942397016443465
+      }
+    },
+    "role-distribution": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-fb547e41-6cb1-44b6-892a-0a6cbb664582.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-distribution.png",
+      "original": "originals/role-distribution.png",
+      "file": "role-distribution.png",
+      "concept": "A forest-green goalkeeper glove releasing an ivory football into a single long gold curved outgoing route.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the goalkeeper glove forest with neutral off-white palm, football forest and neutral off-white. Replace the broad gold curved distribution arrow and gold cuff insert with bold volt-lime satin. Preserve upward curving arrow and all geometry.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-distribution.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1067210,
+          "visibleBoundsAtHalfAlpha": [
+            97,
+            123,
+            1169,
+            1148
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "aa0f63fcefda7180e63edd2c69c26136d71ecd80140c235f0e2efe56b8c38748",
+          "fileSha256": "79c8305d98696fcbdd34fe88fb75ca2be48786a95289c4e3cdabc4b31f89bc70",
+          "fileBytes": 874081,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 177535,
+          "visibleBoundsAtHalfAlpha": [
+            39,
+            50,
+            477,
+            469
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "439ef31d8c1db21612198a1586876e6ac76ab3f7227fa051af846bc3045320bb",
+          "fileSha256": "2dd61bcefdd49148294801c820148cdf35c7c797d8545639705a6433ec910612",
+          "fileBytes": 164545,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9634302221540507
+      }
+    },
+    "role-shot-stopping": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-dbdc18da-e6e2-45a4-bafd-3150eff3a3d5.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-shot-stopping.png",
+      "original": "originals/role-shot-stopping.png",
+      "file": "role-shot-stopping.png",
+      "concept": "One broad forest-green goalkeeper glove firmly blocking an ivory football beside a compact gold goalpost corner.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Glove back forest, its formerly cream palm insert neutral off-white; cuff gold trim becomes bold lime. Ball becomes forest and neutral off-white; net becomes neutral off-white. Gold goalpost becomes forest with a lime end/top joint accent while preserving its exact thickness and geometry. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-shot-stopping.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 658298,
+          "visibleBoundsAtHalfAlpha": [
+            105,
+            99,
+            1142,
+            1190
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "68c6db5100f41b56a1670b7bcd71f386e39ca83e8afc8bb8dc1676eb0b7cd479",
+          "fileSha256": "23d6756c90fa20aa3e575ac02b59f5a44b61fdbad29784d4721763a1df8283b9",
+          "fileBytes": 1421628,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 109072,
+          "visibleBoundsAtHalfAlpha": [
+            43,
+            41,
+            466,
+            486
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3f0439aef28b8a1221a94e27f852ee3d21e09405506485f0b8c981ffd0444595",
+          "fileSha256": "849bd4b8007e371d432e8b39867bcb57fb5421d505a6b7e4c22f95c0ed251878",
+          "fileBytes": 252783,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9694192930524116
+      }
+    },
+    "role-one-on-one-defending": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-410d4d04-6d7c-44f3-866a-70d339469502.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-defending.png",
+      "original": "originals/role-one-on-one-defending.png",
+      "file": "role-one-on-one-defending.png",
+      "concept": "A forest-green shield confronting a single ivory football with a gold boot planted protectively in front.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Shield remains deep forest, all gold boot surfaces become forest with bold volt-lime laces and heel panel plus neutral off-white sole and studs. Football forest/neutral off-white. Keep every element and shield geometry unchanged. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-defending.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 730649,
+          "visibleBoundsAtHalfAlpha": [
+            123,
+            59,
+            1126,
+            1229
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "45624f835754cf0155023c9d5c5145162be74ad1d379cc82850379f78c8ba0df",
+          "fileSha256": "e2f42175045970c31317794c6d7206e466339c8a5a8419819531d344a848fc8c",
+          "fileBytes": 1208675,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 121694,
+          "visibleBoundsAtHalfAlpha": [
+            50,
+            24,
+            460,
+            502
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "27e6823cc0082ec6cefd8ed7eb19086ba1e910ad7f59f01892aa2b79b104bed3",
+          "fileSha256": "1849ef61b6453cb5251b936ec187a19b82f6e2a9b2f537d338c684986eb3de5b",
+          "fileBytes": 213666,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9814949708996461
+      }
+    },
+    "role-reading-play": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-35ebc771-5f91-41f9-832c-ecefd9b43c6a.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-reading-play.png",
+      "original": "originals/role-reading-play.png",
+      "file": "role-reading-play.png",
+      "concept": "An ivory football-pitch tactics tile with one gold interception arc crossing a forest-green passing line at a small football.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Pitch white/cream surface becomes neutral off-white with forest court lines for clear contrast. Frame stays forest; formerly gold rounded corners become neutral off-white. Curved gold tactical arrow becomes bold volt-lime; diagonal arrow remains forest. Ball forest/off-white. Circular markers use lime/off-white inserts within forest rings. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-reading-play.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 422490,
+          "visibleBoundsAtHalfAlpha": [
+            58,
+            93,
+            1190,
+            1189
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "cd59e5adaa150b0846bb8c2b0e15d0dffb9255f5296d54769b906ab3c2f85bd2",
+          "fileSha256": "8ba614eb4db903abb75a92b6a32ce102d5ab031805a78d522354e623be232c6c",
+          "fileBytes": 1675648,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 69823,
+          "visibleBoundsAtHalfAlpha": [
+            24,
+            38,
+            486,
+            485
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3a061fac5184c62dda8bde2e7f7680bbf44cad096fb7388d4a05a984a0847ea3",
+          "fileSha256": "f749e2aee811173e46835b17173d1718727c979474dc5b7aa735694f7897b923",
+          "fileBytes": 269385,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9924433518597692
+      }
+    },
+    "role-defensive-footwork": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-85916928-fcaf-41e1-a491-c40180b8a4bf.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-defensive-footwork.png",
+      "original": "originals/role-defensive-footwork.png",
+      "file": "role-defensive-footwork.png",
+      "concept": "A pair of forest-green boots set in a wide balanced defensive stance over a short gold lateral movement rail.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Both boots remain forest, with neutral off-white side stripes/soles/studs, and bold lime laces/heel panels. Low hurdle bar becomes forest with neutral off-white base pads. Double-ended central horizontal arrow becomes bold lime. Three upper speed arcs become off-white, lime, off-white in existing order. Preserve all exact geometry. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-defensive-footwork.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1026367,
+          "visibleBoundsAtHalfAlpha": [
+            51,
+            228,
+            1203,
+            1097
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "09478f1e74a3c1f91e2014fb241f6e9dedce52a673e1b03d9afbddd1b73c87a9",
+          "fileSha256": "c2b1d1c042f26e65f630427907f34561982a6bdf150eb35c4eb3c054485e4226",
+          "fileBytes": 907963,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 170318,
+          "visibleBoundsAtHalfAlpha": [
+            21,
+            93,
+            491,
+            448
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "47048ec27bdfda3d42610262532499510e78ad350add6380ccba669ca2c18485",
+          "fileSha256": "582eb197a5376531c243c7ee8f83f1c913ab9eb18935d659e4ffaf1dc0ffa87a",
+          "fileBytes": 170252,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9613244470008628
+      }
+    },
+    "role-playing-out": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-cfb748fa-8afd-47d8-b918-e43975a27c63.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-playing-out.png",
+      "original": "originals/role-playing-out.png",
+      "file": "role-playing-out.png",
+      "concept": "An ivory football emerging through an opening in a forest-green defensive gate, following a broad ascending gold route.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: The two slotted forest defender mannequins remain forest; their upper cream bands become neutral off-white. Their gold foot caps become neutral off-white. Ball becomes forest/neutral off-white. The curving gold route arrow becomes bold lime along its existing full shape, creating the single focal path. Preserve object count and existing composition. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-playing-out.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 765487,
+          "visibleBoundsAtHalfAlpha": [
+            74,
+            82,
+            1180,
+            1195
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f5c377f92ab5c23ebae1a2b43a9e4892062c0fcc3aa66a5d1d4df9f08cff8c83",
+          "fileSha256": "3d80d8b681afd85ab9dd727da10c89276b7d4a548983b342e34a25f9e62e598f",
+          "fileBytes": 1226317,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 126576,
+          "visibleBoundsAtHalfAlpha": [
+            30,
+            34,
+            482,
+            488
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "52babf31de2c54a02180c3871a4733ce525ead84b4df9dcb8695d470dfe5db08",
+          "fileSha256": "6e1e67bb0754de0521f9cdb8987bf4a74bd6858bc12bc7294d04e41c71f0bf50",
+          "fileBytes": 211547,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9539024351949255
+      }
+    },
+    "role-recovery-movement": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-5add45bc-abc2-4dd0-accb-475e42986ebc.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-recovery-movement.png",
+      "original": "originals/role-recovery-movement.png",
+      "file": "role-recovery-movement.png",
+      "concept": "A forest-green football boot rounding a bold gold return curve toward an ivory football, one compact speed fin.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Boot remains forest, cream side stripes and sole become neutral off-white, gold studs become neutral off-white, gold heel panel becomes lime. Ball becomes forest/off-white. Full circular recovery arrow and small speed triangle become bold volt-lime with quiet satin shading. Existing boot laces remain lime. Keep every shape and object exactly as target. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-recovery-movement.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 884513,
+          "visibleBoundsAtHalfAlpha": [
+            72,
+            130,
+            1112,
+            1150
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "42416c7515d84f51e9b8b9dacffa3850de24aedf3d3e22479ed00b4b4d4f6eff",
+          "fileSha256": "5d28577692a54296ad13ffee47b527f7833ac279f1fd61c2233f41f459ef78b6",
+          "fileBytes": 1103191,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 146611,
+          "visibleBoundsAtHalfAlpha": [
+            29,
+            53,
+            454,
+            470
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "1c429818d0f66e7b25ce886dc275ced4bf0de414514faf97e823cd5e95895287",
+          "fileSha256": "ce4c01ff2286ac009a3d001e962e0aae889e6759db10ad40ee71870d6538f44c",
+          "fileBytes": 200197,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.975111695858345
+      }
+    },
+    "role-delivery": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-a6afed7f-886c-4e04-a799-c4fa1571cf57.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-delivery.png",
+      "original": "originals/role-delivery.png",
+      "file": "role-delivery.png",
+      "concept": "An ivory football following a high gold crossing arc over two low forest-green pitch markers toward a small gold goal corner.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Keep exact existing perspective and geometry of the slim green training-field platform, its two cones, small goal, airborne ball and sweeping delivery arc. Field main surface deep forest, existing curved field stripe neutral off-white. Cones forest with lime base rims. Goal frame becomes forest with lime top-right joint accent and neutral off-white net. Ball forest/off-white. Sweeping gold delivery arc becomes bold lime. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-delivery.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1039552,
+          "visibleBoundsAtHalfAlpha": [
+            71,
+            198,
+            1189,
+            1101
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "ac17a82fee7261dfea56aa4caf83739f03c3512bb8ed62e9617dbb7bf0fc7f73",
+          "fileSha256": "f01bca451881cb2877dd809ecc1605cedc2b47202f3645ed5b939c1ebaef34b0",
+          "fileBytes": 850851,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 172604,
+          "visibleBoundsAtHalfAlpha": [
+            29,
+            81,
+            485,
+            449
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "373a45885d00e2ef315488c8edd76f6fa2a76d6c55cabe9af57b76563159a307",
+          "fileSha256": "5f7d30506caa7a67aed77771f637e371365541f59fdf52d149355f2b824f9fe4",
+          "fileBytes": 153323,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9653567932467995
+      }
+    },
+    "role-winning-it-back": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-e79219e3-a776-4ce4-9870-b36ad8f70f7d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-winning-it-back.png",
+      "original": "originals/role-winning-it-back.png",
+      "file": "role-winning-it-back.png",
+      "concept": "Two opposing forest-and-ivory boot toes converging on a football with a gold circular reclaim arrow behind.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Both boots remain forest, cream side motifs and soles become neutral off-white, gold studs become neutral off-white. Heel panels and laces lime. Centered ball forest/neutral off-white. Full gold circular win-back arrow becomes bold lime. Preserve exact boot poses, circular arrow, ball and composition. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-winning-it-back.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 839873,
+          "visibleBoundsAtHalfAlpha": [
+            11,
+            133,
+            1242,
+            1128
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "343e42bb6106ee6125f9adf25095f9acdd8896c8b10f52e77728964440ddc1bd",
+          "fileSha256": "044417c3981a8b78c41f7fe66b981653867e08cf79eb29081d55159ca540f654",
+          "fileBytes": 1175186,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 139437,
+          "visibleBoundsAtHalfAlpha": [
+            4,
+            54,
+            507,
+            461
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "7682c26bbe6bc69e4bad2934ffe3dea794ab0f21d87575969ec2e537cf3884d7",
+          "fileSha256": "008ee02b6a98ace69d1a36ed31e08000666035521379d67a1aa1f9c6921899c2",
+          "fileBytes": 217055,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9791328541618363
+      }
+    },
+    "role-first-touch": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-8e77-7042-96e1-00668f45dbfe/exec-46b07075-e7c6-4ec1-ae3a-350230ddf6f0.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-first-touch.png",
+      "original": "originals/role-first-touch.png",
+      "file": "role-first-touch.png",
+      "concept": "A forest-green football boot gently cushioning an ivory football in a gold concave touch arc, balanced close-control composition.",
+      "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Boot remains forest with neutral off-white side motif, sole and studs. Heel panel and laces lime. Ball forest/neutral off-white. Gold crescent cupping arc beneath football becomes bold lime with quiet satin shading. Keep original boot over ball, curved bottom arc, silhouette and all geometry. No collage or new props; edit image 1 only.",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-first-touch.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+      ],
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 848609,
+          "visibleBoundsAtHalfAlpha": [
+            163,
+            56,
+            1075,
+            1220
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3f533b0f411aee86d28415087ed963a92ea459cfc916fe18b173a9dd092cb4cd",
+          "fileSha256": "97fd6c4df11812e21bb241410ece8ae33a6390e9d722d73e58743f8d41b4c162",
+          "fileBytes": 1114776,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 141075,
+          "visibleBoundsAtHalfAlpha": [
+            66,
+            23,
+            439,
+            498
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "cac2d66d93865c2b72fd926a5cb213b34d57eec33f2c17092b2bb649a10be9a1",
+          "fileSha256": "dd6d09357e93333aad32cd5dd265f4ce914e64b780fb51773db3a1f13f8c6e95",
+          "fileBytes": 200372,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9752381944987276
+      }
+    },
+    "role-passing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-61c5ccc8-127a-4c77-babe-320e86267c6a.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+      "original": "originals/role-passing.png",
+      "file": "role-passing.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "Two ivory footballs linked by one straight broad gold passing route, with one forest-green boot at the origin.",
+      "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-passing football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 1133191,
+          "visibleBoundsAtHalfAlpha": [
+            75,
+            98,
+            1176,
+            1132
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "555f18371708d6c33464f82e0c26d8395415a76b1e885ac1b7a7bd3ae3dd5b50",
+          "fileSha256": "d00ea73b5953f6cee70a529e0850fa20f06fff33f716ac19cbaa09c247b6fa5b",
+          "fileBytes": 717852,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 188452,
+          "visibleBoundsAtHalfAlpha": [
+            30,
+            40,
+            480,
+            462
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f0473771d2f5814e3a3aa60e36ed91ec50af1a16c6e82daafcda23a9542dde47",
+          "fileSha256": "5fc4fb5095f5fbcc31a5db953aee5464f1d7950b71a3e99f160ae0e9148a90ad",
+          "fileBytes": 137303,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.971114523095467
+      }
+    },
+    "role-turning-away": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-f0dc25b8-f89d-45e6-82bf-f7e6939e4ea6.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+      "original": "originals/role-turning-away.png",
+      "file": "role-turning-away.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A forest-green boot drawing an ivory football around a gold half-turn curve away from a single forest obstacle.",
+      "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-turning-away football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 948532,
+          "visibleBoundsAtHalfAlpha": [
+            90,
+            113,
+            1190,
+            1141
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3f67763a0726076df7a1173c1fd6317979bea5c2973db4a694b257d18a5967d0",
+          "fileSha256": "905eef4e76fbfc3f6fe7034c950d14dd2e96f5586f2a812f218249f4dfabcff8",
+          "fileBytes": 1031635,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 157729,
+          "visibleBoundsAtHalfAlpha": [
+            37,
+            46,
+            486,
+            466
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "18430b322793f139359a83dcfcd0f608f0957f53196c249390176165e41f9017",
+          "fileSha256": "d9fed287396b5ab8e2fc97c11c160422793dc6a0811d6f9a990ff4c5a9497ce3",
+          "fileBytes": 187175,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9693296621397813
+      }
+    },
+    "role-turning": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-d827d637-1589-4444-aacc-27b73cfaa9a4.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+      "original": "originals/role-turning.png",
+      "file": "role-turning.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "An ivory football cupped by a forest-green boot inside a compact gold circular pivot arrow, rotational silhouette.",
+      "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-turning football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 766995,
+          "visibleBoundsAtHalfAlpha": [
+            102,
+            78,
+            1127,
+            1193
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "4dc689f862252d84e94ac2d6d6d453725396f7bcebd888477fdf2a7ce6a8786e",
+          "fileSha256": "ef72c0abcbdcc16d4a94a0a1e616199311a2d841794e56a0b88ad07ff2946848",
+          "fileBytes": 1278815,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 126792,
+          "visibleBoundsAtHalfAlpha": [
+            41,
+            32,
+            460,
+            487
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f6bb844ccb734166023cc1699724088c5b5002ed34be2139bdb61ece1c8d4c04",
+          "fileSha256": "37f5c4adb7e413a41f7f069ad334987d05ebf11f5408bd76c6038bd51ed9fbe0",
+          "fileBytes": 237398,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9739989029072956
+      }
+    },
+    "role-ball-carrying": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-f65b6651-f45e-4102-bc5d-4e4e16af2a19.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+      "original": "originals/role-ball-carrying.png",
+      "file": "role-ball-carrying.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A forest-green football boot advancing beside an ivory ball along three broad ascending gold ground steps.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-ball-carrying football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The large gold stepped podium becomes dark forest green with neutral off-white top faces and just a slim bold lime upper-edge accent. Small boot laces and heel are lime. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1536,
+          "height": 1024,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 749565,
+          "visibleBoundsAtHalfAlpha": [
+            154,
+            83,
+            1347,
+            973
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "491dfaa58404bdc71c527dfee211764df9b3ba527f03c23bbd700becbacef188",
+          "fileSha256": "8626a8018c81ed301c7f37c8d4e58ff6e7697b052410c985ca984da7b181df1c",
+          "fileBytes": 1545504,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 170838,
+          "visibleBoundsAtHalfAlpha": [
+            51,
+            114,
+            449,
+            410
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "97844165b6d3fe943240bc0c0202ca0800fec2fa9ec8a238aa4e9a19eceaa7ae",
+          "fileSha256": "006d031a7fa0295d26fe6fb5d7eabd19c93c3ad86024e74212db0cba265c2139",
+          "fileBytes": 140649,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.7710104490468522
+      }
+    },
+    "role-creating-chances": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-658a7d71-8c18-4f5b-bab5-ff7419289220.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+      "original": "originals/role-creating-chances.png",
+      "file": "role-creating-chances.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A forest-green tactics board with two ivory diverging lanes and a gold key-shaped final passing route unlocking a goal corner.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-creating-chances football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The focal key, attacking arrow and small emphasis rays become bold lime; clipboard clip becomes off-white with lime center button; pitch frame, goal frame, net and side arrows become neutral off-white. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 606160,
+          "visibleBoundsAtHalfAlpha": [
+            154,
+            49,
+            1100,
+            1204
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "c4dbf60cd014c22816aed7ba7cafd722750b385b8458a6ed4f32b4ab16acf287",
+          "fileSha256": "e8ce38c6258671969c0d4744726165b3708fe59bf2278b385dd8788a9900d087",
+          "fileBytes": 1403808,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 100844,
+          "visibleBoundsAtHalfAlpha": [
+            63,
+            20,
+            449,
+            491
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "a37212822ede7640e8e7fe9103c892fc46e1660a5f721091b1038f17faa1e8d2",
+          "fileSha256": "44b6789d458f27647121e27e67caeedf56822467a8ae174e003af19b4b24d842",
+          "fileBytes": 231466,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9863678618857902
+      }
+    },
+    "role-beating-player": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-bf4c9820-7983-4b90-8585-a3228cc336b0.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+      "original": "originals/role-beating-player.png",
+      "file": "role-beating-player.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "An ivory football and forest-green boot sweeping around a single gold defender cone with a wide S-shaped green-and-gold path.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-beating-player football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The focal S-shaped path inset becomes bold lime; the large traffic cone becomes dark forest with a neutral off-white band and small lime rim. Boot heel/laces are lime and studs off-white. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 878013,
+          "visibleBoundsAtHalfAlpha": [
+            156,
+            43,
+            1106,
+            1217
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "f3f1d80d8a3bcad7cd9cfc1756f3e4d238f251de5e63471c7d2047a5742eae11",
+          "fileSha256": "fbd63678c675cd6ac6703fbced282209e1f71790dbb5b0ffda3dcb0acde58723",
+          "fileBytes": 1090366,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 145787,
+          "visibleBoundsAtHalfAlpha": [
+            64,
+            17,
+            452,
+            497
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "7c7745cf10a4890e030e7108ae0f41684d5cf558e1626028b71ce0c68fefbbfe",
+          "fileSha256": "cbbf22ddf8a9c1d9763e97a3f295ebfb7e3fb958e6031a5c9a1f08ad2cba227e",
+          "fileBytes": 196576,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9725356534218316
+      }
+    },
+    "role-finishing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-50d51222-58b8-4c33-af3c-69e13718475d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+      "original": "originals/role-finishing.png",
+      "file": "role-finishing.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "An ivory football striking the inside of a forest-green goal corner with one broad gold impact star behind the ball.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-finishing football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The existing gold impact star becomes bold lime. Goal frame stays dark forest, net becomes cool neutral off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 665238,
+          "visibleBoundsAtHalfAlpha": [
+            113,
+            112,
+            1146,
+            1162
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "a151b7bd2b0154dcc5f25d83cb3dfa72430f87d733a22dcede33a16df591bbf9",
+          "fileSha256": "f1179b8798851fbabd05262d94f94802457ad122993f9e117f7f1bfc55d003bd",
+          "fileBytes": 1291901,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 110048,
+          "visibleBoundsAtHalfAlpha": [
+            46,
+            46,
+            468,
+            474
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "13d492aa089dfb8c606379d1163c3e75960d7d61dc2c18f6f8f199d7256cf6ce",
+          "fileSha256": "c06b20dcd9f4c5b6228f4e5a77c188f46f58b1b7e94a0fae7e4f0f35f2ab94b0",
+          "fileBytes": 221679,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9634726631522608
+      }
+    },
+    "role-close-control": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-3e6ec009-5e97-4b24-93d2-1648134d88d3.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+      "original": "originals/role-close-control.png",
+      "file": "role-close-control.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A forest-green boot above an ivory football encircled closely by three broad gold control arcs, compact centered silhouette.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-close-control football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The gold orbiting ribbons become bold lime, preserving every ribbon shape and overlap. Shoe heel/laces become lime; studs and sole become off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 871934,
+          "visibleBoundsAtHalfAlpha": [
+            201,
+            100,
+            1026,
+            1188
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "b6aae364c97d9fed087ec7a3e05355e00250aca2ca3cebf8c61a0c93e6ff6e01",
+          "fileSha256": "f5663c3aa2ad872bed8a478f89d4bce86215536e6eeb69e6b806e77f0e5d05ff",
+          "fileBytes": 1091727,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 144893,
+          "visibleBoundsAtHalfAlpha": [
+            82,
+            41,
+            419,
+            485
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d9275dd4ab2b25b80911206763eed0c56233e12704985e4a02a529936f9a202d",
+          "fileSha256": "f2cd98b3ec56ba54cc8240bb028e82455507de7de1c43cf90ce1927d7c5e3776",
+          "fileBytes": 198595,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9772233880888631
+      }
+    },
+    "role-one-on-one-moves": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-51033b49-dc4d-46a3-90e9-e65af3e32466.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+      "original": "originals/role-one-on-one-moves.png",
+      "file": "role-one-on-one-moves.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "Two forest-green football boots feinting around an ivory football, one bold gold zigzag movement route behind.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-one-on-one-moves football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The gold winding directional arrow/path becomes bold lime, preserving every bend, its shape and all overlaps; shoe heel/laces become lime, studs and sole off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 866376,
+          "visibleBoundsAtHalfAlpha": [
+            116,
+            89,
+            1135,
+            1173
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d27f46f1d970594011ea731817e43b6ed10e98ba3123e3d06d7ec0a568a0e241",
+          "fileSha256": "91fb9df4f9df6cacf79ab3545e8ea03c49bd421a4f881064ae2b659d770185f5",
+          "fileBytes": 1137395,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 143824,
+          "visibleBoundsAtHalfAlpha": [
+            47,
+            36,
+            463,
+            479
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "32307d685471996c89dd8a17cae5331a8b71d8a67882b2fe15396007fa2ee9da",
+          "fileSha256": "7a630bf461ba92b0319ee74961a633d6f5e13bd7ba908bb3737bdc44fb955a3e",
+          "fileBytes": 212951,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9758819069705214
+      }
+    },
+    "role-attacking-movement": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-802ebf33-3da3-44a3-9e7f-0fe9c973aa70.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+      "original": "originals/role-attacking-movement.png",
+      "file": "role-attacking-movement.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A forest-green boot cutting diagonally through an open ivory pitch lane toward a gold flag, one broad curved gold run arrow.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-attacking-movement football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The large focal gold directional arrow becomes bold lime; flag cloth and small pole finial become lime, pole and base dark forest. Pale pathway becomes neutral off-white, existing green rim stays dark forest. Shoe heel/laces lime, sole/studs off-white. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 906237,
+          "visibleBoundsAtHalfAlpha": [
+            120,
+            63,
+            1186,
+            1204
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "3d8d506ba1006273ea6fe1b6b025bfc589f3df8780ff32b50d8393013f2dff34",
+          "fileSha256": "2510ba0d7589dc2ffcd7bbc0efd4bdc90fd317bdd4841971bd85ea91656d7292",
+          "fileBytes": 1017441,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 150602,
+          "visibleBoundsAtHalfAlpha": [
+            49,
+            26,
+            484,
+            491
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "c3a16818f616fc1d7d81237a0de238c34361fc3b764eede5cfbb80a652efd03d",
+          "fileSha256": "3d88da08d1bd20bb419ac88d7e7467d553c9142c03905468d6487bd27c127c5e",
+          "fileBytes": 180368,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.98138580552141
+      }
+    },
+    "role-two-foot-finishing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-89d2a49f-1ba5-4de3-8d42-d48cb6629816.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+      "original": "originals/role-two-foot-finishing.png",
+      "file": "role-two-foot-finishing.png",
+      "references": [
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+        "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+      ],
+      "concept": "A paired left and right forest-green boot striking toward one ivory football framed by a broad gold goal corner.",
+      "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-two-foot-finishing football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The large gold goal frame becomes dark forest green, net neutral off-white. The two small swooshes below boots become bold lime, and shoe heel/laces lime; soles/studs neutral off-white. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+      "qa": {
+        "original": {
+          "width": 1254,
+          "height": 1254,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            255
+          ],
+          "transparentPixels": 811555,
+          "visibleBoundsAtHalfAlpha": [
+            15,
+            166,
+            1239,
+            1108
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d4e2628efa7583b5888e3b09bb4baac7a753e5cc171997902d212be997e49a2a",
+          "fileSha256": "a11d2d8c3de91ef34350f7f70275053c42a6b6f9887c87107e4b7ae954cbb451",
+          "fileBytes": 1234257,
+          "metadataPixelCheck": "unchanged"
+        },
+        "packed": {
+          "width": 512,
+          "height": 512,
+          "mode": "RGBA",
+          "alphaRange": [
+            0,
+            254
+          ],
+          "transparentPixels": 135304,
+          "visibleBoundsAtHalfAlpha": [
+            6,
+            68,
+            506,
+            452
+          ],
+          "visibleEdgePixels": 0,
+          "pixelSha256": "d64960866f13f9dbd4ab69fd62be3d8a9b0876350eb3815b46b19c861381b540",
+          "fileSha256": "2cfbaf8d3dc2016168308a3f4b7dca7de49d4ef902a55b7006215be92d995836",
+          "fileBytes": 225317,
+          "metadataPixelCheck": "unchanged"
+        },
+        "alphaSilhouetteIntersectionOverUnion": 0.9541837782340863
+      }
+    }
+  }
+}

@@ -78,6 +78,7 @@ test("fresh flow has no core answers and requires every training constraint", ()
     "days",
     "duration",
     "space",
+    "trainingLocation",
     "equipment",
     "plan",
   ] as const)
@@ -134,7 +135,7 @@ test("optional answers round-trip locally and malformed fields do not discard va
     assert.equal(sanitizeOnboardingAnswers(raw), undefined);
 });
 
-test("completed replay preserves progress, custom choices, active session fields and child restriction", () => {
+test("completed replay replaces the plan for a changed position while preserving progress and child restriction", () => {
   const current: AppData = {
     ...initialData(),
     onboarded: true,
@@ -173,9 +174,9 @@ test("completed replay preserves progress, custom choices, active session fields
   )!;
   assert.equal(completed.profile.ageBand, "under13");
   assert.equal(completed.profile.position, "Forward");
-  assert.equal(completed.planCustomized, true);
+  assert.equal(completed.planCustomized, false);
+  assert.notDeepEqual(completed.plan, current.plan);
   for (const key of [
-    "plan",
     "history",
     "assessments",
     "benchmarks",
@@ -334,8 +335,11 @@ test("location choices map room honestly, persist the exact choice, and add no e
   ]) {
     const setup = trainingSetupForLocation(label)!;
     assert.equal(setup.space, expectedSpace);
-    assert.deepEqual(setup.gear, []);
-    const selected = patchFlowDraft(draft(), setup);
+    assert.equal(setup.gear, undefined);
+    const located = patchFlowDraft(draft(), setup);
+    assert.equal(isFlowStepReady(located, "trainingLocation"), true);
+    assert.equal(isFlowStepReady(located, "equipment"), false);
+    const selected = patchFlowDraft(located, { gear: [] });
     assert.equal(isFlowStepReady(selected, "equipment"), true);
     const completed = finishOnboardingDraft(initialData(), selected, drills)!;
     const restored = restoreAppData(JSON.stringify(completed), drills);

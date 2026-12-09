@@ -1,0 +1,53 @@
+[
+  {
+    "name": "amethyst-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-2b40a7ea-4a42-4344-b406-39a40d0ebb4a.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "amethyst-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-0fc6014f-f02b-4d12-861b-af34b738fa29.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "diamond-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-3aa12038-7744-45ef-860e-b6da5b4d0413.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "diamond-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-678b4efb-f3db-4f02-8b17-029983ead96a.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "summit-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-db9a9fe8-96d3-4c60-8c04-5bf6856c7302.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "summit-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-accd-7a11-8a2e-84dec3365293/exec-7c53577d-a44b-472e-9307-727230e571f6.png",
+    "mode": "built-in image_gen",
+    "transparent_background": true
+  },
+  {
+    "name": "amethyst-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/amethyst.png",
+    "mode": "byte-identical preserved existing native original"
+  },
+  {
+    "name": "diamond-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/diamond.png",
+    "mode": "byte-identical preserved existing native original"
+  },
+  {
+    "name": "summit-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/summit.png",
+    "mode": "byte-identical preserved existing native original"
+  }
+]

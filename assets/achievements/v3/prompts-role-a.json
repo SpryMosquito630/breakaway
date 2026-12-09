@@ -1,0 +1,146 @@
+{
+  "role-safe-hands": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the two goalkeeper gloves: warm cream fingers and palm surfaces become neutral off-white, dark green glove backs remain forest; gold wrist cuffs become bold volt-lime satin straps. Preserve centered football with forest and neutral white panels. Tiny side accents lime.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-safe-hands.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-safe-hands.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-keeper-footwork": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the two boot-sole footprint shapes forest with neutral off-white tread. Preserve neutral off-white circular movement arrows. Replace the two gold cones with satin forest training cones featuring broad volt-lime base rims and a small lime upper lip; forest dominates cone bodies, not all-neon. Preserve exact object arrangement and orientation.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-keeper-footwork.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-keeper-footwork.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-distribution": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Specific recolor: Recolor the goalkeeper glove forest with neutral off-white palm, football forest and neutral off-white. Replace the broad gold curved distribution arrow and gold cuff insert with bold volt-lime satin. Preserve upward curving arrow and all geometry.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-distribution.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-distribution.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-shot-stopping": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Glove back forest, its formerly cream palm insert neutral off-white; cuff gold trim becomes bold lime. Ball becomes forest and neutral off-white; net becomes neutral off-white. Gold goalpost becomes forest with a lime end/top joint accent while preserving its exact thickness and geometry. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-shot-stopping.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-shot-stopping.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-one-on-one-defending": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Shield remains deep forest, all gold boot surfaces become forest with bold volt-lime laces and heel panel plus neutral off-white sole and studs. Football forest/neutral off-white. Keep every element and shield geometry unchanged. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-defending.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-defending.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-reading-play": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Pitch white/cream surface becomes neutral off-white with forest court lines for clear contrast. Frame stays forest; formerly gold rounded corners become neutral off-white. Curved gold tactical arrow becomes bold volt-lime; diagonal arrow remains forest. Ball forest/off-white. Circular markers use lime/off-white inserts within forest rings. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-reading-play.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-reading-play.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-defensive-footwork": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Both boots remain forest, with neutral off-white side stripes/soles/studs, and bold lime laces/heel panels. Low hurdle bar becomes forest with neutral off-white base pads. Double-ended central horizontal arrow becomes bold lime. Three upper speed arcs become off-white, lime, off-white in existing order. Preserve all exact geometry. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-defensive-footwork.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-defensive-footwork.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-playing-out": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: The two slotted forest defender mannequins remain forest; their upper cream bands become neutral off-white. Their gold foot caps become neutral off-white. Ball becomes forest/neutral off-white. The curving gold route arrow becomes bold lime along its existing full shape, creating the single focal path. Preserve object count and existing composition. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-playing-out.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-playing-out.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-recovery-movement": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Boot remains forest, cream side stripes and sole become neutral off-white, gold studs become neutral off-white, gold heel panel becomes lime. Ball becomes forest/off-white. Full circular recovery arrow and small speed triangle become bold volt-lime with quiet satin shading. Existing boot laces remain lime. Keep every shape and object exactly as target. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-recovery-movement.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-recovery-movement.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-delivery": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Keep exact existing perspective and geometry of the slim green training-field platform, its two cones, small goal, airborne ball and sweeping delivery arc. Field main surface deep forest, existing curved field stripe neutral off-white. Cones forest with lime base rims. Goal frame becomes forest with lime top-right joint accent and neutral off-white net. Ball forest/off-white. Sweeping gold delivery arc becomes bold lime. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-delivery.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-delivery.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-winning-it-back": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Both boots remain forest, cream side motifs and soles become neutral off-white, gold studs become neutral off-white. Heel panels and laces lime. Centered ball forest/neutral off-white. Full gold circular win-back arrow becomes bold lime. Preserve exact boot poses, circular arrow, ball and composition. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-winning-it-back.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-winning-it-back.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  },
+  "role-first-touch": {
+    "prompt": "Use case: style-transfer. Asset type: Breakaway earned football achievement icon. Input image 1 is the EDIT TARGET; input images 2–4 are approved palette and material STYLE REFERENCES ONLY. Edit image 1, preserving its exact object count, object identities, poses, composition, silhouette, proportions, framing and existing sculpted illustration detail. Change ONLY colors and surface finish to match the approved references. Palette: deep forest #112719 and supporting forest #31551C, neutral matte off-white #F5F7F3, and controlled bold volt-lime #B6FF3B focal accents. Replace ALL gold/yellow metal with volt-lime matte/satin material. Replace ALL warm cream/ivory with neutral off-white; no yellow cast. Forest surfaces retain quiet satin dimension. No silver, brushed metal, gold, yellow, warm cream or gray neutral styling. Earned award should feel lively and valuable, with readable lime focal accents while forest remains dominant. Do not turn the entire icon neon. Keep white highlights neutral and restrained, not metallic. Transparent background with genuine alpha, no backdrop, ground, glow, text, new objects or watermark. Preserve the target's full silhouette comfortably inside the square canvas. Exact recolor placement: Boot remains forest with neutral off-white side motif, sole and studs. Heel panel and laces lime. Ball forest/neutral off-white. Gold crescent cupping arc beneath football becomes bold lime with quiet satin shading. Keep original boot over ball, curved bottom arc, silhouette and all geometry. No collage or new props; edit image 1 only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-first-touch.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-first-touch.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/showing-up.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/film-student.png"
+    ]
+  }
+}

@@ -1,5 +1,14 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import {
+  progressText,
+  progressTemplate,
+  presentAssessmentProtocol,
+  skillNames,
+  type ProgressCopyKey,
+} from "../i18n/progressCopy";
+import { formatNumber } from "../i18n/catalog";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polygon } from "react-native-svg";
 import { Button } from "./ui";
 import { useApp } from "../state/AppState";
@@ -15,6 +24,8 @@ export function SkillProfile({
   onAssess: (skill: AssessmentSkill) => void;
 }) {
   const { data } = useApp();
+  const { locale } = useLocale();
+  const text = (key: ProgressCopyKey) => progressText(key, locale);
   const { C, s } = useTheme();
   const [sample, setSample] = useState(false);
   const [view, setView] = useState<"Radar" | "Ratings">("Radar");
@@ -39,27 +50,31 @@ export function SkillProfile({
           <View style={styles.titleRow}>
             <Shield size={17} color={C.lime} />
             <Text accessibilityRole="header" style={[s.h2, { color: C.onDeep }]}>
-              Skill profile
+              {text("Skill profile")}
             </Text>
           </View>
           <Text style={[s.small, { color: C.onDeep }]}>
             {sample
-              ? "SAMPLE PROFILE · illustrative"
-              : `${profile.coverage} of 6 tests recorded`}
+              ? text("SAMPLE PROFILE · illustrative")
+              : progressTemplate("recorded", { count: profile.coverage }, locale)}
           </Text>
         </View>
         <View
           accessible
           accessibilityLabel={
             sample
-              ? `Sample OVR ${profile.overall}, illustrative`
+              ? progressTemplate(
+                  "sampleOverall",
+                  { score: profile.overall ?? "—" },
+                  locale,
+                )
               : profile.overall === null
-                ? "OVR unrated, all six assessments needed"
-                : `OVR test score ${profile.overall}`
+                ? text("Overall unrated. All six tests needed.")
+                : progressTemplate("overall", { score: profile.overall }, locale)
           }
           style={styles.overall}
         >
-          <Text style={[s.small, { color: C.onDeep }]}>OVR</Text>
+          <Text style={[s.small, { color: C.onDeep }]}>{text("OVR")}</Text>
           <Text style={[styles.overallNumber, { color: C.lime }]}>
             {profile.overall ?? "—"}
           </Text>
@@ -89,14 +104,19 @@ export function SkillProfile({
             ]}
           >
             <Text style={[s.h3, { color: label === view ? C.onLime : C.onDeep }]}>
-              {label}
+              {text(label)}
             </Text>
           </Pressable>
         ))}
       </View>
       {view === "Radar" ? (
         <View style={styles.radar}>
-          <Svg width="100%" height="100%" viewBox="0 0 300 300" accessible={false}>
+          <Svg
+            width="100%"
+            height="100%"
+            viewBox="0 0 300 300"
+            {...(Platform.OS === "web" ? { "aria-hidden": true } : { accessible: false })}
+          >
             {[25, 50, 75, 100].map((level) => (
               <Polygon
                 key={level}
@@ -154,7 +174,22 @@ export function SkillProfile({
             <Pressable
               key={skill.id}
               accessibilityRole="button"
-              accessibilityLabel={`${skill.name}, ${sample ? `sample rating ${skill.rating}` : skill.rating === null ? "not assessed" : `test score ${skill.rating}`}. Show breakdown.`}
+              accessibilityLabel={progressTemplate(
+                "breakdown",
+                {
+                  name: locale === "es" ? skillNames[skill.id] : skill.name,
+                  state: sample
+                    ? progressTemplate(
+                        "sampleRating",
+                        { score: skill.rating ?? "—" },
+                        locale,
+                      )
+                    : skill.rating === null
+                      ? text("Not assessed")
+                      : progressTemplate("testScore", { score: skill.rating }, locale),
+                },
+                locale,
+              )}
               accessibilityState={{ expanded: selected === skill.id }}
               onPress={() => selectSkill(skill.id)}
               style={({ pressed }) => [
@@ -172,7 +207,7 @@ export function SkillProfile({
                   },
                 ]}
               >
-                {skill.name}
+                {locale === "es" ? skillNames[skill.id] : skill.name}
               </Text>
               <Text style={[styles.axisValue, { color: C.onDeep }]}>
                 {skill.rating ?? "—"}
@@ -187,14 +222,31 @@ export function SkillProfile({
               key={skill.id}
               accessibilityRole="button"
               accessibilityState={{ expanded: selected === skill.id }}
-              accessibilityLabel={`${skill.name}, ${sample ? `sample rating ${skill.rating}` : skill.rating === null ? "not assessed" : `test score ${skill.rating}`}. Show breakdown.`}
+              accessibilityLabel={progressTemplate(
+                "breakdown",
+                {
+                  name: locale === "es" ? skillNames[skill.id] : skill.name,
+                  state: sample
+                    ? progressTemplate(
+                        "sampleRating",
+                        { score: skill.rating ?? "—" },
+                        locale,
+                      )
+                    : skill.rating === null
+                      ? text("Not assessed")
+                      : progressTemplate("testScore", { score: skill.rating }, locale),
+                },
+                locale,
+              )}
               onPress={() => selectSkill(skill.id)}
               style={({ pressed }) => [
                 styles.ratingRow,
                 { borderColor: C.onDeep, opacity: pressed ? 0.65 : 1 },
               ]}
             >
-              <Text style={[s.h3, { color: C.onDeep, flex: 1 }]}>{skill.name}</Text>
+              <Text style={[s.h3, { color: C.onDeep, flex: 1 }]}>
+                {locale === "es" ? skillNames[skill.id] : skill.name}
+              </Text>
               <Text style={[s.h3, { color: C.lime }]}>{skill.rating ?? "—"}</Text>
               <ChevronRight size={17} color={C.onDeep} />
             </Pressable>
@@ -207,15 +259,15 @@ export function SkillProfile({
           style={[styles.detail, { borderColor: C.onDeep }]}
         >
           <Text style={[s.h3, { color: C.lime }]}>
-            {detail.name} ·{" "}
+            {locale === "es" ? skillNames[detail.id] : detail.name} ·{" "}
             {detail.rating === null
-              ? "Not assessed"
-              : `${detail.rating} / 100 · ${sample ? "example" : "test score"}`}
+              ? text("Not assessed")
+              : `${detail.rating} / 100 · ${locale === "es" ? (sample ? "ejemplo" : "puntuación de la prueba") : sample ? "example" : "test score"}`}
           </Text>
           <Text style={[s.small, { color: C.onDeep }]}>
             {sample
-              ? "Illustrative value only. It is not saved to your profile."
-              : assessmentProtocols[detail.id].proxy}
+              ? text("Illustrative value only. It is not saved to your profile.")
+              : presentAssessmentProtocol(detail.id, locale).proxy}
           </Text>
           {!sample ? (
             <>
@@ -224,18 +276,38 @@ export function SkillProfile({
                   {detail.latest.value}
                   {assessmentProtocols[detail.id].measure === "seconds"
                     ? " sec"
-                    : " hits / reps"}{" "}
-                  · {new Date(detail.latest.date).toLocaleDateString()}
+                    : locale === "es"
+                      ? " aciertos / repeticiones"
+                      : " hits / reps"}{" "}
+                  · {new Date(detail.latest.date).toLocaleDateString(locale)}
                   {detail.delta === null
                     ? ""
-                    : ` · ${detail.delta > 0 ? "+" : ""}${detail.delta} since last`}
+                    : ` · ${progressTemplate("sinceLast", { change: `${detail.delta > 0 ? "+" : ""}${formatNumber(detail.delta, locale)}` }, locale)}`}
                 </Text>
               ) : null}
               <Button
                 label={
                   detail.latest
-                    ? `Retest ${detail.name.toLowerCase()}`
-                    : `Assess ${detail.name.toLowerCase()}`
+                    ? progressTemplate(
+                        "retest",
+                        {
+                          name: (locale === "es"
+                            ? skillNames[detail.id]
+                            : detail.name
+                          ).toLocaleLowerCase(locale),
+                        },
+                        locale,
+                      )
+                    : progressTemplate(
+                        "assess",
+                        {
+                          name: (locale === "es"
+                            ? skillNames[detail.id]
+                            : detail.name
+                          ).toLocaleLowerCase(locale),
+                        },
+                        locale,
+                      )
                 }
                 kind="lime"
                 onPress={() => onAssess(detail.id)}
@@ -247,14 +319,16 @@ export function SkillProfile({
                     .map((test, i) => (
                       <View key={test.id + i} style={s.row}>
                         <Text style={[s.small, { color: C.onDeep }]}>
-                          {new Date(test.date).toLocaleDateString(undefined, {
+                          {new Date(test.date).toLocaleDateString(locale, {
                             month: "short",
                             day: "numeric",
                           })}{" "}
                           · {test.value}
                           {assessmentProtocols[detail.id].measure === "seconds"
                             ? " s"
-                            : " reps"}
+                            : locale === "es"
+                              ? " repeticiones"
+                              : " reps"}
                         </Text>
                         <Text style={[s.h3, { color: C.lime }]}>{test.score}</Text>
                       </View>
@@ -266,22 +340,24 @@ export function SkillProfile({
       ) : (
         <Text style={[s.small, { color: C.onDeep, textAlign: "center" }]}>
           {sample
-            ? "Sample values · tap a skill for details"
-            : "Tap a skill to assess or see your results"}
+            ? text("Sample values · tap a skill for details")
+            : text("Tap a skill to assess or see your results")}
         </Text>
       )}
       {!sample ? (
         <Text style={[s.small, { color: C.onDeep }]}>
           {profile.coverage === 6
-            ? "OVR = mean of your six latest test scores."
-            : "Complete all six tests to unlock OVR."}{" "}
-          App-defined targets, not validated player ratings.
+            ? text("OVR = mean of your six latest test scores.")
+            : text("Complete all six tests to unlock OVR.")}{" "}
+          {text("App-defined targets, not validated player ratings.")}
         </Text>
       ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          sample ? "Return to my profile" : "Preview an illustrative example profile"
+          sample
+            ? text("Return to my profile")
+            : text("Preview an illustrative example profile")
         }
         onPress={() => {
           haptic("selection");
@@ -293,7 +369,7 @@ export function SkillProfile({
         ]}
       >
         <Text style={[s.h3, { color: C.lime }]}>
-          {sample ? "Back to my profile" : "Preview example"}
+          {sample ? text("Back to my profile") : text("Preview example")}
         </Text>
         <ChevronRight size={17} color={C.lime} />
       </Pressable>

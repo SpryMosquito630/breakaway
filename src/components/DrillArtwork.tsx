@@ -9,9 +9,11 @@ import { drillMedia } from "../data/drill-media";
 export const DrillArtwork = memo(function DrillArtwork({
   drill,
   showPlayBadge = true,
+  videoAvailable,
 }: {
   drill: Drill;
   showPlayBadge?: boolean;
+  videoAvailable?: boolean;
 }) {
   const media = drillMedia(drill);
   if (!media) return null;
@@ -25,7 +27,7 @@ export const DrillArtwork = memo(function DrillArtwork({
         accessible={false}
         style={StyleSheet.absoluteFill}
       />
-      {media.video && showPlayBadge ? (
+      {(videoAvailable ?? media.video) && showPlayBadge ? (
         <View style={styles.play}>
           <Play size={13} color="#FFFFFF" fill="#FFFFFF" strokeWidth={1.7} />
         </View>

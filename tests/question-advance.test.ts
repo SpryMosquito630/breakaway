@@ -109,7 +109,6 @@ test("zero-delay reduced-motion transitions still commit the answer first and ne
     "commitment",
     "playstyle",
     "diet",
-    "equipment",
     "days",
     "aspirations",
     "allergies",
@@ -170,19 +169,19 @@ test("reference editorial entries dissolve while quiz, card entry and Back navig
   const { flowSteps } = await import("../src/domain/onboardingFlow");
   assert.deepEqual(sceneTransitionForSteps("welcome", "intro"), {
     kind: "crossfade",
-    duration: 450,
+    duration: 240,
   });
   assert.deepEqual(sceneTransitionForSteps("intro", "frequency"), {
     kind: "crossfade",
-    duration: 450,
+    duration: 240,
   });
   assert.deepEqual(sceneTransitionForSteps("frequency", "intro"), {
     kind: "slide",
-    duration: 480,
+    duration: 240,
   });
   assert.deepEqual(sceneTransitionForSteps("frequency", "club"), {
     kind: "slide",
-    duration: 480,
+    duration: 240,
   });
   for (let index = 0; index < flowSteps.length - 1; index += 1) {
     if (flowSteps[index] === "welcome" || flowSteps[index] === "intro") continue;
@@ -197,15 +196,15 @@ test("reference editorial entries dissolve while quiz, card entry and Back navig
     ];
     assert.deepEqual(sceneTransitionForSteps(flowSteps[index], flowSteps[index + 1]), {
       kind: editorialDissolves.includes(flowSteps[index]) ? "crossfade" : "slide",
-      duration: editorialDissolves.includes(flowSteps[index]) ? 450 : 480,
+      duration: 240,
     });
     assert.deepEqual(sceneTransitionForSteps(flowSteps[index + 1], flowSteps[index]), {
       kind: "slide",
-      duration: 480,
+      duration: 240,
     });
   }
   assert.deepEqual(sceneTransitionForSteps("growth", "snapshot"), {
     kind: "slide",
-    duration: 480,
+    duration: 240,
   });
 });

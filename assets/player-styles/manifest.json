@@ -765,5 +765,217 @@
       "attributionRequired": "true",
       "reviewed": "2026-11-08"
     }
+  },
+  {
+    "file": "lionel-messi.jpg",
+    "title": "Suisse vs Argentine - Granit Xhaka & Lionel Messi.jpg",
+    "author": "Ludovic Péron",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suisse_vs_Argentine_-_Granit_Xhaka_%26_Lionel_Messi.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Suisse_vs_Argentine_-_Granit_Xhaka_%26_Lionel_Messi.jpg/960px-Suisse_vs_Argentine_-_Granit_Xhaka_%26_Lionel_Messi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 83522,
+    "changes": "Cropped to preserve player head and entire visible ball in a 0.80 aspect card; resized to 600×750; optimized progressive JPEG quality 84. No added or generated imagery.",
+    "attribution": "Suisse vs Argentine - Granit Xhaka & Lionel Messi.jpg — Ludovic Péron — CC BY-SA 3.0; cropped, resized and recompressed.",
+    "sha256": "0194f33cca1d7e2b2480d1c2be5644cdfc992f4b3bb12bf2b48317ad855efc74",
+    "description": "Granit Xhaka & Lionel Messi",
+    "width": 600,
+    "height": 750,
+    "sourceWidth": 2460,
+    "sourceHeight": 2460,
+    "downloadWidth": 960,
+    "downloadHeight": 960,
+    "sourceCropFractions": [
+      0.29166667,
+      0.09375,
+      0.95833333,
+      0.92708333
+    ],
+    "contentPosition": "center",
+    "cardAspect": 0.8,
+    "ballVisibleInCardCrop": true,
+    "verifiedVia": "Exact Wikimedia Commons file page and imageinfo/extmetadata; source and final 273×341 and 224×299 cover crops visually inspected, 2026-11-25",
+    "sourceCredit": "Own work",
+    "restrictions": "",
+    "licenseEvidence": {
+      "provider": "Wikimedia Commons",
+      "metadataSource": "commons-desc-page",
+      "licenseTemplate": "cc-by-sa-3.0",
+      "attributionRequired": "true",
+      "reviewed": "2026-11-25"
+    },
+    "roleSources": [
+      "https://www.uefa.com/news-media/news/0220-0e9b167587c2-9a1afcb18f2f-1000--in-focus-messi-s-changing-role/"
+    ]
+  },
+  {
+    "file": "son-heung-min.jpg",
+    "title": "Heung-min Son 2017.jpg",
+    "author": "dom fellowes from UK",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Heung-min_Son_2017.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Heung-min_Son_2017.jpg/960px-Heung-min_Son_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 89933,
+    "changes": "Cropped to preserve player head and entire visible ball in a 0.80 aspect card; resized to 600×750; optimized progressive JPEG quality 84. No added or generated imagery.",
+    "attribution": "Heung-min Son 2017.jpg — dom fellowes from UK — CC BY 2.0; cropped, resized and recompressed.",
+    "sha256": "f8fc39f17a016800de8baf147b1b6a3714730d1a033095abf80a94ccd6a9ab84",
+    "description": "Heung-min Son & Jarrod Bowen",
+    "width": 600,
+    "height": 750,
+    "sourceWidth": 3748,
+    "sourceHeight": 3473,
+    "downloadWidth": 960,
+    "downloadHeight": 890,
+    "sourceCropFractions": [
+      0.0,
+      0.08988764,
+      0.66666667,
+      0.98876404
+    ],
+    "contentPosition": "center",
+    "cardAspect": 0.8,
+    "ballVisibleInCardCrop": true,
+    "verifiedVia": "Exact Wikimedia Commons file page and imageinfo/extmetadata; source and final 273×341 and 224×299 cover crops visually inspected, 2026-11-25",
+    "sourceCredit": "Song",
+    "restrictions": "",
+    "licenseEvidence": {
+      "provider": "Wikimedia Commons",
+      "metadataSource": "commons-desc-page",
+      "licenseTemplate": "cc-by-2.0",
+      "attributionRequired": "true",
+      "reviewed": "2026-11-25"
+    },
+    "roleSources": [
+      "https://www.premierleague.com/ar/news/1649149",
+      "https://www.lafc.com/players/son-heung-min/"
+    ]
+  },
+  {
+    "file": "joshua-kimmich.jpg",
+    "title": "Joshua Kimmich 6 Ecuador v Germany at 2026 Fifa World Cup by YantsImages 01.jpg",
+    "author": "YantsImages",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Joshua_Kimmich_6_Ecuador_v_Germany_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Joshua_Kimmich_6_Ecuador_v_Germany_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg/960px-Joshua_Kimmich_6_Ecuador_v_Germany_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 98800,
+    "changes": "Cropped to preserve player head and entire visible ball in a 0.80 aspect card; resized to 600×750; optimized progressive JPEG quality 84. No added or generated imagery.",
+    "attribution": "Joshua Kimmich 6 Ecuador v Germany at 2026 Fifa World Cup by YantsImages 01.jpg — YantsImages — CC BY-SA 4.0; cropped, resized and recompressed.",
+    "sha256": "436b9cd91b2367e35caf0398329608b29f6c8622f2478a91217647d4f36da02e",
+    "description": "EAST RUTHERFORD, UNITED STATES - June 25: =Joshua Kimmich #6 during the FIFA World Cup 2026 Group E match between Ecuador  and  Germany on June 25, 2026 MetLife Stadium, East Rutherford, New Jersey",
+    "width": 600,
+    "height": 750,
+    "sourceWidth": 3187,
+    "sourceHeight": 4781,
+    "downloadWidth": 960,
+    "downloadHeight": 1440,
+    "sourceCropFractions": [
+      0.0,
+      0.11805556,
+      1.0,
+      0.95138889
+    ],
+    "contentPosition": "center",
+    "cardAspect": 0.8,
+    "ballVisibleInCardCrop": true,
+    "verifiedVia": "Exact Wikimedia Commons file page and imageinfo/extmetadata; source and final 273×341 and 224×299 cover crops visually inspected, 2026-11-25",
+    "sourceCredit": "Own work",
+    "restrictions": "personality",
+    "licenseEvidence": {
+      "provider": "Wikimedia Commons",
+      "metadataSource": "commons-desc-page",
+      "licenseTemplate": "cc-by-sa-4.0",
+      "attributionRequired": "true",
+      "reviewed": "2026-11-25"
+    },
+    "roleSources": [
+      "https://fcbayern.com/en/teams/first-team/joshua-kimmich"
+    ]
+  },
+  {
+    "file": "david-alaba.jpg",
+    "title": "20180610 FIFA Friendly Match Austria vs. Brazil David Alaba 850 0064.jpg",
+    "author": "Granada",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20180610_FIFA_Friendly_Match_Austria_vs._Brazil_David_Alaba_850_0064.jpg",
+    "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/20180610_FIFA_Friendly_Match_Austria_vs._Brazil_David_Alaba_850_0064.jpg/960px-20180610_FIFA_Friendly_Match_Austria_vs._Brazil_David_Alaba_850_0064.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 68436,
+    "changes": "Cropped to preserve player head and entire visible ball in a 0.80 aspect card; resized to 600×750; optimized progressive JPEG quality 84. No added or generated imagery.",
+    "attribution": "20180610 FIFA Friendly Match Austria vs. Brazil David Alaba 850 0064.jpg — Granada — CC BY-SA 4.0; cropped, resized and recompressed.",
+    "sha256": "68a973943ac6cb694bccf9455e46a4669b1c94a486dbeb85fa4e7a3cafd47000",
+    "description": "FIFA Friendly Match Austria vs. Brazil 2018/06/10 in Vienna/Ernst-Happel-Stadium. Picture shows David Alaba (AUT)",
+    "width": 600,
+    "height": 750,
+    "sourceWidth": 2331,
+    "sourceHeight": 3496,
+    "downloadWidth": 960,
+    "downloadHeight": 1440,
+    "sourceCropFractions": [
+      0.0,
+      0.125,
+      1.0,
+      0.95833333
+    ],
+    "contentPosition": "center",
+    "cardAspect": 0.8,
+    "ballVisibleInCardCrop": true,
+    "verifiedVia": "Exact Wikimedia Commons file page and imageinfo/extmetadata; source and final 273×341 and 224×299 cover crops visually inspected, 2026-11-25",
+    "sourceCredit": "Own work",
+    "restrictions": "personality",
+    "licenseEvidence": {
+      "provider": "Wikimedia Commons",
+      "metadataSource": "commons-desc-page",
+      "licenseTemplate": "cc-by-sa-4.0",
+      "attributionRequired": "true",
+      "reviewed": "2026-11-25"
+    },
+    "roleSources": [
+      "https://fcbayern.com/en/photos/2021/05/gallery-david-alabas-career-at-bayern-in-27-photos",
+      "https://fcbayern.com/en/news/matchreports/2021/02/match-report-bundesliga-md21-fc-bayern-v-arminia-bielefeld-150221"
+    ]
+  },
+  {
+    "file": "ederson.jpg",
+    "title": "Ederson Moraes (36243872090).jpg",
+    "author": "Brad Tutterow",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ederson_Moraes_(36243872090).jpg",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/Ederson_Moraes_%2836243872090%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "bytes": 78643,
+    "changes": "Cropped to preserve player head and entire visible ball in a 0.80 aspect card; resized to 600×750; optimized progressive JPEG quality 84. No added or generated imagery.",
+    "attribution": "Ederson Moraes (36243872090).jpg — Brad Tutterow — CC BY 2.0; cropped, resized and recompressed.",
+    "sha256": "50b7cbbbd857d440c00349782367c202a115d47aec91f3992064f929dbceba7c",
+    "description": "Manchester City vs Tottenham Hotspur at Nissan Stadium in Nashville, TN",
+    "width": 600,
+    "height": 750,
+    "sourceWidth": 4912,
+    "sourceHeight": 3264,
+    "downloadWidth": 4912,
+    "downloadHeight": 3264,
+    "sourceCropFractions": [
+      0.125,
+      0.15686275,
+      0.5625,
+      0.97977941
+    ],
+    "contentPosition": "center",
+    "cardAspect": 0.8,
+    "ballVisibleInCardCrop": true,
+    "verifiedVia": "Exact Wikimedia Commons file page and imageinfo/extmetadata; source and final 273×341 and 224×299 cover crops visually inspected, 2026-11-25",
+    "sourceCredit": "Ederson Moraes",
+    "restrictions": "",
+    "licenseEvidence": {
+      "provider": "Wikimedia Commons",
+      "metadataSource": "commons-desc-page",
+      "licenseTemplate": "cc-by-2.0",
+      "attributionRequired": "true",
+      "reviewed": "2026-11-25"
+    },
+    "roleSources": [
+      "https://www.mancity.com/news/mens/ederson-manchester-city-nottingham-forest-preview-63797479"
+    ]
   }
 ]

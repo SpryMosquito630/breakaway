@@ -26,8 +26,12 @@
         "EXPO_PUBLIC_HOSTED_ANALYSIS_ENABLED": "false",
         "EXPO_PUBLIC_DEVELOPER_FEATURES": "false",
         "EXPO_PUBLIC_COACH_REMOTE_ENABLED": "false",
+        "EXPO_PUBLIC_HOSTED_COACH_ENABLED": "false",
         "EXPO_PUBLIC_COACH_DEV_ENABLED": "false",
         "EXPO_PUBLIC_SHOT_POSE_ANALYSIS": "false"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
       }
     }
   },

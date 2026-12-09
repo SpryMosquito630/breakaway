@@ -113,5 +113,18 @@ class PairingTests(unittest.TestCase):
             self.assertEqual(coaching.AI_ATTEMPTS, 0)
         self.run_service({**ENV, 'SUPABASE_URL': 'https://example.supabase.co', 'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_test'}, authenticated)
 
+    def test_legacy_paid_routes_require_private_pairing_before_reading_upload(self):
+        def action(service, request):
+            with patch('server.extract_video') as decode, patch('server.subprocess.run') as worker:
+                for route in ('/coach', '/food'):
+                    for headers in ({}, {'X-Coach-Pair': 'bad-token'}):
+                        status, body = request(route, {}, headers)
+                        self.assertEqual(status, 401)
+                        self.assertEqual(body['error']['code'], 'pair_required')
+                self.assertEqual(coaching.AI_ATTEMPTS, 0)
+                decode.assert_not_called()
+                worker.assert_not_called()
+        self.run_service({**ENV, 'OPENAI_API_KEY': 'test', 'OPENAI_MODEL': 'test-model'}, action)
+
 
 if __name__ == '__main__': unittest.main()

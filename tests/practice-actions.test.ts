@@ -42,3 +42,29 @@ test("an old confirmation cannot act on a replacement session", () => {
   assert.equal(advancePractice(replacement, old, true, 1000), null);
   assert.equal(samePracticeBlock(replacement, old), false);
 });
+
+test("recap summarizes every saved partial and skipped result, including the current drill ended early", async () => {
+  const { advance, tick } = await import("../src/domain/model");
+  const { practiceResultSummary } = await import("../src/domain/practiceActions");
+  let active: Active = {
+    ...makeSession(["sole", "inside", "weak"], 15, 1000),
+    warmed: true,
+    phase: "timer" as const,
+    running: true,
+  };
+  active = advance(tick(active, 4000), true, 4000);
+  active = { ...active, running: true, phase: "timer", last: 4000 };
+  const saved = recap(active, 6000);
+  assert.equal(saved.skipped, 1); // Navigation counter intentionally excludes the unadvanced final drill.
+  assert.equal(practiceResultSummary(saved), "2 partial drills.");
+  const untouched = recap(
+    advance(makeSession(["sole", "inside"], 15, 1000), true, 1000),
+    1000,
+  );
+  assert.equal(practiceResultSummary(untouched), "1 skipped.");
+  assert.equal(
+    practiceResultSummary({ ...saved, drills: undefined, skipped: 2 }),
+    "2 skipped or finished early.",
+  );
+  assert.equal(practiceResultSummary({ ...saved, drills: [], skipped: 0 }), undefined);
+});

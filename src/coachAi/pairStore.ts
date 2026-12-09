@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { createCoachPairStore } from "./pairStoreCore";
+import { registerFeatureReset } from "../features/resetRegistry";
 
 const PAIR_KEY = "breakaway.coach.dev-pair";
 const store = createCoachPairStore({
@@ -28,6 +29,11 @@ const store = createCoachPairStore({
 export const readCoachPair = store.read;
 export const saveCoachPair = store.save;
 export const forgetStoredCoachPair = store.forget;
+// Reset must revoke the persisted development credential and any pending save.
+registerFeatureReset(PAIR_KEY, async () => {
+  if (!(await forgetStoredCoachPair()))
+    throw new Error("The coaching credential could not be cleared. Try resetting again.");
+});
 
 export const coachPairRevision = store.revision;
 export const coachPairPersisted = store.persisted;

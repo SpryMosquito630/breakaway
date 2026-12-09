@@ -1,0 +1,1228 @@
+{
+  "reviewedOn": "2026-12-02",
+  "scope": "Historical initial 15-mapping 7MLC core-action batch; current all-catalog review is professional-video-coverage-2026-12-02.json.",
+  "counts": {
+    "catalog": 100,
+    "professionalOnlineReferences": 15,
+    "originalSourceVideos": 2,
+    "professionalReferencesAlongsideExistingOfflineExample": 12,
+    "newOnlineReferencesWithoutOfflineVideo": 3,
+    "withoutProfessionalOnlineReference": 85,
+    "existingOfflineVideoMappings": 19,
+    "withoutOfflineVideo": 81,
+    "completeRoutinesVerified": 0
+  },
+  "sources": {
+    "ObncYq18lMw": {
+      "videoId": "ObncYq18lMw",
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "creator": "7mlc",
+      "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+      "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "durationSeconds": 816,
+      "public": true,
+      "embeddable": true,
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "rights": {
+        "delivery": "official-player-only",
+        "offlineRedistribution": "not-cleared",
+        "licenseGrant": "none-verified"
+      }
+    },
+    "LHBtCXuA4zI": {
+      "videoId": "LHBtCXuA4zI",
+      "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+      "creator": "7mlc",
+      "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+      "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+      "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+      "durationSeconds": 632,
+      "public": true,
+      "embeddable": true,
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "rights": {
+        "delivery": "official-player-only",
+        "offlineRedistribution": "not-cleared",
+        "licenseGrant": "none-verified"
+      }
+    }
+  },
+  "referencesByCreator": {
+    "7mlc": 15
+  },
+  "matches": [
+    {
+      "drillId": "dribble-cruyff",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 546,
+      "endSeconds": 551.5,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "The inside of the foot hooks the ball behind the standing leg before the body turns and follows.",
+      "description": "The inside of the foot hooks the ball behind the standing leg before the body turns and follows.",
+      "limit": "Technique example; use your drill\u2019s slower approach and controlled exit.",
+      "viewerCopy": {
+        "es": {
+          "cue": "El interior del pie engancha el bal\u00f3n por detr\u00e1s de la pierna de apoyo antes de girar y seguirlo.",
+          "description": "El interior del pie engancha el bal\u00f3n por detr\u00e1s de la pierna de apoyo antes de girar y seguirlo.",
+          "limit": "Ejemplo t\u00e9cnico; usa la entrada m\u00e1s lenta y la salida controlada de tu ejercicio."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 546\u2013551.5s: The inside of the foot hooks the ball behind the standing leg before the body turns and follows. Wide full-body action and individual contacts reviewed; source action 36. Cruyffs."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "36. Cruyffs",
+        "footAndDirection": "Inside foot hooks ball behind planted support leg; body pivots into exit.",
+        "setupDifferences": [
+          "Source is rapid repeated turns without authored decision or distance stages."
+        ],
+        "evidenceTimestamps": [546, 548.75, 551],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/cruyff-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "dribble-double-touch",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 87,
+      "endSeconds": 92.5,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "A pair of inside-foot contacts moves the ball sideways across the player before resetting the other way.",
+      "description": "A pair of inside-foot contacts moves the ball sideways across the player before resetting the other way.",
+      "limit": "Copy the two inside contacts; use your lane and reset as written.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Dos contactos interiores trasladan el bal\u00f3n de lado antes de volver hacia el otro lado.",
+          "description": "Dos contactos interiores trasladan el bal\u00f3n de lado antes de volver hacia el otro lado.",
+          "limit": "Copia los dos contactos interiores; usa tu carril y vuelve a colocarte seg\u00fan los pasos."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 87\u201392.5s: A pair of inside-foot contacts moves the ball sideways across the player before resetting the other way. Wide full-body action and individual contacts reviewed; source action 6. Croquetas."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "6. Croquetas",
+        "footAndDirection": "One inside foot sends across the stance; the other inside foot receives and redirects.",
+        "setupDifferences": [
+          "Source has no marked lane or live opponent; no app decision stage or burst distance is verified."
+        ],
+        "evidenceTimestamps": [87, 89.75, 92],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/inside-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "inside",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 87,
+      "endSeconds": 92.5,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "Inside-foot contacts transfer the ball between the two feet while the player takes small lateral steps.",
+      "description": "Inside-foot contacts transfer the ball between the two feet while the player takes small lateral steps.",
+      "limit": "The example moves sideways; keep your own touches close between your feet.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Los interiores de ambos pies trasladan el bal\u00f3n entre los pies con peque\u00f1os pasos laterales.",
+          "description": "Los interiores de ambos pies trasladan el bal\u00f3n entre los pies con peque\u00f1os pasos laterales.",
+          "limit": "El ejemplo se desplaza de lado; mant\u00e9n tus toques cerca y entre los pies."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 87\u201392.5s: Inside-foot contacts transfer the ball between the two feet while the player takes small lateral steps. Wide full-body action and individual contacts reviewed; source action 6. Croquetas."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "6. Croquetas",
+        "footAndDirection": "Inside surfaces of opposite feet transfer the ball across the stance.",
+        "setupDifferences": [
+          "Source is a lateral croqueta sequence, not the entire stationary app practice."
+        ],
+        "evidenceTimestamps": [87, 89.75, 92],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/inside-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "inside-out",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 131,
+      "endSeconds": 138,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "The inside and outside of the same foot move the ball sideways before the other foot repeats.",
+      "description": "The inside and outside of the same foot move the ball sideways before the other foot repeats.",
+      "limit": "The example changes feet sooner; follow your four-touch and sole-stop sequence.",
+      "viewerCopy": {
+        "es": {
+          "cue": "El interior y el exterior del mismo pie mueven el bal\u00f3n de lado antes de repetir con el otro.",
+          "description": "El interior y el exterior del mismo pie mueven el bal\u00f3n de lado antes de repetir con el otro.",
+          "limit": "El ejemplo cambia antes de pie; sigue tu secuencia de cuatro toques y parada con la planta."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 131\u2013138s: The inside and outside of the same foot move the ball sideways before the other foot repeats. Wide full-body action and individual contacts reviewed; source action 9. Inside Outsides."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "9. Inside Outsides",
+        "footAndDirection": "The same foot alternates inside and outside lateral contacts, then changes feet.",
+        "setupDifferences": [
+          "Source switches feet without prescribed four-touch count and sole-stop reset."
+        ],
+        "evidenceTimestamps": [131, 134.5, 137.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/sole-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "l-turn",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 240,
+      "endSeconds": 246.5,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "A sole pullback is followed by the same foot\u2019s sideways touch behind the supporting leg.",
+      "description": "A sole pullback is followed by the same foot\u2019s sideways touch behind the supporting leg.",
+      "limit": "Copy the L touch, then turn and collect the ball as written.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Tras un arrastre con la planta, el mismo pie toca de lado por detr\u00e1s de la pierna de apoyo.",
+          "description": "Tras un arrastre con la planta, el mismo pie toca de lado por detr\u00e1s de la pierna de apoyo.",
+          "limit": "Copia el toque en L y despu\u00e9s gira y recoge el bal\u00f3n seg\u00fan los pasos."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 240\u2013246.5s: A sole pullback is followed by the same foot\u2019s sideways touch behind the supporting leg. Wide full-body action and individual contacts reviewed; source action 16. L Drags."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "16. L Drags",
+        "footAndDirection": "Sole pulls back; same foot taps sideways behind the standing leg.",
+        "setupDifferences": [
+          "Source repeats compact L touches with little body rotation; app turn/collection follows the demonstrated touch."
+        ],
+        "evidenceTimestamps": [240, 243.25, 246],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/l-turn-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "outside-cut",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 100,
+      "endSeconds": 107,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "The outside of a foot cuts the ball into a new direction and the player turns to follow it.",
+      "description": "The outside of a foot cuts the ball into a new direction and the player turns to follow it.",
+      "limit": "The example repeats quickly; use two gentle approach touches and alternate feet.",
+      "viewerCopy": {
+        "es": {
+          "cue": "El exterior de un pie recorta el bal\u00f3n hacia una nueva direcci\u00f3n y el jugador gira para seguirlo.",
+          "description": "El exterior de un pie recorta el bal\u00f3n hacia una nueva direcci\u00f3n y el jugador gira para seguirlo.",
+          "limit": "El ejemplo repite deprisa; usa dos toques suaves de entrada y alterna los pies."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 100\u2013107s: The outside of a foot cuts the ball into a new direction and the player turns to follow it. Wide full-body action and individual contacts reviewed; source action 7. Outside Cuts."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "7. Outside Cuts",
+        "footAndDirection": "Outside edge cuts the ball across the travel direction; body turns and follows.",
+        "setupDifferences": [
+          "Source cycles cuts quickly without exact app two-touch approach or walking pace."
+        ],
+        "evidenceTimestamps": [100, 103.5, 106.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/inside-out-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "receive-across",
+      "kind": "youtube",
+      "videoId": "LHBtCXuA4zI",
+      "startSeconds": 72,
+      "endSeconds": 80,
+      "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+      "cue": "Inside-foot cushioning of incoming ground ball across body into opposite-side space.",
+      "description": "Inside-foot cushioning of incoming ground ball across body into opposite-side space.",
+      "limit": "Uses a wall feed and extra movement; copy the soft across-body touch after your self-roll.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Usa pase de pared y movimiento extra; copia el control suave cruzado tras tu propia rodada.",
+          "description": "Usa pase de pared y movimiento extra; copia el control suave cruzado tras tu propia rodada.",
+          "limit": "Usa pase de pared y movimiento extra; copia el control suave cruzado tras tu propia rodada."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "72s: After near-wall bounce pass, ball returns toward player backpedalling to rear cones.; 73.5s: Player opens stance and receives across body with inside of the far foot.; 74.5s: Ball reaches other side within his next step; opposite leg sets up pass.; 75s: Opposite-foot inside pass sent back toward wall.; 76.5s: Return received on mirrored side; player prepares across-body directional touch.; 78s: Player follows with forward checking movement after return pass."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "LHBtCXuA4zI",
+        "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+        "durationSeconds": 632,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "Inside-foot cushioning of incoming ground ball across body into opposite-side space.",
+        "footAndDirection": "Both anatomical feet demonstrated in mirrored directions; far/back-foot receive. Demonstrator dominance not inferred.",
+        "setupDifferences": [
+          "Source feeds from wall, not a self-roll.",
+          "Source has four cones and checking/backpedalling."
+        ],
+        "evidenceTimestamps": [72, 73.5, 74.5, 75, 76.5, 78],
+        "evidenceFile": "work/consistent-video-sources/firsttouch-mapping/frames/first-explained/frame_007.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "receive-wall-turn-away",
+      "kind": "youtube",
+      "videoId": "LHBtCXuA4zI",
+      "startSeconds": 390,
+      "endSeconds": 400,
+      "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+      "cue": "Back-foot wall reception begins 180-degree turn away from wall; next action passes toward opposite rebounder.",
+      "description": "Back-foot wall reception begins 180-degree turn away from wall; next action passes toward opposite rebounder.",
+      "limit": "Shows the receiving turn; your drill continues with a carry and stop instead of another pass.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Muestra el giro al recibir; tu ejercicio sigue con conducci\u00f3n y parada en vez de otro pase.",
+          "description": "Muestra el giro al recibir; tu ejercicio sigue con conducci\u00f3n y parada en vez de otro pase.",
+          "limit": "Muestra el giro al recibir; tu ejercicio sigue con conducci\u00f3n y parada en vez de otro pase."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "390.5s: Feed reaches left wall and returns.; 391s: Ground return approaches side-on receiver.; 391.5s: Back-foot touch carries ball away from wall while body opens into turn.; 392.5s: Body now faces rebounder opposite wall; prepares pass away from wall.; 393s: Ball sent to opposite rebounder, establishing this is pass release, not carry-stop."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "LHBtCXuA4zI",
+        "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+        "durationSeconds": 632,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "Back-foot wall reception begins 180-degree turn away from wall; next action passes toward opposite rebounder.",
+        "footAndDirection": "Turns shown in both directions between wall and opposing rebounder; inside-back-foot reception, no dominance inferred.",
+        "setupDifferences": [
+          "Source immediately passes to opposite rebounder; no carry into escape lane and stop.",
+          "Repeated wall/rebounder exchange, not single wall-feed and reset."
+        ],
+        "evidenceTimestamps": [390.5, 391, 391.5, 392.5, 393],
+        "evidenceFile": "work/consistent-video-sources/firsttouch-mapping/frames/fourth-final/frame_002.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "sole",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 46,
+      "endSeconds": 51.5,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "Alternating soles roll the ball across the body and stop its sideways path.",
+      "description": "Alternating soles roll the ball across the body and stop its sideways path.",
+      "limit": "Technique example; use your drill\u2019s gentle pace and pauses.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Las plantas alternan rodados por delante del cuerpo y detienen el recorrido lateral.",
+          "description": "Las plantas alternan rodados por delante del cuerpo y detienen el recorrido lateral.",
+          "limit": "Ejemplo t\u00e9cnico; sigue el ritmo suave y las pausas de tu ejercicio."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 46\u201351.5s: Alternating soles roll the ball across the body and stop its sideways path. Wide full-body action and individual contacts reviewed; source action 3. Sole Rolls."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "3. Sole Rolls",
+        "footAndDirection": "Soles alternate lateral rolls; opposite foot receives each returning ball.",
+        "setupDifferences": [
+          "Faster continuous repetitions; app sets pauses, counts and stages."
+        ],
+        "evidenceTimestamps": [46, 48.75, 51],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/sole-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "toe-taps",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 27,
+      "endSeconds": 34,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "Alternating soles tap the top of a stationary ball, with small balanced support-leg hops.",
+      "description": "Alternating soles tap the top of a stationary ball, with small balanced support-leg hops.",
+      "limit": "Technique example; slow down and reset whenever the ball moves.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Las plantas alternan toques sobre un bal\u00f3n parado, con peque\u00f1os saltos equilibrados.",
+          "description": "Las plantas alternan toques sobre un bal\u00f3n parado, con peque\u00f1os saltos equilibrados.",
+          "limit": "Ejemplo t\u00e9cnico; baja el ritmo y vuelve a colocarte si se mueve el bal\u00f3n."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 27\u201334s: Alternating soles tap the top of a stationary ball, with small balanced support-leg hops. Wide full-body action and individual contacts reviewed; source action 1. Toe Taps."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "1. Toe Taps",
+        "footAndDirection": "Anatomical feet alternate top-of-ball contacts; ball remains in place.",
+        "setupDifferences": [
+          "Source cadence faster than beginner app stages; wide view followed by foot close-up."
+        ],
+        "evidenceTimestamps": [27, 30.5, 33.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/toe-taps-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "v-pull",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 148,
+      "endSeconds": 155,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "One foot pulls the ball back with its sole and pushes it diagonally away with its inside.",
+      "description": "One foot pulls the ball back with its sole and pushes it diagonally away with its inside.",
+      "limit": "One-foot example; alternate feet after each V as written.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Un pie arrastra el bal\u00f3n con la planta y lo empuja en diagonal con el interior del mismo pie.",
+          "description": "Un pie arrastra el bal\u00f3n con la planta y lo empuja en diagonal con el interior del mismo pie.",
+          "limit": "Ejemplo con un pie; alterna los pies despu\u00e9s de cada V seg\u00fan los pasos."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 148\u2013155s: One foot pulls the ball back with its sole and pushes it diagonally away with its inside. Wide full-body action and individual contacts reviewed; source action 10. SL V Cuts."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "10. SL V Cuts",
+        "footAndDirection": "Sole pulls back; inside of that same anatomical foot pushes diagonally out.",
+        "setupDifferences": ["Source repeats one foot rather than alternating each V."],
+        "evidenceTimestamps": [148, 151.5, 154.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/v-single-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "wall",
+      "kind": "youtube",
+      "videoId": "LHBtCXuA4zI",
+      "startSeconds": 100,
+      "endSeconds": 108,
+      "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+      "cue": "Inside-foot wall pass, controlled directional receiving touch, next grounded inside pass.",
+      "description": "Inside-foot wall pass, controlled directional receiving touch, next grounded inside pass.",
+      "limit": "Adds cones and one-touch rebounds; use your written cushion-then-pass rhythm.",
+      "viewerCopy": {
+        "es": {
+          "cue": "A\u00f1ade conos y rebotes a un toque; sigue el ritmo escrito de controlar y pasar.",
+          "description": "A\u00f1ade conos y rebotes a un toque; sigue el ritmo escrito de controlar y pasar.",
+          "limit": "A\u00f1ade conos y rebotes a un toque; sigue el ritmo escrito de controlar y pasar."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "100s: Wall visible at left; ball travels from wall lane toward player.; 101.5s: Soft directional reception near rear cones.; 102s: Ground pass travels back toward wall; player checks toward it.; 103s: Wall rebound returns along ground while player retreats.; 104.5s: Return controlled across into short setup space.; 105s: Opposite foot plays next inside-foot wall pass."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "LHBtCXuA4zI",
+        "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+        "durationSeconds": 632,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "Inside-foot wall pass, controlled directional receiving touch, next grounded inside pass.",
+        "footAndDirection": "Both feet used across repeating receive/pass cycles; first touch stays within a stride. No dominance inferred.",
+        "setupDifferences": [
+          "Adds cones and forward/backward checking.",
+          "Some intervening rebounds are one-touch, not all returns are two-touch."
+        ],
+        "evidenceTimestamps": [100, 101.5, 102, 103, 104.5, 105],
+        "evidenceFile": "work/consistent-video-sources/firsttouch-mapping/frames/first-final/frame_001.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "wall-open",
+      "kind": "youtube",
+      "videoId": "LHBtCXuA4zI",
+      "startSeconds": 72,
+      "endSeconds": 80,
+      "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+      "cue": "Receive wall return across body on far foot, return with other foot; reverse direction next cycle.",
+      "description": "Receive wall return across body on far foot, return with other foot; reverse direction next cycle.",
+      "limit": "Adds cones and extra wall movement; practise only your receive-across and opposite-foot return.",
+      "viewerCopy": {
+        "es": {
+          "cue": "A\u00f1ade conos y movimiento extra; practica tu control cruzado y devoluci\u00f3n con el otro pie.",
+          "description": "A\u00f1ade conos y movimiento extra; practica tu control cruzado y devoluci\u00f3n con el otro pie.",
+          "limit": "A\u00f1ade conos y movimiento extra; practica tu control cruzado y devoluci\u00f3n con el otro pie."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "72s: After near-wall bounce pass, ball returns toward player backpedalling to rear cones.; 73.5s: Player opens stance and receives across body with inside of the far foot.; 74.5s: Ball reaches other side within his next step; opposite leg sets up pass.; 75s: Opposite-foot inside pass sent back toward wall.; 76.5s: Return received on mirrored side; player prepares across-body directional touch.; 78s: Player follows with forward checking movement after return pass."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "LHBtCXuA4zI",
+        "title": "5 First Touches Every Player Should Master | Improve Your First Touch With These Exercises",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=LHBtCXuA4zI",
+        "durationSeconds": 632,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "Receive wall return across body on far foot, return with other foot; reverse direction next cycle.",
+        "footAndDirection": "Inside of far/back foot receives; opposite inside foot passes. Both sides visible; no weaker-foot claim.",
+        "setupDifferences": [
+          "Adds four cones, near-wall one-touch bounce, checking toward wall and backpedalling.",
+          "Faster and firmer than beginner written version."
+        ],
+        "evidenceTimestamps": [72, 73.5, 74.5, 75, 76.5, 78],
+        "evidenceFile": "work/consistent-video-sources/firsttouch-mapping/frames/first-explained/frame_007.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "weak",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 131,
+      "endSeconds": 138,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "The same-foot inside/outside contact pair is visible on both sides.",
+      "description": "The same-foot inside/outside contact pair is visible on both sides.",
+      "limit": "Use your own weaker foot; the example switches feet without your travel and reset.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Se ve la pareja de contactos interior y exterior del mismo pie en ambos lados.",
+          "description": "Se ve la pareja de contactos interior y exterior del mismo pie en ambos lados.",
+          "limit": "Usa tu pie menos h\u00e1bil; el ejemplo cambia de pie sin tu desplazamiento y recolocaci\u00f3n."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 131\u2013138s: The same-foot inside/outside contact pair is visible on both sides. Wide full-body action and individual contacts reviewed; source action 9. Inside Outsides."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "9. Inside Outsides",
+        "footAndDirection": "Each anatomical foot demonstrates inside/outside; demonstrator dominance is unknown.",
+        "setupDifferences": [
+          "Source foot dominance is unknown; source switches feet and omits app travel and sole-stop reset."
+        ],
+        "evidenceTimestamps": [131, 134.5, 137.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/sole-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    },
+    {
+      "drillId": "weak-v",
+      "kind": "youtube",
+      "videoId": "ObncYq18lMw",
+      "startSeconds": 148,
+      "endSeconds": 155,
+      "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+      "credit": "7MLC \u00b7 Michael Lewis Cunningham",
+      "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+      "cue": "A same-foot sole pullback and inside diagonal push repeat in a compact V shape.",
+      "description": "A same-foot sole pullback and inside diagonal push repeat in a compact V shape.",
+      "limit": "Choose your own weaker foot and walk around to reset as written.",
+      "viewerCopy": {
+        "es": {
+          "cue": "Se repiten un arrastre con la planta y un empuje interior diagonal del mismo pie formando una V corta.",
+          "description": "Se repiten un arrastre con la planta y un empuje interior diagonal del mismo pie formando una V corta.",
+          "limit": "Elige tu pie menos h\u00e1bil y camina para volver a colocarte seg\u00fan los pasos."
+        }
+      },
+      "madeForKids": false,
+      "providerReview": {
+        "method": "youtube-data-api-v3",
+        "checkedAt": "2026-12-02T16:09:36.328Z",
+        "expiresAt": "2027-01-01T16:09:36.328Z"
+      },
+      "review": {
+        "status": "core",
+        "embeddable": true,
+        "verifiedOn": "2026-12-02",
+        "evidence": "Focused chronological 2fps source frames 148\u2013155s: A same-foot sole pullback and inside diagonal push repeat in a compact V shape. Wide full-body action and individual contacts reviewed; source action 10. SL V Cuts."
+      },
+      "scope": "core-action",
+      "source": {
+        "videoId": "ObncYq18lMw",
+        "title": "50 Ball Mastery Exercises To Improve Foot Skills and Fast Feet | Ball Control Drills For Footballers",
+        "creator": "7mlc",
+        "channelId": "UC9xRcqG8V6yNi6Hum92EoGg",
+        "creatorPage": "https://www.youtube.com/channel/UC9xRcqG8V6yNi6Hum92EoGg",
+        "page": "https://www.youtube.com/watch?v=ObncYq18lMw",
+        "durationSeconds": 816,
+        "public": true,
+        "embeddable": true,
+        "madeForKids": false,
+        "providerReview": {
+          "method": "youtube-data-api-v3",
+          "checkedAt": "2026-12-02T16:09:36.328Z",
+          "expiresAt": "2027-01-01T16:09:36.328Z"
+        },
+        "rights": {
+          "delivery": "official-player-only",
+          "offlineRedistribution": "not-cleared",
+          "licenseGrant": "none-verified"
+        }
+      },
+      "match": {
+        "sourceAction": "10. SL V Cuts",
+        "footAndDirection": "Same-foot sole pull and inside diagonal exit; actor foot dominance unknown.",
+        "setupDifferences": [
+          "Actor dominance unknown; source omits learner walk-around reset and prescribed sole stop."
+        ],
+        "evidenceTimestamps": [148, 151.5, 154.5],
+        "evidenceFile": "work/consistent-video-sources/ball-mastery-mapping/v-single-final-sheet.jpg",
+        "fullRoutineVerified": false,
+        "allStagesVerified": false
+      }
+    }
+  ],
+  "withoutProfessionalOnlineReference": [
+    "carry-scan",
+    "defend-close-set",
+    "defend-curve-screen",
+    "defend-deny-turn",
+    "defend-intercept-release",
+    "defend-jockey",
+    "defend-press-or-drop",
+    "defend-read-intercept",
+    "defend-recover-inside",
+    "defend-screen-gate",
+    "dribble-body-feint",
+    "dribble-mirror-exit",
+    "dribble-pace-zones",
+    "dribble-retreat-reattack",
+    "dribble-two-gate-duel",
+    "finish-arrive-cutback",
+    "finish-back-goal-turn",
+    "finish-called-target",
+    "finish-carry-cut-in",
+    "finish-combination-run",
+    "finish-diagonal-arrival",
+    "finish-first-time-ground",
+    "finish-low-bounce",
+    "finish-low-laces",
+    "finish-set-place",
+    "finish-shot-feint",
+    "finish-touch-wall",
+    "foundation-stop",
+    "gate-pass",
+    "gates",
+    "inside-cut",
+    "keeper-backpass-exit",
+    "keeper-ground-collect",
+    "keeper-hold",
+    "keeper-lateral-set-catch",
+    "keeper-one-bounce-track",
+    "keeper-roll",
+    "keeper-support-angle",
+    "keeper-throw-reset",
+    "partner",
+    "partner-first",
+    "pass-angle",
+    "pass-brake",
+    "pass-carry-release",
+    "pass-disguised-gates",
+    "pass-driven-ground",
+    "pass-give-go",
+    "pass-ground-cutback",
+    "pass-lead-runner",
+    "pass-let-run-return",
+    "pass-outside-release",
+    "pass-overlap",
+    "pass-reverse-angle",
+    "pass-sole-layoff",
+    "pass-support-triangle",
+    "pass-wall-one-touch",
+    "pass-wall-switch-target",
+    "protect-live-possession",
+    "push",
+    "quick-ball-step",
+    "quick-brake-return",
+    "quick-break-follow",
+    "quick-mirror-line",
+    "quick-return-read",
+    "quick-step-set",
+    "quick-three-gate-react",
+    "receive-bounce-ground",
+    "receive-chest-settle",
+    "receive-drop-cushion",
+    "receive-moving-gate",
+    "receive-thigh-settle",
+    "shield-turn",
+    "slalom",
+    "stamina-carry-return",
+    "stamina-figure-eight",
+    "stamina-movement-loop",
+    "stamina-support-arc",
+    "stamina-touch-interval",
+    "stamina-wall-triangle",
+    "step-over",
+    "turn",
+    "weak-cut",
+    "weak-juggle-catch",
+    "weak-release-support",
+    "weak-roll"
+  ],
+  "withoutOfflineVideo": [
+    "gates",
+    "push",
+    "foundation-stop",
+    "shield-turn",
+    "weak-roll",
+    "pass-brake",
+    "pass-angle",
+    "gate-pass",
+    "carry-scan",
+    "finish-set-place",
+    "finish-touch-wall",
+    "defend-jockey",
+    "defend-close-set",
+    "quick-step-set",
+    "quick-ball-step",
+    "stamina-touch-interval",
+    "stamina-carry-return",
+    "receive-drop-cushion",
+    "receive-thigh-settle",
+    "protect-live-possession",
+    "receive-moving-gate",
+    "receive-wall-turn-away",
+    "receive-bounce-ground",
+    "dribble-cruyff",
+    "dribble-body-feint",
+    "dribble-double-touch",
+    "receive-chest-settle",
+    "dribble-pace-zones",
+    "dribble-mirror-exit",
+    "dribble-two-gate-duel",
+    "dribble-retreat-reattack",
+    "pass-wall-one-touch",
+    "pass-give-go",
+    "pass-overlap",
+    "pass-wall-switch-target",
+    "pass-disguised-gates",
+    "pass-driven-ground",
+    "pass-lead-runner",
+    "pass-outside-release",
+    "pass-sole-layoff",
+    "pass-support-triangle",
+    "pass-carry-release",
+    "pass-ground-cutback",
+    "pass-let-run-return",
+    "pass-reverse-angle",
+    "finish-low-laces",
+    "finish-first-time-ground",
+    "finish-arrive-cutback",
+    "finish-back-goal-turn",
+    "finish-combination-run",
+    "finish-carry-cut-in",
+    "finish-shot-feint",
+    "finish-low-bounce",
+    "finish-called-target",
+    "finish-diagonal-arrival",
+    "weak-juggle-catch",
+    "weak-release-support",
+    "defend-screen-gate",
+    "defend-read-intercept",
+    "defend-recover-inside",
+    "defend-curve-screen",
+    "defend-deny-turn",
+    "defend-intercept-release",
+    "defend-press-or-drop",
+    "quick-mirror-line",
+    "quick-three-gate-react",
+    "quick-brake-return",
+    "quick-return-read",
+    "quick-break-follow",
+    "stamina-wall-triangle",
+    "stamina-figure-eight",
+    "stamina-support-arc",
+    "stamina-movement-loop",
+    "keeper-lateral-set-catch",
+    "keeper-one-bounce-track",
+    "keeper-ground-collect",
+    "keeper-support-angle",
+    "keeper-backpass-exit",
+    "keeper-throw-reset",
+    "keeper-hold",
+    "keeper-roll"
+  ]
+}

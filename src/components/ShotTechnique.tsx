@@ -1,3 +1,11 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import {
+  analysisCoachText,
+  analysisCoachStatus,
+  analysisCoachFormat,
+  type AnalysisCoachTemplateKey,
+  type AnalysisCoachKey,
+} from "../i18n/analysisCoachCopy";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react-native";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -28,6 +36,11 @@ export function ShotTechnique({
   onSeek: (time: number) => void;
 }) {
   const { C, s } = useTheme();
+  const { locale } = useLocale();
+  const format = (key: AnalysisCoachTemplateKey, ...values: Array<string | number>) =>
+    analysisCoachFormat(key, locale, ...values);
+  const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
+  const statusCopy = (value: string) => analysisCoachStatus(value, locale);
   const [open, setOpen] = useState(false);
   const score = review?.score ?? null;
   const status = busy
@@ -45,7 +58,11 @@ export function ShotTechnique({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Technique score, ${score ?? (review ? "not scored" : "not reviewed")}. ${status}. View details.`}
+        accessibilityLabel={format(
+          "Technique score, {0}. {1}. View details.",
+          score ?? (review ? copy("not scored") : copy("not reviewed")),
+          statusCopy(status),
+        )}
         accessibilityState={{ expanded: open, busy }}
         onPress={() => {
           haptic("selection");
@@ -53,13 +70,13 @@ export function ShotTechnique({
         }}
         style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.78 : 1 }]}
       >
-        <Text style={[styles.label, { color: C.muted }]}>Technique</Text>
+        <Text style={[styles.label, { color: C.muted }]}>{copy("Technique")}</Text>
         <View style={styles.reading}>
           <Text
             accessibilityLiveRegion="polite"
             style={[score === null ? styles.empty : styles.value, { color: C.ink }]}
           >
-            {score ?? status}
+            {score ?? statusCopy(status)}
           </Text>
           {score !== null ? (
             <Text style={[styles.unit, { color: C.muted }]}>/100</Text>
@@ -67,7 +84,9 @@ export function ShotTechnique({
         </View>
         <View style={styles.action}>
           <Text style={[styles.caption, { color: C.muted }]}>
-            {score !== null && busy ? "AI estimate · Reviewing…" : "AI estimate"}
+            {score !== null && busy
+              ? copy("AI estimate · Reviewing…")
+              : copy("AI estimate")}
           </Text>
           <ChevronRight size={14} color={C.muted} aria-hidden={true} />
         </View>
@@ -91,15 +110,15 @@ export function ShotTechnique({
           >
             <View style={[s.row, { paddingHorizontal: 20, paddingTop: 8 }]}>
               <Text accessibilityRole="header" style={s.h2}>
-                Technique
+                {copy("Technique")}
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Close technique details"
+                accessibilityLabel={copy("Close technique details")}
                 onPress={() => setOpen(false)}
                 style={styles.close}
               >
-                <Text style={[s.h3, { color: C.green }]}>Done</Text>
+                <Text style={[s.h3, { color: C.green }]}>{copy("Done")}</Text>
               </Pressable>
             </View>
             <ScrollView
@@ -107,20 +126,22 @@ export function ShotTechnique({
               contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16 }}
             >
               <Text style={s.small}>
-                AI coaching estimate · Subjective, not a validated technique test.
+                {copy(
+                  "AI coaching estimate · Subjective, not a validated technique test.",
+                )}
               </Text>
               {review ? (
                 <>
                   <Text style={s.h3}>
                     {review.shotStyle === "unknown"
-                      ? "Shot type not clear"
+                      ? copy("Shot type not clear")
                       : review.shotStyle.replaceAll("_", " ")}
                   </Text>
                   <Text style={s.body}>{review.summary}</Text>
                   {review.categories.map((c) => (
                     <View key={c.id} style={{ gap: 6 }}>
                       <View style={s.row}>
-                        <Text style={s.h3}>{labels[c.id]}</Text>
+                        <Text style={s.h3}>{statusCopy(labels[c.id])}</Text>
                         <Text style={s.h3}>
                           {c.score === null ? "—" : `${c.score}/100`}
                         </Text>
@@ -129,7 +150,11 @@ export function ShotTechnique({
                       {c.timestampSeconds !== null ? (
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`View ${labels[c.id]} at ${c.timestampSeconds.toFixed(2)} seconds`}
+                          accessibilityLabel={format(
+                            "View {0} at {1} seconds",
+                            statusCopy(labels[c.id]),
+                            c.timestampSeconds.toFixed(2),
+                          )}
                           style={styles.close}
                           onPress={() => {
                             onSeek(c.timestampSeconds!);
@@ -137,7 +162,7 @@ export function ShotTechnique({
                           }}
                         >
                           <Text style={[s.small, { color: C.green }]}>
-                            {c.timestampSeconds.toFixed(2)} s · View moment
+                            {c.timestampSeconds.toFixed(2)} {copy("s · View moment")}
                           </Text>
                         </Pressable>
                       ) : null}
@@ -145,7 +170,7 @@ export function ShotTechnique({
                   ))}
                   {review.improvement ? (
                     <View style={{ gap: 6 }}>
-                      <Text style={s.h3}>Next shot</Text>
+                      <Text style={s.h3}>{copy("Next shot")}</Text>
                       <Text style={s.body}>{review.improvement.text}</Text>
                     </View>
                   ) : null}
@@ -154,17 +179,19 @@ export function ShotTechnique({
               ) : (
                 <Text accessibilityRole={error ? "alert" : undefined} style={s.body}>
                   {busy
-                    ? "Reviewing the visible shot sequence…"
-                    : error || "Analyze movement to review this video’s technique."}
+                    ? copy("Reviewing the visible shot sequence…")
+                    : statusCopy(error) ||
+                      copy("Analyze movement to review this video’s technique.")}
                 </Text>
               )}
               <Text style={s.small}>
-                Review sends video frames to Google Gemini. Local temporary files are
-                deleted after processing.
+                {copy(
+                  "Review sends video frames to Google Gemini. Local temporary files are deleted after processing.",
+                )}
               </Text>
               {!busy ? (
                 <Button
-                  label={review ? "Review again" : "Retry technique review"}
+                  label={review ? copy("Review again") : copy("Retry technique review")}
                   kind="secondary"
                   disabled={retryDisabled}
                   onPress={() => {

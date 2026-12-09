@@ -1,0 +1,50 @@
+{
+  "checkedAtUtc": "2026-12-08T01:26:01.186597+00:00",
+  "scope": "Disposable PostgreSQL 17-alpine; no hosted fixtures or credentials",
+  "deploymentPath": "supabase/deploy/retire_platinum.sql",
+  "deploymentSha256": "96237bd57f6b94e57db87a3d18e02f80e265f900b557b8c5c3c9c5cd691fac9b",
+  "deploymentBytes": 10302,
+  "activeTierIds": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "retiredTierAlias": {
+    "4": 5
+  },
+  "checks": {
+    "existingSocialRlsRegression": true,
+    "partialCohorts1Through17": true,
+    "bronzeSummitProtection": true,
+    "goldPromotesToSapphire": true,
+    "sapphireDemotesToGold": true,
+    "oldDeployedSchemaUpgrade": true,
+    "helperSecurityDriftAbortsBeforeDataChanges": true,
+    "ordinalOverflowAtomicRollback": true,
+    "collidingCohortOrdinalsPreserveSeparateCohorts": true,
+    "exactMemberIdentityXpJoinTimeTombstonePreservation": true,
+    "settledLegacyResultRowsUnchanged": true,
+    "legacyHistoryApiAliasWithoutAwardChanges": true,
+    "retirementRetryIdempotent": true,
+    "activationUnchanged": true,
+    "elapsedLegacyCohortSapphireSettlement": true,
+    "acceptedPracticeResumesSameCohortReplayDoesNotCreditTwice": true,
+    "readOnlyPostflightMatchesExpectedPrivileges": true,
+    "concurrent36EnrollmentsTwoCohorts18": true,
+    "concurrentReplayNoAdditionalXp": true,
+    "concurrent36Settlement36Results12Promotions8Demotions6Podiums": true
+  },
+  "containersRemoved": true,
+  "hostedDeploymentPerformedByThisAgent": false,
+  "documentationChecked": [
+    "https://supabase.com/changelog.md",
+    "https://supabase.com/docs/guides/local-development/declarative-database-schemas.md",
+    "https://supabase.com/docs/guides/api/securing-your-api.md"
+  ]
+}

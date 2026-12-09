@@ -1,16 +1,81 @@
 # Breakaway — native training notebook
 
+## December 4 expandable achievement collection
+
+The user's Duolingo recording refines the trophy-case flow: the profile shows
+four fixed artwork previews with an earned/total counter and chevron. The
+header opens the native Achievements screen; each preview badge opens its own
+full-screen detail modal. The preview has no sideways scrolling. Its four equal slots adapt the existing artwork to the
+available width. Earned tracks appear first, newest earned level first.
+
+The full collection uses a borderless three-column grid with artwork, names
+and current levels. Only this full collection scrolls vertically. Each badge
+opens a fixed, non-scrolling detail: X to close, large artwork, a labeled
+progress bar and one concise requirement. Earned awards retain a small Share
+header action. Milestone lists and footer actions are absent from this modal.
+Past-position awards remain under an expandable section in the full collection.
+The native stack supplies collection navigation and a bottom-up full-screen
+detail presentation; the existing reduced-motion setting selects a fade. Forest/off-white/volt artwork, gray locked silhouettes,
+English/Spanish and earned-data rules remain unchanged. This replaces the
+previous horizontal Sereno rail and the older category-card layout.
+
+## December 4 achievement cards
+
+The development app uses twenty active achievement cards: fourteen shared
+six-level practice tracks, two one-time community achievements and four tracks
+for the player's current position. A card evolves in place. Its title, earned
+level and next cumulative target remain visible; the detail shows the full set
+of milestones. Earned cards from a previous position stay available separately.
+Practice counts describe completed work, never an invented skill rating.
+
+Achievement artwork follows the actual Sereno asset workflow: individually
+generated, sculpted illustrations with transparent backgrounds, contained in
+512px PNGs and rendered through `expo-image` using static Metro references.
+The approved palette uses forest green and neutral off-white, with controlled
+volt focal accents that signal an earned award. Materials stay softly sculpted
+and matte-to-satin. Gold, warm cream and metallic silver belong to the earlier
+color studies; silver was rejected because it read as locked. Every track
+concept keeps its distinct subject and silhouette. Locked cards tint that same
+image into a solid quiet gray silhouette;
+the first earned level reveals the original color. Level numbers are interface
+elements, never baked into the artwork. The icon layer has no ornamental loop,
+glow or unrelated generic replacement image. Current prompts and provenance are
+kept with the assets; no unrecovered historical model or prompt is claimed.
+
+English and Spanish use natural singular/plural units. Locked detail actions
+lead to the activity that can earn the card: training, skill tests, clip review,
+session reflection or finding players. The accepted thresholds and counting
+rules are in `docs/achievement-levels-plan.md`.
+
+## November 28 reel-led refinement
+
+This refinement applies the six user-supplied design references to the existing app. It supersedes earlier editorial timing specifications below: questions, answers and primary actions must not wait for staged text or illustration reveals. Ordinary onboarding transitions take 240 ms; suitable content entrances take 220 ms; action-button press feedback uses a restrained 0.97 scale over 150 ms with reduced-motion and interruption handling. Existing native gestures, selection semantics, data, consent and task ordering remain authoritative.
+
+- **Product:** soccer players receive a practical training plan, follow real drills and review their saved practice.
+- **Character:** focused, practical, athletic.
+- **World:** the training ground and a player's training notebook.
+- **Moments:** real drill footage, the live practice timer and actual saved results.
+- **Signature:** the session context strip connects the player's focus, position and available time to the next action.
+
+Keep the green soccer mark, Archivo, forest/volt palette, four permanent tabs and all existing capabilities. Each screen has one visually leading action; advanced tools remain reachable through clear disclosure and appear when relevant. Group related content with spacing, keep ordinary headings within Archivo 400–600, and use tabular numerals for real changing values. Theme-aware Analyze controls follow the shared control geometry. Coach reserves space for actual pending replies and labels waiting, sources and failures truthfully. Qualitative onboarding comparisons explain the product without fabricated improvement curves or quantitative promises.
+
+The conformance record is `docs/reel-design-conformance-2026-11-28.md`. Design vocabulary and psychology examples are evaluated in context; they do not require inventing widgets, citations, prices, scarcity, social proof, progress or processing delays. Browser-specific mechanisms use native equivalents where the corresponding interaction exists. This pass uses Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, and the existing React Native/Expo implementation guidance.
+
 ## Direction
 
-Whole-app redesign after the user rejected the first presentation as generic and too verbose. Preserve the forest/volt identity and all existing tasks/data, while replacing the landing-page hierarchy with a compact native utility. The user’s requested Impeccable, Frontend Design and Taste skills informed the critique, information editing, layout and visual review. Taste’s marketing defaults are adapted to a native product: variance4, motion2, density4.
+The November 24 refinement makes Breakaway a focused, practical, athletic training companion. Preserve the forest/volt identity, Archivo, the green logo, real media and all existing tasks/data. Train explains the actual session context; the drill catalog gets the player to content quickly; Coach opens as a conversation; Progress leads with saved practice or a useful first test. Interfaces stay quiet so footage and the next action carry the identity. Unslop and Impeccable inform the editing and consistency pass. Earlier dated sections below document historical implementations; the current direction takes precedence for changed surfaces.
 
 ## Hierarchy
 
-The primary navigation has three tabs: Train, Drills and Progress. Train prioritizes one session start/resume action, compact time and weekly context. Today's drill list is collapsed; My plan and Video replay are quiet secondary rows. My plan remains a full secondary screen. Settings links to More tools, whose four categories separate Training, Coaching, Notebook and optional Connected services.
+The current primary navigation has four tabs: Train, Analyze, Coach and Progress. Train contains Plan and Drills. This refinement preserves that structure and keeps Coach and Analyze always visible. Train prioritizes one start/resume action, truthful session focus/position/time and compact weekly context. Today's drill rows remain visible; My plan stays a secondary destination. Settings retains all existing training, privacy and optional connected-service destinations.
 
-Drills opens with search and My setup / Saved / All. Skill and custom filters are disclosed; a compact overflow contains Create drill and Playlists. Library rows open details rather than repeating save buttons. Saving lives in drill details. Custom drills without difficulty variants do not show empty challenge controls.
+Drills keeps search visible; scope, skill and video controls live together behind Filter with clear active-state feedback. Every existing filter, saved scope, custom drill and playlist stays reachable. Simple photo rows open details rather than repeating save buttons. Real demonstrations lead where available; a photo, related-action example or authored guide is never presented as exact filmed instruction. Saving lives in drill details. Custom drills without difficulty variants do not show empty challenge controls.
 
-Progress is a compact overview: real overall test score only when all six tests exist, or a quiet invitation to begin. Skill tests and touch growth each open focused screens. History, practice milestones and season goals are separate destinations. XP remains distinct from test scores.
+Progress uses saved practice records for activity summaries. With no assessments, one coordination baseline provides a clear first step and all six tests remain reachable. Actual partial/full test results and their histories keep their existing rules: overall score requires all six tests, raw values remain available, and practice does not invent skill improvement. History, practice milestones and notebook remain separate destinations. XP stays distinct from test scores.
+
+Coach has a brief conversational opening and two locally authored suggestions grounded in the available plan. Suggestions fill the composer; they never send by themselves. Provider availability, local-guide status, source labels, permission choices and errors remain explicit. Visual simplification never changes age, consent, request cancellation, context-sharing or connection behavior.
+
+The session context strip is the repeated identifying detail: actual focus, optional position and duration, followed by the next action. No decorative pitch graphics, new font, generated athlete or ornamental animation is added. Navigation icons use a consistent light outline; header typography matches shared heading roles, and decorative icons are omitted. Screens keep 20-point gutters and 8/12/16/24-point grouping, 12-point controls, 16-point containers, scalable text and at least 48-point touch targets.
 
 Settings consolidates training preferences, keeps Replay onboarding visible, discloses privacy/practice notes and shows reminder time controls only while reminders are enabled. Practice, onboarding, data, upload consent, clock accounting and all feature implementations remain intact. The simplification reduces competing entry points rather than deleting capabilities.
 
@@ -202,3 +267,51 @@ The eight existing profile fields and validation remain unchanged. Equipment/spa
 The final screen shows actual matched drill artwork, time and cues. A collapsed optional player-card reveal uses saved test ratings or dashes; optional reminder opt-in appears beside the finished plan, with native permission deferred until final save. Finish setup opens the existing Train route; replay uses Save changes and preserves the existing custom-plan/history/active-session and under-13 behavior. Previous private reflections remain parser-compatible and are retained on short replay. No new settings destinations, account gate, paywall or analytics are introduced.
 
 The user explicitly retained Height & weight as one optional-value screen between age/name and player inspiration. Existing Metric defaults of 175 cm / 70 kg, metric/imperial presentation, first-mount offset initialization and wheel gesture handling remain. It adds no profile field, plan calculation or unsupported assessment. Continue remains available without editing the defaults; no legacy Skip quiz row is restored. The compact header now contains nine setup segments.
+
+## Video-guided Expo Go refinement — November 21, 2026
+
+User requested the uxpeak tutorial GGg61sdEjeI across the app, explicitly without a new build. Preserve forest/volt and use the reference for hierarchy: tonal navigation leaves the accent for primary actions; title/metadata groups share one grid; empty profiles expose real test actions; settings, onboarding and practice use consistent spacing. This is a preview-source refinement, not an App Store resubmission.
+
+Verification uses the canonical copy so local sync duplicates stay untouched. Native evidence is recorded separately.
+
+## Focused Unslop polish — November 22, 2026
+
+Direction: football practice notebook; grounded, direct, athletic. Preserve forest/volt, Archivo, real media and existing content order. Real photography and the timer are the content moments; the session rail is the signature.
+
+Approved scope is light polish: four-point spacing, 12-point controls, 16-point containers, quieter secondary icons/actions and 400/500/600 shared typography. Native touch targets remain at least 48 points. Onboarding loses decorative washes; player-card finishes and footage remain. No navigation, data, timer, feature or submission changes.
+
+Applied with Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0: https://heydamir.design/unslop .
+
+## Purposeful native motion — November 22, 2026
+
+Occasional transitions only: skill history sheet enters260ms/exits200ms using measured bottom translation and backdrop opacity; reduced motion160msfade. Disclosures use180msopacity/chevron/measured accordion height with cancellation guards. Drill completion180msfade/8-point rise; recap220msiconfade/smallscale, reduced motionfade only. Actions remain immediate. Frequent tabs, countdowns and scores stay stationary. No added library.
+
+## Plan and Drills segmented control — November 29, 2026
+
+The training home uses only Plan and Drills in a rounded sunken rail, with a raised inset selection pill and Archivo labels. The rail has a 4-point inset, 16-point outer radius, 12-point pill radius and 44-point minimum segment targets. The pill retargets from its current position over 180 ms; the incoming mounted panel settles from 6 points horizontally and 0.92 opacity over 160 ms. Both use the existing native cubic Bézier (0.22, 1, 0.36, 1), without overshoot. Selection, input and accessibility change immediately. Inactive panels stay hidden and mounted to preserve search, filters and scroll. Reduce Motion skips both transitions; blur, backgrounding and unmount cancel motion. This requested training selector is the exception to the stationary frequent-tab guidance above.
+
+
+## Player card and Analyze report navigation — November 30, 2026
+
+The user-requested Progress landing now contains only a rectangular forest player card under the existing navigation header. Its framed diagonal finish, central initials avatar, name/position, practice level and two-column six-stat bars follow the supplied card reference. This supersedes the earlier Progress landing summary/radar composition. Ratings come only from saved, versioned assessments; missing tests stay dashed and overall requires all six. The level derives separately from actual practice/test XP. Stat taps retain setup/history/retest; the avatar pencil opens real nickname/position editing. No profile-photo store or borrowed athlete portrait is introduced. Name-only changes preserve the custom plan, and position changes retain confirmation. Skill tests with adaptive practice, touch tests, reports/export, history, milestones and notebook live in Settings; their saved data and existing screens remain intact.
+
+Analyze now separates New clip and Reports with the existing two-segment rail and its 180 ms selection / 160 ms panel transition, including reduced-motion and interruption handling. Reports exposes the existing result workflow without changing analysis or provider behavior.
+
+
+## Reference card and starting ratings — November 30, 2026 follow-up
+
+The user's latest request supersedes the earlier card treatment: Progress reconstructs the supplied reference's 378×424 frame, inset level badge, portrait/name placement, system-bold typography and six stat rows, changing its blue accents to green. Whites, gray labels and neutral rails remain neutral; a localized green wash and near-black diagonal finish retain the reference material. No visible footer or additional Progress content is added. The avatar uses real initials until an actual profile-photo capability exists. Larger system text receives an expanded layout.
+
+The user-selected game starting rating is 50 for overall and each untested card stat, on both Progress and onboarding cards. This is presentation only: saved versioned tests replace their matching starting values, tested zero remains zero, and displayed overall is the rounded mean of the six displayed values. Starting/mixed provenance is explicit in accessibility labels and onboarding card captions. Assessment data, true assessed coverage/overall, analytics and history keep their existing null rules. Practice time continues to affect only the existing XP level; no time-to-skill or chess-style rating calculation is introduced.
+
+
+## Profile-photo pencil — December 1, 2026
+
+The avatar/pencil now opens the system image-library picker directly. A selected photo is displayed with cover cropping inside the existing circular green ring; missing/unreadable photos use the existing initials fallback. Nickname and position editing remain in Settings → Player details, which also offers individual photo removal without saving or discarding pending text/position edits.
+
+The profile photo is a separate local feature: an owned Documents copy and generated-ID pointer on native, or a Blob/generated-ID reference in browser IndexedDB. Picker URIs never enter training data/backups; profile photos are excluded from training backups. Actual image signatures and a10MB/40MP bound are checked before saving. Replacement commits the new owned copy before cleaning the previous one, cancellation/failure retains the old image, and reset/unmount fences late picker work. Reset all data includes both loaded and unloaded profile-photo storage. Native image editing requests a square crop where supported; browser display crops to the circle. No network upload, service, new package or native build is introduced.
+
+
+## Photo-picker presentation — December 1, 2026
+
+The pencil now selects the modern iOS PHPicker route by disabling iOS's legacy edit/crop picker option. Android retains square editing, and the card continues circular cover display. A small busy indicator replaces the pencil immediately while picking/saving, keeping the current photo visible. The maximum pixel bound is64MP so removing the iOS crop step does not reject common48MP originals; the10MB actual-byte limit,16k per-dimension bound and ownership/transaction protections remain. The avatar explicitly permits expo-image downscaling. This changes the native presentation route, without claiming a measured device speed improvement.

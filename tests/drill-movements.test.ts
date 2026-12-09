@@ -1,13 +1,27 @@
+import { focusDrillReferences } from "../src/data/focus-drills";
+import {
+  expansionDrillReferences,
+  expansionDrillMovements,
+} from "../src/data/catalog-expansion";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drills } from "../src/data/drills";
 import { drillMovements } from "../src/data/drill-movements";
-test("every catalog drill has an identified movement guide with a meaningful direction", () => {
-  assert.deepEqual(Object.keys(drillMovements).sort(), drills.map((d) => d.id).sort());
-  for (const drill of drills) {
-    const movement = drillMovements[drill.id];
-    assert.ok(movement.path.startsWith("M"), drill.id);
-    assert.ok(movement.caption.length > 30, drill.id);
+test("original ball guides and newly authored ball paths have meaningful identified directions", () => {
+  const original = drills.filter(
+    (d) => !focusDrillReferences[d.id] && !expansionDrillReferences[d.id],
+  );
+  assert.deepEqual(
+    Object.keys(drillMovements).sort(),
+    [...original.map((d) => d.id), ...Object.keys(expansionDrillMovements)].sort(),
+  );
+  for (const [id, movement] of Object.entries(drillMovements)) {
+    assert.ok(
+      drills.some((d) => d.id === id),
+      id,
+    );
+    assert.ok(movement.path.startsWith("M"), id);
+    assert.ok(movement.caption.length > 30, id);
   }
 });
 test("stationary toe taps keep the ball still and distinguish foot travel", () => {

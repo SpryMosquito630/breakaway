@@ -1,0 +1,122 @@
+{
+  "role-passing": {
+    "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-passing football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-turning-away": {
+    "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-turning-away football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-turning": {
+    "prompt": "Use case: precise-object-edit. Edit target: Image 1, the existing role-turning football achievement badge. Image 2 is ONLY the approved color/material style reference, not replacement geometry. Preserve all objects, exact composition, perspective, silhouette, spacing and small details of Image 1. Change only colors and material finish to match the approved forest/off-white/lime badge family in Image 2. Primary dark forest green #112719 with secondary shaded green #31551C; clean neutral off-white #F5F7F3 for pale panels and soles; controlled vivid bold lime #B6FF3B for the focal directional arrow(s) and small laces/heel details. Convert every gold/yellow metallic piece to lime at focal arrows, forest or off-white elsewhere. Ball pale panels must be cool neutral off-white, never warm cream. No silver, gray brushed metal, yellow gold or amber. Quiet sculpted matte/satin dimension and soft highlights, with earned lime accents; never turn the whole badge neon. Preserve the existing transparent background with genuine alpha, square centered isolated badge, no added frame, text, objects or scenery. Keep all geometry intact.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-ball-carrying": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-ball-carrying football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The large gold stepped podium becomes dark forest green with neutral off-white top faces and just a slim bold lime upper-edge accent. Small boot laces and heel are lime. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-creating-chances": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-creating-chances football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The focal key, attacking arrow and small emphasis rays become bold lime; clipboard clip becomes off-white with lime center button; pitch frame, goal frame, net and side arrows become neutral off-white. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-beating-player": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: existing role-beating-player football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Recolor Image 1 only; preserve every object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Color palette matches approved Image 2: dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The focal S-shaped path inset becomes bold lime; the large traffic cone becomes dark forest with a neutral off-white band and small lime rim. Boot heel/laces are lime and studs off-white. Convert ALL remaining gold/yellow metal to forest or off-white and all warm cream to cool neutral off-white. All ball pale panels and soles off-white; green panels forest. Quiet matte/satin sculpted 3D materials, soft dimensional highlights, no metallic sheen. No gold, yellow, amber, silver or brushed gray metal; no whole-badge neon. Actual transparent background with genuine alpha. No collage, new objects, scenery, frame, text or added shapes. Retain original geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-finishing": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-finishing football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The existing gold impact star becomes bold lime. Goal frame stays dark forest, net becomes cool neutral off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-close-control": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-close-control football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The gold orbiting ribbons become bold lime, preserving every ribbon shape and overlap. Shoe heel/laces become lime; studs and sole become off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-one-on-one-moves": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-one-on-one-moves football achievement badge. Image 2 is ONLY approved color/material reference, never composition or geometry. Recolor Image 1, preserving every existing object, exact composition, geometry, silhouette, scale, placement, perspective and small detail. Approved palette: dark forest #112719 with secondary green #31551C, clean neutral off-white #F5F7F3, controlled bold lime #B6FF3B. The gold winding directional arrow/path becomes bold lime, preserving every bend, its shape and all overlaps; shoe heel/laces become lime, studs and sole off-white. Every ball pale panel becomes cool neutral off-white, all green surfaces become forest; all remaining gold/yellow metal becomes forest, off-white or focal lime. ALL warm cream becomes neutral off-white. Quiet matte/satin sculpted 3D dimension with soft surface highlights. No gold, yellow, amber, silver or brushed gray metal. Keep forest/off-white dominant objects, selective earned lime focal color; no whole badge neon. Actual transparent background, genuine alpha, clean edges; no halo or glow. Square canvas, original centered framing and same relative object sizes. No collage, new objects, frame, scenery, text or added shapes. Change colors/material finish only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-attacking-movement": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-attacking-movement football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The large focal gold directional arrow becomes bold lime; flag cloth and small pole finial become lime, pole and base dark forest. Pale pathway becomes neutral off-white, existing green rim stays dark forest. Shoe heel/laces lime, sole/studs off-white. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-two-foot-finishing": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing role-two-foot-finishing football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The large gold goal frame becomes dark forest green, net neutral off-white. The two small swooshes below boots become bold lime, and shoe heel/laces lime; soles/studs neutral off-white. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "training-partner": {
+    "prompt": "Use case: precise-object-edit. Image 1 is the ONLY EDIT TARGET: existing training-partner football achievement badge. Image 2 is ONLY the approved color/material reference, never geometry. Edit colors/material finish of Image 1 only, preserving every object, exact composition, geometry, silhouette, scale, placement, perspective, overlaps and small details. Match approved palette: primary dark forest #112719 with secondary green #31551C, cool neutral off-white #F5F7F3, controlled bold lime #B6FF3B focal accents. The existing fist-bump hands become neutral off-white sculpted surfaces, keeping all original fingers/knuckles and their exact shapes. Both wrist cuffs become dark forest with bold lime narrow trim. Three small focal radiating marks become bold lime; ball pale panels off-white, dark panels forest; bottom leaves forest. NO gold cuff or warm cream hands and NO all-lime hands. All remaining gold/yellow metal becomes dark forest or neutral off-white; no gold anywhere. All warm cream, pale ball panels and soles become cool neutral off-white. Quiet matte/satin sculpted 3D materials and soft surface highlights, no metallic sheen. No yellow, amber, silver or brushed gray metal; no whole badge neon. Genuine transparent alpha background, clean isolated edges; no halo/glow. Square centered composition same as target. No collage, new objects, text, frame, scenery or added shapes. Preserve geometry, recolor only.",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+    "mode": "built-in image_gen.imagegen edit",
+    "transparent_background": true,
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  }
+}

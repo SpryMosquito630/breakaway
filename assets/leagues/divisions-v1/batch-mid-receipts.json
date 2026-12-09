@@ -1,0 +1,80 @@
+[
+  {
+    "id": "sapphire-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/sapphire.png",
+    "preservedOriginal": "originals/sapphire-i.png",
+    "file": "sapphire-i.png",
+    "mode": "approved native I reused without redraw",
+    "transparent_background": true
+  },
+  {
+    "id": "ruby-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/ruby.png",
+    "preservedOriginal": "originals/ruby-i.png",
+    "file": "ruby-i.png",
+    "mode": "approved native I reused without redraw",
+    "transparent_background": true
+  },
+  {
+    "id": "emerald-i",
+    "nativePath": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/leagues/v1/originals/emerald.png",
+    "preservedOriginal": "originals/emerald-i.png",
+    "file": "emerald-i.png",
+    "mode": "approved native I reused without redraw",
+    "transparent_background": true
+  },
+  {
+    "id": "sapphire-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-23931b21-b80d-4dac-9502-75c98dcc0cd9.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-23931b21-b80d-4dac-9502-75c98dcc0cd9.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/sapphire-ii.png",
+    "file": "sapphire-ii.png"
+  },
+  {
+    "id": "sapphire-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-9c2e322e-3cbe-4c2a-8d44-6d5c2b087967.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-9c2e322e-3cbe-4c2a-8d44-6d5c2b087967.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/sapphire-iii.png",
+    "file": "sapphire-iii.png"
+  },
+  {
+    "id": "ruby-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-d3be1d8b-de68-4199-9b5a-c53f9173a09e.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-d3be1d8b-de68-4199-9b5a-c53f9173a09e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/ruby-ii.png",
+    "file": "ruby-ii.png"
+  },
+  {
+    "id": "ruby-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-96f094be-8906-4163-9d41-220041bc3901.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-96f094be-8906-4163-9d41-220041bc3901.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/ruby-iii.png",
+    "file": "ruby-iii.png"
+  },
+  {
+    "id": "emerald-ii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-5484ff4d-95c1-4f15-b242-f4b439c0e203.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-5484ff4d-95c1-4f15-b242-f4b439c0e203.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/emerald-ii.png",
+    "file": "emerald-ii.png"
+  },
+  {
+    "id": "emerald-iii",
+    "nativePath": "/Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-4140bee6-2043-4f51-b84e-6f6ff2f41e2e.png",
+    "output_hint": "Generated images are saved to /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779 as /Users/chris_tian/.codex/generated_images/01a2531e-610f-7720-bfde-1535709a0779/exec-4140bee6-2043-4f51-b84e-6f6ff2f41e2e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "mode": "built-in image_gen",
+    "transparent_background": true,
+    "preservedOriginal": "originals/emerald-iii.png",
+    "file": "emerald-iii.png"
+  }
+]

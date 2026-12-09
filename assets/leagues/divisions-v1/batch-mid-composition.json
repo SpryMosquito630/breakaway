@@ -1,0 +1,74 @@
+{
+  "sapphire-i": {
+    "coreCenter": [
+      626,
+      626
+    ],
+    "coreDiameter": 1157,
+    "outputCoreDiameter": 320
+  },
+  "sapphire-ii": {
+    "coreCenter": [
+      768,
+      501
+    ],
+    "coreDiameter": 1262,
+    "outputCoreDiameter": 320
+  },
+  "sapphire-iii": {
+    "coreCenter": [
+      627,
+      631
+    ],
+    "coreDiameter": 1124,
+    "outputCoreDiameter": 320
+  },
+  "ruby-i": {
+    "coreCenter": [
+      626,
+      643
+    ],
+    "coreDiameter": 1037,
+    "outputCoreDiameter": 320
+  },
+  "ruby-ii": {
+    "coreCenter": [
+      627,
+      661
+    ],
+    "coreDiameter": 1065,
+    "outputCoreDiameter": 320
+  },
+  "ruby-iii": {
+    "coreCenter": [
+      627,
+      648
+    ],
+    "coreDiameter": 1045,
+    "outputCoreDiameter": 320
+  },
+  "emerald-i": {
+    "coreCenter": [
+      887,
+      471
+    ],
+    "coreDiameter": 1681,
+    "outputCoreDiameter": 420
+  },
+  "emerald-ii": {
+    "coreCenter": [
+      887,
+      471
+    ],
+    "coreDiameter": 1683,
+    "outputCoreDiameter": 420
+  },
+  "emerald-iii": {
+    "coreCenter": [
+      887,
+      471
+    ],
+    "coreDiameter": 1680,
+    "outputCoreDiameter": 420
+  }
+}

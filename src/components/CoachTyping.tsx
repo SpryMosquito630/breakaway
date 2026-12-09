@@ -1,8 +1,18 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { analysisCoachText } from "../i18n/analysisCoachCopy";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 /** Mount only while an actual AI request is waiting for its response. */
 export function CoachTyping({ color }: { color: string }) {
+  const { locale } = useLocale();
   const dots = useRef([
     new Animated.Value(0.55),
     new Animated.Value(0.55),
@@ -56,19 +66,32 @@ export function CoachTyping({ color }: { color: string }) {
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Waiting for AI reply"
-      style={styles.dots}
+      accessibilityLabel={analysisCoachText("Waiting for AI reply", locale)}
+      accessibilityState={{ busy: true }}
+      style={styles.pending}
     >
-      {dots.map((opacity, index) => (
-        <Animated.View
-          key={index}
-          style={[styles.dot, { backgroundColor: color, opacity }]}
-        />
-      ))}
+      <View style={styles.dots} aria-hidden={true}>
+        {dots.map((opacity, index) => (
+          <Animated.View
+            key={index}
+            style={[styles.dot, { backgroundColor: color, opacity }]}
+          />
+        ))}
+      </View>
+      <Text style={[styles.label, { color }]}>
+        {analysisCoachText("Waiting for AI reply", locale)}
+      </Text>
     </View>
   );
 }
 const styles = StyleSheet.create({
-  dots: { flexDirection: "row", gap: 5, paddingVertical: 8 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
+  pending: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 24 },
+  dots: { flexDirection: "row", gap: 4, paddingVertical: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  label: {
+    fontFamily: "Archivo_400Regular",
+    fontSize: 13,
+    lineHeight: 20,
+    flexShrink: 1,
+  },
 });

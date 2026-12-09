@@ -55,3 +55,89 @@ class FirestoreLedger:
             'state': 'uncertain' if uncertain else 'failed',
             'failure': {'status': error.status, 'code': error.code, 'message': error.message},
         })
+
+
+class FirestoreChatLedger:
+    """Separate chat counters; rotating anonymous UIDs cannot bypass global/IP caps."""
+    def __init__(self, client, limits, clock=None):
+        self.client, self.limits = client, limits
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+
+    def job(self, uid, operation):
+        key = hashlib.sha256((uid + '\0' + operation).encode()).hexdigest()
+        return self.client.collection('chat_jobs').document(key)
+
+    def reserve(self, uid, operation, digest, peer, tokens_reserved=None):
+        from google.cloud import firestore
+        from chat import TOKEN_RESERVATION
+        from core import Rejected
+        from chat_provider import reserved_cost
+        tokens_reserved = TOKEN_RESERVATION if tokens_reserved is None else tokens_reserved
+        cost = reserved_cost(tokens_reserved)
+        now = self.clock().astimezone(timezone.utc)
+        day = now.strftime('%Y-%m-%d')
+        month = now.strftime('%Y-%m')
+        next_month = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=timezone.utc)
+        job = self.job(uid, operation)
+        def usage(kind, value, period=day):
+            key = hashlib.sha256((period + '\0' + value).encode()).hexdigest()
+            return self.client.collection('chat_usage').document(period + '-' + kind + '-' + key)
+        user, ip, total = usage('user', uid), usage('peer', peer), usage('global', 'all')
+        month_total = usage('month', 'all', month)
+
+        @firestore.transactional
+        def commit(transaction):
+            old = job.get(transaction=transaction).to_dict()
+            if old:
+                if old.get('digest') != digest:
+                    raise Rejected(409, 'request_conflict', 'This request belongs to another Coach message.')
+                if old.get('state') == 'completed':
+                    stored = self.client.collection('chat_results').document(job.id).get(transaction=transaction).to_dict()
+                    if not stored or stored['expires_at'] <= now:
+                        raise Rejected(410, 'result_expired', 'This Coach reply has expired.')
+                    import json
+                    return {'result': json.loads(stored['result_json'])}
+                if old.get('state') == 'failed':
+                    error = old['failure']
+                    raise Rejected(error['status'], error['code'], error['message'])
+                raise Rejected(409, 'request_in_progress', 'Coach is still processing this message. Try again shortly.')
+            user_count = (user.get(transaction=transaction).to_dict() or {}).get('count', 0)
+            ip_count = (ip.get(transaction=transaction).to_dict() or {}).get('count', 0)
+            global_value = total.get(transaction=transaction).to_dict() or {}
+            month_value = month_total.get(transaction=transaction).to_dict() or {}
+            global_count, tokens = global_value.get('count', 0), global_value.get('tokens', 0)
+            if (user_count >= self.limits.user_daily or ip_count >= self.limits.ip_daily
+                    or global_count >= self.limits.global_daily or tokens + tokens_reserved > self.limits.global_tokens):
+                raise Rejected(429, 'chat_quota_exceeded', 'Coach has reached its daily limit. Try again tomorrow.')
+            if (global_value.get('reserved_microusd', 0) + cost > self.limits.daily_microusd
+                    or month_value.get('reserved_microusd', 0) + cost > self.limits.monthly_microusd):
+                raise Rejected(429, 'chat_budget_exceeded', 'Online Coach has reached its shared budget limit. Try again later.')
+            expiry = now + timedelta(days=7)
+            transaction.set(job, {'digest': digest, 'state': 'reserved', 'created_at': firestore.SERVER_TIMESTAMP,
+                                  'tokens_reserved': tokens_reserved, 'reserved_microusd': cost,
+                                  'expires_at': now + timedelta(hours=48)})
+            transaction.set(user, {'count': user_count + 1, 'expires_at': expiry})
+            transaction.set(ip, {'count': ip_count + 1, 'expires_at': expiry})
+            transaction.set(total, {'count': global_count + 1, 'tokens': tokens + tokens_reserved,
+                                    'reserved_microusd': global_value.get('reserved_microusd', 0) + cost, 'expires_at': expiry})
+            transaction.set(month_total, {'count': month_value.get('count', 0) + 1,
+                                          'reserved_microusd': month_value.get('reserved_microusd', 0) + cost,
+                                          'expires_at': next_month + timedelta(days=7)})
+        return commit(self.client.transaction())
+
+    def complete(self, uid, operation, value):
+        from core import Rejected
+        payload = bounded_result(value)
+        if len(payload.encode()) > 20000:
+            raise Rejected(502, 'invalid_provider_output', 'Coach could not finish this reply.')
+        job = self.job(uid, operation)
+        batch = self.client.batch()
+        batch.set(self.client.collection('chat_results').document(job.id), {
+            'result_json': payload, 'expires_at': self.clock().astimezone(timezone.utc) + timedelta(hours=24)})
+        batch.update(job, {'state': 'completed'})
+        batch.commit()
+
+    def fail(self, uid, operation, error, uncertain=False):
+        self.job(uid, operation).update({
+            'state': 'uncertain' if uncertain else 'failed',
+            'failure': {'status': error.status, 'code': error.code, 'message': error.message}})

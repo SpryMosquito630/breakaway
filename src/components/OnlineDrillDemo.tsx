@@ -1,3 +1,6 @@
+import { presentMediaLimit } from "../i18n/mediaCopy";
+import { presentLocalNotice } from "../i18n/localNotices";
+import { useLocale } from "../i18n/LocaleProvider";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Linking, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
@@ -7,7 +10,14 @@ import { YoutubeDemoFrame } from "./YoutubeDemoFrame";
 import { Button, Link, useTheme } from "./ui";
 
 /** No provider request or frame exists before the player explicitly loads it. */
-export function OnlineDrillDemo({ demo }: { demo: YoutubeDrillDemo }) {
+export function OnlineDrillDemo({
+  demo,
+  preferred = false,
+}: {
+  demo: YoutubeDrillDemo;
+  preferred?: boolean;
+}) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const { data } = useApp();
   const focused = useIsFocused();
@@ -16,14 +26,24 @@ export function OnlineDrillDemo({ demo }: { demo: YoutubeDrillDemo }) {
   const [error, setError] = useState("");
   const [width, setWidth] = useState(0);
   const eligible = canEmbedYoutubeDemo(demo, data.profile.ageBand);
+  const limit =
+    locale === "es" && demo.viewerCopy
+      ? demo.viewerCopy.es.limit
+      : presentMediaLimit(demo.limit, locale);
+  const time = (seconds: number) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   const close = useCallback(() => {
     setLoaded(false);
     setReady(false);
   }, []);
   const failed = useCallback(() => {
     close();
-    setError("YouTube demo unavailable. Try again or open the original.");
-  }, [close]);
+    setError(
+      preferred
+        ? "Video unavailable. Check your connection and retry."
+        : "YouTube demo unavailable. Try again or open the original.",
+    );
+  }, [close, preferred]);
   const onReady = useCallback(() => setReady(true), []);
   useEffect(() => {
     const listener = AppState.addEventListener("change", (state) => {
@@ -48,7 +68,14 @@ export function OnlineDrillDemo({ demo }: { demo: YoutubeDrillDemo }) {
   };
   return (
     <View style={{ gap: 10 }}>
-      <Text style={s.small}>Online demo · YouTube</Text>
+      <Text style={preferred ? s.h3 : s.small}>
+        {preferred ? text("Technique video") : text("Online demo · YouTube")}
+      </Text>
+      {preferred ? (
+        <Text style={s.small}>
+          {demo.credit} · {time(demo.startSeconds)}–{time(demo.endSeconds)}
+        </Text>
+      ) : null}
       {loaded && eligible && focused ? (
         <>
           <View
@@ -61,42 +88,59 @@ export function OnlineDrillDemo({ demo }: { demo: YoutubeDrillDemo }) {
           >
             <YoutubeDemoFrame demo={demo} onError={failed} onReady={onReady} />
           </View>
-          {!ready ? <Text style={s.small}>Loading YouTube…</Text> : null}
-          <Link label="Close online demo" onPress={close} />
+          {!ready ? <Text style={s.small}>{text("Loading YouTube…")}</Text> : null}
+          <Link label={text("Close online demo")} onPress={close} />
         </>
       ) : (
         <>
           <Text style={s.small}>
-            {eligible
-              ? "Loading connects to YouTube, which receives device and network information. Playback begins when you press Play in its player."
-              : "Watch the public clip on YouTube. This opens another app or website with its own privacy terms."}
+            {preferred && !eligible
+              ? text(
+                  demo.madeForKids === "unknown"
+                    ? "In-app playback is being checked for this video."
+                    : data.profile.ageBand === "adult" ||
+                        data.profile.ageBand === "13to17"
+                      ? "This video is temporarily unavailable."
+                      : "In-app YouTube playback is unavailable for this age group.",
+                )
+              : eligible
+                ? text(
+                    "Loading connects to YouTube, which receives device and network information. Playback begins when you press Play in its player.",
+                  )
+                : text(
+                    "Watch the public clip on YouTube. This opens another app or website with its own privacy terms.",
+                  )}
           </Text>
-          <Button
-            kind="secondary"
-            label={
-              eligible
-                ? error
-                  ? "Retry YouTube demo"
-                  : "Load YouTube demo"
-                : "Open original on YouTube"
-            }
-            onPress={
-              eligible
-                ? () => {
-                    setError("");
-                    setReady(false);
-                    setLoaded(true);
-                  }
-                : openOriginal
-            }
-          />
+          {eligible || !preferred ? (
+            <Button
+              kind="secondary"
+              label={
+                eligible
+                  ? error
+                    ? text(preferred ? "Retry video" : "Retry YouTube demo")
+                    : text(preferred ? "Watch video" : "Load YouTube demo")
+                  : text("Open original on YouTube")
+              }
+              onPress={
+                eligible
+                  ? () => {
+                      setError("");
+                      setReady(false);
+                      setLoaded(true);
+                    }
+                  : openOriginal
+              }
+            />
+          ) : null}
         </>
       )}
-      <Text style={s.small}>{demo.limit}</Text>
-      {eligible ? <Link label="Open original on YouTube" onPress={openOriginal} /> : null}
+      <Text style={s.small}>{limit}</Text>
+      {!preferred && eligible ? (
+        <Link label={text("Open original on YouTube")} onPress={openOriginal} />
+      ) : null}
       {error ? (
         <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-          {error}
+          {presentLocalNotice(error, locale)}
         </Text>
       ) : null}
     </View>

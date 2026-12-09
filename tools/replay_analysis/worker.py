@@ -1,5 +1,5 @@
 """Bounded per-upload worker. Run by server.py in a timeout-limited subprocess."""
-import argparse, json, math
+import argparse, json, math, os
 from pathlib import Path
 import cv2
 from detector import BallDetector
@@ -12,8 +12,23 @@ MAX_SAMPLE_FPS = 15
 class InvalidVideo(ValueError):
     pass
 
+def open_video(path):
+    """Uploads are self-contained recordings, never playlists or URL sources."""
+    source = Path(path)
+    with source.open('rb') as recording:
+        header = recording.read(16)
+    # Check bytes before invoking a native format probe: MIME and filenames are
+    # supplied by the client and playlists can otherwise trigger outbound I/O.
+    is_mov = len(header) >= 12 and header[4:8] in {b'ftyp', b'moov', b'mdat', b'wide', b'free', b'skip'}
+    if not is_mov and not header.startswith(b'\x1a\x45\xdf\xa3'):
+        raise InvalidVideo('Choose a self-contained MP4, MOV, or WebM recording.')
+    # Force the reviewed backend; never fall back to another URL-capable one.
+    # Disable network protocols, playlist demuxers and QuickTime external tracks.
+    os.environ['OPENCV_FFMPEG_CAPTURE_OPTIONS'] = 'protocol_whitelist;file|format_whitelist;mov,matroska,webm|enable_drefs;0|use_absolute_path;0'
+    return cv2.VideoCapture(str(source.resolve()), cv2.CAP_FFMPEG)
+
 def analyze(path, model):
-    cap = cv2.VideoCapture(str(path))
+    cap = open_video(path)
     try:
         if not cap.isOpened():
             raise InvalidVideo('This file could not be decoded as a video.')

@@ -1,0 +1,150 @@
+{
+  "assetCount": 12,
+  "passed": true,
+  "assets": {
+    "role-safe-hands": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 118100,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "c6027f00de2762583ba5e600ae5377876e3c4f5f79b57eab1e4d69ee84e7920f",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-keeper-footwork": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 167521,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "c7bc24e2869f31ebcf520e957f8294933d80a7ba0a07f3445bdb9cdd57fb0621",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-distribution": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 177535,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "439ef31d8c1db21612198a1586876e6ac76ab3f7227fa051af846bc3045320bb",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-shot-stopping": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 109072,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "3f0439aef28b8a1221a94e27f852ee3d21e09405506485f0b8c981ffd0444595",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-one-on-one-defending": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 121694,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "27e6823cc0082ec6cefd8ed7eb19086ba1e910ad7f59f01892aa2b79b104bed3",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-reading-play": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 69823,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "3a061fac5184c62dda8bde2e7f7680bbf44cad096fb7388d4a05a984a0847ea3",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-defensive-footwork": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 170318,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "47048ec27bdfda3d42610262532499510e78ad350add6380ccba669ca2c18485",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-playing-out": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 126576,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "52babf31de2c54a02180c3871a4733ce525ead84b4df9dcb8695d470dfe5db08",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-recovery-movement": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 146611,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "1c429818d0f66e7b25ce886dc275ced4bf0de414514faf97e823cd5e95895287",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-delivery": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 172604,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "373a45885d00e2ef315488c8edd76f6fa2a76d6c55cabe9af57b76563159a307",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-winning-it-back": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 139437,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "7682c26bbe6bc69e4bad2934ffe3dea794ab0f21d87575969ec2e537cf3884d7",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    },
+    "role-first-touch": {
+      "width": 512,
+      "height": 512,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "transparentPixels": 141075,
+      "visibleEdgePixels": 0,
+      "pixelSha256": "cac2d66d93865c2b72fd926a5cb213b34d57eec33f2c17092b2bb649a10be9a1",
+      "visualReview": "preserved objects and composition; forest/off-white/volt-lime; no gold or warm cream"
+    }
+  }
+}

@@ -24,7 +24,7 @@ test("legacy snapshots stay unchanged and have no invented fixed block threshold
 });
 test("all catalog stages define work rounds, rest and movement-specific counts", () => {
   for (const drill of drills) {
-    assert.equal(drill.version, 3);
+    assert.ok(drill.version === 3 || drill.version === 4);
     const variants = drill.variants!;
     assert.equal(variants.length, 3);
     assert.ok(new Set(variants.map((v) => v.target)).size >= 2);
@@ -67,4 +67,22 @@ test("toe taps use controlled work rounds and do not count rest as practice", ()
   assert.match(drillTarget(stage.target, 44)!, /up to 20/);
   assert.match(drillTarget(stage.target, 60)!, /up to 30/);
   assert.match(drillTarget(stage.target, 360)!, /up to 160/);
+});
+
+test("all base drill stages change the task and preserve the rest budget", () => {
+  const pilot = drills.filter((d) => d.version === 4);
+  assert.equal(pilot.length, drills.length);
+  for (const drill of pilot) {
+    assert.equal(new Set(drill.variants!.map((v) => v.steps.at(-1))).size, 3);
+    assert.ok(drill.variants!.every((v) => /Rest (15|20|25|30) seconds/.test(v.target)));
+    assert.ok(drill.variants!.every((v) => !v.steps.at(-1)!.startsWith("Go slowly")));
+  }
+  assert.match(
+    pilot.find((d) => d.id === "partner-first")!.variants![2].steps.at(-1)!,
+    /names left or right/,
+  );
+  assert.match(
+    pilot.find((d) => d.id === "wall-open")!.variants![0].steps.at(-1)!,
+    /stop the ball/,
+  );
 });

@@ -13,6 +13,7 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
     requests.push({
       path: req.url,
       authorization: req.headers.authorization,
+      ...(req.headers["x-shot-target"] ? { target: req.headers["x-shot-target"] } : {}),
       ...(req.headers["x-coach-pair"] ? { pair: req.headers["x-coach-pair"] } : {}),
       ...(req.url === "/shot-review"
         ? {
@@ -60,6 +61,23 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
       { path: "/health", authorization: "" },
       { path: "/pose", authorization: "Bearer test-session" },
     ]);
+    const seed = JSON.stringify({
+      version: 1,
+      sourceSha256: "a".repeat(64),
+      timestampSeconds: 0,
+      point: { x: 0.2, y: 0.4 },
+    });
+    assert.equal(
+      (
+        await fetch(`${base}/pose`, {
+          method: "POST",
+          body: "test",
+          headers: { Authorization: "Bearer test-session", "X-Shot-Target": seed },
+        })
+      ).status,
+      200,
+    );
+    assert.equal(requests.at(-1).target, seed);
     for (const route of ["analyze", "chat", "coach", "food", "pair", "shot-review"]) {
       assert.equal(
         (await fetch(`${base}/${route}`, { method: "POST", body: "test" })).status,
@@ -67,7 +85,7 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
       );
     }
     assert.equal((await fetch(`${base}/pose`)).status, 405);
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 3);
     await close(proxy);
     proxy = http.createServer(
       middleware(fallback, root, { poseOnly: true, coachChat: true }),

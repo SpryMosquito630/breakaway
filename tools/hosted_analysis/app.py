@@ -1,5 +1,6 @@
 """Dedicated hosted API: Firebase identity, durable quota and bounded media workers."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -11,10 +12,18 @@ ROOT = Path(__file__).resolve().parents[2]
 REPLAY = ROOT / 'tools/replay_analysis'
 
 
-def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limits=None):
+def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limits=None, chat_ledger=None, chat_worker=None, chat_limits=None):
     from flask import Flask, jsonify, request
     from werkzeug.exceptions import RequestEntityTooLarge
     limits = limits or Limits(int(os.environ.get('USER_DAILY_LIMIT', '2')), int(os.environ.get('GLOBAL_DAILY_LIMIT', '10')))
+    from chat import ChatLimits, MAX_BODY, available as chat_available, guest_allowed, chat_identity, peer_bucket, payload_value, checked_result, run_chat_worker, token_reservation
+    from chat_provider import provider_name
+    chat_policy_valid = True
+    try:
+        chat_limits = chat_limits or ChatLimits.environment()
+    except (TypeError, ValueError):
+        # Bad chat-only configuration must disable chat, not the media service.
+        chat_policy_valid, chat_limits = False, ChatLimits()
     allowed_apps = frozenset(filter(None, os.environ.get('FIREBASE_ALLOWED_APP_IDS', '').split(',')))
     origins = frozenset(filter(None, os.environ.get('ALLOWED_WEB_ORIGINS', '').split(',')))
     app = Flask(__name__)
@@ -25,17 +34,20 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
         import firebase_admin
         from firebase_admin import auth, app_check
         from google.cloud import firestore
-        from ledger import FirestoreLedger
+        from ledger import FirestoreLedger, FirestoreChatLedger
         project = safe_project(os.environ.get('GOOGLE_CLOUD_PROJECT'))
         firebase_admin.initialize_app(options={'projectId': project})
         verify_user = lambda token: auth.verify_id_token(token, check_revoked=True)
         verify_app = app_check.verify_token
-        ledger = FirestoreLedger(firestore.Client(project=project), limits)
+        store = firestore.Client(project=project)
+        ledger = FirestoreLedger(store, limits)
+        chat_ledger = FirestoreChatLedger(store, chat_limits)
         sys.path.insert(0, str(REPLAY))
         from coaching_worker import pose_available
         if not pose_available():
             raise RuntimeError('Verified pose model is required for this deployment.')
     worker = worker or run_worker
+    chat_worker = chat_worker or run_chat_worker
 
     @app.after_request
     def response_headers(response):
@@ -43,7 +55,7 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
         if request.headers.get('Origin') in origins:
             response.headers['Access-Control-Allow-Origin'] = request.headers['Origin']
             response.headers['Vary'] = 'Origin'
-            response.headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, X-Request-ID, X-Firebase-AppCheck, X-Include-Pose'
+            response.headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, X-Request-ID, X-Firebase-AppCheck, X-Include-Pose, X-Shot-Target'
             response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         return response
 
@@ -53,14 +65,82 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
 
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(_error):
+        if request.path == '/chat':
+            return rejected(Rejected(413, 'chat_too_large', 'Shorten this message or start a new conversation.'))
         return rejected(Rejected(413, 'upload_too_large', 'Choose a video smaller than 25 MB.'))
 
     @app.get('/health')
     def health():
         ready = os.environ.get('HOSTED_AUTH_READY') == 'true'
-        return jsonify(available=ready, hosted=True, authentication='firebase', authReady=ready, jointViewAvailable=ready,
+        return jsonify(targetSelectionAvailable=False, targetSelectionContractVersion=1, bodyRegionFeedbackAvailable=False, available=ready, hosted=True, authentication='firebase', authReady=ready, jointViewAvailable=ready,
                        shotReviewAvailable=ready and bool(os.environ.get('GEMINI_API_KEY') and os.environ.get('GEMINI_MODEL')),
-                       limits={'maxBytes': limits.max_bytes, 'maxSeconds': 30})
+                       limits={'maxBytes': limits.max_bytes, 'maxSeconds': 30},
+                       chatAvailable=chat_policy_valid and chat_available() and chat_ledger is not None, chatProvider=provider_name(), chatMemoryAvailable=True,
+                       chatEligibility='adult-self-declared', chatMinimumAge=18,
+                       chatGuestAllowed=guest_allowed(), chatAppCheckRequired=not guest_allowed(),
+                       chatLimits={'maxBytes': MAX_BODY, 'maxMessageCharacters': 1500, 'maxHistoryExchanges': 6,
+                                   'userDaily': chat_limits.user_daily, 'peerDaily': chat_limits.ip_daily,
+                                   'dailyMicrousd': chat_limits.daily_microusd, 'monthlyMicrousd': chat_limits.monthly_microusd})
+
+    @app.route('/chat', methods=['POST', 'OPTIONS'])
+    def chat():
+        if request.method == 'OPTIONS':
+            return '', 204
+        if not chat_policy_valid or not chat_available() or chat_ledger is None:
+            raise Rejected(503, 'chat_unavailable', 'Online Coach is temporarily unavailable.')
+        if request.headers.get('Origin') and request.headers['Origin'] not in origins:
+            raise Rejected(403, 'origin_rejected', 'Open Breakaway to use Coach.')
+        bearer = request.headers.get('Authorization', '')
+        if not bearer.startswith('Bearer ') or not 1 <= len(bearer[7:]) <= 8192:
+            raise Rejected(401, 'auth_required', 'Reconnect Coach and try again.')
+        try:
+            claims = verify_user(bearer[7:])
+        except Exception:
+            raise Rejected(401, 'auth_required', 'Your Coach session expired. Reconnect and try again.') from None
+        attestation = None
+        token = request.headers.get('X-Firebase-AppCheck')
+        if token is not None:
+            try:
+                if not token or len(token) > 8192:
+                    raise ValueError()
+                attestation = verify_app(token)
+            except Exception:
+                raise Rejected(403, 'app_check_required', 'Reconnect Coach in the current app.') from None
+        uid = chat_identity(claims, attestation, allowed_apps)
+        operation = request_id(request.headers.get('X-Request-ID'))
+        # Set before reading; Flask enforces this on chunked as well as declared bodies.
+        request.max_content_length = MAX_BODY
+        if request.content_length is not None and request.content_length > MAX_BODY:
+            raise Rejected(413, 'chat_too_large', 'Shorten this message or start a new conversation.')
+        if request.mimetype != 'application/json':
+            raise Rejected(400, 'invalid_chat', 'Send a text Coach message.')
+        try:
+            value = request.get_json(silent=True)
+        except RecursionError:
+            raise Rejected(400, 'invalid_chat', 'Shorten this message or start a new conversation.') from None
+        payload, digest = payload_value(value)
+        try:
+            existing = chat_ledger.reserve(uid, operation, digest, peer_bucket(request.remote_addr), token_reservation(payload))
+        except Rejected:
+            raise
+        except Exception:
+            raise Rejected(503, 'chat_unavailable', 'Coach is temporarily unavailable. Try again shortly.') from None
+        if existing is not None:
+            return jsonify(checked_result(existing['result'], payload))
+        try:
+            result = checked_result(chat_worker(payload, chat_limits.worker_seconds), payload)
+            chat_ledger.complete(uid, operation, result)
+            return jsonify(result)
+        except BaseException as error:
+            # A disconnect/cancellation/worker crash never refunds or frees dispatch.
+            public = error if isinstance(error, Rejected) else Rejected(503, 'chat_unavailable', 'Coach could not finish this reply. Try again shortly.')
+            try:
+                chat_ledger.fail(uid, operation, public, uncertain=public.status >= 500)
+            except Exception:
+                pass
+            if not isinstance(error, Exception):
+                raise
+            raise public from None
 
     @app.route('/<mode>', methods=['POST', 'OPTIONS'])
     def analyze(mode):
@@ -97,21 +177,39 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
         if not payload or len(payload) > limits.max_bytes:
             raise Rejected(413, 'upload_too_large', 'Choose a video smaller than 25 MB.')
         include_pose = mode == 'shot-review' and request.headers.get('X-Include-Pose') == '1'
-        digest = request_digest(mode, payload, include_pose)
+        selection=None
+        raw_target=request.headers.get('X-Shot-Target')
+        if raw_target is not None:
+            sys.path.insert(0,str(REPLAY))
+            from target_tracking import validate_selection
+            from coaching import CoachingError
+            try:
+                if len(raw_target)>1024: raise ValueError()
+                selection=validate_selection(json.loads(raw_target),hashlib.sha256(payload).hexdigest())
+            except (ValueError,CoachingError): raise Rejected(400,'invalid_target','The selection does not match this video.') from None
+        digest = request_digest(mode, payload, include_pose, selection)
         try:
             existing = ledger.reserve(uid, operation, digest)
         except Rejected:
             raise
         except Exception:
             raise Rejected(503, 'service_unavailable', 'Video analysis is temporarily unavailable. Try again later.') from None
+        def checked(result):
+            if selection is not None:
+                from target_tracking import validate_acknowledgement
+                from coaching import CoachingError
+                try: validate_acknowledgement(result,selection)
+                except CoachingError: raise Rejected(422,'invalid_target_result','The result does not match the selected player.') from None
+            return result
         if existing is not None:
-            return jsonify(existing['result'])
+            return jsonify(checked(existing['result']))
         try:
             with tempfile.TemporaryDirectory(prefix='analysis-') as directory:
                 path = Path(directory) / 'recording.upload'
                 path.write_bytes(payload)
                 del payload
-                result = worker(mode, path, include_pose, limits.worker_seconds)
+                result = worker(mode, path, include_pose, limits.worker_seconds, selection=selection) if selection else worker(mode, path, include_pose, limits.worker_seconds)
+            checked(result)
             ledger.complete(uid, operation, result)
             return jsonify(result)
         except Rejected as error:
@@ -126,9 +224,11 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
     return app
 
 
-def run_worker(mode, path, include_pose, timeout):
+def run_worker(mode, path, include_pose, timeout, selection=None):
     result = path.with_name('result.json')
     command = [sys.executable, str(Path(__file__).with_name('worker.py')), mode, str(path), str(result)]
+    if selection is not None:
+        target=path.with_name('target.json'); target.write_text(json.dumps(selection,allow_nan=False)); command.extend(['--target',str(target)])
     if include_pose:
         command.append('--include-pose')
     try:

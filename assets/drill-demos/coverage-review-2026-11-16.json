@@ -1,0 +1,477 @@
+{
+  "reviewedOn": "2026-11-16",
+  "catalogCount": 30,
+  "coveredDrillCount": 19,
+  "distinctActiveClipCount": 16,
+  "activeVideoBytes": 10234305,
+  "unfilledDrillIds": [
+    "carry-scan",
+    "foundation-stop",
+    "gate-pass",
+    "gates",
+    "keeper-hold",
+    "keeper-roll",
+    "pass-angle",
+    "pass-brake",
+    "push",
+    "shield-turn",
+    "weak-roll"
+  ],
+  "newClipsAccepted": 0,
+  "method": "Static direct-registry precedence, SHA256, ffprobe and full forward ffmpeg decode; chronological candidate contact sheets inspected. Isolated Breakaway 8086 web check: All=30, Videos=19; wall-open playback/half-speed verified; no native-device verification.",
+  "clips": [
+    {
+      "file": "assets/drill-clips/ballwork-inside-cut.mp4",
+      "drillIds": [
+        "inside-cut",
+        "weak-cut"
+      ],
+      "bytes": 213965,
+      "sha256": "5e243e2d8242a1ceaaef09852a6556cbb266a9c28cee494346b60c06419bec4c",
+      "durationSeconds": 2.708333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside-out.mp4",
+      "drillIds": [
+        "inside-out",
+        "weak"
+      ],
+      "bytes": 776893,
+      "sha256": "e8a49c8064a441b83b6bfd308cf5343e8193482625c07e29d9dcc8c294a21d5b",
+      "durationSeconds": 7.208333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-inside.mp4",
+      "drillIds": [
+        "inside"
+      ],
+      "bytes": 363644,
+      "sha256": "7fda57606201942784e277aad31709cac5d9a63f6414c75edd03d0b4da569c8b",
+      "durationSeconds": 6.958333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-l-turn.mp4",
+      "drillIds": [
+        "l-turn"
+      ],
+      "bytes": 665415,
+      "sha256": "31434d77ed8fed211ab6a8332ecffcad0dcad0cd5a74e786295d937915e2e2d0",
+      "durationSeconds": 6.5,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-outside-cut.mp4",
+      "drillIds": [
+        "outside-cut"
+      ],
+      "bytes": 587444,
+      "sha256": "647c5b4508d267f9bf9fdb88abd989fd42b64469585c88e9889aba4e1d64c1e8",
+      "durationSeconds": 3.416667,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-receive-across.mp4",
+      "drillIds": [
+        "receive-across"
+      ],
+      "bytes": 337208,
+      "sha256": "cce5e68a2b49417089d0920fc54df3aa0840efdddbd3d31243ae626d0fc77e54",
+      "durationSeconds": 2.583333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-sole.mp4",
+      "drillIds": [
+        "sole"
+      ],
+      "bytes": 945325,
+      "sha256": "90ae6e3952e6fc9f751ea78d3366151d5db85239fc1ba4990fc1acb439b22c4c",
+      "durationSeconds": 8.0,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-step-over.mp4",
+      "drillIds": [
+        "step-over"
+      ],
+      "bytes": 480156,
+      "sha256": "1f7e99dabac90373cd236cdae63913206d9713d8761efd79b6c03cbde21dfc92",
+      "durationSeconds": 3.208008,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-toe-taps.mp4",
+      "drillIds": [
+        "toe-taps"
+      ],
+      "bytes": 544633,
+      "sha256": "90aa1119c7d8e424abdf0d9893ddb67c339e18441265339b0fa48f13b8636dd5",
+      "durationSeconds": 4.708333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-turn.mp4",
+      "drillIds": [
+        "turn"
+      ],
+      "bytes": 173066,
+      "sha256": "a4bef8a8c00fed8252b5655a383aedbf2a8577f4f7c568f3a5f1b20273c24370",
+      "durationSeconds": 1.666667,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/ballwork-v-pull.mp4",
+      "drillIds": [
+        "v-pull",
+        "weak-v"
+      ],
+      "bytes": 941078,
+      "sha256": "725e2519dfa52315967f97a5306eec0dd53a51bd6795df272cde7e99cb76b48a",
+      "durationSeconds": 7.5,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/partner-two-touch.mp4",
+      "drillIds": [
+        "partner"
+      ],
+      "bytes": 646548,
+      "sha256": "da888829ca35d83036232d88be947066dd36abc20c529bfa8c2b27ec210c6f18",
+      "durationSeconds": 9.5095,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/receive-side-pass.mp4",
+      "drillIds": [
+        "partner-first"
+      ],
+      "bytes": 503466,
+      "sha256": "45d6a938449f8d804230b04711c72a8b996eeeb2387795cba65aaac790f4d50c",
+      "durationSeconds": 3.32,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/wall-open-out.mp4",
+      "drillIds": [
+        "wall-open"
+      ],
+      "bytes": 550306,
+      "sha256": "d4ff625384e4095a714e9732f9987c1e7e6606d8906a45d18bc69811ec3e4729",
+      "durationSeconds": 3.833333,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 854,
+          "height": 480,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-clips/wall-pass-receive.mp4",
+      "drillIds": [
+        "wall"
+      ],
+      "bytes": 1083960,
+      "sha256": "808d3a376fad283d111757b8f108f027e97df6079cbc2184737f2b65a4f298e9",
+      "durationSeconds": 4.1041,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    },
+    {
+      "file": "assets/drill-demos/marker-slalom.mp4",
+      "drillIds": [
+        "slalom"
+      ],
+      "bytes": 1421198,
+      "sha256": "8db8646c1bcd52f800f9f8a00673b949f53ada707ceeb94f650f6aa73906411d",
+      "durationSeconds": 7.541667,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540,
+          "pix_fmt": "yuv420p"
+        }
+      ]
+    }
+  ],
+  "browserVerification": {
+    "origin": "http://localhost:8086",
+    "session": "drill-media-nov16",
+    "viewport": [
+      390,
+      844
+    ],
+    "allDrills": 30,
+    "videoFilteredDrills": 19,
+    "drillId": "wall-open",
+    "durationSeconds": 3.833333,
+    "normalPlaybackSample": [
+      2.7288,
+      3.331
+    ],
+    "normalSampleWallMilliseconds": 600,
+    "halfSpeedPlaybackSample": [
+      0.6206,
+      0.9211
+    ],
+    "halfSpeedSampleWallMilliseconds": 600,
+    "muted": true,
+    "loop": true,
+    "playerDimensions": [
+      350,
+      196.875
+    ],
+    "videoElementsAfterLeavingDetail": 0,
+    "screenshot": "output/playwright/drill-wall-open-2026-11-16.png",
+    "fixture": "Fresh isolated local-only default profile, no account/provider calls or completion history."
+  },
+  "unfilledDelivery": [
+    {
+      "drillId": "carry-scan",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=DVAxX41WBgQ",
+        "startSeconds": 44,
+        "endSeconds": 51,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Instructor dribbles away with small touches, turns and returns while lifting gaze.",
+        "limits": "Does not visibly establish exactly every three touches; marker lane and faster pace differ."
+      }
+    },
+    {
+      "drillId": "foundation-stop",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=IeMYh7roBjk",
+        "startSeconds": 116,
+        "endSeconds": 119,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Downloaded360p source section, watchframes: inside touches followed by sole stopping the ball. Interval ends before chapter lateral slide movement.",
+        "limits": "Source uses four inside touches; learner practice asks three. Actual stop technique is the same."
+      }
+    },
+    {
+      "drillId": "gate-pass",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=xvaD2AamMpU",
+        "startSeconds": 39,
+        "endSeconds": 45,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Inside-foot ground passes through the two cone gate, returning to a partner.",
+        "limits": "Partner-return variant; does not show solo walk-and-collect step."
+      }
+    },
+    {
+      "drillId": "gates",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=uwhZXdkleCA",
+        "startSeconds": 18,
+        "endSeconds": 24,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Child dribbles with short touches through pairs of cones and changes direction.",
+        "limits": "One child shown close up; group practice surrounds them, pace and layout differ."
+      }
+    },
+    {
+      "drillId": "keeper-hold",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=muds93Kv8rk",
+        "startSeconds": 0,
+        "endSeconds": 8,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "PE instructor self-tosses a ball and catches in front of upper body while standing with both feet grounded.",
+        "limits": "General throw-and-catch example; not a goalkeeper-branded football-specific lesson. The ball appears smaller than a full-size football; use authored football instructions."
+      }
+    },
+    {
+      "drillId": "keeper-roll",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=fqGqBH3sIR8",
+        "startSeconds": 42,
+        "endSeconds": 49,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Goalkeeper steps forward, lowers hand close to grass, releases an underarm ground roll.",
+        "limits": "Single distribution technique example; does not show full return-pass, foot-stop and opposite-hand reset."
+      }
+    },
+    {
+      "drillId": "pass-angle",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": null
+    },
+    {
+      "drillId": "pass-brake",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": null
+    },
+    {
+      "drillId": "push",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": null
+    },
+    {
+      "drillId": "shield-turn",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": {
+        "page": "https://www.youtube.com/watch?v=5gRkQ6IfUm4",
+        "startSeconds": 77,
+        "endSeconds": 80,
+        "delivery": "external-link-only",
+        "scope": "partial-routine-technique-reference",
+        "description": "Bounded360p download, watchskill --no-whisper and4fps sequence: coach side-on vs real defender, ball by far foot, sole contacts/rolls away, body spins between defender and ball, follows ball.",
+        "limits": "Real defender supplies context; learner uses imaginary defender. More assertive exit pace than beginner practice; slow it down."
+      }
+    },
+    {
+      "drillId": "weak-roll",
+      "offlineStatus": "missing",
+      "fullRoutineVerified": false,
+      "online": null
+    }
+  ],
+  "unfilledDeliveryCounts": {
+    "offlineMissing": 11,
+    "externalTechniqueReferenceOnly": 7,
+    "noVideoReference": 4,
+    "officialEmbedEligible": 0,
+    "newCompleteRoutinesAccepted": 0
+  }
+}

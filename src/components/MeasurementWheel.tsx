@@ -1,3 +1,6 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { template } from "../i18n/templates";
+import { formatNumber } from "../i18n/catalog";
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -26,7 +29,7 @@ export function MeasurementWheel({
   onChange,
   onInteractionChange,
   showReadout = true,
-  formatValue = (number: number) => String(number),
+  formatValue,
   rowHeight = measurementRowHeight,
 }: {
   kind: MeasurementKind;
@@ -40,6 +43,8 @@ export function MeasurementWheel({
   formatValue?: (number: number) => string;
   rowHeight?: number;
 }) {
+  const { locale } = useLocale();
+  const showValue = formatValue ?? ((number: number) => formatNumber(number, locale));
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const change = useRef(onChange);
   change.current = onChange;
@@ -103,7 +108,7 @@ export function MeasurementWheel({
         <>
           <Text style={styles.label}>{label}</Text>
           <Text style={styles.readout}>
-            {value === undefined ? "–" : formatValue(value)}
+            {value === undefined ? "–" : showValue(value)}
           </Text>
           <Text style={styles.unit}>{unit}</Text>
         </>
@@ -125,7 +130,7 @@ export function MeasurementWheel({
           bounces={false}
           scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
-          accessibilityLabel={`${kind}, scroll or tap to choose ${unit}`}
+          accessibilityLabel={template("wheel.choose", { label, unit }, locale)}
           onContentSizeChange={sync}
           onTouchStart={() => {
             dragging.current = true;
@@ -172,7 +177,7 @@ export function MeasurementWheel({
             <Pressable
               key={n}
               accessibilityRole="radio"
-              accessibilityLabel={`${n} ${unit}`}
+              accessibilityLabel={`${formatNumber(n, locale)} ${unit}`}
               accessibilityState={{ checked: value === n, selected: value === n }}
               aria-checked={value === n}
               onPress={() => {
@@ -206,7 +211,7 @@ export function MeasurementWheel({
                   },
                 ]}
               >
-                {formatValue(n)}
+                {showValue(n)}
               </Animated.Text>
             </Pressable>
           ))}
@@ -218,15 +223,16 @@ export function MeasurementWheel({
 const styles = StyleSheet.create({
   label: {
     fontFamily: "Archivo_600SemiBold",
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 16,
-    letterSpacing: 1,
+    letterSpacing: 0,
     color: "#ADB7A8",
   },
   readout: {
-    fontFamily: "Archivo_700Bold",
+    fontFamily: "Archivo_600SemiBold",
     fontSize: 38,
     lineHeight: 44,
+    fontVariant: ["tabular-nums"],
     color: "#F7FAF2",
   },
   unit: {
@@ -251,6 +257,7 @@ const styles = StyleSheet.create({
     fontFamily: "Archivo_400Regular",
     fontSize: 20,
     lineHeight: 26,
+    fontVariant: ["tabular-nums"],
     color: "#ADB7A8",
   },
 });

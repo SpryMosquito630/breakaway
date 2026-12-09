@@ -1,0 +1,134 @@
+{
+  "role-passing": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-61c5ccc8-127a-4c77-babe-320e86267c6a.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+    "original": "originals/role-passing.png",
+    "file": "role-passing.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-passing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-turning-away": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-f0dc25b8-f89d-45e6-82bf-f7e6939e4ea6.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+    "original": "originals/role-turning-away.png",
+    "file": "role-turning-away.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning-away.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-turning": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-d827d637-1589-4444-aacc-27b73cfaa9a4.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+    "original": "originals/role-turning.png",
+    "file": "role-turning.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-turning.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-ball-carrying": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-f65b6651-f45e-4102-bc5d-4e4e16af2a19.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+    "original": "originals/role-ball-carrying.png",
+    "file": "role-ball-carrying.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-ball-carrying.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-creating-chances": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-658a7d71-8c18-4f5b-bab5-ff7419289220.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+    "original": "originals/role-creating-chances.png",
+    "file": "role-creating-chances.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-creating-chances.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-beating-player": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-bf4c9820-7983-4b90-8585-a3228cc336b0.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+    "original": "originals/role-beating-player.png",
+    "file": "role-beating-player.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-beating-player.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-finishing": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-50d51222-58b8-4c33-af3c-69e13718475d.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+    "original": "originals/role-finishing.png",
+    "file": "role-finishing.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-finishing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-close-control": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-3e6ec009-5e97-4b24-93d2-1648134d88d3.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+    "original": "originals/role-close-control.png",
+    "file": "role-close-control.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-close-control.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-one-on-one-moves": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-51033b49-dc4d-46a3-90e9-e65af3e32466.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+    "original": "originals/role-one-on-one-moves.png",
+    "file": "role-one-on-one-moves.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-one-on-one-moves.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-attacking-movement": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-802ebf33-3da3-44a3-9e7f-0fe9c973aa70.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+    "original": "originals/role-attacking-movement.png",
+    "file": "role-attacking-movement.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-attacking-movement.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "role-two-foot-finishing": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-89d2a49f-1ba5-4de3-8d42-d48cb6629816.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+    "original": "originals/role-two-foot-finishing.png",
+    "file": "role-two-foot-finishing.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/role-two-foot-finishing.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  },
+  "training-partner": {
+    "generatedPath": "/Users/chris_tian/.codex/generated_images/01a24357-c939-71f1-a18a-716a3f608b5d/exec-20a7eabf-753f-4aa0-b1d6-e764e89f1fb6.png",
+    "tool": "image_gen.imagegen",
+    "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+    "original": "originals/training-partner.png",
+    "file": "training-partner.png",
+    "references": [
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/training-partner.png",
+      "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/color-samples-v2/both-feet.png"
+    ]
+  }
+}

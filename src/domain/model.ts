@@ -1,6 +1,14 @@
 import type { Playlist, TrainingPreferences, DailyReadiness } from "./training";
 import type { SkillAssessment } from "./assessments";
-export type Goal = "Ball control" | "Dribbling" | "Passing" | "Weaker foot";
+export type Goal =
+  | "Ball control"
+  | "Dribbling"
+  | "Passing"
+  | "Weaker foot"
+  | "Finishing"
+  | "Defending"
+  | "Quickness"
+  | "Stamina";
 export const positions = [
   "Goalkeeper",
   "Defender",
@@ -61,6 +69,8 @@ export type DrillSnapshot = {
   target?: string;
 };
 export type Active = {
+  achievementContext?: import("./achievementContext").AchievementContext;
+  program?: import("./trainingProgram").ProgramTag;
   /** Frozen when the first block starts; absent until then. */
   backgroundClock?: boolean;
   id: string;
@@ -82,6 +92,8 @@ export type Active = {
   finishSent?: boolean;
 };
 export type History = {
+  achievementContext?: import("./achievementContext").AchievementContext;
+  program?: import("./trainingProgram").ProgramTag;
   id: string;
   date: string;
   seconds: number;
@@ -95,6 +107,12 @@ export type History = {
 export type Benchmark = { id: string; date: string; count: number };
 export type TodaySession = { date: string; minutes: 10 | 15 | 20 | 30 };
 export type AppData = {
+  /** Portable training-role selection, separate from private onboarding reflections. */
+  achievementPositionDetail?: string;
+  /** Portable evidence retained for retry if feature persistence fails after a training restore. */
+  achievementProgress?: import("../social/achievementTrackLedger").AchievementTrackLedger;
+  practiceNotes?: import("./practiceJournal").PracticeNote[];
+  trainingProgram?: import("./trainingProgram").TrainingProgram;
   /** Optional onboarding reflections stored only on this device. */
   onboardingAnswers?: import("./onboardingFlow").OnboardingAnswers;
   backgroundPractice?: boolean;
@@ -116,7 +134,16 @@ export type AppData = {
   assessments?: SkillAssessment[];
 };
 export const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-export const goals: Goal[] = ["Ball control", "Dribbling", "Passing", "Weaker foot"];
+export const goals: Goal[] = [
+  "Ball control",
+  "Dribbling",
+  "Passing",
+  "Weaker foot",
+  "Finishing",
+  "Defending",
+  "Quickness",
+  "Stamina",
+];
 export const initialData = (): AppData => ({
   version: 1,
   planCustomized: false,
@@ -164,7 +191,104 @@ export function recommendedForPosition(d: Drill, p: Profile) {
     (p.position !== undefined && d.recommendedPositions.includes(p.position))
   );
 }
+// Existing catalog drills that rehearse a useful part of each role. These only
+// guide generated plans; every drill stays available for explicit selection.
+const positionDrills: Partial<Record<Position, readonly string[]>> = {
+  Goalkeeper: [
+    "keeper-hold",
+    "keeper-roll",
+    "keeper-lateral-set-catch",
+    "keeper-one-bounce-track",
+    "keeper-ground-collect",
+    "keeper-support-angle",
+    "keeper-backpass-exit",
+    "keeper-throw-reset",
+  ],
+  Defender: [
+    "defend-jockey",
+    "defend-close-set",
+    "shield-turn",
+    "pass-brake",
+    "defend-screen-gate",
+    "defend-read-intercept",
+    "defend-recover-inside",
+    "defend-deny-turn",
+    "defend-intercept-release",
+    "defend-press-or-drop",
+    "pass-driven-ground",
+  ],
+  Midfielder: [
+    "receive-across",
+    "wall-open",
+    "partner-first",
+    "pass-angle",
+    "gate-pass",
+    "weak",
+    "receive-moving-gate",
+    "pass-support-triangle",
+    "pass-wall-switch-target",
+    "pass-carry-release",
+    "pass-reverse-angle",
+    "weak-release-support",
+  ],
+  Forward: [
+    "finish-set-place",
+    "finish-touch-wall",
+    "turn",
+    "inside-cut",
+    "outside-cut",
+    "carry-scan",
+    "gates",
+    "finish-first-time-ground",
+    "finish-arrive-cutback",
+    "finish-back-goal-turn",
+    "finish-combination-run",
+    "finish-diagonal-arrival",
+    "dribble-two-gate-duel",
+    "defend-curve-screen",
+  ],
+};
+/** Reserve a role drill alongside the chosen focus, using only eligible content. */
+export function positionPlan(
+  all: Drill[],
+  p: Profile,
+  focusOffset = 0,
+  positionOffset = 0,
+): string[] | undefined {
+  const roleIds = p.position && positionDrills[p.position];
+  if (!roleIds) return undefined;
+  const eligible = all.filter((d) => allowed(d, p) && recommendedForPosition(d, p));
+  const rotate = (list: Drill[], offset: number) =>
+    list.map((_, i) => list[(i + ((offset % list.length) + list.length)) % list.length]);
+  // Experience orders the pool before scheduled rotation, as in focus rotation.
+  const atExperience = (list: Drill[], offset: number) =>
+    rotate(
+      [
+        ...list.filter((d) => d.level === p.experience),
+        ...list.filter((d) => d.level !== p.experience),
+      ],
+      offset,
+    );
+  let role = roleIds.flatMap((id) => eligible.filter((d) => d.id === id));
+  if (!role.length) {
+    // Catalogs without the keeper additions still offer receiving/distribution.
+    const preferred = eligible.filter((d) => positionPriority(d, p) > 0);
+    const support = preferred.filter((d) => d.skill !== p.goal);
+    role = support.length ? support : preferred;
+  }
+  const reserved = atExperience(role, positionOffset)[0];
+  const focus = atExperience(
+    eligible.filter((d) => d.skill === p.goal && d.id !== reserved?.id),
+    focusOffset,
+  ).slice(0, 2);
+  const fallback = atExperience(eligible, focusOffset);
+  return [
+    ...new Set([...focus, ...(reserved ? [reserved] : []), ...fallback].map((d) => d.id)),
+  ].slice(0, 3);
+}
 export function matchPlan(all: Drill[], p: Profile) {
+  const positioned = positionPlan(all, p);
+  if (positioned) return positioned;
   return all
     .filter((d) => allowed(d, p) && recommendedForPosition(d, p))
     .sort(
@@ -312,6 +436,8 @@ export function recap(a: Active, now = Date.now()): History {
   const done = t.done + Number(current?.status === "done");
   return {
     id: t.id,
+    ...(t.achievementContext ? { achievementContext: t.achievementContext } : {}),
+    ...(t.program ? { program: t.program } : {}),
     date: new Date(now).toISOString(),
     seconds: Math.round(t.elapsed),
     done,
@@ -357,9 +483,9 @@ export function time(seconds: number) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 }
 
-const profileKey = (profile: Profile, ignorePosition = false) =>
+const profileKey = (profile: Profile) =>
   JSON.stringify({
-    position: ignorePosition ? undefined : profile.position,
+    position: profile.position,
     goal: profile.goal,
     experience: profile.experience,
     days: [...profile.days].sort(),
@@ -367,12 +493,6 @@ const profileKey = (profile: Profile, ignorePosition = false) =>
     gear: [...profile.gear].sort(),
     space: profile.space,
   });
-export function keepsCustomPlanForPosition(data: AppData, profile: Profile) {
-  return (
-    data.planCustomized === true &&
-    profileKey(data.profile, true) === profileKey(profile, true)
-  );
-}
 export function preserveAgeRestriction(current: Profile, incoming: Profile): Profile {
   return current.ageBand === "under13" ? { ...incoming, ageBand: "under13" } : incoming;
 }
@@ -388,12 +508,30 @@ export function updateTrainingProfile(
 ): AppData {
   profile = preserveAgeRestriction(data.profile, profile);
   const changed = profileKey(data.profile) !== profileKey(profile);
-  const keepPlan = !changed || keepsCustomPlanForPosition(data, profile);
+  const keepPlan = !changed;
+  const positionChanged = data.profile.position !== profile.position;
   return {
     ...data,
     profile,
     plan: keepPlan ? data.plan : matchPlan(catalog, profile),
     planCustomized: keepPlan ? data.planCustomized : false,
+    ...(positionChanged ? resetPositionPlanOverrides(data, profile) : {}),
+  };
+}
+/** A previous role's optional selection must not override the replacement plan. */
+function resetPositionPlanOverrides(data: AppData, profile: Profile) {
+  const role = profile.position?.toLowerCase();
+  const pathId = data.trainingPreferences?.pathId;
+  const incompatiblePath = pathId && pathId !== "weak-foot" && pathId !== role;
+  return {
+    ...(data.trainingProgram &&
+    data.trainingProgram.id !== "weak-foot-4-week" &&
+    data.trainingProgram.id !== `${role}-4-week`
+      ? { trainingProgram: { ...data.trainingProgram, paused: true } }
+      : {}),
+    ...(incompatiblePath
+      ? { trainingPreferences: { ...data.trainingPreferences!, pathId: undefined } }
+      : {}),
   };
 }
 export function completeOnboarding(
@@ -404,15 +542,15 @@ export function completeOnboarding(
 ): AppData {
   profile = preserveAgeRestriction(data.profile, profile);
   const keepPlan =
-    replay &&
-    data.onboarded &&
-    (profileKey(data.profile) === profileKey(profile) ||
-      keepsCustomPlanForPosition(data, profile));
+    replay && data.onboarded && profileKey(data.profile) === profileKey(profile);
   return {
     ...data,
     profile,
     plan: keepPlan ? data.plan : matchedPlan,
     planCustomized: keepPlan ? data.planCustomized : false,
     onboarded: true,
+    ...(data.profile.position !== profile.position
+      ? resetPositionPlanOverrides(data, profile)
+      : {}),
   };
 }

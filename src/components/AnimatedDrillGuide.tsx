@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/LocaleProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -88,6 +89,7 @@ export function AnimatedDrillGuide({
   /** Set only after the user explicitly chooses the movement guide. */
   autoPlay?: boolean;
 }) {
+  const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const drill = drills.find((item) => item.id === drillId);
   const movement = drillMovements[drillId];
@@ -203,7 +205,7 @@ export function AnimatedDrillGuide({
   return (
     <View style={{ gap: 10 }}>
       <Text style={[s.small, { color: C.ink, fontWeight: "700" }]}>
-        Animated movement guide
+        {text("Animated movement guide")}
       </Text>
       <DrillMovement
         drill={drill}
@@ -229,17 +231,17 @@ export function AnimatedDrillGuide({
       />
       {reduceMotion ? (
         <Text style={s.small}>
-          Reduced motion is on. Follow the arrows and written steps.
+          {text("Reduced motion is on. Follow the arrows and written steps.")}
         </Text>
       ) : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
             playing
-              ? "Pause movement guide"
+              ? text("Pause movement guide")
               : complete
-                ? "Replay movement guide"
-                : "Play movement guide"
+                ? text("Replay movement guide")
+                : text("Play movement guide")
           }
           disabled={!active || !foreground || !width}
           onPress={play}
@@ -254,19 +256,19 @@ export function AnimatedDrillGuide({
         >
           <Text style={[s.body, { color: C.green, fontWeight: "700" }]}>
             {playing
-              ? "Pause guide"
+              ? text("Pause guide")
               : complete
-                ? "Replay guide"
+                ? text("Replay guide")
                 : position.current > 0
-                  ? "Resume guide"
-                  : "Play movement guide"}
+                  ? text("Resume guide")
+                  : text("Play movement guide")}
           </Text>
         </Pressable>
       )}
       <Text style={s.small}>
         {tracks.foot
-          ? "Top view · Circle: ball · Bar: foot · Not to scale · Arrows reset"
-          : "Top view · Circle: ball · Not to scale · Arrows reset"}
+          ? text("Top view · Circle: ball · Bar: foot · Not to scale · Arrows reset")
+          : text("Top view · Circle: ball · Not to scale · Arrows reset")}
       </Text>
     </View>
   );

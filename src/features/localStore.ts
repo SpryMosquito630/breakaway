@@ -1,8 +1,20 @@
 import { useEffect, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createLocalStoreCore, type LocalStoreOptions } from "./localStoreCore";
-import { registerFeatureReset } from "./resetRegistry";
-export { registerFeatureReset, resetFeatureStores } from "./resetRegistry";
+import {
+  registerFeatureReset,
+  resetFeatureStores as resetRegisteredFeatureStores,
+} from "./resetRegistry";
+import { featureResetFallbacks } from "./featureResetFallbacks";
+import { clearPhotos } from "../athlete/photos";
+import { clearProfilePhotoFiles } from "../profilePhoto/files";
+export { registerFeatureReset } from "./resetRegistry";
+
+export function resetFeatureStores() {
+  return resetRegisteredFeatureStores(
+    featureResetFallbacks(AsyncStorage, clearPhotos, clearProfilePhotoFiles),
+  );
+}
 
 export function createLocalStore<T>(options: LocalStoreOptions<T>) {
   const store = createLocalStoreCore(options, AsyncStorage);

@@ -1,4 +1,12 @@
-import { useReducer, useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
+import {
+  analysisCoachText,
+  analysisCoachStatus,
+  analysisCoachFormat,
+  type AnalysisCoachTemplateKey,
+  type AnalysisCoachKey,
+} from "../i18n/analysisCoachCopy";
+import { useState } from "react";
 import { ChevronRight } from "lucide-react-native";
 import {
   Modal,
@@ -10,7 +18,11 @@ import {
   View,
 } from "react-native";
 import { useTheme } from "./ui";
-import { emptyShotSpeed, estimateShotSpeed, shotSpeedReducer } from "../domain/shotSpeed";
+import {
+  estimateShotSpeed,
+  shotSpeedReducer,
+  type ShotSpeedMeasurement,
+} from "../domain/shotSpeed";
 import { haptic } from "../utils/haptics";
 
 export function ShotSpeed({
@@ -18,7 +30,11 @@ export function ShotSpeed({
   usable,
   markTime,
   kickingFoot,
+  measurement,
+  onChange,
 }: {
+  measurement: ShotSpeedMeasurement;
+  onChange: (value: ShotSpeedMeasurement) => void;
   kickingFoot?: "left" | "right" | null;
   duration: number;
   usable: boolean;
@@ -26,14 +42,25 @@ export function ShotSpeed({
   markTime: () => number;
 }) {
   const { C, s } = useTheme();
+  const { locale } = useLocale();
+  const format = (key: AnalysisCoachTemplateKey, ...values: Array<string | number>) =>
+    analysisCoachFormat(key, locale, ...values);
+  const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
+  const statusCopy = (value: string) => analysisCoachStatus(value, locale);
   const [open, setOpen] = useState(false);
-  const [measurement, dispatch] = useReducer(shotSpeedReducer, undefined, emptyShotSpeed);
+  const dispatch = (action: Parameters<typeof shotSpeedReducer>[1]) =>
+    onChange(shotSpeedReducer(measurement, action));
   const result = estimateShotSpeed(measurement, usable ? duration : 0);
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Shot speed, ${result.kmh === null ? "not measured" : `${result.kmh.toFixed(0)} kilometres per hour, estimated average`}. Set distance and timing.`}
+        accessibilityLabel={format(
+          "Shot speed, {0}. Set distance and timing.",
+          result.kmh === null
+            ? copy("not measured")
+            : format("{0} kilometres per hour, estimated average", result.kmh.toFixed(0)),
+        )}
         accessibilityState={{ expanded: open }}
         onPress={() => {
           haptic("selection");
@@ -41,13 +68,13 @@ export function ShotSpeed({
         }}
         style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.78 : 1 }]}
       >
-        <Text style={[styles.label, { color: C.muted }]}>Shot speed</Text>
+        <Text style={[styles.label, { color: C.muted }]}>{copy("Shot speed")}</Text>
         <View style={styles.reading}>
           <Text
             accessibilityLiveRegion="polite"
             style={[result.kmh === null ? styles.empty : styles.value, { color: C.ink }]}
           >
-            {result.kmh === null ? "Not measured" : result.kmh.toFixed(0)}
+            {result.kmh === null ? copy("Not measured") : result.kmh.toFixed(0)}
           </Text>
           {result.kmh !== null ? (
             <Text style={[styles.unit, { color: C.muted }]}>km/h</Text>
@@ -55,13 +82,13 @@ export function ShotSpeed({
         </View>
         <View style={styles.action}>
           <Text style={[styles.caption, { color: C.muted }]}>
-            {result.kmh === null ? "Measure manually" : "Manual estimate"}
+            {result.kmh === null ? copy("Measure manually") : copy("Manual estimate")}
           </Text>
           <ChevronRight size={14} color={C.muted} aria-hidden={true} />
         </View>
         {kickingFoot ? (
           <Text style={[styles.caption, { color: C.muted }]}>
-            {kickingFoot === "left" ? "Left foot" : "Right foot"}
+            {kickingFoot === "left" ? copy("Left foot") : copy("Right foot")}
           </Text>
         ) : null}
       </Pressable>
@@ -84,15 +111,15 @@ export function ShotSpeed({
           >
             <View style={[s.row, styles.header]}>
               <Text accessibilityRole="header" style={s.h2}>
-                Shot speed
+                {copy("Shot speed")}
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Close shot speed setup"
+                accessibilityLabel={copy("Close shot speed setup")}
                 onPress={() => setOpen(false)}
                 style={styles.reset}
               >
-                <Text style={[s.h3, { color: C.green }]}>Done</Text>
+                <Text style={[s.h3, { color: C.green }]}>{copy("Done")}</Text>
               </Pressable>
             </View>
             <ScrollView
@@ -101,19 +128,24 @@ export function ShotSpeed({
               style={styles.scroll}
               contentContainerStyle={styles.setup}
             >
-              <Text style={s.h3}>Estimated average · manual distance and timing</Text>
-              <Text style={s.small}>
-                Measure between two visible points on a straight ball flight. Curves and
-                lobs can understate speed. Pause at the first point, open this tile and
-                mark Start. Repeat for End. Marking returns to the replay.
+              <Text style={s.h3}>
+                {copy("Estimated average · manual distance and timing")}
               </Text>
-              <Text style={s.h3}>Distance between points (m)</Text>
+              <Text style={s.small}>
+                {copy(
+                  "Measure between two visible points on a straight ball flight. Curves and lobs can understate speed. Pause at the first point, open this tile and mark Start. Repeat for End. Marking returns to the replay.",
+                )}
+              </Text>
+              <Text style={s.h3}>{copy("Distance between points (m)")}</Text>
               <TextInput
-                accessibilityLabel="Measured distance between ball positions in metres"
+                accessibilityLabel={copy(
+                  "Measured distance between ball positions in metres",
+                )}
                 value={measurement.distance}
+                maxLength={40}
                 onChangeText={(value) => dispatch({ type: "distance", value })}
                 keyboardType="decimal-pad"
-                placeholder="Metres"
+                placeholder={copy("Metres")}
                 placeholderTextColor={C.muted}
                 style={s.input}
               />
@@ -122,7 +154,12 @@ export function ShotSpeed({
                   <Pressable
                     key={type}
                     accessibilityRole="button"
-                    accessibilityLabel={`Mark ${type} at current video time`}
+                    accessibilityLabel={format(
+                      "Mark {0} at current video time",
+                      locale === "es"
+                        ? copy(type === "start" ? "Start" : "End").toLowerCase()
+                        : type,
+                    )}
                     accessibilityState={{ disabled: !usable }}
                     disabled={!usable}
                     onPress={() => {
@@ -140,36 +177,45 @@ export function ShotSpeed({
                       },
                     ]}
                   >
-                    <Text style={s.h3}>{type === "start" ? "Start" : "End"}</Text>
+                    <Text style={s.h3}>
+                      {type === "start" ? copy("Start") : copy("End")}
+                    </Text>
                     <Text style={s.small}>
                       {measurement[type] === null
-                        ? "Not marked"
+                        ? copy("Not marked")
                         : `${measurement[type].toFixed(2)} s`}
                     </Text>
                   </Pressable>
                 ))}
               </View>
               <Text accessibilityLiveRegion="polite" style={s.small}>
-                {result.message}
+                {result.kmh === null
+                  ? statusCopy(result.message)
+                  : format(
+                      "{0} s between marks",
+                      (measurement.end! - measurement.start!).toFixed(2),
+                    )}
               </Text>
               <View style={s.row}>
                 <Text style={[s.small, styles.explanation]}>
-                  Distance ÷ elapsed time × 3.6. Estimates depend on your measurements.
+                  {copy(
+                    "Distance ÷ elapsed time × 3.6. Estimates depend on your measurements.",
+                  )}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Reset speed measurement"
+                  accessibilityLabel={copy("Reset speed measurement")}
                   onPress={() => {
                     dispatch({ type: "reset" });
                     haptic("selection");
                   }}
                   style={styles.reset}
                 >
-                  <Text style={[s.small, { color: C.ink }]}>Reset</Text>
+                  <Text style={[s.small, { color: C.ink }]}>{copy("Reset")}</Text>
                 </Pressable>
               </View>
               <Text style={s.small}>
-                Temporary measurement · Save keeps the video only.
+                {copy("Measurements are saved with this replay.")}
               </Text>
             </ScrollView>
           </View>

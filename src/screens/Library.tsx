@@ -1,4 +1,10 @@
-import { drillTarget } from "../domain/targets";
+import { presentDrill, presentDrillTarget } from "../i18n/presentDrill";
+import { drillName } from "../i18n/drillNames";
+import { goalLabel, gearLabel, spaceLabel } from "../i18n/domainLabels";
+import { countLabel, template } from "../i18n/templates";
+import type { Goal } from "../domain/model";
+import { useLocale } from "../i18n/LocaleProvider";
+import { trainingCopy } from "../i18n/trainingPresentation";
 import { profileForToday, trainingPlanToday } from "../domain/training";
 import { DrillInstructions } from "../components/DrillInstructions";
 import { haptic } from "../utils/haptics";
@@ -34,19 +40,27 @@ import {
 } from "../components/ui";
 import { useTheme } from "../theme/ThemeProvider";
 import { adaptDrill } from "../domain/planning";
-import { getInAppDrillDemo } from "../data/drill-demos";
+import { hasAvailableDrillVideo } from "../data/drill-video-availability";
 export function Library({ navigation }: { navigation: any }) {
   const { data, catalog: drills } = useApp();
   const { C, s } = useTheme();
-  const [scope, setScope] = useState("My setup");
+  const { text, locale } = useLocale();
+  const [scope, setScope] = useState<"My setup" | "Saved" | "All">("My setup");
   const [skill, setSkill] = useState("All skills");
   const [customOnly, setCustomOnly] = useState(false);
   const [videoOnly, setVideoOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const extraFilters =
+  const refinements =
     Number(skill !== "All skills") + Number(customOnly) + Number(videoOnly);
+  const extraFilters = refinements + Number(scope !== "My setup");
+  const resetFilters = () => {
+    setScope("My setup");
+    setSkill("All skills");
+    setCustomOnly(false);
+    setVideoOnly(false);
+  };
   const list = drills.filter(
     (d) =>
       (scope === "All" ||
@@ -54,80 +68,25 @@ export function Library({ navigation }: { navigation: any }) {
         (scope === "My setup" && allowed(d, profileForToday(data)))) &&
       (skill === "All skills" || d.skill === skill) &&
       (!customOnly || d.id.startsWith("custom-")) &&
-      (!videoOnly || Boolean(getInAppDrillDemo(d.id))) &&
-      (d.name + " " + d.skill).toLowerCase().includes(search.toLowerCase().trim()),
+      (!videoOnly || hasAvailableDrillVideo(d.id, data.profile.ageBand)) &&
+      (drillName(d, locale) + " " + d.name + " " + d.skill)
+        .toLowerCase()
+        .includes(search.toLowerCase().trim()),
   );
   return (
-    <Page contentStyle={{ gap: 12 }}>
-      <View style={{ gap: 12 }}>
-        <SearchField value={search} onChangeText={setSearch} />
-        <View
-          style={{
-            flexDirection: "row",
-            padding: 4,
-            borderRadius: 12,
-            backgroundColor: C.white,
-          }}
-        >
-          {["My setup", "Saved", "All"].map((f) => (
-            <Pressable
-              key={f}
-              accessibilityRole="button"
-              accessibilityState={{ selected: f === scope }}
-              onPress={() => {
-                if (scope !== f) {
-                  haptic("selection");
-                  setScope(f);
-                }
-              }}
-              style={({ pressed }) => ({
-                flex: 1,
-                minHeight: 48,
-                paddingHorizontal: 8,
-                paddingVertical: 12,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 8,
-                backgroundColor: f === scope || pressed ? C.soft : "transparent",
-              })}
-            >
-              <Text
-                style={[
-                  s.h3,
-                  { color: f === scope ? C.green : C.muted, textAlign: "center" },
-                ]}
-              >
-                {f}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+    <Page contentStyle={{ gap: 16, paddingTop: 8 }}>
+      <SearchField value={search} onChangeText={setSearch} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-        <Text style={[s.small, { flex: 1 }]}>
-          {list.length} {list.length === 1 ? "drill" : "drills"}
+        <Text style={[s.small, { flex: 1, minWidth: 0 }]}>
+          {`${text(scope)} · ${countLabel(list.length, "drills", locale)}`}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ selected: videoOnly }}
-          onPress={() => {
-            haptic("selection");
-            setVideoOnly(!videoOnly);
-          }}
-          style={({ pressed }) => ({
-            minHeight: 48,
-            paddingHorizontal: 8,
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 10,
-            backgroundColor: videoOnly || pressed ? C.soft : "transparent",
-          })}
-        >
-          <Text style={[s.small, { color: videoOnly ? C.green : C.muted }]}>Videos</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Filters${extraFilters ? `, ${extraFilters} active` : ""}`}
+          accessibilityLabel={
+            extraFilters
+              ? template("library.filters", { count: extraFilters }, locale)
+              : text("Filters")
+          }
           accessibilityState={{ expanded: filtersOpen }}
           onPress={() => {
             haptic("selection");
@@ -139,24 +98,30 @@ export function Library({ navigation }: { navigation: any }) {
             paddingHorizontal: 8,
             flexDirection: "row",
             alignItems: "center",
-            gap: 6,
-            borderRadius: 10,
+            gap: 8,
+            borderRadius: 12,
             backgroundColor: pressed ? C.soft : "transparent",
           })}
         >
-          <SlidersHorizontal size={18} color={extraFilters ? C.green : C.muted} />
+          <SlidersHorizontal
+            size={18}
+            strokeWidth={1.5}
+            color={extraFilters ? C.green : C.muted}
+          />
           <Text style={[s.small, { color: extraFilters ? C.green : C.muted }]}>
-            Filters{extraFilters ? ` · ${extraFilters}` : ""}
+            {text("Filters")}
+            {extraFilters ? ` · ${extraFilters}` : ""}
           </Text>
           <ChevronDown
-            size={16}
+            size={18}
+            strokeWidth={1.5}
             color={C.muted}
             style={{ transform: [{ rotate: filtersOpen ? "180deg" : "0deg" }] }}
           />
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Manage library"
+          accessibilityLabel={text("Manage library")}
           accessibilityState={{ expanded: manageOpen }}
           onPress={() => {
             haptic("selection");
@@ -168,11 +133,11 @@ export function Library({ navigation }: { navigation: any }) {
             minHeight: 48,
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: 10,
+            borderRadius: 12,
             backgroundColor: pressed ? C.soft : "transparent",
           })}
         >
-          <MoreHorizontal size={22} color={C.muted} />
+          <MoreHorizontal size={18} strokeWidth={1.5} color={C.muted} />
         </Pressable>
       </View>
       {filtersOpen ? (
@@ -185,11 +150,63 @@ export function Library({ navigation }: { navigation: any }) {
             borderColor: C.line,
           }}
         >
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 8,
+            }}
+          >
+            {(["My setup", "Saved", "All"] as const).map((f) => (
+              <Pressable
+                key={
+                  f === "My setup"
+                    ? text("My setup")
+                    : f === "Saved"
+                      ? text("Saved")
+                      : text("All")
+                }
+                accessibilityRole="button"
+                accessibilityState={{ selected: f === scope }}
+                aria-pressed={f === scope}
+                onPress={() => {
+                  if (scope !== f) {
+                    haptic("selection");
+                    setScope(f);
+                  }
+                }}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  minHeight: 48,
+                  paddingHorizontal: 8,
+                  paddingVertical: 12,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 12,
+                  backgroundColor: f === scope || pressed ? C.soft : "transparent",
+                })}
+              >
+                <Text
+                  style={[
+                    s.h3,
+                    { color: f === scope ? C.ink : C.muted, textAlign: "center" },
+                  ]}
+                >
+                  {f === "My setup"
+                    ? text("My setup")
+                    : f === "Saved"
+                      ? text("Saved")
+                      : text("All")}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {["All skills", ...goals].map((f) => (
               <Chip
                 key={f}
-                label={f}
+                label={
+                  f === "All skills" ? text("All skills") : goalLabel(f as Goal, locale)
+                }
                 selected={skill === f}
                 onPress={() => setSkill(f)}
               />
@@ -197,11 +214,19 @@ export function Library({ navigation }: { navigation: any }) {
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Chip
-              label="Only my drills"
+              label={text("Videos")}
+              selected={videoOnly}
+              onPress={() => setVideoOnly(!videoOnly)}
+            />
+            <Chip
+              label={text("Only my drills")}
               selected={customOnly}
               onPress={() => setCustomOnly(!customOnly)}
             />
           </View>
+          {extraFilters ? (
+            <Link label={trainingCopy[locale].resetFilters} onPress={resetFilters} />
+          ) : null}
         </View>
       ) : null}
       {manageOpen ? (
@@ -216,12 +241,12 @@ export function Library({ navigation }: { navigation: any }) {
         >
           <Button
             kind="secondary"
-            label="Create drill"
+            label={text("Create drill")}
             onPress={() => navigation.navigate("CustomDrillEditor")}
           />
           <Button
             kind="secondary"
-            label="Playlists"
+            label={text("Playlists")}
             onPress={() => navigation.navigate("Playlists")}
           />
         </View>
@@ -238,18 +263,18 @@ export function Library({ navigation }: { navigation: any }) {
         {!list.length ? (
           <View style={{ paddingVertical: 40, gap: 12 }}>
             <Text style={s.h2}>
-              {scope === "Saved" && !search && !extraFilters
-                ? "No saved drills yet"
-                : "No drills found"}
+              {scope === "Saved" && !search && !refinements
+                ? text("No saved drills yet")
+                : text("No drills found")}
             </Text>
             <Text style={s.body}>
-              {scope === "Saved" && !search && !extraFilters
-                ? "Open a drill and save it to find it here."
-                : "Try another search or reset your filters."}
+              {scope === "Saved" && !search && !refinements
+                ? text("Save drills to find them here.")
+                : text("Try another search or reset filters.")}
             </Text>
             <Button
               kind="secondary"
-              label="Browse all drills"
+              label={text("Browse all drills")}
               onPress={() => {
                 setScope("All");
                 setSkill("All skills");
@@ -267,6 +292,7 @@ export function Library({ navigation }: { navigation: any }) {
 export function Detail({ navigation, route }: { navigation: any; route: any }) {
   const { data, update, catalog: drills } = useApp();
   const { C, s } = useTheme();
+  const { text, locale } = useLocale();
   const base = drills.find((x) => x.id === route.params.id);
   const [difficulty, setDifficulty] = useState(
     base ? (adaptDrill(base, data.history).difficulty ?? 1) : 1,
@@ -275,31 +301,36 @@ export function Detail({ navigation, route }: { navigation: any; route: any }) {
     return (
       <Page>
         <Title
-          title="Drill no longer available"
-          body="Your saved practice history is still available in Progress."
+          title={text("Drill no longer available")}
+          body={text("Your saved practice history is still available in Progress.")}
         />
-        <Button label="Back to drills" onPress={() => navigation.popToTop()} />
+        <Button label={text("Back to drills")} onPress={() => navigation.popToTop()} />
       </Page>
     );
   const variant = base.variants?.find((v) => v.difficulty === difficulty);
   const d = variant ? { ...base, ...variant, difficulty } : base;
+  const shownVariants = presentDrill(base, locale).variants;
   const fits = allowed(d, profileForToday(data));
   const begin = () => {
     if (data.active) {
-      Alert.alert("Session in progress", "Resume or end your current session first.", [
-        {
-          text: "Cancel",
-          style: "cancel",
-          onPress: () => haptic("selection"),
-        },
-        {
-          text: "Resume",
-          onPress: () => {
-            haptic("medium");
-            navigation.navigate("Practice");
+      Alert.alert(
+        text("Session in progress"),
+        text("Resume or end your current session first."),
+        [
+          {
+            text: text("Cancel"),
+            style: "cancel",
+            onPress: () => haptic("selection"),
           },
-        },
-      ]);
+          {
+            text: text("Resume"),
+            onPress: () => {
+              haptic("medium");
+              navigation.navigate("Practice");
+            },
+          },
+        ],
+      );
       return;
     }
     update((st) => ({
@@ -312,16 +343,25 @@ export function Detail({ navigation, route }: { navigation: any; route: any }) {
     fits
       ? begin()
       : Alert.alert(
-          "Check your setup",
-          `You need ${d.space.toLowerCase()}${d.gear.length ? " and " + d.gear.join(" + ") : ""}. Available now?`,
+          text("Check your setup"),
+          template(
+            "library.setup",
+            {
+              space: spaceLabel(d.space, locale).toLowerCase(),
+              gear: d.gear.length
+                ? ` + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
+                : "",
+            },
+            locale,
+          ),
           [
             {
-              text: "Cancel",
+              text: text("Cancel"),
               style: "cancel",
               onPress: () => haptic("selection"),
             },
             {
-              text: "Start drill",
+              text: text("Start drill"),
               onPress: () => {
                 haptic("medium");
                 begin();
@@ -333,70 +373,84 @@ export function Detail({ navigation, route }: { navigation: any; route: any }) {
     <Page
       footer={
         <Button
-          label={`Start drill · ${time(getDrillDuration(5, 1))}`}
+          label={template(
+            "practice.start",
+            { time: time(getDrillDuration(5, 1)) },
+            locale,
+          )}
           icon={Play}
           onPress={start}
         />
       }
     >
-      <View style={[s.row, { gap: 12 }]}>
-        <View style={{ flex: 1, gap: 6 }}>
-          <Title title={d.name} />
-          <Text style={s.small}>
-            {d.gear.length ? `Ball + ${d.gear.join(" + ")}` : "Ball only"} · {d.space}
-          </Text>
+      <View style={{ gap: 12 }}>
+        <View style={[s.row, { alignItems: "flex-start" }]}>
+          <View style={{ flex: 1, gap: 8 }}>
+            <Title title={drillName(d, locale)} />
+            <Text style={s.small}>
+              {d.gear.length
+                ? `${text("Ball")} + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
+                : text("Ball only")}{" "}
+              · {spaceLabel(d.space, locale)}
+            </Text>
+          </View>
+          <IconButton
+            icon={data.favorites?.includes(d.id) ? BookmarkCheck : Bookmark}
+            color={data.favorites?.includes(d.id) ? C.green : C.muted}
+            label={
+              data.favorites?.includes(d.id)
+                ? text("Remove from saved drills")
+                : text("Save drill")
+            }
+            onPress={() =>
+              update((st) => ({
+                ...st,
+                favorites: st.favorites?.includes(d.id)
+                  ? st.favorites.filter((id) => id !== d.id)
+                  : [...(st.favorites ?? []), d.id],
+              }))
+            }
+          />
         </View>
-        <IconButton
-          icon={data.favorites?.includes(d.id) ? BookmarkCheck : Bookmark}
-          label={
-            data.favorites?.includes(d.id) ? "Remove from saved drills" : "Save drill"
-          }
-          onPress={() =>
-            update((st) => ({
-              ...st,
-              favorites: st.favorites?.includes(d.id)
-                ? st.favorites.filter((id) => id !== d.id)
-                : [...(st.favorites ?? []), d.id],
-            }))
-          }
-        />
+        {base.variants?.length ? (
+          <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {base.variants?.map((v) => (
+                <Chip
+                  key={v.difficulty}
+                  label={
+                    shownVariants?.find((item) => item.difficulty === v.difficulty)
+                      ?.label ?? v.label
+                  }
+                  selected={difficulty === v.difficulty}
+                  onPress={() => setDifficulty(v.difficulty)}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
       </View>
       <DrillInstructions
         key={d.id}
         drill={d}
         note={[
-          drillTarget(variant?.target, getDrillDuration(5, 1)),
+          presentDrillTarget(d, variant?.target, getDrillDuration(5, 1), locale),
           base.variants?.length
-            ? "Two completed Easy sessions move your plan up a level."
+            ? text("Two completed Easy sessions move your plan up a level.")
             : "",
-          "Start with an easy warm-up.",
+          text("Start with an easy warm-up."),
         ]
           .filter(Boolean)
           .join("\n\n")}
       />
-      {base.variants?.length ? (
-        <View style={{ gap: 8 }}>
-          <Text style={s.h3}>Challenge</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {base.variants?.map((v) => (
-              <Chip
-                key={v.difficulty}
-                label={v.label}
-                selected={difficulty === v.difficulty}
-                onPress={() => setDifficulty(v.difficulty)}
-              />
-            ))}
-          </View>
-        </View>
-      ) : null}
       {!fits ? (
         <Text style={[s.small, { color: C.danger }]}>
-          Requires a different setup from your plan.
+          {text("Requires a different setup from your plan.")}
         </Text>
       ) : null}
       {d.id.startsWith("custom-") ? (
         <Link
-          label="Edit drill"
+          label={text("Edit drill")}
           onPress={() => navigation.navigate("CustomDrillEditor", { id: d.id })}
         />
       ) : null}
@@ -406,6 +460,7 @@ export function Detail({ navigation, route }: { navigation: any; route: any }) {
 export function Replace({ navigation, route }: { navigation: any; route: any }) {
   const { data, update, catalog: drills } = useApp();
   const { C, s } = useTheme();
+  const { text, locale } = useLocale();
   const { index, mode } = route.params;
   const ids =
     mode === "active" ? data.active?.ids || [] : trainingPlanToday(data, drills);
@@ -416,14 +471,18 @@ export function Replace({ navigation, route }: { navigation: any; route: any }) 
   return (
     <Page>
       <Text style={s.body}>
-        Choose a replacement for {current?.name || "this drill"}.
+        {template(
+          "library.replace",
+          { name: current ? drillName(current, locale) : text("this drill") },
+          locale,
+        )}
       </Text>
       <View>
         {list.map((d) => (
           <DrillRow
             key={d.id}
             drill={d}
-            action="Choose"
+            action={text("Choose")}
             feedback="light"
             onPress={() => {
               update((st) => {
@@ -448,14 +507,15 @@ export function Replace({ navigation, route }: { navigation: any; route: any }) 
         ))}
         {!list.length ? (
           <Text style={s.body}>
-            All matching drills are in use. Change your setup in Settings for more
-            options.
+            {text(
+              "All matching drills are in use. Change your setup in Settings for more options.",
+            )}
           </Text>
         ) : null}
       </View>
       {mode === "active" ? (
         <Text style={s.small}>
-          Practiced time stays saved. The new block starts fresh.
+          {text("Practiced time stays saved. The new block starts fresh.")}
         </Text>
       ) : null}
     </Page>

@@ -4,6 +4,13 @@ export type CoachTrainingContext = {
   goal: string;
   plan: { id: string; name: string; cue: string }[];
   allowedDrillIds: string[];
+  currentPlan?: { id: string }[];
+  sessionHistory?: ReturnType<
+    typeof import("./savedContext").savedCoachContext
+  >["sessionHistory"];
+  selfReportedTests?: ReturnType<
+    typeof import("./savedContext").savedCoachContext
+  >["selfReportedTests"];
 };
 
 /** Matches Python json.dumps defaults for this string-only catalog context. */

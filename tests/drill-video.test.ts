@@ -58,6 +58,11 @@ test("official player starts paused, loops only a user-played interval, and stop
   const loads: unknown[] = [];
   const paused: boolean[] = [];
   const reports: unknown[] = [];
+  const cues: unknown[] = [];
+  const intervals = new Map<number, () => void>();
+  let nextInterval = 1;
+  let currentTime = 12.25;
+  const seeks: number[] = [];
   const listeners: Record<string, () => void> = {};
   const document: any = {
     hidden: false,
@@ -68,10 +73,19 @@ test("official player starts paused, loops only a user-played interval, and stop
     body: { appendChild: () => {} },
   };
   const player = {
+    cueVideoById: (value: unknown) => cues.push(value),
     loadVideoById: (value: unknown) => loads.push(value),
     pauseVideo: () => paused.push(true),
+    getCurrentTime: () => currentTime,
+    seekTo: (time: number) => seeks.push(time),
   };
   const context: any = {
+    setInterval: (callback: () => void) => {
+      const id = nextInterval++;
+      intervals.set(id, callback);
+      return id;
+    },
+    clearInterval: (id: number) => intervals.delete(id),
     document,
     window: {
       parent: { postMessage: (message: string) => reports.push(JSON.parse(message)) },
@@ -87,7 +101,8 @@ test("official player starts paused, loops only a user-played interval, and stop
       },
     },
   };
-  const html = youtubeDemoDocument(demo, "https://app.example");
+  const boundedDemo = { ...demo, startSeconds: 12.25, endSeconds: 18.75 };
+  const html = youtubeDemoDocument(boundedDemo, "https://app.example");
   const script = html.match(/<script>([\s\S]*?)<\/script>/)![1];
   vm.createContext(context);
   vm.runInContext(script, context);
@@ -95,27 +110,69 @@ test("official player starts paused, loops only a user-played interval, and stop
   assert.equal(options.host, "https://www.youtube-nocookie.com");
   assert.equal(options.playerVars.autoplay, 0);
   assert.equal(options.playerVars.controls, 1);
+  assert.equal(options.playerVars.start, 13, "URL parameters use integer inner bounds");
+  assert.equal(options.playerVars.end, 18);
   options.events.onReady();
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(cues)),
+    [{ videoId: demo.videoId, startSeconds: 12.25, endSeconds: 18.75 }],
+    "official object cue preserves exact fractional bounds without autoplay",
+  );
   assert.deepEqual(reports, [{ type: "ready" }]);
   options.events.onStateChange({ data: 0 });
   assert.equal(loads.length, 0, "initial ended event cannot initiate playback");
   options.events.onStateChange({ data: 1 });
+  currentTime = 12;
+  for (const callback of [...intervals.values()]) callback();
+  assert.deepEqual(
+    seeks,
+    [],
+    "quarter-second provider precision does not reload a user gesture",
+  );
+  currentTime = 0;
+  for (const callback of [...intervals.values()]) callback();
+  assert.deepEqual(
+    seeks,
+    [12.25],
+    "pre-start keyframe uses official seek without autoplay reload",
+  );
+  assert.equal(loads.length, 0);
+  currentTime = 12.25;
   options.events.onStateChange({ data: 0 });
   assert.equal(loads.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(loads[0])), {
     videoId: demo.videoId,
-    startSeconds: 12,
-    endSeconds: 18,
+    startSeconds: 12.25,
+    endSeconds: 18.75,
   });
+  currentTime = 31;
+  options.events.onStateChange({ data: 1 });
+  assert.equal(
+    loads.length,
+    2,
+    "a provider seek outside the excerpt is returned to the exact clip",
+  );
   options.events.onStateChange({ data: 2 });
   options.events.onStateChange({ data: 0 });
-  assert.equal(loads.length, 1, "manual pause disables loop restart");
+  assert.equal(loads.length, 2, "manual pause disables loop restart");
+  assert.equal(intervals.size, 0, "paused player does not poll");
+  currentTime = 18.7;
   options.events.onStateChange({ data: 1 });
+  for (const callback of [...intervals.values()]) callback();
+  assert.equal(loads.length, 2, "fractional tail stays inside the reviewed interval");
+  currentTime = 18.8;
+  for (const callback of [...intervals.values()]) callback();
+  assert.equal(
+    loads.length,
+    3,
+    "playing guard enforces the fractional end even if provider ignores it after seek",
+  );
   document.hidden = true;
   listeners.visibilitychange();
   assert.equal(paused.length, 1);
+  assert.equal(intervals.size, 0, "hidden page clears the playing guard");
   options.events.onStateChange({ data: 0 });
-  assert.equal(loads.length, 1, "hidden document cannot restart");
+  assert.equal(loads.length, 3, "hidden document cannot restart");
 });
 
 test("online registry includes only reviewed examples and preserves four explicit gaps", async () => {

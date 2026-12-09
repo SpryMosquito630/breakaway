@@ -1,3 +1,6 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { reminderCopy, reminderForLocale } from "../i18n/reminders";
+import type { Locale } from "../i18n/catalog";
 import React, {
   createContext,
   useCallback,
@@ -53,7 +56,7 @@ function serialized<T>(operation: () => Promise<T>): Promise<T> {
   );
   return next;
 }
-function scheduler(n: Notifications): ReminderScheduler {
+function scheduler(n: Notifications, locale: Locale): ReminderScheduler {
   return {
     list: () => n.getAllScheduledNotificationsAsync(),
     cancel: (identifier) => n.cancelScheduledNotificationAsync(identifier),
@@ -61,8 +64,8 @@ function scheduler(n: Notifications): ReminderScheduler {
       await n.scheduleNotificationAsync({
         identifier: reminder.identifier,
         content: {
-          title: "Time for your next touch",
-          body: "Your Breakaway training plan is ready.",
+          title: reminderCopy[locale].title,
+          body: reminderCopy[locale].body,
           sound: "default",
           data: { reminderSignature: reminder.signature },
         },
@@ -75,10 +78,10 @@ function scheduler(n: Notifications): ReminderScheduler {
     },
   };
 }
-async function channel(n: Notifications) {
+async function channel(n: Notifications, locale: Locale) {
   if (Platform.OS === "android")
     await n.setNotificationChannelAsync(CHANNEL, {
-      name: "Training reminders",
+      name: reminderCopy[locale].channel,
       importance: n.AndroidImportance.DEFAULT,
       sound: "default",
     });
@@ -102,6 +105,7 @@ type Store = {
 const Context = createContext<Store | null>(null);
 export function RemindersProvider({ children }: { children: React.ReactNode }) {
   const { data, loading } = useApp();
+  const { locale } = useLocale();
   const [preferences, setPreferences] = useState(defaultReminders);
   const prefs = useRef(preferences);
   const days = useRef(data.profile.days);
@@ -117,7 +121,7 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
   const sync = useCallback(async () => {
     if (!supported) return;
     const n = await native();
-    const api = scheduler(n);
+    const api = scheduler(n, locale);
     if (!prefs.current.enabled) {
       await reconcileReminders(api, []);
       setMessage("");
@@ -131,15 +135,17 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
       );
       return;
     }
-    await channel(n);
+    await channel(n, locale);
     await reconcileReminders(
       api,
-      desiredReminders(days.current, prefs.current, history.current),
+      desiredReminders(days.current, prefs.current, history.current).map((reminder) =>
+        reminderForLocale(reminder, locale),
+      ),
     );
     setMessage(
       "Scheduled for untrained days in the next 7 days. Open the app each week to refresh. Device settings may delay delivery.",
     );
-  }, []);
+  }, [locale]);
   const run = useCallback(async (operation: () => Promise<void>) => {
     busyCount.current += 1;
     setBusy(true);
@@ -217,7 +223,7 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
       if (enabled) {
         const n = await native();
         // Android must have a channel before its notification permission prompt.
-        await channel(n);
+        await channel(n, locale);
         let permission = await n.getPermissionsAsync();
         if (!permitted(permission, n) && permission.canAskAgain)
           permission = await n.requestPermissionsAsync({
