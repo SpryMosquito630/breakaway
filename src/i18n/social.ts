@@ -26,6 +26,7 @@ const copy = {
   ],
   playerAccount: ["Player account", "Cuenta de jugador"],
   playerProfile: ["Player profile", "Perfil de jugador"],
+  trophyCase: ["Trophy case", "Vitrina de trofeos"],
   realPlayers: ["Players", "Jugadores"],
   starterProfileBody: [
     "Starter profile with illustrative XP. Following is unavailable.",

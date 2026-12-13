@@ -37,6 +37,7 @@ import {
 } from "../social/leaguePresentation";
 import { weeklyPractice } from "../social/achievements";
 import { useSocial } from "../social/SocialProvider";
+import { leaguePlayerAvatarSeed } from "../social/leagueOpponentAvatar";
 import {
   leagueScreenState,
   hasUnsubmittedPractice,
@@ -633,7 +634,7 @@ function LeagueStandings({
                 : row.player.name
             }
             xp={row.xp}
-            avatarSeed={row.player.avatarSeed}
+            avatarSeed={leaguePlayerAvatarSeed(row.player)}
             rank={row.rank}
             self={row.player.id === selfId}
             zone={row.zone}

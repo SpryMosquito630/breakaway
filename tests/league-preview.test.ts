@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { leaguePlayerAvatarSeed } from "../src/social/leagueOpponentAvatar";
 import ts from "typescript";
 import { initialData } from "../src/domain/model";
 import { drills } from "../src/data/drills";
@@ -102,6 +103,7 @@ function harness(debug: boolean, locale = "en") {
     useEffect: effect,
     useLayoutEffect: effect,
     useTheme: () => ({ C: {}, s: {} }),
+    leaguePlayerAvatarSeed,
     useLocale: () => ({ locale }),
     useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
     useApp: () => ({

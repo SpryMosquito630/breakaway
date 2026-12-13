@@ -6,10 +6,14 @@ import { createLeaguePreview } from "../src/social/leaguePreview";
 import { leagueOpponentProfile } from "../src/social/leagueOpponentProfile";
 import { leagueZoneMarkers } from "../src/social/leaguePresentation";
 import { leagueTierForId } from "../src/social/practiceLeague";
+import { leagueOpponentProgress } from "../src/social/leagueOpponentProgress";
+import { leaguePlayerAvatarSeed } from "../src/social/leagueOpponentAvatar";
+import { parseAvatarSeed } from "../src/avatar/preset";
 import { leagueTitle, socialCopy } from "../src/i18n/social";
 
 function fixture() {
   const { league, selfId } = createLeaguePreview();
+  league.cohortId = "12345678-1234-1234-1234-123456789abc";
   const row = league.items[0];
   row.player = {
     ...row.player,
@@ -71,6 +75,61 @@ const React = {
   }),
 };
 
+test("fictional ratings and portraits are stable, bounded, and restricted to valid computer identities", () => {
+  const { social, params, row } = fixture();
+  const profile = leagueOpponentProfile(social, params)!;
+  const initial = leagueOpponentProgress(profile)!;
+  assert.equal(initial.playerCard!.skills.length, 6);
+  assert.equal(
+    initial.playerCard!.overall,
+    Math.round(
+      initial.playerCard!.skills.reduce((sum, skill) => sum + skill.rating, 0) / 6,
+    ),
+  );
+  assert.ok(
+    initial.playerCard!.skills.every(
+      (skill) =>
+        Number.isInteger(skill.rating) &&
+        skill.rating >= 20 &&
+        skill.rating <= 85 &&
+        skill.starting,
+    ),
+  );
+  assert.equal(initial.playerCard!.tested, 0);
+  assert.equal(initial.currentStreak, 0);
+  assert.equal(initial.topThreeFinishes, 0);
+  assert.deepEqual(initial.earnedAchievements, []);
+  row.xp += 37;
+  const refreshed = leagueOpponentProgress(profile)!;
+  assert.deepEqual(refreshed.playerCard, initial.playerCard);
+  assert.equal(refreshed.totalXp, row.xp);
+  assert.notDeepEqual(leagueOpponentProgress({ ...profile, tier: 10 })?.playerCard, initial.playerCard);
+  assert.notDeepEqual(leagueOpponentProgress({ ...profile, standing: { ...row, player: { ...row.player, id: `league-computer:${social.league.cohortId}:2` } } })?.playerCard, initial.playerCard);
+  const avatars = Array.from({ length: 14 }, (_, index) =>
+    leaguePlayerAvatarSeed({
+      ...row.player,
+      id: `league-computer:${social.league.cohortId}:${index + 1}`,
+    }),
+  );
+  assert.equal(new Set(avatars).size, 14);
+  assert.ok(avatars.every((seed) => parseAvatarSeed(seed)));
+  for (const player of [
+    { ...row.player, kind: "real" as const },
+    { ...row.player, id: `league-computer:${social.league.cohortId}:15` },
+    { ...row.player, id: "league-computer:fake:1" },
+  ]) {
+    assert.equal(leaguePlayerAvatarSeed(player), player.avatarSeed);
+    assert.equal(
+      leagueOpponentProgress({ ...profile, standing: { ...row, player } }),
+      null,
+    );
+  }
+  assert.equal(
+    leaguePlayerAvatarSeed({ ...row.player, kind: "real", avatarSeed: "ba1:1:3:5" }),
+    "ba1:1:3:5",
+  );
+});
+
 test("generated profile uses the live standing and rejects stale route/account/access/week data", () => {
   const { social, params, row } = fixture();
   assert.equal(leagueOpponentProfile(social, params)?.standing, row);
@@ -131,6 +190,7 @@ test("all live league rows are pressable, retaining real and generated target ki
       socialCopy,
       leagueStyles: {},
       leagueZoneMarkers,
+      leaguePlayerAvatarSeed,
       ScrollView: "ScrollView",
       View: "View",
       StandingRow: "StandingRow",
@@ -144,6 +204,8 @@ test("all live league rows are pressable, retaining real and generated target ki
   });
   const rows = find(tree, (element) => element.type === "StandingRow");
   assert.equal(rows.length, 15);
+  assert.equal(rows[0].props.avatarSeed, leaguePlayerAvatarSeed(row.player));
+  assert.equal(rows[1].props.avatarSeed, social.league.items[1].player.avatarSeed);
   rows[0].props.onPress();
   rows[1].props.onPress();
   assert.deepEqual(pressed, [row.player, social.league.items[1].player]);
@@ -220,7 +282,7 @@ test("league taps select normal stack profiles for generated, real, and own iden
   assert.ok(screens.includes("PublicPlayerProfile"));
 });
 
-test("generated profile displays only cohort identity and facts, expires in place, and never calls real social APIs", () => {
+test("generated profile uses a full card and overview, expires in place, and never calls real social APIs", () => {
   const { social, params, row } = fixture();
   const denied = () =>
     assert.fail("Generated profile attempted a real-player network request or mutation");
@@ -249,6 +311,8 @@ test("generated profile displays only cohort identity and facts, expires in plac
       ],
       useEffect: (effect: () => unknown) => effects.push(effect),
       leagueOpponentProfile,
+      leagueOpponentProgress,
+      leaguePlayerAvatarSeed,
       leagueTierForId,
       leagueTitle,
       socialCopy,
@@ -261,6 +325,7 @@ test("generated profile displays only cohort identity and facts, expires in plac
       Text: "Text",
       View: "View",
       PublicPlayerIdentity: "PublicPlayerIdentity",
+      PublicPlayerProgress: "PublicPlayerProgress",
       LeagueEmblem: "LeagueEmblem",
       styles: {},
     },
@@ -274,27 +339,20 @@ test("generated profile displays only cohort identity and facts, expires in plac
   effects.splice(0).forEach((effect) => effect());
   assert.deepEqual(options, [{ title: row.player.name }]);
   const identity = find(tree, (element) => element.type === "PublicPlayerIdentity")[0];
+  const progress = leagueOpponentProgress(leagueOpponentProfile(social, params)!);
   assert.deepEqual(identity.props, {
     name: row.player.name,
     handle: "",
-    avatarSeed: row.player.avatarSeed,
-    compact: true,
+    avatarSeed: leaguePlayerAvatarSeed(row.player),
+    card: progress?.playerCard,
+    totalXp: row.xp,
   });
-  assert.equal(
-    find(tree, (element) => element.type === "LeagueEmblem")[0].props.tier,
-    "Silver",
-  );
-  assert.ok(
-    find(tree, (element) => element.props.accessibilityLabel === `Weekly XP, ${row.xp}`)
-      .length,
-  );
-  assert.ok(
-    find(tree, (element) => element.props.accessibilityLabel === "Rank, #1").length,
+  assert.deepEqual(
+    find(tree, (element) => element.type === "PublicPlayerProgress")[0].props.progress,
+    progress,
   );
   assert.equal(
-    find(tree, (element) =>
-      ["Button", "Pressable", "PublicPlayerProgress"].includes(element.type),
-    ).length,
+    find(tree, (element) => ["Button", "Pressable"].includes(element.type)).length,
     0,
   );
   assert.equal(

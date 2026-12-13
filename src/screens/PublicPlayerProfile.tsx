@@ -186,7 +186,7 @@ export function PublicPlayerProfile({
       </Page>
     );
   return (
-    <Page>
+    <Page contentStyle={{ paddingTop: 16, paddingBottom: 24, gap: 20 }}>
       {state.loading ? (
         <ActivityIndicator
           accessibilityLabel={socialCopy("loading", locale)}

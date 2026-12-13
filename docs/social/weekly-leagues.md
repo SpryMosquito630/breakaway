@@ -51,11 +51,13 @@ Generated names are normal name combinations with no per-row bot label. Their
 internal `player.kind` is `computer`, with a reserved
 `league-computer:<cohort UUID>:<slot>` identity. They have no social account, stored public profile,
 followers, earned achievements or history. Computer rows open a read-only app
-profile with their current cohort identity, avatar, league, rank and weekly XP.
+profile using the full Progress card and overview, with a stable fictional avatar
+and game starting ratings derived from the computer identity and tier. Its XP is
+the server-owned current-week XP; no earlier lifetime is invented. Streak and
+podium counts remain zero, and no earned trophies or history are manufactured.
 The view resolves from the signed-in viewer's current, unexpired cohort and offers
 no follow or other social actions. Real rows retain the existing profile action.
-The client decoder accepts both
-legacy all-real responses and the new computer identities. Ship this updated client
+The client decoder accepts both legacy all-real responses and the new computer identities. Ship this updated client
 with server activation: older strict decoders reject `computer` rows.
 
 Opponent XP follows a fixed hourly UTC schedule from Monday to the exact week-end

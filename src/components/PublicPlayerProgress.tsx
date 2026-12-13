@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
 import { Flame, Medal, Shield, Zap } from "lucide-react-native";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -19,6 +20,8 @@ export function PublicPlayerProgress({
   const { C, s } = useTheme();
   const { locale } = useLocale();
   const { width, fontScale } = useWindowDimensions();
+  const [trophyWidth, setTrophyWidth] = useState(0);
+  const artworkSize = trophyWidth ? Math.min(72, (trophyWidth - 24) / 4) : 56;
   const numbers = new Intl.NumberFormat(locale);
   const value = (number: number | null | undefined) =>
     number == null ? "—" : numbers.format(number);
@@ -56,7 +59,6 @@ export function PublicPlayerProgress({
   return (
     <>
       <View style={overviewStyles.section}>
-        <Text style={s.small}>{socialCopy("sharedProgress", locale)}</Text>
         <View style={overviewStyles.grid}>
           {overview.map(({ key, Icon, value: display, label }) => (
             <View
@@ -88,21 +90,18 @@ export function PublicPlayerProgress({
           ))}
         </View>
       </View>
-      <View style={styles.achievements}>
-        <View style={[s.row, { gap: 12 }]}>
-          <Text accessibilityRole="header" style={[s.h2, { flex: 1 }]}>
-            {socialCopy("earnedAchievements", locale)}
-          </Text>
-          {earned ? <Text style={s.small}>{numbers.format(earned.length)}</Text> : null}
-        </View>
-        {earned === null ? (
-          <Text style={s.small}>
-            {socialCopy("sharedAchievementsUnavailable", locale)}
-          </Text>
-        ) : !earned.length ? (
-          <Text style={s.small}>{socialCopy("noSharedAchievements", locale)}</Text>
-        ) : (
-          <View style={styles.grid}>
+      {earned?.length ? (
+        <View style={styles.achievements}>
+          <View style={[s.row, { gap: 12 }]}>
+            <Text accessibilityRole="header" style={[s.h2, { flex: 1 }]}>
+              {socialCopy("trophyCase", locale)}
+            </Text>
+            {earned ? <Text style={s.small}>{numbers.format(earned.length)}</Text> : null}
+          </View>
+          <View
+            onLayout={(event) => setTrophyWidth(event.nativeEvent.layout.width)}
+            style={styles.grid}
+          >
             {earned.map(({ definition, level }) => {
               const oneTime = definition.targets.length === 1;
               const levelLabel = oneTime
@@ -113,32 +112,24 @@ export function PublicPlayerProgress({
                   key={definition.id}
                   accessible
                   accessibilityLabel={`${trackTitle(definition, locale)}, ${levelLabel}`}
-                  style={[styles.badge, fontScale > 1.3 && styles.largeBadge]}
+                  style={styles.badge}
                 >
                   <AchievementIcon
                     item={{ id: definition.id, level, oneTime }}
-                    size={80}
+                    size={artworkSize}
                   />
-                  <Text style={[s.h3, styles.centered]}>
-                    {trackTitle(definition, locale)}
-                  </Text>
-                  <Text style={[s.small, styles.centered, { color: C.green }]}>
-                    {levelLabel}
-                  </Text>
                 </View>
               );
             })}
           </View>
-        )}
-      </View>
+        </View>
+      ) : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   achievements: { gap: 8 },
-  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 24 },
-  badge: { width: "33.333333%", paddingHorizontal: 4, alignItems: "center", gap: 8 },
-  largeBadge: { width: "50%" },
-  centered: { textAlign: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16 },
+  badge: { width: "25%", paddingHorizontal: 3, alignItems: "center" },
 });
