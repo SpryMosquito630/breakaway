@@ -1603,27 +1603,23 @@ export function Onboarding({
       case "experience":
         content = (
           <View style={{ gap: 12 }}>
-            {experienceStartingRatings.map(
-              ({ level: label, rating, trainingExperience }, i) => (
-                <Option
-                  key={label}
-                  label={
-                    locale === "es"
-                      ? ["Principiante", "En desarrollo", "Intermedio", "Avanzado"][i]
-                      : label
-                  }
-                  sub={`${rating} OVR`}
-                  number={i + 1}
-                  selected={answers.playingLevel === label}
-                  onPress={() => {
-                    patch({
-                      experience: trainingExperience,
-                      answers: { playingLevel: label },
-                    });
-                  }}
-                />
-              ),
-            )}
+            {experienceStartingRatings.map(({ level: label, trainingExperience }, i) => (
+              <Option
+                key={label}
+                label={
+                  locale === "es"
+                    ? ["Principiante", "En desarrollo", "Intermedio", "Avanzado"][i]
+                    : label
+                }
+                selected={answers.playingLevel === label}
+                onPress={() => {
+                  patch({
+                    experience: trainingExperience,
+                    answers: { playingLevel: label },
+                  });
+                }}
+              />
+            ))}
           </View>
         );
         break;
