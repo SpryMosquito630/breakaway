@@ -429,7 +429,9 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
               ) : (
                 <Icon
                   size={24}
-                  color={key === "streak" && streak.current === 0 ? C.muted : C.green}
+                  color={
+                    key === "streak" ? (streak.current > 0 ? C.flare : C.muted) : C.green
+                  }
                 />
               )}
               <View
@@ -439,7 +441,14 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
                   style={[
                     s.h2,
                     overviewStyles.value,
-                    { color: key === "streak" && streak.current === 0 ? C.muted : C.ink },
+                    {
+                      color:
+                        key === "streak"
+                          ? streak.current > 0
+                            ? C.flare
+                            : C.muted
+                          : C.ink,
+                    },
                   ]}
                 >
                   {value}

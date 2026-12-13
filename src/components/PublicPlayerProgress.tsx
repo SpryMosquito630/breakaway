@@ -77,13 +77,29 @@ export function PublicPlayerProgress({
               ) : (
                 <Icon
                   size={24}
-                  color={key === "streak" && !progress?.currentStreak ? C.muted : C.green}
+                  color={
+                    key === "streak"
+                      ? progress?.currentStreak
+                        ? C.flare
+                        : C.muted
+                      : C.green
+                  }
                 />
               )}
               <View
                 style={[overviewStyles.copy, width <= 340 && overviewStyles.compactCopy]}
               >
-                <Text style={[s.h2, overviewStyles.value]}>{display}</Text>
+                <Text
+                  style={[
+                    s.h2,
+                    overviewStyles.value,
+                    key === "streak" && {
+                      color: progress?.currentStreak ? C.flare : C.muted,
+                    },
+                  ]}
+                >
+                  {display}
+                </Text>
                 <Text style={s.small}>{label}</Text>
               </View>
             </View>

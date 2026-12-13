@@ -15,7 +15,7 @@ export function TrainingStreakSummary({
   const { C, s } = useTheme();
   const { locale } = useLocale();
   const streak = useTrainingStreak();
-  const streakColor = streak.current > 0 ? C.green : C.muted;
+  const streakColor = streak.current > 0 ? C.flare : C.muted;
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,7 +34,7 @@ export function TrainingStreakSummary({
           <Text style={s.h3}>{socialCopy("trainingStreak", locale)}</Text>
         </View>
       )}
-      <Text style={[s.h3, compact && [styles.count, { color: streakColor }]]}>
+      <Text style={[s.h3, { color: streakColor }, compact && styles.count]}>
         {streak.current}
       </Text>
       {!compact ? <ChevronRight size={18} color={C.muted} /> : null}
@@ -66,7 +66,9 @@ export function TrainingStreakDetail() {
           { label: "longestStreak" as const, value: streak.longest },
         ].map((item) => (
           <View key={item.label} style={[s.note, { flex: 1, gap: 8 }]}>
-            <Text style={s.h1}>{item.value}</Text>
+            <Text style={[s.h1, { color: item.value > 0 ? C.flare : C.muted }]}>
+              {item.value}
+            </Text>
             <Text style={s.body}>{socialCopy(item.label, locale)}</Text>
           </View>
         ))}
@@ -88,16 +90,16 @@ export function TrainingStreakDetail() {
                 gap: 8,
                 paddingVertical: 12,
                 borderRadius: 12,
-                backgroundColor: day.active ? C.pitchSoft : C.soft,
+                backgroundColor: day.active ? `${C.flare}16` : C.soft,
                 borderWidth: day.today ? 1 : 0,
-                borderColor: C.green,
+                borderColor: C.flare,
               }}
             >
               <Text style={s.small}>
                 {day.date.toLocaleDateString(locale, { weekday: "short" }).slice(0, 2)}
               </Text>
               {day.active ? (
-                <Check size={20} color={C.green} />
+                <Check size={20} color={C.flare} />
               ) : (
                 <Text style={s.small}>{day.date.getDate()}</Text>
               )}
