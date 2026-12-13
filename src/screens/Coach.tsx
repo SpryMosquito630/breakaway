@@ -21,7 +21,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   View,
@@ -188,9 +187,7 @@ export function Coach({ navigation }: { navigation: any }) {
   const [awaitingReply, setAwaitingReply] = useState(false);
   const [checking, setChecking] = useState(false);
   const [disclosure, setDisclosure] = useState(false);
-  const [shareSaved, setShareSaved] = useState(false);
   const savedConsent = useRef<string | null>(null);
-  const savedChoiceScope = useRef<string | null>(null);
   const [pairing, setPairing] = useState(false);
   const [pairCode, setPairCode] = useState("");
   const request = useRef<AbortController | null>(null);
@@ -275,8 +272,6 @@ export function Coach({ navigation }: { navigation: any }) {
     flow.current.reset();
     savedConsent.current = null;
     guardianConsent.current = null;
-    savedChoiceScope.current = null;
-    setShareSaved(false);
     setBusy(false);
     setChecking(false);
     setAwaitingReply(false);
@@ -415,9 +410,7 @@ export function Coach({ navigation }: { navigation: any }) {
     setReconnectAvailable(false);
     setPlanUndo(null);
     setPlanNotice(null);
-    setShareSaved(false);
     savedConsent.current = null;
-    savedChoiceScope.current = null;
     setPermissionPopup(false);
     generation.current.reset();
     request.current?.abort();
@@ -587,9 +580,6 @@ export function Coach({ navigation }: { navigation: any }) {
       scopeAllowed &&
       openAiCoachSavedTrainingIncluded(
         authorized,
-        scope,
-        savedChoiceScope.current,
-        shareSaved,
         teen
           ? scopeAllowed
           : (coachPermissionStore.getSnapshot().record?.savedTrainingAllowed ?? true),
@@ -635,9 +625,6 @@ export function Coach({ navigation }: { navigation: any }) {
           return;
         const current = coachPermissionStore.getSnapshot();
         if (basicPermission(active)) {
-          savedConsent.current = savedTrainingIncluded(active)
-            ? requestConsentScope(active)
-            : null;
           flow.current.approve(requestConsentScope(active));
           const question = flow.current.take(requestConsentScope(active));
           if (question) await sendAI(question, active);
@@ -658,7 +645,6 @@ export function Coach({ navigation }: { navigation: any }) {
         return;
       }
       markTurn("queued", "Waiting for your approval");
-      setShareSaved(false);
       setDisclosure(true);
     } else if (next === "send") {
       const question = flow.current.take(requestConsentScope(active));
@@ -1603,33 +1589,6 @@ export function Coach({ navigation }: { navigation: any }) {
             </View>
           </View>
         ) : null}
-        {service?.chatProvider === "openai" && allowed && !disclosure ? (
-          <View style={styles.sharingRow}>
-            <View style={styles.grow}>
-              <Text style={s.body}>{copy("Include saved training")}</Text>
-              {data.profile.ageBand === "13to17" &&
-              guardianConsent.current?.savedTrainingAllowed !== true ? (
-                <Text style={s.small}>{guardianText.savedNotAllowed}</Text>
-              ) : null}
-            </View>
-            <Switch
-              accessibilityLabel={permissionText("Include saved training for this chat")}
-              value={savedTrainingIncluded(service)}
-              disabled={
-                paused ||
-                (data.profile.ageBand === "13to17" &&
-                  (guardianConsent.current?.savedTrainingAllowed !== true ||
-                    permission.record?.savedTrainingAllowed !== true))
-              }
-              onValueChange={(value) => {
-                setShareSaved(value);
-                savedChoiceScope.current = requestConsentScope(service);
-                savedConsent.current = value ? requestConsentScope(service) : null;
-              }}
-              trackColor={{ true: C.green }}
-            />
-          </View>
-        ) : null}
         {service?.hostedCoach && reconnectAvailable && !paused ? (
           <View style={styles.suggestions}>
             <Text style={s.small}>
@@ -1695,7 +1654,7 @@ export function Coach({ navigation }: { navigation: any }) {
             {service?.chatProvider === "openai" ? (
               <Text style={s.body}>
                 {permissionText(
-                  "Coach sends questions, recent replies, position, training focus, your saved plan, recent sessions and self-reported tests to OpenAI. Avoid private details.",
+                  "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.",
                 )}
               </Text>
             ) : (
@@ -1705,14 +1664,14 @@ export function Coach({ navigation }: { navigation: any }) {
                   ? copy("messages, recent replies")
                   : "question"}
                 {copy(
-                  "and training preferences to generate a reply. Videos and body measurements stay on this device.",
+                  "and training preferences, your saved plan and recent training progress to generate a reply. Videos and body measurements stay on this device.",
                 )}
               </Text>
             )}
             {service?.chatProvider === "openai" ? (
               <Text style={s.small}>
                 {permissionText(
-                  "Saved training is included after you allow OpenAI. You can turn it off for a chat or clear permission in Settings. Saved context excludes names, body measurements, private notes and videos.",
+                  "Authorized saved training is included automatically. You can review or clear Coach permission in Settings. Saved context excludes names, body measurements, private notes and videos.",
                 )}
               </Text>
             ) : null}
@@ -1731,27 +1690,6 @@ export function Coach({ navigation }: { navigation: any }) {
                 </Text>
               </>
             ) : null}
-            <View style={styles.sharingRow}>
-              <View style={styles.grow}>
-                <Text style={s.body}>{copy("Include saved training")}</Text>
-              </View>
-              <Switch
-                accessibilityLabel={copy("Include saved training in this chat")}
-                value={
-                  service?.chatProvider === "openai"
-                    ? savedChoiceScope.current === requestConsentScope(service)
-                      ? shareSaved
-                      : true
-                    : shareSaved
-                }
-                onValueChange={(value) => {
-                  setShareSaved(value);
-                  if (service?.chatProvider === "openai")
-                    savedChoiceScope.current = requestConsentScope(service);
-                }}
-                trackColor={{ true: C.green }}
-              />
-            </View>
             <Button
               label={
                 service?.chatProvider === "openai"
@@ -1767,12 +1705,7 @@ export function Coach({ navigation }: { navigation: any }) {
                 )
                   return;
                 const scope = requestConsentScope(service);
-                if (service.chatProvider === "openai")
-                  savedConsent.current = savedTrainingIncluded(service) ? scope : null;
-                else {
-                  savedChoiceScope.current = shareSaved ? scope : null;
-                  savedConsent.current = shareSaved ? scope : null;
-                }
+                if (service.chatProvider !== "openai") savedConsent.current = scope;
                 flow.current.approve(scope);
                 setDisclosure(false);
                 const question = flow.current.take(scope);
@@ -1877,7 +1810,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   followup: { minHeight: 48, paddingVertical: 12, justifyContent: "center" },
-  sharingRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   content: {
     paddingHorizontal: 20,
     paddingTop: 20,

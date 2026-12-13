@@ -99,6 +99,8 @@ export const analysisCoachSpanish = {
   "messages, recent replies": "mensajes, respuestas recientes",
   "and training preferences to generate a reply. Videos and body measurements stay on this device.":
     "y preferencias de entrenamiento para generar una respuesta. Los vídeos y las mediciones corporales se quedan en este dispositivo.",
+  "and training preferences, your saved plan and recent training progress to generate a reply. Videos and body measurements stay on this device.":
+    "y preferencias de entrenamiento, tu plan guardado y progreso reciente del entrenamiento para generar una respuesta. Los vídeos y las mediciones corporales se quedan en este dispositivo.",
   "Include saved training": "Incluir entrenamiento guardado",
   "Current plan, last 8 sessions and 12 self-reported tests for this chat.":
     "El plan actual, las últimas 8 sesiones y 12 pruebas registradas por ti para este chat.",

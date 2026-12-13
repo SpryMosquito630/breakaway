@@ -135,8 +135,6 @@ async function continuation(
     openAiCoachBasicAllowed,
     permissionMatches,
     permissionText: (value: string) => value,
-    shareSaved: false,
-    savedChoiceScope: { current: null },
     savedConsent: { current: null },
     explicitOnline: { current: false },
     permissionQuestionEpoch: { current: 0 },
@@ -146,7 +144,6 @@ async function continuation(
     setDisclosure: (value: boolean) => {
       disclosure = value;
     },
-    setShareSaved: () => {},
     setPairCode: () => {},
     setPairing: () => {},
     markTurn: () => {},
@@ -212,7 +209,7 @@ test("actual first-use Allow sends the queued adult OpenAI question once; subseq
     await h.run(h.service);
     assert.deepEqual(h.sent, ["First question", "Second question"]);
     assert.equal(h.disclosure(), false);
-    assert.equal(h.scope.savedConsent.current, h.scope.requestConsentScope());
+    assert.equal(h.scope.savedTrainingIncluded(h.service), true);
   }
 });
 
@@ -271,8 +268,8 @@ function deferred<T>() {
 }
 async function sending(
   options: {
-    choice?: boolean;
-    staleChoice?: boolean;
+    savedAllowed?: boolean;
+    provider?: "openai" | "gemini";
     legacyGrant?: boolean;
     reportedUsage?: unknown;
     age?: AgeBand;
@@ -294,7 +291,10 @@ async function sending(
       : undefined,
   );
   await store.load();
-  if (!options.legacyGrant) await store.save(permissionFor("adult", "allowed")!);
+  if (!options.legacyGrant)
+    await store.save(
+      permissionFor("adult", "allowed", undefined, options.savedAllowed ?? true)!,
+    );
   const data = initialData();
   data.profile.ageBand = options.age ?? "adult";
   data.plan = ["sole"];
@@ -310,7 +310,7 @@ async function sending(
     },
   ];
   const service: any = {
-    ...active(),
+    ...active(options.provider),
     ...(options.account
       ? {
           accountRequired: true,
@@ -353,17 +353,6 @@ async function sending(
     guardianText: guardianCoachCopy("en"),
     onlineText: coachOnlinePresentation("en"),
     savedConsent: { current: null },
-    savedChoiceScope: {
-      current:
-        options.choice === undefined
-          ? null
-          : openAiCoachConsentScope(
-              service,
-              store.getSnapshot().revision - (options.staleChoice ? 1 : 0),
-              "adult",
-            ),
-    },
-    shareSaved: options.choice ?? false,
     requestConsentScope: () =>
       openAiCoachConsentScope(service, store.getSnapshot().revision, "adult"),
     openAiCoachSavedTrainingIncluded,
@@ -403,7 +392,7 @@ async function sending(
       bodies.push(JSON.parse(args[2]));
       if (options.requestError) throw options.requestError;
       return {
-        source: "openai",
+        source: service.chatProvider,
         reply: "A bounded answer",
         drillIds: [],
         ...(options.reportedUsage ? { usage: options.reportedUsage } : {}),
@@ -428,8 +417,6 @@ async function sending(
     consentKey: coachConsentKey,
   };
   scope.requestConsentScope = compile("requestConsentScope", scope);
-  if (options.choice !== undefined && !options.staleChoice)
-    scope.savedChoiceScope.current = scope.requestConsentScope(service);
   scope.basicPermission = compile("basicPermission", scope);
   scope.savedTrainingIncluded = compile("savedTrainingIncluded", scope);
   const run = compile("sendAI", scope);
@@ -488,20 +475,72 @@ test("actual sendAI freezes permission before auth; clear then reallow during au
   assert.match(h.notices[0], /permission changed/);
 });
 
-test("actual expanded grant includes saved training by default, preserves opt-out and scopes choices", async () => {
-  for (const choice of [undefined, false, true]) {
-    const h = await sending({ choice });
+test("actual expanded grants automatically include saved training and preserve stored saved-data refusal", async () => {
+  for (const savedAllowed of [undefined, false, true]) {
+    const h = await sending({ savedAllowed });
     h.auth.resolve({ data: { session: null } });
     await h.run("Question", h.service);
     assert.equal(h.calls(), 1);
-    const context = h.bodies[0].context;
+    const body = h.bodies[0];
+    assert.equal(body.includeSavedTraining, savedAllowed !== false);
     for (const key of ["currentPlan", "sessionHistory", "selfReportedTests"])
-      assert.equal(key in context, choice !== false);
+      assert.equal(key in body.context, savedAllowed !== false);
   }
-  const h = await sending({ choice: false, staleChoice: true });
+});
+
+test("actual Gemini disclosure automatically includes saved training once, only for the approved provider scope", async () => {
+  const h = await sending({ provider: "gemini" });
+  assert.equal(h.scope.savedTrainingIncluded(h.service), false);
+  let handler: ts.Expression | undefined;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isJsxSelfClosingElement(node) &&
+      node.tagName.getText(source) === "Button" &&
+      node.getText(source).includes('permissionText("Use OpenAI for Coach")')
+    ) {
+      const attribute = node.attributes.properties.find(
+        (prop) => ts.isJsxAttribute(prop) && prop.name.getText(source) === "onPress",
+      ) as ts.JsxAttribute;
+      if (attribute.initializer && ts.isJsxExpression(attribute.initializer))
+        handler = attribute.initializer.expression;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  assert.ok(handler);
+  const pending: Promise<void>[] = [];
+  const scope = {
+    ...h.scope,
+    service: h.service,
+    sendAI: (question: string, service: unknown) => {
+      const task = h.run(question, service);
+      pending.push(task);
+      return task;
+    },
+  };
+  const onPress = new Function(
+    ...Object.keys(scope),
+    `return (${handler.getText(source)});`,
+  )(...Object.values(scope));
+  h.scope.flow.current.queue("Review my plan");
   h.auth.resolve({ data: { session: null } });
-  await h.run("Question", h.service);
-  assert.equal("currentPlan" in h.bodies[0].context, true);
+  onPress();
+  onPress();
+  await Promise.all(pending);
+  assert.equal(h.calls(), 1);
+  assert.equal(h.bodies[0].includeSavedTraining, true);
+  assert.ok(h.bodies[0].context.currentPlan.length);
+  assert.ok(h.bodies[0].context.sessionHistory.length);
+  assert.equal(
+    h.scope.savedTrainingIncluded({ ...h.service, base: "https://other.invalid" }),
+    false,
+  );
+  assert.equal(
+    h.scope.savedTrainingIncluded({ ...h.service, coachIdentity: "another-account" }),
+    false,
+  );
+  h.scope.savedConsent.current = null;
+  assert.equal(h.scope.savedTrainingIncluded(h.service), false);
 });
 
 test("permission scope binds provider, endpoint, account, pair, policy revision and age", () => {
@@ -680,8 +719,8 @@ test("actual private transport refuses missing consent and fences withdrawal bef
   }
 });
 
-test("turning saved training off excludes earlier saved-context replies from basic memory", async () => {
-  const h = await sending({ choice: false });
+test("stored saved-training refusal excludes earlier saved-context replies from basic memory", async () => {
+  const h = await sending({ savedAllowed: false });
   const basicScope = openAiCoachConsentScope(
     h.service,
     h.store.getSnapshot().revision,
@@ -728,16 +767,12 @@ test("old basic Allow requires one updated informed consent and cannot upload ex
   assert.equal(transport.calls(), 0);
 });
 
-test("saved choice is tri-state, exact-scope and cannot authorize any payload by itself", () => {
-  assert.equal(openAiCoachSavedTrainingIncluded(false, "scope", null, true), false);
-  assert.equal(openAiCoachSavedTrainingIncluded(false, "scope", "scope", true), false);
-  assert.equal(openAiCoachSavedTrainingIncluded(true, "scope", null, false), true);
-  assert.equal(openAiCoachSavedTrainingIncluded(true, "scope", "scope", false), false);
-  assert.equal(openAiCoachSavedTrainingIncluded(true, "scope", "scope", true), true);
-  assert.equal(
-    openAiCoachSavedTrainingIncluded(true, "new-scope", "old-scope", false),
-    true,
-  );
+test("automatic saved training requires the current grant and never overrides a stored refusal", () => {
+  assert.equal(openAiCoachSavedTrainingIncluded(false), false);
+  assert.equal(openAiCoachSavedTrainingIncluded(false, true), false);
+  assert.equal(openAiCoachSavedTrainingIncluded(true), true);
+  assert.equal(openAiCoachSavedTrainingIncluded(true, false), false);
+  assert.equal(openAiCoachSavedTrainingIncluded(true, true), true);
 });
 
 test("default saved payload excludes custom and edited freeform facts plus private profile and journal data", async () => {
@@ -778,8 +813,8 @@ test("default saved payload excludes custom and edited freeform facts plus priva
   assert.equal(body.context.catalogScope, "authored-only");
 });
 
-test("explicit saved opt-out persists across repeated sends and auth refresh", async () => {
-  const h = await sending({ choice: false });
+test("stored saved-training refusal persists across repeated sends and auth refresh", async () => {
+  const h = await sending({ savedAllowed: false });
   h.auth.resolve({ data: { session: null } });
   await h.run("First question", h.service);
   await h.run("Another question", h.service);
@@ -857,28 +892,22 @@ function teenSession() {
     accountRevision: 0,
   };
 }
-test("actual teen account send binds exact server grant and cannot widen parent saved-data scope", async () => {
+test("actual teen account send automatically uses only the exact parent-approved saved-data scope", async () => {
   for (const saved of [false, true]) {
-    for (const choice of [undefined, false, true]) {
-      const h = await sending({
-        age: "13to17",
-        account: true,
-        guardian: teenGrant(saved),
-        choice,
-      });
-      h.auth.resolve(teenSession());
-      await h.run("A football question", h.service);
-      assert.equal(h.calls(), 1);
-      const body = h.bodies[0];
-      assert.equal(body.consentGrantId, teenGrant(saved).grantId);
-      assert.equal(body.consentPolicyVersion, COACH_PERMISSION_POLICY);
-      assert.deepEqual(body.eligibility, { ageBand: "13to17" });
-      assert.equal(body.includeSavedTraining, saved && choice !== false);
-      assert.equal("sessionHistory" in body.context, saved && choice !== false);
-      assert.equal("selfReportedTests" in body.context, saved && choice !== false);
-    }
+    const h = await sending({ age: "13to17", account: true, guardian: teenGrant(saved) });
+    h.auth.resolve(teenSession());
+    await h.run("A football question", h.service);
+    assert.equal(h.calls(), 1);
+    const body = h.bodies[0];
+    assert.equal(body.consentGrantId, teenGrant(saved).grantId);
+    assert.equal(body.consentPolicyVersion, COACH_PERMISSION_POLICY);
+    assert.deepEqual(body.eligibility, { ageBand: "13to17" });
+    assert.equal(body.includeSavedTraining, saved);
+    assert.equal("sessionHistory" in body.context, saved);
+    assert.equal("selfReportedTests" in body.context, saved);
   }
 });
+
 test("actual teen send rejects revoked, missing or switched-account grants before any request", async () => {
   for (const consent of [
     null,

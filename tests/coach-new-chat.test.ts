@@ -33,11 +33,11 @@ const script = ts.transpileModule(
   `${source.text.slice(coach.getStart(source), guard.end).replace(/^export /, "")}
   return {
     message, turns, busy, awaitingReply, checking, connection, pairing, pairCode,
-    disclosure, shareSaved, planUndo, planNotice, reconnectAvailable, mode,
+    disclosure, planUndo, planNotice, reconnectAvailable, mode,
     setMessage, setTurns, setBusy, setAwaitingReply, setChecking, setConnection,
-    setPairing, setPairCode, setDisclosure, setShareSaved, setPlanUndo,
+    setPairing, setPairCode, setDisclosure, setPlanUndo,
     setPlanNotice, setReconnectAvailable, setMode, request, flow, generation,
-    activeTurn, activeQuestion, hostedRequests, savedConsent, savedChoiceScope,
+    activeTurn, activeQuestion, hostedRequests, savedConsent,
     nearBottom, mounted, editMessage
   }; }`,
   { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 } },
@@ -217,7 +217,6 @@ test("Cancel preserves content, pending request and flow; the reply may still co
   state.setAwaitingReply(true);
   state.setChecking(true);
   state.setConnection("Connected");
-  state.setShareSaved(true);
   state.setPlanNotice({ id: "1", text: "Added" });
   state.hostedRequests.current.set(1, { message: "Passing?" });
   state = view.render();
@@ -249,7 +248,6 @@ test("explicit New chat clears content, aborts and fences late completions", () 
   state.activeQuestion.current = "Passing?";
   state.hostedRequests.current.set(1, { message: "Passing?" });
   state.savedConsent.current = "scope";
-  state.savedChoiceScope.current = "identity";
   state.setTurns([turn]);
   state.setMessage("Unsent follow-up");
   state.setBusy(true);
@@ -258,7 +256,6 @@ test("explicit New chat clears content, aborts and fences late completions", () 
   state.setPairing(true);
   state.setPairCode("12345678");
   state.setDisclosure(true);
-  state.setShareSaved(true);
   state.setPlanUndo({ id: "1" });
   state.setPlanNotice({ id: "1", text: "Added" });
   state.setReconnectAvailable(true);
@@ -282,14 +279,12 @@ test("explicit New chat clears content, aborts and fences late completions", () 
   assert.equal(after.activeQuestion.current, "");
   assert.equal(after.hostedRequests.current.size, 0);
   assert.equal(after.savedConsent.current, null);
-  assert.equal(after.savedChoiceScope.current, null);
   for (const key of [
     "busy",
     "awaitingReply",
     "checking",
     "pairing",
     "disclosure",
-    "shareSaved",
     "reconnectAvailable",
   ])
     assert.equal(after[key], false, key);
@@ -353,14 +348,13 @@ test("Coach opens online-first without setup requests or replacement replies", (
   }
 });
 
-test("actual New chat clears explicit saved-training opt-out so a current expanded grant can default on", () => {
+test("actual New chat clears provider-scoped disclosure approval without introducing a sharing choice", () => {
   const view = harness();
   const state = view.render();
-  state.savedChoiceScope.current = "synthetic-exact-scope";
-  state.setShareSaved(false);
-  view.render();
+  state.savedConsent.current = "synthetic-provider-scope";
   view.pressNewChat();
   const next = view.render();
-  assert.equal(next.savedChoiceScope.current, null);
-  assert.equal(next.shareSaved, false);
+  assert.equal(next.savedConsent.current, null);
+  assert.equal("shareSaved" in next, false);
+  assert.equal("savedChoiceScope" in next, false);
 });

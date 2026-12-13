@@ -1,9 +1,9 @@
 import type { Locale } from "./catalog";
 const spanish = {
-  "Coach sends questions, recent replies, position, training focus, your saved plan, recent sessions and self-reported tests to OpenAI. Avoid private details.":
-    "El entrenador envía a OpenAI preguntas, respuestas recientes, posición, enfoque de entrenamiento, tu plan guardado, sesiones recientes y pruebas autodeclaradas. Evita los datos privados.",
-  "Saved training is included after you allow OpenAI. You can turn it off for a chat or clear permission in Settings. Saved context excludes names, body measurements, private notes and videos.":
-    "El entrenamiento guardado se incluye cuando permites OpenAI. Puedes desactivarlo para un chat o borrar el permiso en Ajustes. El contexto guardado excluye nombres, medidas corporales, notas privadas y vídeos.",
+  "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.":
+    "El entrenador envía a OpenAI preguntas, respuestas recientes, posición, enfoque de entrenamiento, tu plan guardado y progreso reciente del entrenamiento. Evita los datos privados.",
+  "Authorized saved training is included automatically. You can review or clear Coach permission in Settings. Saved context excludes names, body measurements, private notes and videos.":
+    "El entrenamiento guardado autorizado se incluye automáticamente. Puedes revisar o borrar el permiso del entrenador en Ajustes. El contexto guardado excluye nombres, medidas corporales, notas privadas y vídeos.",
   "I'm this player's parent or guardian, and I allow their questions and saved training to be sent to OpenAI for Coach replies.":
     "Soy la madre, el padre o tutor de este jugador y permito que sus preguntas y entrenamiento guardado se envíen a OpenAI para recibir respuestas del entrenador.",
   "Use OpenAI for Coach": "Usar OpenAI para el entrenador",

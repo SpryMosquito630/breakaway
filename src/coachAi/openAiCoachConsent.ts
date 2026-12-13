@@ -54,13 +54,10 @@ export function assertOpenAiCoachPermission(
     );
 }
 
-/** Null choice scope means use the expanded grant's default, while scoped false stays off. */
+/** Include saved training only within the current grant's explicit saved-data scope. */
 export function openAiCoachSavedTrainingIncluded(
   authorized: boolean,
-  scope: string,
-  choiceScope: string | null,
-  choice: boolean,
-  defaultChoice = true,
+  savedTrainingAllowed = true,
 ) {
-  return authorized && (choiceScope === scope ? choice : defaultChoice);
+  return authorized && savedTrainingAllowed;
 }

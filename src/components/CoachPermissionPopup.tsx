@@ -91,11 +91,13 @@ export function CoachPermissionPopup({
     operationPermissionRevision.current = coachPermissionStore.getSnapshot().revision;
     setBusy(true);
     const current = epoch.current;
-    const record = permissionFor(ageBand, choice, accountId, includeSavedTraining)!;
+    const savedTrainingAllowed =
+      choice === "allowed" && (ageBand === "adult" || includeSavedTraining);
+    const record = permissionFor(ageBand, choice, accountId, savedTrainingAllowed)!;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const saved = await Promise.race([
       ageBand === "13to17" && onGuardianDecision
-        ? onGuardianDecision(choice, includeSavedTraining)
+        ? onGuardianDecision(choice, savedTrainingAllowed)
             .then(() => true)
             .catch(() => false)
         : coachPermissionStore.save(record),
@@ -172,24 +174,32 @@ export function CoachPermissionPopup({
                 </Text>
               </>
             ) : null}
-            <Text style={s.body}>{guardianText.sharing}</Text>
+            <Text style={s.body}>
+              {ageBand === "adult"
+                ? text(
+                    "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.",
+                  )
+                : guardianText.sharing}
+            </Text>
             <Text style={s.small}>
               {text(
                 "OpenAI normally keeps safety logs up to 30 days, or longer for legal or safety reasons.",
               )}
             </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={s.body}>{guardianText.saved}</Text>
-                <Text style={s.small}>{guardianText.savedDetails}</Text>
+            {ageBand === "13to17" ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={s.body}>{guardianText.saved}</Text>
+                  <Text style={s.small}>{guardianText.savedDetails}</Text>
+                </View>
+                <Switch
+                  accessibilityLabel={guardianText.saved}
+                  value={includeSavedTraining}
+                  disabled={busy}
+                  onValueChange={setIncludeSavedTraining}
+                />
               </View>
-              <Switch
-                accessibilityLabel={guardianText.saved}
-                value={includeSavedTraining}
-                disabled={busy}
-                onValueChange={setIncludeSavedTraining}
-              />
-            </View>
+            ) : null}
             <Text style={s.small}>
               {text(
                 "Breakaway's cached replies expire after 24 hours; deletion can take longer.",
