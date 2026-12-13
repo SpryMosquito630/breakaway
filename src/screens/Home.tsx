@@ -337,7 +337,7 @@ export function Today({ navigation }: { navigation: any }) {
             const primary = isToday && row.index === checklist.nextIndex;
             const recorded = ["done", "skipped"].includes(row.status);
             const rowTime = recorded
-              ? `${trainingDrillMinutes(row.seconds, locale, true)} · ${copy[row.status as "done" | "skipped"]}`
+              ? copy[row.status as "done" | "skipped"]
               : trainingDrillMinutes(day.duration, locale);
             const name = drill ? drillName(drill, locale) : labels.archived;
             const review =
