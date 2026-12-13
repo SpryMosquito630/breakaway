@@ -991,14 +991,11 @@ export function Onboarding({
   const greeting = name ? `, ${name}` : "";
   const title =
     step === "focus"
-      ? [needText.focusTitle, needText.focusSubtitle]
+      ? [needText.focusTitle]
       : step === "priority"
         ? [needText.priorityTitle]
         : step === "obstacles"
-          ? [
-              needText.obstaclesTitle,
-              `${answers.priority === "not-sure" ? needText.unsureStarter + " " : answers.priority ? helpAreaLabel(answers.priority, locale) + ". " : ""}${needText.obstaclesSubtitle}`,
-            ]
+          ? [needText.obstaclesTitle]
           : step === "trainingLocation"
             ? [text("Where can you train?")]
             : step === "equipment"

@@ -57,7 +57,6 @@ export function obstacleLabel(id: string, locale: Locale): string {
 export const needsCopy = {
   en: {
     focusTitle: "What needs work?",
-    focusSubtitle: "Choose any that fit.",
     priorityTitle: "Your main focus?",
     unsureStarter: "We’ll start with ball control.",
     equipmentHeading: "Your equipment?",
@@ -69,11 +68,9 @@ export const needsCopy = {
     setupMismatch: (goal: string) =>
       `No ${goal.toLowerCase()} drill fits this setup. Choose another location or equipment you have, or go back and change your priority.`,
     obstaclesTitle: "What usually goes wrong?",
-    obstaclesSubtitle: "Choose any that fit.",
   },
   es: {
     focusTitle: "¿Qué quieres mejorar?",
-    focusSubtitle: "Elige las opciones que encajen.",
     priorityTitle: "¿Tu objetivo principal?",
     unsureStarter: "Empezaremos con el control del balón.",
     equipmentHeading: "¿Tu material?",
@@ -85,6 +82,5 @@ export const needsCopy = {
     setupMismatch: (goal: string) =>
       `Ningún ejercicio de ${goal.toLowerCase()} se adapta a esta configuración. Elige otro lugar o material que tengas, o vuelve atrás y cambia tu prioridad.`,
     obstaclesTitle: "¿Qué suele salir mal?",
-    obstaclesSubtitle: "Elige las opciones que encajen.",
   },
 } as const;
