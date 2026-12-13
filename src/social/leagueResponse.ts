@@ -79,9 +79,23 @@ export function parseSharedLeague(value: unknown): SharedLeague {
             ? "demotion"
             : "hold") ||
       !record(row.player) ||
-      row.player.kind !== "real" ||
+      !["real", "computer"].includes(String(row.player.kind)) ||
+      (row.player.kind === "computer" &&
+        (typeof row.player.id !== "string" ||
+          league.capacity !== 15 ||
+          count !== 15 ||
+          !/^league-computer:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(?:[1-9]|1[0-4])$/.test(row.player.id) ||
+          !row.player.id.startsWith(`league-computer:${league.cohortId}:`) ||
+          row.player.listed !== false ||
+          row.player.isFollowing !== false ||
+          row.player.followerCount !== null ||
+          row.player.followingCount !== null ||
+          row.player.achievementCount !== null ||
+          row.player.handle !== "" ||
+          row.player.weeklyXp !== row.xp)) ||
       typeof row.player.id !== "string" ||
       !row.player.id ||
+      (row.player.kind === "real" && row.player.id.startsWith("league-computer:")) ||
       ids.has(row.player.id) ||
       typeof row.player.name !== "string" ||
       typeof row.player.handle !== "string" ||

@@ -283,3 +283,33 @@ test("a full current cohort has adjacent cutoffs and no hold rows", () => {
   assert.equal(rows[11].before, "demotion");
   assert.ok(league.items.every((row) => row.zone !== "hold"));
 });
+
+test("generated league identities retain authoritative ranks without posing as social accounts", () => {
+  const league = fixture({ cohortId: "12345678-1234-1234-1234-123456789abc" });
+  league.items[0].player = {
+    ...league.items[0].player,
+    kind: "computer",
+    id: `league-computer:${league.cohortId}:1`,
+    name: "Alex Rivera",
+    handle: "",
+    listed: false,
+    isFollowing: false,
+  };
+  assert.equal(parseSharedLeague(league), league);
+  assert.equal(leagueZoneMarkers(league)[0].standing.player.name, "Alex Rivera");
+  for (const patch of [
+    { id: "12345678-1234-1234-1234-123456789abc" },
+    { id: "league-computer:ffffffff-1234-1234-1234-123456789abc:1" },
+    { id: `league-computer:${league.cohortId}:15` },
+    { listed: true },
+    { handle: "alex_rivera" },
+    { isFollowing: true },
+    { followerCount: 10 },
+    { achievementCount: 3 },
+    { weeklyXp: 1000 },
+  ]) {
+    const invalid = structuredClone(league);
+    Object.assign(invalid.items[0].player, patch);
+    assert.throws(() => parseSharedLeague(invalid), /Weekly league response is invalid/);
+  }
+});

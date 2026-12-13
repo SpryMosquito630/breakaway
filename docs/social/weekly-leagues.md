@@ -1,4 +1,91 @@
-# Real weekly leagues
+# Weekly leagues
+
+## Current extension: fill each league to 15 (2026-12-13)
+
+Hosted activation is complete in Breakaway. The reviewed compact transaction
+(SHA-256 `e60b33ecd0a92bdd4f52aa15efba1af1568d97f7e1a39d7d24ffe6d16f628df1`)
+was applied through the authenticated SQL editor on 2026-12-13. Metadata-only
+postflight confirmed all five exact helper hashes and private invoker grants,
+unchanged reviewed dispatcher, private RLS storage, authenticated RPC access and
+anonymous RPC denial. Current nonempty cohorts not filled to 15: **0**. No hosted
+player/profile/training records were read and no synthetic accounts/events were
+submitted. Both reviewers' disposable database checks passed, alongside all
+1,224 combined client tests and the canonical TypeScript check. Existing installed
+clients with strict real-only decoders require the updated app; Expo Go can reload.
+
+Desired state is ordered: apply `social.sql`, then `weekly_leagues.sql`, then
+`league_opponents.sql` from `supabase/schemas/`. The last file is an additive
+extension of the reviewed baseline; the older deployment scripts below are
+historical and must not be regenerated or rerun to activate this extension.
+
+Run `python3 tools/db/render-league-opponents.py` to prepare the guarded
+`supabase/deploy/league_opponents.sql` and its equivalent `_compact.sql` companion.
+Both preserve exact helper source hashes. This upgrade requires the deployed
+15-player policy and the short-training-credit dispatcher (body MD5
+`c8b66c643e11a5829096766f328f0270`); it never replaces the dispatcher. Run the
+corresponding `preflight_league_opponents.sql` first and
+`verify_league_opponents.sql` afterward. These inventories expose only structure,
+privileges, cohort count and the feature activation timestamp, with no account,
+profile, practice or result data. Reviewed flags must all be true, no open cohort
+may exceed 15, authenticated RPC must remain allowed and anonymous RPC denied.
+`computerTablePresent` is false before first activation and true afterward;
+all five helper `*Installed` flags must be true afterward.
+
+The guarded transaction adds one private RLS table for generated opponents and
+updates only league helpers. It rejects unexpected helper bodies/security/grants,
+existing-table column/constraint/trigger/policy/rule/inheritance drift, or unsafe
+league table access. It fills ongoing open competitions immediately. Existing
+elapsed sparse cohorts and settled results are never retrofitted. Real membership,
+accepted XP, ties, activation, accounts, profiles, practice and earned results are
+unchanged by activation and retries. No synthetic Auth accounts or practice events
+are created.
+
+Every admitted current league has 15 competitive slots, counting hidden, blocked
+and deleted real members. Generated opponents fill the remaining slots. Normal
+real enrollment replaces only the highest generated slot; all other generated
+names, identities and score schedules remain stable for the week. Real participants
+never move between cohorts. Private or deleted real identities stay omitted from
+the response, so the visible list may contain fewer than 15 rows to preserve privacy.
+
+Generated names are normal name combinations with no per-row bot label. Their
+internal `player.kind` is `computer`, with a reserved
+`league-computer:<cohort UUID>:<slot>` identity. They have no social account, profile,
+followers, earned achievements or history. Computer rows do not open profiles;
+real rows retain the existing profile action. The client decoder accepts both
+legacy all-real responses and the new computer identities. Ship this updated client
+with server activation: older strict decoders reject `computer` rows.
+
+Opponent XP follows a fixed hourly UTC schedule from Monday to the exact week-end
+snapshot. Weekly targets range from 20–260 in Bronze, increasing by 90 at each
+active tier to 20–980 in Summit. A full set of 14 opponents spans that range; typical
+Bronze planned practice of about 192 XP beats at least the bottom four. Targets
+never depend on a player's score, refreshing, or real practice uploads. Scores
+remain within existing daily/weekly ceilings and freeze after the week ends.
+
+Live ranks and settlement use the same union of real and generated participants,
+with XP descending, real enrollment time, and stable identity as the total tie
+order. Real entries win equal-XP ties against generated opponents. All 15 slots
+now affect promotion (ranks 1–11) and demotion (12–15), subject to positive-XP
+promotion and the Bronze/Summit boundaries. This replaces the previous sparse-real
+no-demotion rule for filled competitions. Results and podiums are written only for
+real membership rows, exactly once, using the authoritative final union rank.
+
+`python3 tools/db/test-league-opponents.py` creates and removes an isolated Docker
+PostgreSQL 17 instance. It runs existing social/weekly/policy suites, then tests
+full/compact upgrade/retry preservation and drift rejection, stable names,
+replacement, privacy, 36 concurrent real enrollments/readers, replay credit,
+Bronze pacing, exact end-of-week XP, final rank/outcome agreement, concurrent lazy
+settlement and private helper/table access. All fixtures are synthetic and local.
+Focused client tests are `league-presentation.test.ts` and `league-preview.test.ts`;
+they verify identity decoding, normal names and real-only profile actions.
+
+The [Supabase changelog](https://supabase.com/changelog.md) and
+[declarative schema guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas)
+were checked on 2026-12-13. No applicable breaking change affects these PostgreSQL
+helpers. Rendering follows this repository's established desired-state workflow;
+there is no configured local CLI migration baseline and no invented migration history.
+
+## Historical implementation and deployment record
 
 `breakaway_social_call('getWeeklyLeague', {})` is the authenticated API. Existing global/following weekly leaderboard and follow APIs keep their behavior. Only this new endpoint describes real promotion/demotion cohorts. Client starter profiles never enter these tables.
 

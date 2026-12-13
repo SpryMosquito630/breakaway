@@ -641,7 +641,11 @@ function LeagueStandings({
             rank={row.rank}
             self={row.player.id === selfId}
             zone={row.zone}
-            onPress={onPlayerPress ? () => onPlayerPress(row.player.id) : undefined}
+            onPress={
+              row.player.kind === "real" && onPlayerPress
+                ? () => onPlayerPress(row.player.id)
+                : undefined
+            }
           />
           {after ? <LeagueZoneDivider zone={after} /> : null}
         </View>

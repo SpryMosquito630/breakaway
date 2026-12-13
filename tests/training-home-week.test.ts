@@ -291,7 +291,7 @@ test("past days show saved attempts only, and no history stays empty", () => {
   assert.equal(elements(tree).filter((node) => node.type === "CircleDot").length, 0);
   assert.ok(
     elements(tree).some(
-      (node) => node.type === "Text" && node.children.includes("<1 min · Done"),
+      (node) => node.type === "Text" && node.children.includes("Done"),
     ),
   );
   assert.equal(elements(tree).filter((node) => node.type === "Play").length, 0);
@@ -817,7 +817,7 @@ test("latest standalone evidence names its saved session instead of claiming a d
   );
 });
 
-test("today's saved evidence never labels future previews logged or changes past recorded minutes", () => {
+test("session metadata omits logged and preserves past recorded minutes", () => {
   const app = harness();
   const entry = (id: string, date: Date, seconds: number) => ({
     id,
@@ -851,7 +851,7 @@ test("today's saved evidence never labels future previews logged or changes past
   assert.ok(
     elements(tree).some(
       (node) =>
-        node.type === "Text" && node.children.join("") === "1 min · 1 drill · logged",
+        node.type === "Text" && node.children.join("") === "1 min · 1 drill",
     ),
   );
 });

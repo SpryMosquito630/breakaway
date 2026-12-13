@@ -19,7 +19,14 @@ export type SocialPage<T> = { items: T[]; nextCursor: string | null };
 export type SharedStanding = { player: PublicPlayer; xp: number; rank: number };
 export type SharedWeek = SocialPage<SharedStanding> & { start: string; end: string };
 export type LeagueZone = "promotion" | "hold" | "demotion";
-export type SharedLeagueStanding = SharedStanding & { zone: LeagueZone };
+/** League-only generated identity: no account, social actions or earned history. */
+export type LeagueComputer = Omit<PublicPlayer, "kind"> & { kind: "computer" };
+export type SharedLeagueStanding = {
+  player: PublicPlayer | LeagueComputer;
+  xp: number;
+  rank: number;
+  zone: LeagueZone;
+};
 export type SharedLeagueResult = {
   start: string;
   end: string;

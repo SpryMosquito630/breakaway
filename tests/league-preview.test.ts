@@ -427,3 +427,29 @@ test("each preview player opens a local sample profile and Back retains the stan
   assert.equal(app.refreshes, 0);
   app.assertUntouched();
 });
+
+test("computer opponents use normal standings while only real identities open profiles", () => {
+  const app = harness(false);
+  const fixture = createLeaguePreview();
+  fixture.league.items[0].player = {
+    ...fixture.league.items[0].player,
+    kind: "computer",
+    id: "league-computer:12345678-1234-1234-1234-123456789abc:1",
+    name: "Alex Rivera",
+    handle: "",
+    listed: false,
+  };
+  const tapped: string[] = [];
+  const list = app.render("LeagueStandings", {
+    ...fixture,
+    onPlayerPress: (id: string) => tapped.push(id),
+  });
+  const rows = find(list, (element) => typeof element.type === "function" && element.type.name === "StandingRow");
+  assert.equal(rows.length, 15);
+  assert.equal(rows[0].props.name, "Alex Rivera");
+  assert.equal(rows[0].props.onPress, undefined);
+  assert.equal(typeof rows[1].props.onPress, "function");
+  rows[1].props.onPress();
+  assert.deepEqual(tapped, [fixture.league.items[1].player.id]);
+  app.assertUntouched();
+});
