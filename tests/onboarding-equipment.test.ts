@@ -189,7 +189,7 @@ test("equipment rows accumulate rapid choices, show checks, deselect and wait fo
   assert.equal(first.button.props.disabled, true);
   assert.deepEqual(
     first.options.map((row) => row.props.label),
-    ["Just a ball", "Markers or cones", "A suitable wall", "A partner"],
+    ["No extra equipment", "Markers or cones", "A suitable wall", "A partner"],
   );
   assert.ok(first.options.every((row) => row.props.multiple && !row.props.selected));
   first.options[1].props.onPress();

@@ -1002,7 +1002,7 @@ export function Onboarding({
           : step === "trainingLocation"
             ? [text("Where can you train?")]
             : step === "equipment"
-              ? [needText.equipmentHeading]
+              ? [needText.equipmentHeading, needText.equipmentSubtitle]
               : step === "position"
                 ? [text("Where do you play?")]
                 : step === "experience"
