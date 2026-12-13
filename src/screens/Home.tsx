@@ -292,9 +292,6 @@ export function Today({ navigation }: { navigation: any }) {
         {rows.length ? (
           <Text style={[styles.metadata, { color: C.muted }]}>
             {labels.minutes(durationMinutes)} · {labels.drills(total)}
-            {day.kind === "past" || (isToday && checklist.history)
-              ? ` · ${labels.logged}`
-              : ""}
           </Text>
         ) : null}
         {rows.length ? (
