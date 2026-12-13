@@ -22,6 +22,7 @@ export function PublicPlayerIdentity({
   card = null,
   totalXp = null,
   loading = false,
+  compact = false,
 }: {
   name: string;
   handle: string;
@@ -30,6 +31,8 @@ export function PublicPlayerIdentity({
   card?: SharedPlayerCard | null;
   totalXp?: number | null;
   loading?: boolean;
+  /** League identities have no shared ratings, level, or social handle. */
+  compact?: boolean;
 }) {
   const { locale } = useLocale();
   const { width, fontScale } = useWindowDimensions();
@@ -48,49 +51,53 @@ export function PublicPlayerIdentity({
       ? null
       : socialCopy("sharedRatingsUnavailable", locale);
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, compact && { height: undefined, padding: 24 }]}>
       <PlayerCardFrame />
-      <View style={styles.top}>
-        <View style={{ gap: 0 }}>
-          <Text
-            accessibilityLabel={
-              card
-                ? playerCardOverallLabel(card.overall, card.starting, locale)
-                : (coverage ?? undefined)
-            }
-            style={[styles.overall, { color: ink }]}
+      {!compact ? (
+        <View style={styles.top}>
+          <View style={{ gap: 0 }}>
+            <Text
+              accessibilityLabel={
+                card
+                  ? playerCardOverallLabel(card.overall, card.starting, locale)
+                  : (coverage ?? undefined)
+              }
+              style={[styles.overall, { color: ink }]}
+            >
+              {card?.overall ?? "—"}
+            </Text>
+            <Text style={[styles.overallLabel, { color: muted }]}>
+              {locale === "es" ? "GENERAL" : "OVERALL"}
+            </Text>
+          </View>
+          {!large && coverage ? (
+            <Text style={[styles.coverage, { color: muted }]}>{coverage}</Text>
+          ) : null}
+          <View
+            accessible
+            accessibilityLabel={`${locale === "es" ? "Nivel de práctica" : "Practice level"} ${level}`}
+            style={styles.level}
           >
-            {card?.overall ?? "—"}
-          </Text>
-          <Text style={[styles.overallLabel, { color: muted }]}>
-            {locale === "es" ? "GENERAL" : "OVERALL"}
-          </Text>
+            <Svg width={22} height={25} viewBox="0 0 22 25" accessible={false}>
+              <Path
+                d="M11 2 L19 5 L19 14 L11 22 L3 14 L3 5 Z"
+                fill={accent}
+                opacity={0.92}
+              />
+              <Path d="M11 4 L17 6.2 L17 13.2 L11 19.5 Z" fill="#0A2010" />
+            </Svg>
+            <Text style={[styles.levelLabel, { color: muted }]}>
+              {locale === "es" ? "NIV" : "LVL"} {level}
+            </Text>
+          </View>
         </View>
-        {!large && coverage ? (
-          <Text style={[styles.coverage, { color: muted }]}>{coverage}</Text>
-        ) : null}
-        <View
-          accessible
-          accessibilityLabel={`${locale === "es" ? "Nivel de práctica" : "Practice level"} ${level}`}
-          style={styles.level}
-        >
-          <Svg width={22} height={25} viewBox="0 0 22 25" accessible={false}>
-            <Path
-              d="M11 2 L19 5 L19 14 L11 22 L3 14 L3 5 Z"
-              fill={accent}
-              opacity={0.92}
-            />
-            <Path d="M11 4 L17 6.2 L17 13.2 L11 19.5 Z" fill="#0A2010" />
-          </Svg>
-          <Text style={[styles.levelLabel, { color: muted }]}>
-            {locale === "es" ? "NIV" : "LVL"} {level}
-          </Text>
-        </View>
-      </View>
-      {large && coverage ? (
+      ) : null}
+      {!compact && large && coverage ? (
         <Text style={[styles.coverage, { color: muted }]}>{coverage}</Text>
       ) : null}
-      <View style={styles.identity}>
+      <View
+        style={[styles.identity, compact && { position: "relative", top: 0, left: 0 }]}
+      >
         <View style={[styles.avatar, { borderColor: accent }]}>
           <View style={styles.photoMask}>
             <SocialAvatar name={name} avatarSeed={avatarSeed} size={118 * scale} />
@@ -104,54 +111,58 @@ export function PublicPlayerIdentity({
         >
           {name}
         </Text>
-        <Text
-          numberOfLines={large ? undefined : 1}
-          style={[styles.position, { color: muted }]}
-        >
-          @{handle}
-          {positionText ? ` · ${positionText}` : ""}
-        </Text>
+        {handle || positionText ? (
+          <Text
+            numberOfLines={large ? undefined : 1}
+            style={[styles.position, { color: muted }]}
+          >
+            {handle ? `@${handle}` : ""}
+            {positionText ? `${handle ? " · " : ""}${positionText}` : ""}
+          </Text>
+        ) : null}
       </View>
-      <View style={styles.stats}>
-        {profileSkills.map((skill) => {
-          const shared = card?.skills.find((item) => item.id === skill.id);
-          const rating = shared?.rating ?? null;
-          const description =
-            rating === null
-              ? socialCopy("sharedRatingsUnavailable", locale)
-              : shared?.starting
-                ? playerCardStartingLabel(rating, locale)
-                : `${locale === "es" ? "Puntuación" : "Rating"} ${rating}`;
-          return (
-            <View
-              key={skill.id}
-              accessible
-              accessibilityLabel={`${locale === "es" ? skillNames[skill.id] : skill.name}, ${description}`}
-              style={styles.stat}
-            >
-              <View style={styles.statTop}>
-                <Text style={[styles.statLabel, { color: muted }]}>
-                  {locale === "es" ? skillShortNames[skill.id] : skill.short}
-                </Text>
-                <Text style={[styles.statValue, { color: ink }]}>{rating ?? "—"}</Text>
+      {!compact ? (
+        <View style={styles.stats}>
+          {profileSkills.map((skill) => {
+            const shared = card?.skills.find((item) => item.id === skill.id);
+            const rating = shared?.rating ?? null;
+            const description =
+              rating === null
+                ? socialCopy("sharedRatingsUnavailable", locale)
+                : shared?.starting
+                  ? playerCardStartingLabel(rating, locale)
+                  : `${locale === "es" ? "Puntuación" : "Rating"} ${rating}`;
+            return (
+              <View
+                key={skill.id}
+                accessible
+                accessibilityLabel={`${locale === "es" ? skillNames[skill.id] : skill.name}, ${description}`}
+                style={styles.stat}
+              >
+                <View style={styles.statTop}>
+                  <Text style={[styles.statLabel, { color: muted }]}>
+                    {locale === "es" ? skillShortNames[skill.id] : skill.short}
+                  </Text>
+                  <Text style={[styles.statValue, { color: ink }]}>{rating ?? "—"}</Text>
+                </View>
+                <View style={styles.track}>
+                  {rating !== null ? (
+                    <View
+                      style={[
+                        styles.fill,
+                        { width: `${rating}%` },
+                        shared?.starting
+                          ? [styles.startingFill, { borderColor: muted }]
+                          : { backgroundColor: accent },
+                      ]}
+                    />
+                  ) : null}
+                </View>
               </View>
-              <View style={styles.track}>
-                {rating !== null ? (
-                  <View
-                    style={[
-                      styles.fill,
-                      { width: `${rating}%` },
-                      shared?.starting
-                        ? [styles.startingFill, { borderColor: muted }]
-                        : { backgroundColor: accent },
-                    ]}
-                  />
-                ) : null}
-              </View>
-            </View>
-          );
-        })}
-      </View>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }

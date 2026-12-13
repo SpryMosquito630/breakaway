@@ -1,4 +1,4 @@
-import { Clock3, Medal, RefreshCw, Share2, X } from "lucide-react-native";
+import { Clock3, Medal, Share2, X } from "lucide-react-native";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";
@@ -44,7 +44,7 @@ import {
 } from "../social/leagueScreenState";
 import { trainingDestination } from "../navigation/training";
 import { useAchievements } from "../social/useAchievements";
-import type { LeagueZone, SharedLeague } from "../social/networkTypes";
+import type { LeagueZone, SharedLeague, SharedLeagueStanding } from "../social/networkTypes";
 import {
   trackCopy,
   trackTitle,
@@ -344,16 +344,6 @@ export function League({ navigation }: { navigation: any }) {
                 : `${hours} h`}
             </Text>
           </View>
-          {bodyState === "active" ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={socialCopy("refreshStandings", locale)}
-              onPress={social.refresh}
-              style={leagueStyles.refresh}
-            >
-              <RefreshCw size={18} color={C.muted} />
-            </Pressable>
-          ) : null}
         </View>
         <LeagueTierRail league={presentation} onOpen={setSelected} />
       </View>
@@ -368,10 +358,16 @@ export function League({ navigation }: { navigation: any }) {
           selfId={social.connection.user?.id}
           refreshing={social.loading}
           onRefresh={social.refresh}
-          onPlayerPress={(id) =>
-            id === social.connection.user?.id
+          onPlayerPress={(player) =>
+            player.id === social.connection.user?.id
               ? navigation.navigate("Progress")
-              : navigation.navigate("PublicPlayerProfile", { id })
+              : player.kind === "computer"
+                ? navigation.navigate("LeagueOpponentProfile", {
+                    id: player.id,
+                    cohortId: league?.cohortId,
+                    viewerId: social.connection.user?.id,
+                  })
+                : navigation.navigate("PublicPlayerProfile", { id: player.id })
           }
         />
       ) : (
@@ -558,7 +554,7 @@ function LeagueDevelopmentPreview({ onClose }: { onClose: () => void }) {
           <LeagueStandings
             league={fixture.league}
             selfId={fixture.selfId}
-            onPlayerPress={setPlayerId}
+            onPlayerPress={(player) => setPlayerId(player.id)}
             preview
           />
         </View>
@@ -597,7 +593,7 @@ function LeagueStandings({
   selfId?: string;
   refreshing?: boolean;
   onRefresh?: () => void;
-  onPlayerPress?: (id: string) => void;
+  onPlayerPress?: (player: SharedLeagueStanding["player"]) => void;
   preview?: boolean;
 }) {
   const { C } = useTheme();
@@ -642,8 +638,8 @@ function LeagueStandings({
             self={row.player.id === selfId}
             zone={row.zone}
             onPress={
-              row.player.kind === "real" && onPlayerPress
-                ? () => onPlayerPress(row.player.id)
+              onPlayerPress
+                ? () => onPlayerPress(row.player)
                 : undefined
             }
           />
@@ -688,12 +684,6 @@ const leagueStyles = StyleSheet.create({
   artwork: { width: 156, height: 140 },
   centered: { textAlign: "center" },
   action: { width: "100%", maxWidth: 256, marginTop: 4 },
-  refresh: {
-    minHeight: 48,
-    minWidth: 48,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   standing: {
     flexDirection: "row",
     alignItems: "center",

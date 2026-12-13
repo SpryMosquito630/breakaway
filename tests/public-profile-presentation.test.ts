@@ -155,6 +155,29 @@ function render(
   )(props);
 }
 
+test("a league identity shows its name/avatar without empty ratings, level, or handle", () => {
+  for (const locale of ["en", "es"])
+    for (const fontScale of [1, 1.6]) {
+      const view = render(
+        "PublicPlayerIdentity",
+        {
+          name: "Jordan",
+          handle: "",
+          avatarSeed: "league-avatar",
+          compact: true,
+        },
+        locale,
+        fontScale,
+      );
+      assert.deepEqual(texts(view), ["Jordan"]);
+      assert.deepEqual(
+        find(view, (element) => element.type === "SocialAvatar")[0].props,
+        { name: "Jordan", avatarSeed: "league-avatar", size: 118 * (280 / 378) },
+      );
+      assert.equal(find(view, (element) => element.type === "Pressable").length, 0);
+    }
+});
+
 test("public trophies contain explicit unlocked canonical levels only, including past positions", () => {
   assert.equal(publicEarnedTracks(null), null);
   assert.deepEqual(publicEarnedTracks([]), []);

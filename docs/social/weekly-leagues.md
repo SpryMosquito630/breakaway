@@ -49,9 +49,12 @@ the response, so the visible list may contain fewer than 15 rows to preserve pri
 
 Generated names are normal name combinations with no per-row bot label. Their
 internal `player.kind` is `computer`, with a reserved
-`league-computer:<cohort UUID>:<slot>` identity. They have no social account, profile,
-followers, earned achievements or history. Computer rows do not open profiles;
-real rows retain the existing profile action. The client decoder accepts both
+`league-computer:<cohort UUID>:<slot>` identity. They have no social account, stored public profile,
+followers, earned achievements or history. Computer rows open a read-only app
+profile with their current cohort identity, avatar, league, rank and weekly XP.
+The view resolves from the signed-in viewer's current, unexpired cohort and offers
+no follow or other social actions. Real rows retain the existing profile action.
+The client decoder accepts both
 legacy all-real responses and the new computer identities. Ship this updated client
 with server activation: older strict decoders reject `computer` rows.
 

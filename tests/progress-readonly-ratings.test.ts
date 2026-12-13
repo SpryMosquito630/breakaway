@@ -6,7 +6,10 @@ import test from "node:test";
 import ts from "typescript";
 import { initialData, type AppData } from "../src/domain/model";
 import { drills } from "../src/data/drills";
-import { playerCardRatings } from "../src/domain/playerCardRatings";
+import {
+  experienceStartingRatings,
+  playerCardRatings,
+} from "../src/domain/playerCardRatings";
 import { skillProfile } from "../src/domain/skillProfile";
 import { renderProgressReport } from "../src/i18n/renderProgressReport";
 import { progressReport } from "../src/domain/progressReport";
@@ -123,35 +126,61 @@ function nodes(node: any): Element[] {
     ? []
     : [node, ...nodes(node.props.children)];
 }
-for (const locale of ["en", "es"] as const) {
-  test(`Progress renders its actual read-only card with six setup ratings (${locale})`, () => {
-    const data = initialData();
-    data.profile.startingOverall = 20;
-    const before = JSON.stringify(data);
-    const rendered = nodes(progressHarness(data, locale).render());
-    const output = JSON.stringify(rendered);
-    const names = skillProfile(false, []).skills.map((skill) =>
-      locale === "es" ? skillNames[skill.id] : skill.name,
-    );
-    const statLabels = rendered.filter((node) =>
-      names.some((name) => node.props.accessibilityLabel?.startsWith(`${name},`)),
-    );
-    assert.equal(statLabels.length, 6);
-    assert.ok(
-      statLabels.every(
-        (node) =>
-          node.type === "View" &&
-          !node.props.onPress &&
-          /20/.test(node.props.accessibilityLabel),
-      ),
-    );
-    assert.match(output, locale === "es" ? /Puntuación general 20/ : /Overall rating 20/);
-    assert.doesNotMatch(
-      output,
-      /Take test|Retest|tested|Take skill test|View test|evaluadas|Hacer prueba|Repetir prueba|onAssess/,
-    );
-    assert.equal(JSON.stringify(data), before);
+function flatStyle(style: any): Record<string, any> {
+  return Array.isArray(style) ? Object.assign({}, ...style.map(flatStyle)) : style || {};
+}
+function assertVisibleRating(stat: Element, rating: number) {
+  const children = nodes(stat);
+  assert.ok(
+    children.some((node) => node.type === "Text" && node.props.children === rating),
+    `The ${rating} rating must be visible text`,
+  );
+  const fill = children.find((node) => {
+    const style = flatStyle(node.props.style);
+    return style.height === "100%" && style.width === `${rating}%`;
   });
+  assert.ok(fill, `The rating bar must have ${rating}% width`);
+  const style = flatStyle(fill.props.style);
+  assert.equal(style.backgroundColor, "#58D544");
+  assert.notEqual(style.borderStyle, "dashed");
+}
+for (const locale of ["en", "es"] as const) {
+  for (const { rating } of experienceStartingRatings) {
+    test(`Progress renders six visible, filled ${rating} setup ratings (${locale})`, () => {
+      const data = initialData();
+      data.profile.startingOverall = rating;
+      const before = JSON.stringify(data);
+      const rendered = nodes(progressHarness(data, locale).render());
+      const output = JSON.stringify(rendered);
+      const names = skillProfile(false, []).skills.map((skill) =>
+        locale === "es" ? skillNames[skill.id] : skill.name,
+      );
+      const statLabels = rendered.filter((node) =>
+        names.some((name) => node.props.accessibilityLabel?.startsWith(`${name},`)),
+      );
+      assert.equal(statLabels.length, 6);
+      assert.ok(
+        statLabels.every(
+          (node) =>
+            node.type === "View" &&
+            !node.props.onPress &&
+            node.props.accessibilityLabel.includes(String(rating)),
+        ),
+      );
+      statLabels.forEach((stat) => assertVisibleRating(stat, rating));
+      assert.match(
+        output,
+        new RegExp(
+          `${locale === "es" ? "Puntuación general" : "Overall rating"} ${rating}`,
+        ),
+      );
+      assert.doesNotMatch(
+        output,
+        /Take test|Retest|tested|Take skill test|View test|evaluadas|Hacer prueba|Repetir prueba|onAssess/,
+      );
+      assert.equal(JSON.stringify(data), before);
+    });
+  }
 }
 test("read-only Progress retains legacy earned ratings and creates no assessment records", () => {
   const data = initialData();
@@ -162,7 +191,7 @@ test("read-only Progress retains legacy earned ratings and creates no assessment
       date: "2026-11-03T09:00:00Z",
       skill: "passing",
       protocolVersion: 1,
-      value: 20,
+      value: 0,
     },
   ];
   const before = JSON.stringify(data);
@@ -175,9 +204,11 @@ test("read-only Progress retains legacy earned ratings and creates no assessment
         `Overall rating ${expected.overall}, includes starting ratings`,
     ),
   );
-  assert.ok(
-    rendered.some((node) => node.props.accessibilityLabel === "Passing, Rating 100"),
+  const passing = rendered.find(
+    (node) => node.props.accessibilityLabel === "Passing, Rating 0",
   );
+  assert.ok(passing);
+  assertVisibleRating(passing, 0);
   assert.equal(JSON.stringify(data), before);
   const compact = nodes(progressHarness(data).profile());
   assert.equal(

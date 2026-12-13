@@ -2,6 +2,7 @@ import { BlockedPlayers } from "./src/screens/BlockedPlayers";
 import { SocialProvider } from "./src/social/SocialProvider";
 import { SocialAccount } from "./src/screens/SocialAccount";
 import { PublicPlayerProfile } from "./src/screens/PublicPlayerProfile";
+import { LeagueOpponentProfile } from "./src/screens/LeagueOpponentProfile";
 import {
   TrainingStreakDetail,
   TrainingStreakSummary,
@@ -545,6 +546,11 @@ function Shell() {
             <Stack.Screen
               name="PublicPlayerProfile"
               component={PublicPlayerProfile}
+              options={{ title: socialCopy("playerProfile", locale) }}
+            />
+            <Stack.Screen
+              name="LeagueOpponentProfile"
+              component={LeagueOpponentProfile}
               options={{ title: socialCopy("playerProfile", locale) }}
             />
             <Stack.Screen

@@ -241,7 +241,7 @@ export function ProgressPlayerCard() {
                       styles.fill,
                       { width: `${skill.rating}%` },
                       skill.starting
-                        ? [styles.startingFill, { borderColor: muted }]
+                        ? styles.startingFill
                         : { backgroundColor: accent },
                     ]}
                   />
@@ -454,5 +454,5 @@ export const createPlayerCardStyles = (scale: number, large: boolean) =>
       overflow: "hidden",
     },
     fill: { height: "100%", borderRadius: 3 * scale },
-    startingFill: { borderWidth: 1, borderStyle: "dashed" },
+    startingFill: { backgroundColor: "#58D544" },
   });
