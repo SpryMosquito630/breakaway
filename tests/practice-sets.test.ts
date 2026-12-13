@@ -126,9 +126,9 @@ test("delayed foreground and background intervals cannot credit unseen sets", ()
   assert.equal(defaultPaused.elapsed, 30);
 });
 
-test("warning and boundary signals are once per segment, with no rest warning", () => {
+test("old ten-second warnings are absent and boundary signals preserve rest cues", () => {
   let result = tickWithSignals(running(), 21000);
-  assert.deepEqual(result.signals, ["warning"]);
+  assert.deepEqual(result.signals, []);
   result = tickWithSignals(result.active, 22000);
   assert.deepEqual(result.signals, []);
   result = tickWithSignals(result.active, 31000);
@@ -138,7 +138,7 @@ test("warning and boundary signals are once per segment, with no rest warning", 
   result = tickWithSignals(result.active, 41000);
   assert.deepEqual(result.signals, ["finish"]);
   result = tickWithSignals(result.active, 61000);
-  assert.deepEqual(result.signals, ["warning"]);
+  assert.deepEqual(result.signals, []);
   result = tickWithSignals(result.active, 71000);
   assert.deepEqual(result.signals, ["finish"]);
   assert.deepEqual(tickWithSignals(result.active, 200000).signals, []);

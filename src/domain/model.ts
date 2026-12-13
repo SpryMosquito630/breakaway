@@ -497,7 +497,7 @@ export function recap(a: Active, now = Date.now()): History {
     drills: results,
   };
 }
-export type TimerSignal = "warning" | "finish";
+export type TimerSignal = "warning" | "countdown" | "finish";
 export function tickWithSignals(
   a: Active,
   now = Date.now(),
@@ -505,22 +505,27 @@ export function tickWithSignals(
   const next = tick(a, now);
   const signals: TimerSignal[] = [];
   if (!a.running) return { active: next, signals };
-  if (
+  const changedSegment = Boolean(
     a.setClock &&
     next.setClock &&
-    (a.setClock.index !== next.setClock.index || a.setClock.phase !== next.setClock.phase)
-  ) {
+    (a.setClock.index !== next.setClock.index ||
+      a.setClock.phase !== next.setClock.phase),
+  );
+  if (changedSegment) {
     signals.push("finish");
   }
   const remaining = next.setClock?.remaining ?? next.remaining;
+  const before = Math.ceil(a.setClock?.remaining ?? a.remaining);
+  const visible = Math.ceil(remaining);
   if (
-    remaining > 0 &&
-    remaining <= 10 &&
+    !changedSegment &&
+    visible >= 1 &&
+    visible <= 3 &&
+    visible < before &&
     next.setClock?.phase !== "rest" &&
-    !next.warningSent
+    remaining > 0
   ) {
-    next.warningSent = true;
-    signals.push("warning");
+    signals.push("countdown");
   }
   if (next.remaining <= 0 && !next.finishSent) {
     next.finishSent = true;

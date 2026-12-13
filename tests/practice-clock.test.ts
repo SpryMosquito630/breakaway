@@ -19,10 +19,10 @@ test("duration display and sessions share the same calculation", () => {
   }
   assert.equal(makeSession(["sole"], 5, 0).duration, 180);
 });
-test("10-second warning and finish fire once, including pause and restored restart", () => {
+test("last-three-second beeps and finish fire once, including pause and restored restart", () => {
   let a = { ...makeSession(["sole"], 5, 0), running: true };
   let step = tickWithSignals(a, 170000);
-  assert.deepEqual(step.signals, ["warning"]);
+  assert.deepEqual(step.signals, []);
   a = pause(step.active, 170000);
   assert.deepEqual(tickWithSignals(a, 999000).signals, []);
   const data = { ...initialData(), active: a };
