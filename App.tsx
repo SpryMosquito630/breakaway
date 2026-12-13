@@ -69,6 +69,7 @@ import { drillName } from "./src/i18n/drillNames";
 import { Detail, Replace } from "./src/screens/Library";
 import { Practice, Recap } from "./src/screens/Practice";
 import { DevDrillPreview } from "./src/screens/DevDrillPreview";
+import { DevRankUnlockPreview } from "./src/screens/DevRankUnlockPreview";
 import { Progress, PracticeMilestones, SessionHistory } from "./src/screens/Progress";
 import { Settings, EditPreferences } from "./src/screens/Settings";
 import { CoachExchange } from "./src/screens/CoachExchange";
@@ -452,6 +453,18 @@ function Shell() {
                 name="DevDrillPreview"
                 component={DevDrillPreview}
                 options={{ headerShown: false }}
+              />
+            ) : null}
+            {__DEV__ ? (
+              <Stack.Screen
+                name="DevRankUnlockPreview"
+                component={DevRankUnlockPreview}
+                options={{
+                  title:
+                    locale === "es"
+                      ? "Prueba de desbloqueo de rango"
+                      : "Rank unlock preview",
+                }}
               />
             ) : null}
             <Stack.Screen

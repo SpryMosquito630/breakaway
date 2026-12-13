@@ -247,6 +247,15 @@ export function Settings({ navigation }: { navigation: any }) {
               onPress={() => navigation.navigate("DevDrillPreview")}
             />
           ) : null}
+          {__DEV__ ? (
+            <SettingRow
+              icon={Compass}
+              label={
+                locale === "es" ? "Prueba de desbloqueo de rango" : "Rank unlock preview"
+              }
+              onPress={() => navigation.navigate("DevRankUnlockPreview")}
+            />
+          ) : null}
         </View>
         {data.profile.ageBand === "13to17" ? (
           <GuardianCoachSettings onSignIn={() => navigation.navigate("SocialAccount")} />
