@@ -1,3 +1,4 @@
+import { normalizePlayerCardStartingStats } from "../src/domain/playerCardRatings";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drills as baseDrills } from "../src/data/drills";
@@ -182,7 +183,10 @@ test("ball-only finishing keeps its focus and safe setup after saving and daily 
       const completed = finishOnboardingDraft(initialData(), draft, drills)!;
       assert.ok(completed);
       const restored = restoreAppData(JSON.stringify(completed), drills);
-      assert.deepEqual(restored.profile, completed.profile);
+      assert.deepEqual(
+        restored.profile,
+        normalizePlayerCardStartingStats(completed).profile,
+      );
       assert.deepEqual(restored.onboardingAnswers, completed.onboardingAnswers);
       for (const date of [14, 16, 18]) {
         const now = new Date(2026, 11, date, 12);

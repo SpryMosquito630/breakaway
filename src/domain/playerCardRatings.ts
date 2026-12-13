@@ -1,5 +1,5 @@
 import { profileSkills, type skillProfile } from "./skillProfile";
-import type { Profile } from "./model";
+import type { AppData, Profile } from "./model";
 import {
   sanitizeTrainingNeeds,
   type HelpArea,
@@ -162,6 +162,64 @@ export function onboardingStartingOverall(
     data.profile.startingOverall ??
     (data.onboarded ? undefined : startingOverallForExperience(experience))
   );
+}
+
+const legacyGoalNeeds: Partial<Record<Profile["goal"], HelpArea>> = {
+  Dribbling: "beating-defender",
+  Passing: "passing",
+  "Weaker foot": "weaker-foot",
+  Finishing: "finishing",
+  Defending: "defending",
+  Quickness: "quickness",
+  Stamina: "stamina",
+};
+
+/** Idempotent game-only upgrade for both restored saves and already-mounted legacy players. */
+export function normalizePlayerCardStartingStats(data: AppData): AppData {
+  if (!data.onboarded) return data;
+  const { profile, onboardingAnswers: answers } = data;
+  // A frozen vector is stronger evidence than a missing/corrupt companion baseline.
+  if (isStartingStats(profile.startingStats)) {
+    const overall = (Object.values(profile.startingStats).reduce((sum, n) => sum + n, 0) /
+      6) as StartingOverall;
+    return profile.startingOverall === overall
+      ? data
+      : { ...data, profile: { ...profile, startingOverall: overall } };
+  }
+  const explicitOverall =
+    startingOverallForExperience(answers?.playingLevel) ??
+    startingOverallForExperience(answers?.years);
+  const hasRole = !!(
+    (answers?.positionDetail && Object.hasOwn(detailedRoles, answers.positionDetail)) ||
+    (profile.position && Object.hasOwn(roleOffsets, profile.position))
+  );
+  const needs = sanitizeTrainingNeeds((answers ?? {}) as Record<string, unknown>);
+  const legacyNeed =
+    !needs.helpAreas?.length && Object.hasOwn(legacyGoalNeeds, profile.goal)
+      ? legacyGoalNeeds[profile.goal]
+      : undefined;
+  const startingAnswers = legacyNeed
+    ? { ...answers, helpAreas: [legacyNeed], priority: legacyNeed }
+    : answers;
+  const hasSkillFocus =
+    legacyNeed || needs.helpAreas?.some((id) => Object.hasOwn(needSkills, id));
+  // A missing role stays unknown; broad training-experience labels do not establish a new level.
+  if (!hasRole && !hasSkillFocus && explicitOverall === undefined) return data;
+  const overall = isStartingOverall(profile.startingOverall)
+    ? profile.startingOverall
+    : (explicitOverall ?? startingPlayerCardRating);
+  return {
+    ...data,
+    profile: {
+      ...profile,
+      startingOverall: overall,
+      startingStats: startingStatsForOnboarding(
+        overall,
+        profile.position,
+        startingAnswers,
+      ),
+    },
+  };
 }
 
 /** Card presentation only. Starting values never become saved test results. */

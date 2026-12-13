@@ -1,3 +1,7 @@
+import {
+  isStartingStats,
+  normalizePlayerCardStartingStats,
+} from "../domain/playerCardRatings";
 import { drills } from "../data/drills";
 import { initialData, type AppData, type Active } from "../domain/model";
 import { restoreAppData } from "../domain/storage";
@@ -88,8 +92,19 @@ export function createAppStoreCore(
       // This save was admitted before a reload/reset fence. Finish it in order;
       // a later read must never discard an already accepted edit.
       try {
-        await storage.setItem(APP_STORAGE_KEY, JSON.stringify(data));
         const before = persistedData;
+        const normalizedBefore = normalizePlayerCardStartingStats(before);
+        if (
+          before.onboarded &&
+          normalizedBefore !== before &&
+          normalizedBefore.profile.startingOverall === data.profile.startingOverall &&
+          JSON.stringify(normalizedBefore.profile.startingStats) ===
+            JSON.stringify(data.profile.startingStats)
+        ) {
+          const original = await storage.getItem(APP_STORAGE_KEY);
+          if (original !== null) await preserveRaw(original);
+        }
+        await storage.setItem(APP_STORAGE_KEY, JSON.stringify(data));
         persistedData = data;
         try {
           await options.onPersistedTransition?.(before, data);
@@ -115,6 +130,7 @@ export function createAppStoreCore(
       let raw: string | null = null;
       let backedUp = false;
       let backupFailed = false;
+      let startingMigrationFailed = false;
       try {
         raw = await storage.getItem(APP_STORAGE_KEY);
         const data = raw === null ? initialData() : restoreAppData(raw, drills);
@@ -126,6 +142,31 @@ export function createAppStoreCore(
           } catch {
             backupFailed = true;
             throw new Error("Backup failed");
+          }
+        }
+        if (raw !== null && data.profile.startingStats) {
+          const original = JSON.parse(raw);
+          if (
+            original.profile?.startingOverall !== data.profile.startingOverall ||
+            !isStartingStats(
+              original.profile?.startingStats,
+              data.profile.startingOverall,
+            )
+          ) {
+            // Commit only the new game starting fields; every original training/evidence field stays exact.
+            startingMigrationFailed = true;
+            await storage.setItem(
+              APP_STORAGE_KEY,
+              JSON.stringify({
+                ...original,
+                profile: {
+                  ...original.profile,
+                  startingOverall: data.profile.startingOverall,
+                  startingStats: data.profile.startingStats,
+                },
+              }),
+            );
+            startingMigrationFailed = false;
           }
         }
         readable = true;
@@ -146,7 +187,9 @@ export function createAppStoreCore(
           recovery: true,
           error: backupFailed
             ? "Saved data could not be backed up. Your original save is unchanged. Free device storage and retry."
-            : "Saved data could not be read. Your original save is unchanged. Retry to read it again.",
+            : startingMigrationFailed
+              ? "Starting ratings could not be saved. Your original save is backed up. Free device storage and retry."
+              : "Saved data could not be read. Your original save is unchanged. Retry to read it again.",
         });
       }
     }).finally(() => {

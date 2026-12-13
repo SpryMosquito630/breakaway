@@ -1,3 +1,4 @@
+import { normalizePlayerCardStartingStats } from "../domain/playerCardRatings";
 import { trainingLifetime } from "../social/lifetimeStores";
 import { achievementRelevantTransition } from "../social/lifetimeCore";
 import { millisecondsUntilTomorrow } from "../domain/sessionTime";
@@ -140,6 +141,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       subscription.remove();
     };
   }, [lifetimeClock]);
+  useEffect(() => {
+    if (snapshot.loading || snapshot.recovery || snapshot.error) return;
+    if (normalizePlayerCardStartingStats(snapshot.data) !== snapshot.data)
+      store.update(normalizePlayerCardStartingStats);
+  }, [snapshot.loading, snapshot.recovery, snapshot.error, snapshot.data, store]);
   useEffect(() => {
     if (snapshot.loading || snapshot.recovery) return;
     const persisted = store.getPersistedData();

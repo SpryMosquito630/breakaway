@@ -285,7 +285,7 @@ test("role and selected needs redistribute exact OVR and survive frozen replay, 
   }
 });
 
-test("saved setup backfills once, invalid vectors are discarded, unknown legacy baselines stay uniform", () => {
+test("saved setup backfills once, invalid vectors are discarded, and explicit saved levels recover baselines", () => {
   const source = {
     ...initialData(),
     onboarded: true,
@@ -313,8 +313,8 @@ test("saved setup backfills once, invalid vectors are discarded, unknown legacy 
     JSON.stringify({ ...source, profile: legacyProfile }),
     drills,
   );
-  assert.equal(legacy.profile.startingStats, undefined);
-  assert.ok(card(legacy).skills.every((s) => s.rating === 50));
+  assert.equal(legacy.profile.startingOverall, 30);
+  assert.deepEqual(legacy.profile.startingStats, restored.profile.startingStats);
   for (const stats of [
     { pace: 30 },
     { pace: 30, shooting: 30, passing: 30, dribbling: 30, defending: 30, physical: 31 },

@@ -1,7 +1,7 @@
 import {
   isStartingOverall,
   isStartingStats,
-  startingStatsForOnboarding,
+  normalizePlayerCardStartingStats,
 } from "./playerCardRatings";
 import { validPracticeSetClock } from "./practiceSets";
 import { sanitizeOnboardingAnswers } from "./onboardingFlow";
@@ -113,36 +113,13 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
     }
   }
   if (!isStartingOverall(profile.startingOverall)) delete profile.startingOverall;
-  if (
-    !isStartingOverall(profile.startingOverall) ||
-    !isStartingStats(profile.startingStats, profile.startingOverall)
-  )
-    delete profile.startingStats;
+  if (!isStartingStats(profile.startingStats)) delete profile.startingStats;
   p.profile = profile;
   const onboardingAnswers = sanitizeOnboardingAnswers(p.onboardingAnswers);
   if (p.practiceNotes !== undefined)
     p.practiceNotes = sanitizePracticeNotes(p.practiceNotes);
   if (onboardingAnswers) p.onboardingAnswers = onboardingAnswers;
   else delete p.onboardingAnswers;
-  // One-time on-device upgrade from saved setup evidence. Never changes actual tests or XP.
-  if (
-    !profile.startingStats &&
-    p.onboarded &&
-    isStartingOverall(profile.startingOverall) &&
-    onboardingAnswers &&
-    (onboardingAnswers.helpAreas?.length ||
-      onboardingAnswers.positionDetail ||
-      onboardingAnswers.playingLevel) &&
-    (positions.includes(profile.position) ||
-      onboardingAnswers.positionDetail ||
-      onboardingAnswers.helpAreas?.length)
-  ) {
-    profile.startingStats = startingStatsForOnboarding(
-      profile.startingOverall,
-      profile.position,
-      onboardingAnswers,
-    );
-  }
   if (!positions.includes(profile.position)) delete profile.position;
   if (!["under13", "13to17", "adult"].includes(profile.ageBand)) delete profile.ageBand;
   const known = (id: string) => catalog.some((d) => d.id === id);
@@ -292,7 +269,7 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
   const todaySession = sanitizeTodaySession(p.todaySession);
   if (todaySession) p.todaySession = todaySession;
   else delete p.todaySession;
-  return p;
+  return normalizePlayerCardStartingStats(p);
 }
 
 export function classifyPlanCustomization(
