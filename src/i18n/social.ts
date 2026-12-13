@@ -265,6 +265,8 @@ const copy = {
     "Cada logro crece con tu práctica completada y guardada. Alcanza la siguiente meta para subir de nivel.",
   ],
   overview: ["Overview", "Resumen"],
+  streakDay: ["day", "día"],
+  streakDays: ["days", "días"],
   earned: ["Earned", "Conseguido"],
   locked: ["Locked", "Bloqueado"],
   practiceDays: ["Practice days", "Días de práctica"],

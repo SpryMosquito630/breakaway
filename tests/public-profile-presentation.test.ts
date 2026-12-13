@@ -55,7 +55,11 @@ function declaration(file: string, name: string) {
   return node.getText(source).replace(/^export /, "");
 }
 function render(
-  name: "PublicPlayerIdentity" | "PublicPlayerProgress" | "ProgressPlayerCard",
+  name:
+    | "PublicPlayerIdentity"
+    | "PublicPlayerProgress"
+    | "ProgressPlayerCard"
+    | "ProfileSocial",
   props: any,
   locale = "en",
   fontScale = 1,
@@ -108,6 +112,7 @@ function render(
         ? denied
         : () => ({ ready: true, busy: false, photo: null }),
     useIsFocused: () => true,
+    useTrainingStreak: () => ({ current: 1 }),
     useEffect: () => {},
     useState: (initial: unknown) => [initial, () => {}],
     playerAvatarStore: {
@@ -135,6 +140,8 @@ function render(
     systemFontFamily: "System",
     styles: {},
     overviewStyles: {},
+    trophyStyles: {},
+    TrophyCase: "TrophyCase",
     View: "View",
     Text: "Text",
     Svg: "Svg",
@@ -193,14 +200,82 @@ test("unknown public progress stays unknown; confirmed empty and zero are preser
   };
   const empty = render("PublicPlayerProgress", { progress });
   assert.equal(texts(empty).filter((value) => value === "—").length, 1);
+  assert.ok(texts(empty).includes("0 days"));
+  assert.ok(texts(empty).includes("0 XP"));
   assert.ok(!texts(empty).includes("No shared achievements yet."));
   assert.equal(find(empty, (element) => element.type === "AchievementIcon").length, 0);
+});
+
+test("overview follows the reference order with localized inline units and descriptive accessible labels", () => {
+  const progress = {
+    ...createLeaguePreview().profiles["preview-player-1"],
+    totalXp: 418,
+    currentStreak: 1,
+    topThreeFinishes: 2,
+  };
+  for (const locale of ["en", "es"] as const) {
+    const view = render("PublicPlayerProgress", { progress }, locale);
+    assert.deepEqual(
+      find(view, (element) => Boolean(element.props.accessibilityLabel))
+        .slice(0, 4)
+        .map((element) => element.props.accessibilityLabel),
+      [
+        `${socialCopy("currentStreak", locale)}, 1 ${locale === "es" ? "día" : "day"}`,
+        `${socialCopy("topThreeFinishes", locale)}, 2`,
+        `${socialCopy("league", locale)}, ${leagueTierName(leagueTierForId(progress.currentLeagueTier!)!, locale)}`,
+        `${socialCopy("totalXP", locale)}, 418 XP`,
+      ],
+    );
+    assert.ok(texts(view).includes(socialCopy("overview", locale)));
+    assert.ok(!texts(view).includes(socialCopy("currentStreak", locale)));
+    assert.ok(!texts(view).includes(socialCopy("topThreeFinishes", locale)));
+    const plural = render(
+      "PublicPlayerProgress",
+      {
+        progress: { ...progress, currentStreak: 2 },
+      },
+      locale,
+    );
+    assert.ok(texts(plural).includes(locale === "es" ? "2 días" : "2 days"));
+  }
+});
+
+test("own overview keeps the same four values and their existing destinations", () => {
+  const destinations: string[] = [];
+  const view = render(
+    "ProfileSocial",
+    {
+      navigation: { navigate: (destination: string) => destinations.push(destination) },
+    },
+    "en",
+    1,
+    {
+      useApp: () => ({ savedData: initialData(), catalog: [] }),
+      useSocial: () => ({
+        connection: { user: null },
+        own: null,
+        league: { tier: 1, podiumCount: 0 },
+      }),
+    },
+  );
+  const metrics = find(view, (element) => element.type === "Pressable").slice(2);
+  assert.deepEqual(
+    metrics.map((element) => element.props.accessibilityLabel),
+    ["Current streak, 1 day", "Top 3 finishes, 0", "League, Bronze", "Total XP, 0 XP"],
+  );
+  for (const metric of metrics) metric.props.onPress();
+  assert.deepEqual(destinations, [
+    "TrainingStreak",
+    "League",
+    "League",
+    "PracticeMilestones",
+  ]);
 });
 
 test("target overview and earned artwork render without viewer data or locked progress", () => {
   const progress = createLeaguePreview().profiles["preview-player-1"];
   const view = render("PublicPlayerProgress", { progress }, "es", 1.5);
-  assert.ok(!texts(view).includes("Resumen"));
+  assert.ok(texts(view).includes("Resumen"));
   assert.ok(texts(view).includes("Vitrina de trofeos"));
   assert.equal(
     find(view, (element) => element.type === "AchievementIcon").length,
@@ -438,6 +513,7 @@ function publicProfile() {
     },
     useTheme: () => ({ C: {}, s: {} }),
     useLocale: () => ({ locale: "en" }),
+    useWindowDimensions: () => ({ width: 320, fontScale: 1 }),
     socialCopy,
     useSocial: () => ({
       connection: {
@@ -495,6 +571,7 @@ function publicProfile() {
     ActivityIndicator: "ActivityIndicator",
     PublicPlayerIdentity: "PublicPlayerIdentity",
     PublicPlayerProgress: "PublicPlayerProgress",
+    overviewStyles: {},
   };
   const render = new Function(
     ...Object.keys(scope),

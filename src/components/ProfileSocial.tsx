@@ -193,7 +193,10 @@ export function TrophyCase({
         style={({ pressed }) => [trophyStyles.header, pressed && trophyStyles.pressed]}
       >
         <View style={trophyStyles.headerCopy}>
-          <Text accessibilityRole="header" style={s.h2}>
+          <Text
+            accessibilityRole="header"
+            style={[s.sectionLabel, overviewStyles.heading]}
+          >
             {trackCopy("trophyCase", locale)}
           </Text>
         </View>
@@ -339,23 +342,24 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
   }, [focused, social.connection.user?.id, social.refresh]);
   const followerCount = social.own?.followerCount ?? null;
   const followingCount = social.own?.followingCount ?? null;
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const numbers = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const league = social.league;
   const overview = [
     {
-      key: "xp",
-      Icon: Zap,
-      value: numbers.format(progression.xp),
-      label: socialCopy("totalXP", locale),
-      onPress: () => navigation.navigate("PracticeMilestones"),
-    },
-    {
       key: "streak",
       Icon: Flame,
-      value: numbers.format(streak.current),
+      value: `${numbers.format(streak.current)} ${socialCopy(streak.current === 1 ? "streakDay" : "streakDays", locale)}`,
       label: socialCopy("currentStreak", locale),
       onPress: () => navigation.navigate("TrainingStreak"),
+    },
+    {
+      key: "podiums",
+      Icon: Medal,
+      // Only completed shared results count; demo ranks never create a podium.
+      value: league ? numbers.format(league.podiumCount) : "—",
+      label: socialCopy("topThreeFinishes", locale),
+      onPress: () => navigation.navigate("League"),
     },
     {
       key: "league",
@@ -367,23 +371,20 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
       onPress: () => navigation.navigate("League"),
     },
     {
-      key: "podiums",
-      Icon: Medal,
-      // Only completed shared results count; demo ranks never create a podium.
-      value: league ? numbers.format(league.podiumCount) : "—",
-      label: socialCopy("topThreeFinishes", locale),
-      onPress: () => navigation.navigate("League"),
+      key: "xp",
+      Icon: Zap,
+      value: `${numbers.format(progression.xp)} XP`,
+      label: socialCopy("totalXP", locale),
+      onPress: () => navigation.navigate("PracticeMilestones"),
     },
   ];
   return (
     <>
       <View
         style={{
-          flexDirection: "row",
+          flexDirection: fontScale > 1.3 ? "column" : "row",
           justifyContent: "center",
-          borderBottomWidth: StyleSheet.hairlineWidth,
-          borderColor: C.line,
-          paddingBottom: 12,
+          gap: fontScale > 1.3 ? 12 : 0,
         }}
       >
         {(["followers", "following"] as const).map((kind) => (
@@ -404,11 +405,16 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
             <Text style={s.h2}>
               {(kind === "followers" ? followerCount : followingCount) ?? "—"}
             </Text>
-            <Text style={s.small}>{socialCopy(kind, locale)}</Text>
+            <Text style={[s.sectionLabel, overviewStyles.heading]}>
+              {socialCopy(kind, locale)}
+            </Text>
           </Pressable>
         ))}
       </View>
       <View style={overviewStyles.section}>
+        <Text accessibilityRole="header" style={[s.sectionLabel, overviewStyles.heading]}>
+          {socialCopy("overview", locale)}
+        </Text>
         <View style={overviewStyles.grid}>
           {overview.map(({ key, Icon, value, label, onPress }) => (
             <Pressable
@@ -418,25 +424,31 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
               onPress={onPress}
               style={({ pressed }) => [
                 overviewStyles.stat,
-                { borderColor: C.line },
-                fontScale > 1.3 && overviewStyles.expandedStat,
-                width <= 340 && overviewStyles.compactStat,
+                (fontScale > 1.3 || (key === "xp" && value.length > 8)) &&
+                  overviewStyles.expandedStat,
                 pressed && trophyStyles.pressed,
               ]}
             >
-              {key === "league" && league ? (
-                <LeagueEmblem tier={leagueTierForId(league.tier) ?? "Bronze"} size={36} />
-              ) : (
-                <Icon
-                  size={24}
-                  color={
-                    key === "streak" ? (streak.current > 0 ? C.flare : C.muted) : C.green
-                  }
-                />
-              )}
-              <View
-                style={[overviewStyles.copy, width <= 340 && overviewStyles.compactCopy]}
-              >
+              <View style={overviewStyles.icon}>
+                {key === "league" && league ? (
+                  <LeagueEmblem
+                    tier={leagueTierForId(league.tier) ?? "Bronze"}
+                    size={32}
+                  />
+                ) : (
+                  <Icon
+                    size={24}
+                    color={
+                      key === "streak"
+                        ? streak.current > 0
+                          ? C.flare
+                          : C.muted
+                        : C.green
+                    }
+                  />
+                )}
+              </View>
+              <View style={overviewStyles.copy}>
                 <Text
                   style={[
                     s.h2,
@@ -467,28 +479,27 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
 }
 
 export const overviewStyles = StyleSheet.create({
-  section: { gap: 0 },
-  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
+  heading: { fontWeight: "700" },
+  section: { gap: 8 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8 },
   stat: {
     flexBasis: "45%",
     flexGrow: 1,
     minWidth: 0,
-    minHeight: 80,
+    minHeight: 48,
     paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
   },
   expandedStat: { flexBasis: "100%" },
-  compactStat: { flexDirection: "column", alignItems: "flex-start", gap: 8 },
-  compactCopy: { alignSelf: "stretch" },
-  copy: { flex: 1, minWidth: 0, gap: 4 },
+  icon: { width: 32, alignItems: "center", justifyContent: "center" },
+  copy: { flex: 1, minWidth: 0 },
   value: {
     fontFamily: systemFontFamily,
     fontWeight: "700",
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 20,
+    lineHeight: 26,
     fontVariant: ["tabular-nums"],
   },
 });

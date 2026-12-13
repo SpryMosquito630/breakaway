@@ -19,7 +19,7 @@ export function PublicPlayerProgress({
 }) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const [trophyWidth, setTrophyWidth] = useState(0);
   const artworkSize = trophyWidth ? Math.min(72, (trophyWidth - 24) / 4) : 56;
   const numbers = new Intl.NumberFormat(locale);
@@ -32,16 +32,19 @@ export function PublicPlayerProgress({
   const earned = publicEarnedTracks(progress?.earnedAchievements);
   const overview = [
     {
-      key: "xp",
-      Icon: Zap,
-      value: value(progress?.totalXp),
-      label: socialCopy("totalXP", locale),
-    },
-    {
       key: "streak",
       Icon: Flame,
-      value: value(progress?.currentStreak),
+      value:
+        progress?.currentStreak == null
+          ? "—"
+          : `${value(progress.currentStreak)} ${socialCopy(progress.currentStreak === 1 ? "streakDay" : "streakDays", locale)}`,
       label: socialCopy("currentStreak", locale),
+    },
+    {
+      key: "podiums",
+      Icon: Medal,
+      value: value(progress?.topThreeFinishes),
+      label: socialCopy("topThreeFinishes", locale),
     },
     {
       key: "league",
@@ -50,15 +53,18 @@ export function PublicPlayerProgress({
       label: socialCopy("league", locale),
     },
     {
-      key: "podiums",
-      Icon: Medal,
-      value: value(progress?.topThreeFinishes),
-      label: socialCopy("topThreeFinishes", locale),
+      key: "xp",
+      Icon: Zap,
+      value: progress?.totalXp == null ? "—" : `${value(progress.totalXp)} XP`,
+      label: socialCopy("totalXP", locale),
     },
   ];
   return (
     <>
       <View style={overviewStyles.section}>
+        <Text accessibilityRole="header" style={[s.sectionLabel, overviewStyles.heading]}>
+          {socialCopy("overview", locale)}
+        </Text>
         <View style={overviewStyles.grid}>
           {overview.map(({ key, Icon, value: display, label }) => (
             <View
@@ -67,28 +73,27 @@ export function PublicPlayerProgress({
               accessibilityLabel={`${label}, ${display}`}
               style={[
                 overviewStyles.stat,
-                { borderColor: C.line },
-                fontScale > 1.3 && overviewStyles.expandedStat,
-                width <= 340 && overviewStyles.compactStat,
+                (fontScale > 1.3 || (key === "xp" && display.length > 8)) &&
+                  overviewStyles.expandedStat,
               ]}
             >
-              {key === "league" && tier ? (
-                <LeagueEmblem tier={tier} size={36} />
-              ) : (
-                <Icon
-                  size={24}
-                  color={
-                    key === "streak"
-                      ? progress?.currentStreak
-                        ? C.flare
-                        : C.muted
-                      : C.green
-                  }
-                />
-              )}
-              <View
-                style={[overviewStyles.copy, width <= 340 && overviewStyles.compactCopy]}
-              >
+              <View style={overviewStyles.icon}>
+                {key === "league" && tier ? (
+                  <LeagueEmblem tier={tier} size={32} />
+                ) : (
+                  <Icon
+                    size={24}
+                    color={
+                      key === "streak"
+                        ? progress?.currentStreak
+                          ? C.flare
+                          : C.muted
+                        : C.green
+                    }
+                  />
+                )}
+              </View>
+              <View style={overviewStyles.copy}>
                 <Text
                   style={[
                     s.h2,
@@ -108,7 +113,10 @@ export function PublicPlayerProgress({
       {earned?.length ? (
         <View style={styles.achievements}>
           <View style={[s.row, { gap: 12 }]}>
-            <Text accessibilityRole="header" style={[s.h2, { flex: 1 }]}>
+            <Text
+              accessibilityRole="header"
+              style={[s.sectionLabel, overviewStyles.heading, { flex: 1 }]}
+            >
               {socialCopy("trophyCase", locale)}
             </Text>
             {earned ? <Text style={s.small}>{numbers.format(earned.length)}</Text> : null}

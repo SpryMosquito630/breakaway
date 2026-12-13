@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Button, Page } from "../components/ui";
 import { PublicPlayerIdentity } from "../components/PublicPlayerIdentity";
 import { PublicPlayerProgress } from "../components/PublicPlayerProgress";
+import { overviewStyles } from "../components/ProfileSocial";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy } from "../i18n/social";
@@ -21,6 +28,7 @@ export function PublicPlayerProfile({
 }) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
+  const { fontScale } = useWindowDimensions();
   const social = useSocial();
   const viewer = social.connection.user?.id;
   const id = typeof route.params?.id === "string" ? route.params.id : "";
@@ -242,7 +250,12 @@ export function PublicPlayerProfile({
               }}
             />
           ) : null}
-          <View style={{ flexDirection: "row" }}>
+          <View
+            style={{
+              flexDirection: fontScale > 1.3 ? "column" : "row",
+              gap: fontScale > 1.3 ? 12 : 0,
+            }}
+          >
             {(["followers", "following"] as const).map((kind) => {
               const count =
                 kind === "followers" ? player.followerCount : player.followingCount;
@@ -267,7 +280,9 @@ export function PublicPlayerProfile({
                   }}
                 >
                   <Text style={s.h2}>{count ?? "—"}</Text>
-                  <Text style={s.small}>{socialCopy(kind, locale)}</Text>
+                  <Text style={[s.sectionLabel, overviewStyles.heading]}>
+                    {socialCopy(kind, locale)}
+                  </Text>
                 </Pressable>
               );
             })}
