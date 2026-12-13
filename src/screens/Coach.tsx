@@ -780,13 +780,30 @@ export function Coach({ navigation }: { navigation: any }) {
         const needsAccount =
           error instanceof ServiceError && error.code === "auth_required";
         setSignInRequired(needsAccount);
-        failTurn(
-          needsAccount
-            ? accountText.required
-            : error instanceof ServiceError && error.code === "auth_unavailable"
-              ? accountText.unavailable
-              : onlineText.connectionFailed,
-        );
+        let note = onlineText.connectionFailed;
+        if (error instanceof ServiceError) {
+          switch (error.code) {
+            case "auth_required":
+              note = accountText.required;
+              break;
+            case "auth_unavailable":
+              note = accountText.unavailable;
+              break;
+            case "account_changed":
+              note = accountText.changed;
+              break;
+            case "guardian_unavailable":
+              note = onlineText.permissionUnavailable;
+              break;
+            case "guardian_required":
+              note = guardianText.parentNeeded;
+              break;
+            case "permission_required":
+              note = onlineText.permissionNeeded;
+              break;
+          }
+        }
+        failTurn(note);
       }
     } finally {
       clearTimeout(timer);

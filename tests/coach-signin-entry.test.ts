@@ -9,6 +9,7 @@ import { coachAccountAgeAllowed } from "../src/coachAi/guardianConsent";
 import { ServiceError } from "../src/coachAi/serviceResponse";
 import { aiAccountCopy } from "../src/i18n/aiAccount";
 import { coachOnlinePresentation } from "../src/i18n/coachOnlinePresentation";
+import { guardianCoachCopy } from "../src/i18n/guardianCoach";
 
 // Execute the screen's real entry/discovery handlers with synthetic metadata.
 // No account, email service, native UI, or AI provider is contacted.
@@ -88,6 +89,7 @@ function harness(options: { known?: boolean; signedIn?: boolean } = {}) {
     socialAgeAllowed: (age: string) => ["adult", "13to17"].includes(age),
     accountText: aiAccountCopy("en"),
     onlineText: coachOnlinePresentation("en"),
+    guardianText: guardianCoachCopy("en"),
     ServiceError,
     haptic: () => {},
     navigation: { navigate: (route: string) => navigations.push(route) },
@@ -211,6 +213,51 @@ test("an expired session discovered in flight keeps one failed turn and gates Re
   assert.equal(h.scope.turns[0], failed);
   assert.equal(h.scope.nextId.current, 1);
   assert.deepEqual(h.navigations, ["SocialAccount"]);
+});
+
+test("account permission setup failures retain their localized cause instead of reporting a connection failure", async () => {
+  for (const locale of ["en", "es"] as const) {
+    const online = coachOnlinePresentation(locale);
+    const account = aiAccountCopy(locale);
+    const guardian = guardianCoachCopy(locale);
+    for (const [code, expected] of [
+      ["guardian_unavailable", online.permissionUnavailable],
+      ["guardian_required", guardian.parentNeeded],
+      ["permission_required", online.permissionNeeded],
+      ["account_changed", account.changed],
+      ["auth_unavailable", account.unavailable],
+    ]) {
+      const h = harness({ known: true, signedIn: true });
+      h.scope.onlineText = online;
+      h.scope.accountText = account;
+      h.scope.guardianText = guardian;
+      h.scope.requireGuardianConsentClient = () => ({
+        registerAge: async () => {
+          throw new ServiceError("PRIVATE backend diagnostic", code);
+        },
+      });
+      await h.send();
+      assert.equal(h.scope.turns.length, 1, `${locale}:${code}`);
+      assert.equal(h.scope.turns[0].status, "failed");
+      assert.equal(h.scope.turns[0].note, expected, `${locale}:${code}`);
+      assert.equal(h.scope.message, "How should I approach my current plan?");
+      assert.equal(h.scope.checking, false);
+      assert.equal(h.scope.signInRequired, false);
+      assert.equal(h.counts().continuations, 0);
+    }
+  }
+});
+
+test("a signed-in health failure still reports a connection failure and retains the unsent question", async () => {
+  const h = harness({ known: true, signedIn: true });
+  h.scope.discoverCoachService = async () => {
+    throw Error("PRIVATE network diagnostic");
+  };
+  await h.send();
+  assert.equal(h.scope.turns[0].note, coachOnlinePresentation("en").connectionFailed);
+  assert.equal(h.scope.message, "How should I approach my current plan?");
+  assert.equal(h.counts().sessions, 0);
+  assert.equal(h.counts().continuations, 0);
 });
 
 test("account, age, reset and unmount changes fence a pending signed-out preflight", async () => {
