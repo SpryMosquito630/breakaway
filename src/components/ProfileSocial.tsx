@@ -200,12 +200,7 @@ export function TrophyCase({
             {trackCopy("trophyCase", locale)}
           </Text>
         </View>
-        <View style={trophyStyles.headerActions}>
-          <Text style={[s.small, trophyStyles.countText]}>
-            {earnedCount}/{awards.tracks.length}
-          </Text>
-          <ChevronRight size={20} color={C.muted} />
-        </View>
+        <ChevronRight size={20} color={C.muted} />
       </Pressable>
       <View
         onLayout={(event) => setPreviewWidth(event.nativeEvent.layout.width)}
@@ -298,12 +293,6 @@ const trophyStyles = StyleSheet.create({
     gap: 12,
   },
   headerCopy: { flex: 1, minWidth: 144, gap: 4 },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  countText: {
-    fontFamily: systemFontFamily,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-  },
   preview: { flexDirection: "row", gap: 8 },
   previewBadge: {
     flex: 1,
