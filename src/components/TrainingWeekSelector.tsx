@@ -7,7 +7,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { Check } from "lucide-react-native";
 import type { AppData } from "../domain/model";
 import { localDateKey } from "../domain/planning";
 import { currentTrainingWeek } from "../domain/trainingWeekPlan";
@@ -119,10 +118,6 @@ export function TrainingWeekSelector({
                         : "Rest"}
                   </Text>
                 </View>
-              ) : schedule.completed ? (
-                <View style={[styles.completedStatus, { backgroundColor: C.bg }]}>
-                  <Check size={13} color={C.muted} />
-                </View>
               ) : null}
             </View>
           </Pressable>
@@ -153,16 +148,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   currentDay: { minHeight: 80, paddingVertical: 8 },
-  completedStatus: {
-    position: "absolute",
-    bottom: -4,
-    right: -3,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   weekday: {
     fontFamily: trainFontFamily,
     fontWeight: "400",
