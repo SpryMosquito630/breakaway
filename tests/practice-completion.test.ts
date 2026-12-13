@@ -239,8 +239,16 @@ test("actual automatic handoff defers background and blur, retries a rejected up
 });
 
 function presentationHarness(
-  initial: { saved?: boolean; saveError?: boolean; animate?: boolean } = {},
+  initial: {
+    saved?: boolean;
+    saveError?: boolean;
+    animate?: boolean;
+    preview?: boolean;
+  } = {},
+  initialFocused = true,
+  locale = "en",
 ) {
+  let focused = initialFocused;
   let cursor = 0;
   const slots: any[] = [];
   const effects: (() => void)[] = [];
@@ -304,9 +312,9 @@ function presentationHarness(
           });
       },
       useTheme: () => ({ C: {}, s: {}, isDark: true }),
-      useLocale: () => ({ locale: "en" }),
+      useLocale: () => ({ locale }),
       useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
-      useIsFocused: () => true,
+      useIsFocused: () => focused,
       AccessibilityInfo: { ...app, isReduceMotionEnabled: () => preferencePromise },
       AppState: app,
       Animated: {
@@ -381,6 +389,10 @@ function presentationHarness(
     nodes,
     animations,
     preference,
+    focus: (value: boolean) => {
+      focused = value;
+      render();
+    },
     set: (change: typeof initial) => {
       props = { ...props, ...change };
       render();
@@ -392,6 +404,27 @@ function presentationHarness(
     },
   };
 }
+
+test("a recap mounted before navigation focus keeps its full celebration for the visible screen", async () => {
+  const view = presentationHarness({}, false);
+  view.preference(false);
+  await Promise.resolve();
+  view.render();
+  assert.equal(
+    view.animations.some((animation) => animation.started),
+    false,
+  );
+  view.focus(true);
+  assert.equal(view.animations.filter((animation) => animation.started).length, 1);
+  const running = view.animations.find((animation) => animation.started);
+  assert.equal(running.clock.value, 0);
+  assert.ok(running.config.duration > 3150);
+  view.focus(false);
+  assert.equal(running.stopped, true);
+  assert.equal(running.clock.value, 3200);
+  view.focus(true);
+  assert.equal(view.animations.filter((animation) => animation.started).length, 1);
+});
 
 test("actual presentation waits for preference and saved receipt, then animates once; Reduce Motion settles without replay", async () => {
   const view = presentationHarness({ saved: false });
@@ -462,5 +495,91 @@ test("the actual shared completion clock uses Sereno's 3200ms timeline without r
     view.nodes.find((node) => node.type === "Button" && node.props.label === "Continue")
       .props.disabled,
     false,
+  );
+});
+
+test("saved recaps omit the success status while pending, failed and preview states stay explicit in both languages", () => {
+  for (const locale of ["en", "es"]) {
+    const status = (options: Parameters<typeof presentationHarness>[0]) =>
+      presentationHarness(options, true, locale)
+        .nodes.filter(
+          (node) => node.type === "Text" && node.props.accessibilityLiveRegion,
+        )
+        .flatMap((node) => node.props.children);
+    assert.deepEqual(status({}), []);
+    assert.deepEqual(status({ saved: false }), [
+      locale === "es" ? "Guardando entrenamiento…" : "Saving practice…",
+    ]);
+    assert.deepEqual(status({ saveError: true }), [
+      locale === "es"
+        ? "La sesión sigue aquí. Reintenta guardarla antes de salir."
+        : "Your session is still here. Retry saving before you leave.",
+    ]);
+    assert.deepEqual(status({ preview: true }), [
+      locale === "es"
+        ? "Solo una vista previa. No se guarda ni otorga XP."
+        : "Preview only. Nothing saved and no XP awarded.",
+    ]);
+  }
+});
+
+test("recap omits partial-drill prose while retaining actual partial records, zero XP and static reopened state", () => {
+  const active = ended();
+  const original = finishPracticeData(
+    { ...initialData(), active },
+    active,
+    finalPracticeResult(active, at + 60000)!,
+    at + 60000,
+  ).history[0];
+  const partial = {
+    ...original,
+    done: 0,
+    completed: false,
+    drills: original.drills!.map((drill) => ({ ...drill, status: "partial" as const })),
+  };
+  const nodes: any[] = [];
+  const symbols = Object.fromEntries(
+    [
+      "PracticeCompletion",
+      "View",
+      "Text",
+      "Chip",
+      "Disclosure",
+      "Link",
+      "SessionAchievementActions",
+    ].map((name) => [name, name]),
+  );
+  const render = extracted("src/screens/Practice.tsx", "Recap", {
+    ...symbols,
+    React: {
+      createElement: (type: string, props: any, ...children: unknown[]) => {
+        const node = { type, props: { ...props, children } };
+        nodes.push(node);
+        return node;
+      },
+    },
+    useApp: () => ({
+      data: { history: [partial] },
+      savedData: { history: [partial] },
+      update: () => {},
+      catalog: drills,
+      practicePreview: false,
+    }),
+    useTheme: () => ({ s: {} }),
+    useLocale: () => ({ text: (value: string) => value, locale: "en" }),
+    persistedPracticeXp: () => 0,
+    presentPracticeSummary: () => {
+      throw Error("Partial summary should not be requested by recap");
+    },
+  });
+  render({ navigation: {}, route: { params: { id: partial.id } } });
+  const completion = nodes.find((node) => node.type === "PracticeCompletion");
+  assert.equal(completion.props.session, partial);
+  assert.equal(completion.props.xp, 0);
+  assert.equal(completion.props.animate, false);
+  assert.equal(completion.props.session.drills[0].status, "partial");
+  assert.deepEqual(
+    nodes.filter((node) => node.type === "Text").flatMap((node) => node.props.children),
+    ["How did it feel?"],
   );
 });

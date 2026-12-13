@@ -86,6 +86,10 @@ test("work sets beep at 3/2/1; rest has only its existing end cue and skipped se
 
 class Voice implements TimerVoice {
   isLoaded = true;
+  playing = false;
+  volume = 1;
+  warmPlays = 0;
+  seeks = 0;
   plays = 0;
   pauses = 0;
   removed = 0;
@@ -93,13 +97,19 @@ class Voice implements TimerVoice {
     (status: { isLoaded?: boolean; didJustFinish?: boolean }) => void
   >();
   play() {
-    this.plays++;
+    this.playing = true;
+    if (this.volume === 0) this.warmPlays++;
+    else this.plays++;
   }
   pause() {
+    this.playing = false;
     this.pauses++;
   }
   remove() {
     this.removed++;
+  }
+  async seekTo() {
+    this.seeks++;
   }
   addListener(_event: "playbackStatusUpdate", callback: (status: object) => void) {
     this.listeners.add(callback);
@@ -142,6 +152,7 @@ function audioHarness(loaded = true) {
     },
     schedule: clock.schedule,
     clear: clock.clear,
+    now: () => clock.now,
   });
   const active = running();
   feedback.activate();
@@ -166,10 +177,14 @@ function audioHarness(loaded = true) {
     },
   };
 }
-test("four one-shot voices play synchronously without seeks; finish survives immediate recap disposal until end status", async () => {
+async function prepared() {
+  for (let index = 0; index < 24; index++) await Promise.resolve();
+}
+test("four primed one-shot voices play without cue-time seeks; finish survives immediate recap disposal", async () => {
   const app = audioHarness();
-  await Promise.resolve();
+  await prepared();
   const active = app.active;
+  assert.ok(app.voices[0].every((voice) => voice.warmPlays === 1 && voice.seeks === 1));
   for (const remaining of [3, 2, 1]) {
     app.feedback.play("countdown", active, { ...active, remaining });
     app.feedback.play("countdown", active, { ...active, remaining });
@@ -178,6 +193,7 @@ test("four one-shot voices play synchronously without seeks; finish survives imm
     app.voices[0].map((voice) => voice.plays),
     [1, 1, 1, 0],
   );
+  assert.ok(app.voices[0].every((voice) => voice.seeks === 1));
   assert.equal(app.haptics, 0, "the three beeps add no warning vibrations");
   app.feedback.play("finish", active, { ...active, remaining: 0 });
   app.feedback.sync({ ...active, running: false, remaining: 0 });
@@ -192,7 +208,7 @@ test("four one-shot voices play synchronously without seeks; finish survives imm
 });
 test("pause, replacement, background and late readiness cannot replay or queue obsolete audio", async () => {
   const app = audioHarness(false);
-  await Promise.resolve();
+  await prepared();
   const active = app.active;
   app.feedback.play("countdown", active, { ...active, remaining: 3 });
   app.voices[0][0].isLoaded = true;
@@ -215,7 +231,7 @@ test("pause, replacement, background and late readiness cannot replay or queue o
 test("detached finish is stopped in background and bounded if native end status is missing", async () => {
   for (const background of [false, true]) {
     const app = audioHarness();
-    await Promise.resolve();
+    await prepared();
     app.feedback.play("finish", app.active, { ...app.active, remaining: 0 });
     app.feedback.dispose();
     if (background) app.background();
@@ -225,14 +241,40 @@ test("detached finish is stopped in background and bounded if native end status 
     assert.equal(app.clock.pending, 0);
   }
 });
+test("muted prime completion statuses never consume the actual distinctive finish voice", async () => {
+  const app = audioHarness();
+  await prepared();
+  app.voices[0].forEach((voice) => voice.status({ didJustFinish: true }));
+  assert.equal(app.voices[0][3].removed, 0);
+  app.feedback.play("finish", app.active, { ...app.active, remaining: 0 });
+  assert.equal(app.voices[0][3].plays, 1);
+  assert.equal(app.haptics, 1);
+  app.feedback.dispose();
+  app.clock.advance(1200);
+});
+test("a slow end voice cannot queue a missed beep when preparation finishes later", async () => {
+  const app = audioHarness();
+  app.voices[0][3].isLoaded = false;
+  await prepared();
+  app.feedback.play("countdown", app.active, { ...app.active, remaining: 3 });
+  assert.equal(app.voices[0][0].plays, 0);
+  app.voices[0][3].isLoaded = true;
+  app.voices[0][3].status({ isLoaded: true });
+  await prepared();
+  assert.equal(app.voices[0][0].plays, 0);
+  app.feedback.play("countdown", app.active, { ...app.active, remaining: 2 });
+  assert.equal(app.voices[0][1].plays, 1);
+  app.feedback.dispose();
+});
 test("actual same-drill replacement gets fresh voices and fences the old frozen block", async () => {
   const app = audioHarness();
-  await Promise.resolve();
+  await prepared();
   app.feedback.play("countdown", app.active, { ...app.active, remaining: 3 });
   const replacement = replaceActiveDrill(app.active, 0, app.active.ids[0], undefined, 0);
   app.feedback.sync(replacement);
   const started = { ...replacement, phase: "timer" as const, running: true };
   app.feedback.sync(started);
+  await prepared();
   assert.equal(app.voices.length, 2);
   app.feedback.play("countdown", app.active, { ...app.active, remaining: 3 });
   assert.equal(app.voices[1][0].plays, 0);
@@ -243,7 +285,7 @@ test("actual same-drill replacement gets fresh voices and fences the old frozen 
 test("the actual practice clock starts the final voice before a synchronous recap unmount", async () => {
   for (const trigger of ["interval", "current", "pauseCurrent"] as const) {
     const app = audioHarness();
-    await Promise.resolve();
+    await prepared();
     let active = app.active,
       interval!: () => void;
     const effects: (() => void)[] = [];

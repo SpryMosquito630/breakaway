@@ -1,5 +1,6 @@
 import { BlurTargetView } from "expo-blur";
 import { PracticeStartOverlay } from "../components/PracticeStartOverlay";
+import { PracticeTimerValue } from "../components/PracticeTimerValue";
 import { usePracticeStartCountdown } from "../hooks/usePracticeStartCountdown";
 import {
   canAutoStartPractice,
@@ -10,7 +11,6 @@ import { practiceFlowCopy } from "../i18n/practiceFlow";
 import { practiceSetWork, startPracticeSets } from "../domain/practiceSets";
 import { keepPracticeTraining, discardPracticeSession } from "../domain/practiceExit";
 import { trainingChecklistCopy } from "../i18n/trainingChecklist";
-import { presentPracticeSummary } from "../i18n/practiceSummary";
 import { sessionAchievementContext } from "../domain/achievementContext";
 import { practiceDrillDescription } from "../i18n/practiceDrillDescription";
 import { drillName } from "../i18n/drillNames";
@@ -456,7 +456,10 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
               <Text accessibilityRole="header" style={s.h1}>
                 {rest ? flow.rest : flow.set((set?.index ?? 0) + 1, totalSets)}
               </Text>
-              <Text
+              <PracticeTimerValue
+                stamp={`${a.id}:${a.index}:${a.ids[a.index]}:${set?.index ?? 0}:${set?.phase ?? "work"}:${Math.ceil(countdown)}:${a.running}`}
+                enabled={focused && timed && a.running && !rest}
+                onPresented={() => clock.presented(a)}
                 accessibilityRole="timer"
                 accessibilityLabel={
                   timed ? flow.remaining(time(countdown)) : flow.readyTimer
@@ -476,7 +479,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
                 }}
               >
                 {time(countdown)}
-              </Text>
+              </PracticeTimerValue>
               {timed && !a.running ? (
                 <Text accessibilityLiveRegion="polite" style={s.small}>
                   {text("Paused")}
@@ -517,7 +520,6 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
     : saved
       ? persistedPracticeXp(savedData, h.id, drills)
       : null;
-  const resultSummary = presentPracticeSummary(h, locale);
   return (
     <PracticeCompletion
       session={h}
@@ -529,7 +531,6 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
       onRetry={() => update((current) => current)}
       onContinue={() => navigation.popToTop()}
     >
-      {resultSummary ? <Text style={s.small}>{resultSummary}</Text> : null}
       {saved && !error ? (
         <View style={{ gap: 12 }}>
           <Text style={s.h2}>{text("How did it feel?")}</Text>

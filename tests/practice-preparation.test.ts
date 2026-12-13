@@ -232,6 +232,7 @@ function harness(
         "Disclosure",
         "Title",
         "PracticeDrillVideo",
+        "PracticeTimerValue",
         "Chip",
         "ArrowRight",
         "Play",

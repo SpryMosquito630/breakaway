@@ -1,19 +1,8 @@
 import type { Active, TimerSignal } from "./model";
+import type { PracticeCountdownVoice } from "./practiceCountdownFeedback";
+import { preparePracticeTimerVoices } from "./practiceTimerPreparation";
 
-export type TimerVoice = {
-  isLoaded: boolean;
-  play: () => void;
-  pause: () => void;
-  remove: () => void;
-  addListener: (
-    event: "playbackStatusUpdate",
-    callback: (status: {
-      isLoaded?: boolean;
-      didJustFinish?: boolean;
-      error?: string | null;
-    }) => void,
-  ) => { remove: () => void };
-};
+export type TimerVoice = PracticeCountdownVoice;
 const segmentKey = (active: Active) =>
   `${active.id}:${active.index}:${active.ids[active.index]}:${active.duration}:${active.results?.length ?? 0}:${active.snapshots?.[active.ids[active.index]]?.difficulty ?? 1}:${active.setClock?.index ?? 0}:${active.setClock?.phase ?? "work"}`;
 
@@ -27,6 +16,7 @@ export function createPracticeTimerFeedback(options: {
   finishHaptic: () => void;
   schedule?: (callback: () => void, milliseconds: number) => unknown;
   clear?: (handle: unknown) => void;
+  now?: () => number;
 }) {
   const schedule = options.schedule ?? ((callback, ms) => setTimeout(callback, ms));
   const clear =
@@ -45,9 +35,10 @@ export function createPracticeTimerFeedback(options: {
     running: boolean;
     phase: Active["phase"];
     snapshots: Active["snapshots"];
+    preparation?: ReturnType<typeof preparePracticeTimerVoices>;
   } | null = null;
-  let disposed = false,
-    configured = false;
+  let disposed = false;
+  let configuration: Promise<void> = Promise.resolve();
   const detached = new Set<Voice>();
   let unsubscribe: (() => void) | undefined;
   const safe = (work: () => void) => {
@@ -71,6 +62,7 @@ export function createPracticeTimerFeedback(options: {
   const retire = () => {
     const previous = pool;
     pool = null;
+    previous?.preparation?.cancel();
     const finish = previous?.voices[3];
     // Register the survivor first, so releasing countdown voices cannot remove
     // its background listener during immediate recap unmount.
@@ -82,6 +74,7 @@ export function createPracticeTimerFeedback(options: {
   const cancel = () => {
     const previous = pool;
     pool = null;
+    previous?.preparation?.cancel();
     previous?.voices.forEach(release);
     [...detached].forEach(release);
   };
@@ -89,16 +82,8 @@ export function createPracticeTimerFeedback(options: {
     activate() {
       disposed = false;
       unsubscribe ??= options.subscribeInactive(cancel);
-      void options
-        .configure()
-        .then(() => {
-          if (disposed) return;
-          configured = true;
-          pool?.voices.forEach((voice) => {
-            voice.ready = voice.player.isLoaded;
-          });
-        })
-        .catch(() => {});
+      configuration = Promise.resolve().then(options.configure);
+      void configuration.catch(() => {});
     },
     sync(active: Active | null) {
       if (disposed) return;
@@ -133,13 +118,15 @@ export function createPracticeTimerFeedback(options: {
         running: active.running,
         phase: active.phase,
         snapshots: active.snapshots,
+        preparation: undefined as
+          ReturnType<typeof preparePracticeTimerVoices> | undefined,
       };
       pool = current;
       current.voices = players.map((player, index) => {
         let listener: { remove: () => void } | undefined;
         const voice: Voice = {
           player,
-          ready: configured && player.isLoaded,
+          ready: false,
           played: false,
           finished: false,
           release: () => listener?.remove(),
@@ -147,14 +134,33 @@ export function createPracticeTimerFeedback(options: {
         try {
           listener = player.addListener("playbackStatusUpdate", (status) => {
             if (voice.finished) return;
-            if (status.error || (index === 3 && status.didJustFinish)) release(voice);
-            else if (!disposed && pool === current && configured)
-              voice.ready = player.isLoaded || status.isLoaded === true;
+            if (status.error || (index === 3 && voice.played && status.didJustFinish))
+              release(voice);
           });
         } catch {
           release(voice);
         }
         return voice;
+      });
+      current.preparation = preparePracticeTimerVoices(players, {
+        configure: () => configuration,
+        valid: (player) =>
+          !disposed &&
+          pool === current &&
+          options.foreground() &&
+          (!player ||
+            current.voices.some((voice) => voice.player === player && !voice.finished)),
+        schedule,
+        clear,
+        now: options.now,
+      });
+      void current.preparation.promise.then((ready) => {
+        if (disposed || pool !== current) return;
+        current.preparation?.cancel();
+        current.voices.forEach((voice, index) => {
+          voice.ready = ready[index] && !voice.finished;
+          if (!voice.ready) release(voice);
+        });
       });
     },
     play(signal: TimerSignal, expected: Active, next: Active) {

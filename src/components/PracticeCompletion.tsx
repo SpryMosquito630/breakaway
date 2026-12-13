@@ -62,6 +62,9 @@ export function PracticeCompletion({
   const still = !celebrate || reducedMotion !== false || settled.current;
   useEffect(() => {
     if (!celebrate || reducedMotion === null) return;
+    // A replacement screen can mount before navigation gives it focus. Reserve
+    // the timeline for that first visible frame; a later blur still settles it.
+    if (!focused && began.current === null && !reducedMotion) return;
     if (began.current === null) began.current = Date.now();
     const animation = Animated.timing(clock, {
       toValue: COMPLETION_TIMING.end,
@@ -191,23 +194,21 @@ export function PracticeCompletion({
           ))}
         </View>
       </View>
-      <Text accessibilityLiveRegion="polite" style={[s.small, { textAlign: "center" }]}>
-        {preview
-          ? locale === "es"
-            ? "Solo una vista previa. No se guarda ni otorga XP."
-            : "Preview only. Nothing saved and no XP awarded."
-          : saveError
+      {preview || saveError || !saved ? (
+        <Text accessibilityLiveRegion="polite" style={[s.small, { textAlign: "center" }]}>
+          {preview
             ? locale === "es"
-              ? "La sesión sigue aquí. Reintenta guardarla antes de salir."
-              : "Your session is still here. Retry saving before you leave."
-            : !saved
+              ? "Solo una vista previa. No se guarda ni otorga XP."
+              : "Preview only. Nothing saved and no XP awarded."
+            : saveError
               ? locale === "es"
-                ? "Guardando entrenamiento…"
-                : "Saving practice…"
+                ? "La sesión sigue aquí. Reintenta guardarla antes de salir."
+                : "Your session is still here. Retry saving before you leave."
               : locale === "es"
-                ? "Entrenamiento guardado."
-                : "Practice saved."}
-      </Text>
+                ? "Guardando entrenamiento…"
+                : "Saving practice…"}
+        </Text>
+      ) : null}
       {children}
     </Page>
   );
