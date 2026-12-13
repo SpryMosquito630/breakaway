@@ -17,15 +17,14 @@ const { leagueEmblems } = require("../src/social/leagueEmblems") as {
 if (originalPngLoader) require.extensions[".png"] = originalPngLoader;
 else delete require.extensions[".png"];
 
-test("all nine league tiers have distinct bundled 512px transparent emblems", () => {
+test("all nine league tiers use their most advanced bundled 512px transparent emblems", () => {
   assert.deepEqual(Object.keys(leagueEmblems), [...leagueTiers]);
   assert.equal(new Set(Object.values(leagueEmblems)).size, 9);
   for (const tier of leagueTiers) {
     const path = leagueEmblems[tier];
-    const artworkLevel = ["Amethyst", "Diamond", "Summit"].includes(tier) ? "iii" : "i";
     assert.ok(
       path.endsWith(
-        `/assets/leagues/divisions-v1/${tier.toLowerCase()}-${artworkLevel}.png`,
+        `/assets/leagues/divisions-v1/${tier.toLowerCase()}-iii.png`,
       ),
     );
     const bytes = readFileSync(path);
