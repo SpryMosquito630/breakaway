@@ -20,6 +20,7 @@ import {
 import { skipPracticeSegment } from "../src/domain/practiceActions";
 import { createAppStoreCore } from "../src/state/appStoreCore";
 import { observeReducedMotionPreference } from "../src/domain/reducedMotionPreference";
+import { COMPLETION_TIMING } from "../src/domain/completionMotion";
 
 function extracted(path: string, name: string, scope: Record<string, unknown>) {
   const source = ts.createSourceFile(
@@ -311,11 +312,12 @@ function presentationHarness(
       Animated: {
         Value,
         View: "AnimatedView",
-        timing: (clock: any) => {
+        timing: (clock: any, config: any) => {
           const record = {
             started: false,
             stopped: false,
             clock,
+            config,
             start() {
               this.started = true;
             },
@@ -331,8 +333,10 @@ function presentationHarness(
       Platform: { OS: "ios" },
       observeReducedMotionPreference,
       successfulPractice,
-      END: 2600,
-      PIECES: [],
+      COMPLETION_TIMING,
+      completionStatLayout: () => ({ stacked: false, availableWidth: 334, gap: 18 }),
+      PracticeCompletionStat: "PracticeCompletionStat",
+      CompletionConfetti: "CompletionConfetti",
       Zap: "Zap",
       CircleCheck: "CircleCheck",
       Clock3: "Clock3",
@@ -437,8 +441,26 @@ test("reopened recap and failed saves never animate or claim a reward; backgroun
   assert.equal(view.animations[0].started, true);
   view.fire("change", "background");
   assert.equal(view.animations[0].stopped, true);
-  assert.equal(view.animations[0].clock.value, 2600);
+  assert.equal(view.animations[0].clock.value, 3200);
   view.fire("change", "active");
   view.render();
   assert.equal(view.animations.filter((animation) => animation.started).length, 1);
+});
+
+test("the actual shared completion clock uses Sereno's 3200ms timeline without rerender restarts", async () => {
+  const view = presentationHarness();
+  view.preference(false);
+  await Promise.resolve();
+  view.render();
+  assert.equal(view.animations[0].config.toValue, 3200);
+  assert.ok(view.animations[0].config.duration <= 3200);
+  assert.ok(view.animations[0].config.duration > 3150);
+  view.render();
+  view.render();
+  assert.equal(view.animations.length, 1);
+  assert.equal(
+    view.nodes.find((node) => node.type === "Button" && node.props.label === "Continue")
+      .props.disabled,
+    false,
+  );
 });
