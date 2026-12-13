@@ -505,7 +505,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
 
 export function Recap({ navigation, route }: { navigation: any; route: any }) {
   const { data, savedData, error, update, catalog: drills, practicePreview } = useApp();
-  const { C, s } = useTheme();
+  const { s } = useTheme();
   const { text, locale } = useLocale();
   const h = data.history.find((h) => h.id === route.params.id);
   if (!h) return null;
@@ -557,33 +557,6 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
             ))}
           </View>
         </View>
-      ) : null}
-      {saved && !error && h.drills?.length ? (
-        <Disclosure label={text("Drill results")}>
-          {h.drills.map((r, i) => (
-            <View key={`${r.id}-${i}`} style={s.row}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.h3}>
-                  {drills.find((d) => d.id === r.id)
-                    ? drillName(
-                        drills.find((d) => d.id === r.id)!,
-                        locale,
-                      )
-                    : text("Archived drill")}
-                </Text>
-                <Text style={s.small}>
-                  {template("practice.stage", { stage: r.difficulty }, locale)} ·{" "}
-                  {r.status === "done"
-                    ? text("Complete")
-                    : r.status === "partial"
-                      ? text("Partial")
-                      : text("Skipped")}
-                </Text>
-              </View>
-              <Text style={s.small}>{time(r.seconds)}</Text>
-            </View>
-          ))}
-        </Disclosure>
       ) : null}
       {!practicePreview && saved && !error ? (
         <Disclosure label={locale === "es" ? "Más opciones" : "More options"}>
