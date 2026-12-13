@@ -22,7 +22,10 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TECHNIQUE_REVEAL_DURATION_MS } from "../domain/techniqueScoreReveal";
+import {
+  TECHNIQUE_REVEAL_DURATION_MS,
+  TECHNIQUE_REVEAL_TIMING,
+} from "../domain/techniqueScoreReveal";
 import { useLocale } from "../i18n/LocaleProvider";
 import { techniqueScoreRevealCopy } from "../i18n/techniqueScoreReveal";
 import { getPalette } from "../theme/palette";
@@ -103,11 +106,39 @@ export function TechniqueScoreReveal({
     accents.setValue(0);
     exit.setValue(1);
     const animation = Animated.parallel([
-      timing(enter, 1, 220),
-      ...(!reducedMotion ? [timing(ring, 1, 680, 120)] : []),
-      timing(landing, 1, reducedMotion ? 160 : 260, reducedMotion ? 0 : 420),
-      ...(!reducedMotion ? [timing(accents, 1, 500, 460)] : []),
-      timing(exit, 0, 180, TECHNIQUE_REVEAL_DURATION_MS - 180),
+      timing(enter, 1, TECHNIQUE_REVEAL_TIMING.headingDurationMs),
+      ...(!reducedMotion
+        ? [
+            timing(
+              ring,
+              1,
+              TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+              TECHNIQUE_REVEAL_TIMING.ringDelayMs,
+            ),
+          ]
+        : []),
+      timing(
+        landing,
+        1,
+        reducedMotion ? 160 : TECHNIQUE_REVEAL_TIMING.scoreDurationMs,
+        reducedMotion ? 0 : TECHNIQUE_REVEAL_TIMING.scoreDelayMs,
+      ),
+      ...(!reducedMotion
+        ? [
+            timing(
+              accents,
+              1,
+              TECHNIQUE_REVEAL_TIMING.accentsDurationMs,
+              TECHNIQUE_REVEAL_TIMING.accentsDelayMs,
+            ),
+          ]
+        : []),
+      timing(
+        exit,
+        0,
+        TECHNIQUE_REVEAL_TIMING.exitDurationMs,
+        TECHNIQUE_REVEAL_DURATION_MS - TECHNIQUE_REVEAL_TIMING.exitDurationMs,
+      ),
     ]);
     animation.start();
     return () => animation.stop();

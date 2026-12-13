@@ -6,6 +6,7 @@ import ts from "typescript";
 import {
   createTechniqueScoreRevealGate,
   TECHNIQUE_REVEAL_DURATION_MS,
+  TECHNIQUE_REVEAL_TIMING,
 } from "../src/domain/techniqueScoreReveal";
 import { techniqueScoreRevealCopy } from "../src/i18n/techniqueScoreReveal";
 
@@ -125,7 +126,7 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
       if (name.includes("LocaleProvider")) return { useLocale: () => ({ locale }) };
       if (name.includes("i18n/techniqueScoreReveal")) return { techniqueScoreRevealCopy };
       if (name.includes("domain/techniqueScoreReveal"))
-        return { TECHNIQUE_REVEAL_DURATION_MS };
+        return { TECHNIQUE_REVEAL_DURATION_MS, TECHNIQUE_REVEAL_TIMING };
       if (name.includes("palette"))
         return { getPalette: () => ({ bg: "forest", lime: "volt" }) };
       if (name.includes("typography")) return { systemFontFamily: "System" };
@@ -171,11 +172,12 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
   };
 }
 
-test("score reveal auto-completes at 2.6 seconds even when animation callbacks never finish", () => {
+test("score reveal auto-completes at 8.6 seconds even when animation callbacks never finish", () => {
   const view = revealHarness();
   view.render();
   assert.equal(view.timers.size, 1);
-  view.advance(2500);
+  assert.equal(TECHNIQUE_REVEAL_DURATION_MS, 8600);
+  view.advance(TECHNIQUE_REVEAL_DURATION_MS - 100);
   let latestCompleted = 0;
   view.props.onComplete = () => latestCompleted++;
   view.render();
@@ -189,6 +191,30 @@ test("score reveal auto-completes at 2.6 seconds even when animation callbacks n
   view.advance(1);
   assert.equal(latestCompleted, 1);
   assert.equal(view.completed(), 0, "completion uses the current callback");
+  view.unmount();
+});
+
+test("reveal gives the ring time to build, lands the score, then holds before exiting", () => {
+  const view = revealHarness();
+  view.render();
+  assert.deepEqual(
+    view.timings.map(({ config }) => [config.delay, config.duration]),
+    [
+      [0, 220],
+      [200, 3200],
+      [4400, 600],
+      [4500, 800],
+      [8400, 200],
+    ],
+  );
+  const settledAt = Math.max(
+    TECHNIQUE_REVEAL_TIMING.scoreDelayMs + TECHNIQUE_REVEAL_TIMING.scoreDurationMs,
+    TECHNIQUE_REVEAL_TIMING.accentsDelayMs + TECHNIQUE_REVEAL_TIMING.accentsDurationMs,
+  );
+  const exitAt = TECHNIQUE_REVEAL_DURATION_MS - TECHNIQUE_REVEAL_TIMING.exitDurationMs;
+  assert.equal(exitAt - settledAt, 3100, "final score holds for 3.1 seconds");
+  view.advance(5300);
+  assert.equal(view.completed(), 0);
   view.unmount();
 });
 
@@ -206,7 +232,7 @@ test("Continue, system back and accessibility escape each dismiss once without a
               .onAccessibilityEscape;
     dismiss();
     dismiss();
-    view.advance(2600);
+    view.advance(TECHNIQUE_REVEAL_DURATION_MS);
     assert.equal(view.completed(), 1);
     view.unmount();
   }
@@ -218,7 +244,7 @@ test("unmount cancels the reveal timer and all native animation work", () => {
   view.unmount();
   assert.equal(view.timers.size, 0);
   assert.ok(view.animations.every((animation) => animation.stopped));
-  view.advance(5000);
+  view.advance(TECHNIQUE_REVEAL_DURATION_MS);
   assert.equal(view.completed(), 0);
 });
 
@@ -251,6 +277,8 @@ test("reduced motion presents the actual final score immediately without a burst
   assert.equal(reading.props.style[1].opacity.current, 1);
   assert.equal(reading.props.style[1].transform[0].scale, 1);
   assert.equal(view.timings.length, 3);
+  assert.equal(view.timings[1].config.delay, 0);
+  assert.equal(view.timings[1].config.duration, 160);
   assert.ok(view.timings.every((timing) => timing.config.useNativeDriver));
   nodes.find((node) => node.type === "Modal")!.props.onShow();
   assert.deepEqual(view.announcements, [
@@ -272,8 +300,10 @@ test("the native transform/opacity reveal also uses the web-compatible animation
   view.render();
   assert.ok(view.timings.every((timing) => timing.config.useNativeDriver === false));
   assert.equal(
-    view.timings.find((timing) => timing.config.duration === 680)?.config.delay,
-    120,
+    view.timings.find(
+      (timing) => timing.config.duration === TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+    )?.config.delay,
+    TECHNIQUE_REVEAL_TIMING.ringDelayMs,
   );
   view.unmount();
 });
@@ -332,8 +362,8 @@ test("only SVG arc geometry uses the JS driver; score landing and sparse accents
     (timing) => timing.config.useNativeDriver === false,
   );
   assert.equal(geometry.length, 1);
-  assert.equal(geometry[0].config.duration, 680);
-  assert.equal(geometry[0].config.delay, 120);
+  assert.equal(geometry[0].config.duration, TECHNIQUE_REVEAL_TIMING.ringDurationMs);
+  assert.equal(geometry[0].config.delay, TECHNIQUE_REVEAL_TIMING.ringDelayMs);
   assert.equal(view.timings.filter((timing) => timing.config.useNativeDriver).length, 4);
   const accents = view
     .nodes()

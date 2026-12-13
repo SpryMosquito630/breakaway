@@ -70,6 +70,7 @@ import { Detail, Replace } from "./src/screens/Library";
 import { Practice, Recap } from "./src/screens/Practice";
 import { DevDrillPreview } from "./src/screens/DevDrillPreview";
 import { DevRankUnlockPreview } from "./src/screens/DevRankUnlockPreview";
+import { DevTechniqueScorePreview } from "./src/screens/DevTechniqueScorePreview";
 import { Progress, PracticeMilestones, SessionHistory } from "./src/screens/Progress";
 import { Settings, EditPreferences } from "./src/screens/Settings";
 import { CoachExchange } from "./src/screens/CoachExchange";
@@ -464,6 +465,18 @@ function Shell() {
                     locale === "es"
                       ? "Prueba de desbloqueo de rango"
                       : "Rank unlock preview",
+                }}
+              />
+            ) : null}
+            {__DEV__ ? (
+              <Stack.Screen
+                name="DevTechniqueScorePreview"
+                component={DevTechniqueScorePreview}
+                options={{
+                  title:
+                    locale === "es"
+                      ? "Prueba de puntuación técnica"
+                      : "Technique score preview",
                 }}
               />
             ) : null}
