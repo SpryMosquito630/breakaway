@@ -6,7 +6,6 @@ import { presentDrill } from "../i18n/presentDrill";
 import { useLocale } from "../i18n/LocaleProvider";
 import { coachPresentation } from "../i18n/coachPresentation";
 import { coachOnlinePresentation } from "../i18n/coachOnlinePresentation";
-import { coachNewChatCopy } from "../i18n/coachNewChat";
 import {
   analysisCoachText,
   analysisCoachStatus,
@@ -25,13 +24,11 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { AppAlert as Alert } from "../utils/alerts";
 import {
   ArrowUp,
   ChevronRight,
   Settings2,
   RotateCcw,
-  SquarePen,
   Plus,
   Check,
   LogIn,
@@ -206,7 +203,6 @@ export function Coach({ navigation }: { navigation: any }) {
   useEffect(() => {
     if (focused) signInOpening.current = false;
   }, [focused]);
-  const hasChatContent = turns.length > 0 || message.length > 0;
   function editMessage(text: string) {
     setMessage(text);
   }
@@ -222,15 +218,6 @@ export function Coach({ navigation }: { navigation: any }) {
         <View style={{ flexDirection: "row" }}>
           <ScalePressable
             accessibilityRole="button"
-            accessibilityLabel={copy("New chat")}
-            accessibilityHint={copy("Clear this conversation and start fresh")}
-            onPress={requestNewChat}
-            style={styles.headerAction}
-          >
-            <SquarePen size={18} color={C.ink} strokeWidth={1.5} />
-          </ScalePressable>
-          <ScalePressable
-            accessibilityRole="button"
             accessibilityLabel={copy("Settings")}
             onPress={() => navigation.navigate("Settings")}
             style={styles.headerAction}
@@ -240,7 +227,7 @@ export function Coach({ navigation }: { navigation: any }) {
         </View>
       ),
     });
-  }, [navigation, C, s, locale, hasChatContent]);
+  }, [navigation, C, s, locale]);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -431,23 +418,6 @@ export function Coach({ navigation }: { navigation: any }) {
     setAwaitingReply(false);
     setMode("auto");
     haptic("selection");
-  }
-  function requestNewChat() {
-    if (!hasChatContent) {
-      newChat();
-      return;
-    }
-    const confirmation = coachNewChatCopy(locale);
-    Alert.alert(confirmation.title, confirmation.message, [
-      { text: confirmation.cancel, style: "cancel" },
-      {
-        text: confirmation.confirm,
-        style: "destructive",
-        onPress: () => {
-          if (mounted.current) newChat();
-        },
-      },
-    ]);
   }
   function markTurn(status: ChatTurn["status"], note?: string) {
     const id = activeTurn.current;
