@@ -387,7 +387,7 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
           gap: fontScale > 1.3 ? 12 : 0,
         }}
       >
-        {(["followers", "following"] as const).map((kind) => (
+        {(["following", "followers"] as const).map((kind) => (
           <Pressable
             key={kind}
             accessibilityRole="button"

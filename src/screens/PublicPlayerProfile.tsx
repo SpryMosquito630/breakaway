@@ -256,7 +256,7 @@ export function PublicPlayerProfile({
               gap: fontScale > 1.3 ? 12 : 0,
             }}
           >
-            {(["followers", "following"] as const).map((kind) => {
+            {(["following", "followers"] as const).map((kind) => {
               const count =
                 kind === "followers" ? player.followerCount : player.followingCount;
               return (
