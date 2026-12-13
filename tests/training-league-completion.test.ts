@@ -661,8 +661,8 @@ test("active completed work remains resumable without becoming uploaded history 
     leagueScreenState({ ...app.value, hasUnsubmittedPractice: true }),
     "resume",
   );
-  assert.equal(hasUnsubmittedPractice({ ...active, remaining: 10 }), false);
-  assert.equal(hasUnsubmittedPractice({ ...active, skippedWork: [30] }), false);
+  assert.equal(hasUnsubmittedPractice({ ...active, remaining: 10 }), true);
+  assert.equal(hasUnsubmittedPractice({ ...active, skippedWork: [30] }), true);
 });
 
 test("finish waits for the real write; a failed write retries before upload and admission", async () => {
@@ -879,7 +879,7 @@ test("the actual Next drill handler keeps completed work resumable until the ses
   assert.equal(app.uploads.length, 0);
 });
 
-test("finishing after skipped work saves the partial drill without manufacturing League XP", async () => {
+test("finishing after skipped work credits only actual training and admits League XP", async () => {
   const memory = new Map([
     [
       APP_STORAGE_KEY,
@@ -905,9 +905,20 @@ test("finishing after skipped work saves the partial drill without manufacturing
   await store.settled();
   assert.deepEqual(controls.routes, ["Recap"]);
   assert.equal(store.getPersistedData().history.length, 1);
-  assert.notEqual(store.getPersistedData().history[0].drills?.[0].status, "done");
+  assert.equal(store.getPersistedData().history[0].drills?.[0].status, "done");
   const app = provider(store.getPersistedData());
   await app.settle();
-  assert.equal(app.uploads.length, 0);
-  assert.equal(screen(app, store), "inactive");
+  assert.equal(app.uploads.length, 1);
+  assert.equal(screen(app, store), "syncing");
+  app.league = {
+    ...unranked,
+    status: "active",
+    cohortId: "earned-cohort",
+    participantCount: 1,
+    personalRank: 1,
+    personalXp: 10,
+  };
+  app.requests[0].resolve({ accepted: 1, weeklyXp: 10 });
+  await app.settle();
+  assert.equal(screen(app, store), "active");
 });

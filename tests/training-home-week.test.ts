@@ -288,10 +288,10 @@ test("past days show saved attempts only, and no history stays empty", () => {
     ],
   };
   const tree = app.render();
-  assert.equal(elements(tree).filter((node) => node.type === "CircleDot").length, 1);
+  assert.equal(elements(tree).filter((node) => node.type === "CircleDot").length, 0);
   assert.ok(
     elements(tree).some(
-      (node) => node.type === "Text" && node.children.includes("<1 min · Partial"),
+      (node) => node.type === "Text" && node.children.includes("<1 min · Done"),
     ),
   );
   assert.equal(elements(tree).filter((node) => node.type === "Play").length, 0);
@@ -516,7 +516,7 @@ test("the encouraging starter cap never changes completed counts and previews re
   assert.equal(progress(tree).width, 100);
 });
 
-test("daily nodes distinguish done, partial, skipped, current and upcoming from frozen evidence", () => {
+test("daily nodes credit recorded training and distinguish skipped, current and upcoming", () => {
   for (const locale of ["en", "es"] as const) {
     const app = harness(locale);
     const ids = ["inside", "sole", "weak", "turn", "wall"];
@@ -542,8 +542,8 @@ test("daily nodes distinguish done, partial, skipped, current and upcoming from 
       app.viewport = viewport;
       const tree = app.render();
       const nodes = elements(tree);
-      assert.equal(nodes.filter((node) => node.type === "Check").length, 1);
-      assert.equal(nodes.filter((node) => node.type === "CircleDot").length, 1);
+      assert.equal(nodes.filter((node) => node.type === "Check").length, 2);
+      assert.equal(nodes.filter((node) => node.type === "CircleDot").length, 0);
       assert.equal(nodes.filter((node) => node.type === "Minus").length, 1);
       assert.equal(nodes.filter((node) => node.type === "Play").length, 1);
       assert.ok(
@@ -555,7 +555,7 @@ test("daily nodes distinguish done, partial, skipped, current and upcoming from 
         nodes.some((node) => node.type === "Text" && node.children.join("") === "5"),
       );
       const bar = nodes.find((node) => node.props.accessibilityRole === "progressbar");
-      assert.equal(bar?.props.accessibilityValue.now, 1);
+      assert.equal(bar?.props.accessibilityValue.now, 2);
       assert.equal(bar?.props.accessibilityValue.max, 5);
       assert.ok(
         nodes.some(
@@ -813,7 +813,7 @@ test("latest standalone evidence names its saved session instead of claiming a d
   assert.deepEqual(
     elements(tree).find((node) => node.props.accessibilityRole === "progressbar")?.props
       .accessibilityValue,
-    { min: 0, max: 1, now: 0 },
+    { min: 0, max: 1, now: 1 },
   );
 });
 

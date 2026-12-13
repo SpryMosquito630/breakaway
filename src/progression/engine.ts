@@ -1,4 +1,9 @@
-import type { AppData, Drill, History } from "../domain/model";
+import {
+  creditedDrillResults,
+  type AppData,
+  type Drill,
+  type History,
+} from "../domain/model";
 import { sanitizeAssessments } from "../domain/assessments";
 
 export const dayKey = (date: Date) =>
@@ -36,25 +41,11 @@ export function practiceEvents(
     )
       continue;
     sessions.add(h.id);
-    const seen = new Set<string>();
-    let remaining = Math.floor(h.seconds);
-    for (const d of h.drills ?? []) {
+    for (const { result: d, seconds } of creditedDrillResults(
+      h.drills ?? [],
+      h.seconds,
+    )) {
       const signature = `${d.id}:${d.version}:${d.difficulty}`;
-      if (
-        d.status !== "done" ||
-        !d.id ||
-        seen.has(signature) ||
-        !Number.isFinite(d.seconds) ||
-        d.seconds < 30 ||
-        !Number.isInteger(d.version) ||
-        d.version < 1 ||
-        ![1, 2, 3].includes(d.difficulty)
-      )
-        continue;
-      seen.add(signature);
-      const seconds = Math.min(Math.floor(d.seconds), remaining);
-      if (seconds < 30) continue;
-      remaining -= seconds;
       events.push({
         id: `${h.id}:${signature}`,
         date,

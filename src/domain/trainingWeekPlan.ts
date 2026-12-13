@@ -1,3 +1,4 @@
+import { normalizeHistoryCredit } from "./model";
 import {
   getDrillDuration,
   type AppData,
@@ -160,11 +161,13 @@ export function projectTrainingDay(
   const dateKey = localDateKey(date),
     today = localDateKey(now);
   const kind = dateKey < today ? "past" : dateKey > today ? "upcoming" : "today";
-  const history = data.history.filter(
-    (entry) =>
-      Date.parse(entry.date) <= now.getTime() &&
-      localDateKey(new Date(entry.date)) === dateKey,
-  );
+  const history = data.history
+    .map(normalizeHistoryCredit)
+    .filter(
+      (entry) =>
+        Date.parse(entry.date) <= now.getTime() &&
+        localDateKey(new Date(entry.date)) === dateKey,
+    );
   const planned = scheduleForDate(data, date, now).planned;
   if (kind === "past")
     return {

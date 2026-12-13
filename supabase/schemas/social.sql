@@ -27,7 +27,7 @@ create table app_breakaway_social.practice_events (
  occurred_at timestamptz not null,
  local_day date not null,
  drill text not null check(length(drill) between 1 and 128),
- seconds integer not null check(seconds between 30 and 21600),
+ seconds integer not null check(seconds between 1 and 21600),
  primary key(user_id,event_id)
 );
 create table app_breakaway_social.daily_xp (
@@ -198,9 +198,9 @@ begin
   for ev in select value from jsonb_array_elements(body->'events') loop
    if ev - array['id','date','day','drill','seconds'] <> '{}'::jsonb or jsonb_typeof(ev->'id') is distinct from 'string' or jsonb_typeof(ev->'date') is distinct from 'string' or jsonb_typeof(ev->'day') is distinct from 'string' or jsonb_typeof(ev->'drill') is distinct from 'string' or jsonb_typeof(ev->'seconds') is distinct from 'number' then raise exception 'Invalid practice record.';end if;
    eid:=ev->>'id';drill_id:=trim(ev->>'drill');
-   if length(eid) not between 1 and 512 or length(drill_id) not between 1 and 128 or (ev->>'seconds') !~ '^[0-9]{2,5}$' or (ev->>'date') !~ '(Z|[+-][0-9]{2}:[0-9]{2})$' or (ev->>'day') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then raise exception 'Invalid practice record.';end if;
+   if length(eid) not between 1 and 512 or length(drill_id) not between 1 and 128 or (ev->>'seconds') !~ '^[0-9]{1,5}$' or (ev->>'date') !~ '(Z|[+-][0-9]{2}:[0-9]{2})$' or (ev->>'day') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then raise exception 'Invalid practice record.';end if;
    dt:=(ev->>'date')::timestamptz;ld:=(ev->>'day')::date;sec:=(ev->>'seconds')::integer;
-   if dt>now() or dt<'2020-01-01'::timestamptz or sec not between 30 and 21600 or abs(ld-(dt at time zone 'UTC')::date)>1 then raise exception 'Practice date or duration is out of range.';end if;
+   if dt>now() or dt<'2020-01-01'::timestamptz or sec not between 1 and 21600 or abs(ld-(dt at time zone 'UTC')::date)>1 then raise exception 'Practice date or duration is out of range.';end if;
    select * into old from app_breakaway_social.practice_events where user_id=uid and event_id=eid;
    if found then
     if old.occurred_at<>dt or old.drill<>drill_id or old.seconds<>sec then conflicts:=conflicts+1;end if;

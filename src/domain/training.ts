@@ -1,3 +1,4 @@
+import { normalizeHistoryCredit } from "./model";
 import { sanitizeScheduleOverrides, type ScheduleOverride } from "./trainingSchedule";
 import {
   programDrillIds,
@@ -288,9 +289,9 @@ export function profileForToday(data: AppData, now = new Date()): Profile {
 }
 export function weeklyReview(data: AppData, now = new Date()) {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-  const recent = data.history.filter(
-    (h) => h.seconds > 0 && new Date(h.date) >= start && new Date(h.date) <= now,
-  );
+  const recent = data.history
+    .map(normalizeHistoryCredit)
+    .filter((h) => h.seconds > 0 && new Date(h.date) >= start && new Date(h.date) <= now);
   const complete = recent.filter((h) => h.completed);
   const count = new Set(complete.map((h) => localDateKey(new Date(h.date)))).size;
   const hard = recent.filter((h) => h.effort === "Challenging").length;
@@ -325,13 +326,15 @@ export function pathStage(data: AppData, now = new Date()) {
   const selected = trainingPaths.find((p) => p.id === path);
   if (!selected) return 0;
   const pathIds = new Set<string>(selected.stages.flat());
-  const completed = data.history.filter(
-    (h) =>
-      h.completed &&
-      h.seconds > 0 &&
-      new Date(h.date) <= now &&
-      h.drills?.some((r) => pathIds.has(r.id) && r.status === "done" && r.seconds > 0),
-  );
+  const completed = data.history
+    .map(normalizeHistoryCredit)
+    .filter(
+      (h) =>
+        h.completed &&
+        h.seconds > 0 &&
+        new Date(h.date) <= now &&
+        h.drills?.some((r) => pathIds.has(r.id) && r.status === "done" && r.seconds > 0),
+    );
   return Math.min(2, Math.floor(completed.length / 3));
 }
 export function trainingPlanToday(data: AppData, catalog: Drill[], now = new Date()) {

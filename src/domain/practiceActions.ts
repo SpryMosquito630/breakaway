@@ -1,4 +1,4 @@
-import { advance, tick, type Active, type History } from "./model";
+import { advance, tick, trainingResultStatus, type Active, type History } from "./model";
 import { SET_REST_SECONDS, validPracticeSetClock } from "./practiceSets";
 
 /** A rendered control may act only on the block it described to the player. */
@@ -75,11 +75,11 @@ export function skipPracticeSegment(
 /** Summarize saved drill results rather than an in-flight navigation counter. */
 export function practiceResultSummary(history: History): string | undefined {
   if (!history.drills?.length)
-    return history.skipped ? `${history.skipped} skipped or finished early.` : undefined;
-  const partial = history.drills.filter((result) => result.status === "partial").length;
-  const skipped = history.drills.filter((result) => result.status === "skipped").length;
+    return history.skipped ? `${history.skipped} skipped.` : undefined;
+  const skipped = history.drills.filter(
+    (result) => trainingResultStatus(result) === "skipped",
+  ).length;
   const parts: string[] = [];
-  if (partial) parts.push(`${partial} partial ${partial === 1 ? "drill" : "drills"}`);
   if (skipped) parts.push(`${skipped} skipped`);
   return parts.length ? `${parts.join(" · ")}.` : undefined;
 }

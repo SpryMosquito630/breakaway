@@ -32,8 +32,8 @@ export function practiceSummary(
   if (partial) {
     counts.push(
       locale === "es"
-        ? `${formatNumber(partial, locale)} ${partial === 1 ? "sesión parcial" : "sesiones parciales"}`
-        : `${formatNumber(partial, locale)} ${partial === 1 ? "partial session" : "partial sessions"}`,
+        ? `${formatNumber(partial, locale)} ${partial === 1 ? "sesión guardada" : "sesiones guardadas"}`
+        : `${formatNumber(partial, locale)} ${partial === 1 ? "saved session" : "saved sessions"}`,
     );
   }
   counts.push(locale === "es" ? `${duration} registrado` : `${duration} logged`);

@@ -1,5 +1,6 @@
 import {
   currentDrillResult,
+  creditedDrillResult,
   type Active,
   type AppData,
   type Drill,
@@ -50,7 +51,7 @@ export function leagueSavePending(
 export function hasUnsubmittedPractice(active: Active | null) {
   return (
     !!active &&
-    (!!active.results?.some((result) => result.status === "done") ||
+    (!!active.results?.some(creditedDrillResult) ||
       (active.phase === "timer" && currentDrillResult(active)?.status === "done"))
   );
 }

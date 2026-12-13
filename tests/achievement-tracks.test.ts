@@ -164,7 +164,7 @@ test("threshold dates are first real crossings and remain stable through history
   assert.equal(find(record(data, after), data, "drill-finisher").value, 11);
   assert.equal(find(initialAchievementTrackLedger(), older, "drill-finisher").level, 0);
 });
-test("valid completed evidence deduplicates history and excludes partial, skipped, unbudgeted and future work", () => {
+test("recorded training deduplicates history, respects budgets and excludes skipped and future work", () => {
   const data = player();
   const good = session("good");
   data.history = [
@@ -186,8 +186,8 @@ test("valid completed evidence deduplicates history and excludes partial, skippe
     session("future", "2999-01-01T12:00:00Z"),
   ];
   const ledger = record(data);
-  assert.equal(find(ledger, data, "drill-finisher").value, 1);
-  assert.equal(find(ledger, data, "session-finisher").value, 1);
+  assert.equal(find(ledger, data, "drill-finisher").value, 3);
+  assert.equal(find(ledger, data, "session-finisher").value, 2);
   assert.equal(fullyCompletedSession({ ...good, completed: false }), false);
 });
 test("focused practice uses its immutable start snapshot and never reconstructs historical preferences", () => {

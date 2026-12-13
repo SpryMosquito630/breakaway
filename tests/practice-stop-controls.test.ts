@@ -48,7 +48,7 @@ test("confirmed skip preserves partial work and untouched drills stay skipped", 
     const prompt = practiceStopConfirmation("skip", stopped, "en");
     assert.equal(prompt.title, "Skip this drill?");
     assert.equal(prompt.confirm, "Skip drill");
-    assert.match(prompt.message, /without marking this drill complete/);
+    assert.match(prompt.message, /Recorded training counts as a completed drill/);
     assert.match(prompt.message, /next drill opens without starting/);
     const result = advancePractice(stopped, stopped, true, 60000)!;
     assert.equal(result.kind, "advance");
@@ -56,7 +56,7 @@ test("confirmed skip preserves partial work and untouched drills stay skipped", 
     assert.equal(result.active.running, false);
     assert.equal(result.active.phase, "setup");
     assert.equal(result.active.results?.[0].seconds, elapsed);
-    assert.equal(result.active.results?.[0].status, elapsed ? "partial" : "skipped");
+    assert.equal(result.active.results?.[0].status, elapsed ? "done" : "skipped");
   }
 });
 
@@ -71,10 +71,10 @@ test("finish drill and end session prompts describe their different scopes", () 
   assert.doesNotMatch(end.message, /next drill/);
   const advanced = advancePractice(stopped, stopped, false, 60000)!;
   assert.equal(advanced.kind, "advance");
-  assert.equal(advanced.active.results?.[0].status, "partial");
+  assert.equal(advanced.active.results?.[0].status, "done");
   const saved = recap(stopped, 60000);
   assert.equal(saved.seconds, 5);
-  assert.equal(saved.drills?.[0].status, "partial");
+  assert.equal(saved.drills?.[0].status, "done");
   assert.equal(saved.completed, false);
 });
 

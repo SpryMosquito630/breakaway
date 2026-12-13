@@ -35,7 +35,7 @@ test("training streak preserves rest days, counts only completed days and resets
     2,
   );
 });
-test("duplicates, partial drills and timezone reinterpretation cannot add streak days", () => {
+test("legacy recorded training adds its day once; duplicates and timezone reinterpretation do not", () => {
   const row = session("one", 6);
   const events = practiceEvents(
     [
@@ -53,7 +53,10 @@ test("duplicates, partial drills and timezone reinterpretation cannot add streak
     schedule,
     now,
   );
-  assert.deepEqual(trainingStreak(ledger, schedule, now).days, ["2026-11-06"]);
+  assert.deepEqual(trainingStreak(ledger, schedule, now).days, [
+    "2026-11-05",
+    "2026-11-06",
+  ]);
 });
 test("restoring older history preserves recorded days and longest streak; explicit reset clears it", () => {
   const events = practiceEvents(

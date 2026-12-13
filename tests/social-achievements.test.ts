@@ -32,7 +32,7 @@ function session(id: string, date = "2026-12-02T18:00:00Z", seconds = 300): Hist
     drills: [{ id: drills[0].id, version: 1, difficulty: 1, seconds, status: "done" }],
   };
 }
-test("trophies ignore skipped, partial, duplicate, future and unbudgeted work", () => {
+test("trophies credit recorded training within budgets and ignore skipped, duplicate and future work", () => {
   const data = initialData();
   const valid = session("valid");
   data.history = [
@@ -46,7 +46,7 @@ test("trophies ignore skipped, partial, duplicate, future and unbudgeted work", 
   const awards = deriveAchievements(data, drills, now);
   assert.equal(awards.length, 24);
   assert.equal(awards.filter((item) => item.earnedAt).length, 4);
-  assert.equal(awards.find((item) => item.id === "drills:1")?.value, 1);
+  assert.equal(awards.find((item) => item.id === "drills:1")?.value, 3);
   assert.equal(
     awards.find((item) => item.id === "minutes:5")?.earnedAt,
     new Date(valid.date).toISOString(),

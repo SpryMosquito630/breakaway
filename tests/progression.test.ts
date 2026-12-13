@@ -30,15 +30,15 @@ test("XP is derived idempotently from unique completed work, not session counter
     { ...session("partial"), drills: [{ ...session().drills![0], status: "partial" }] },
   ];
   const first = deriveProgression(data, drills, now);
-  assert.equal(first.events.length, 1);
-  assert.equal(first.xp, 12);
+  assert.equal(first.events.length, 2);
+  assert.equal(first.xp, 24);
   assert.deepEqual(deriveProgression(data, drills, now), first);
 });
 test("elapsed session budget and duplicate drill records prevent inflated XP", () => {
   const h = session();
   h.drills!.push({ ...h.drills![0] }, { ...h.drills![0], id: "second" });
   assert.equal(practiceEvents([h], drills, now).length, 1);
-  assert.equal(practiceEvents([{ ...h, seconds: 20 }], drills, now).length, 0);
+  assert.equal(practiceEvents([{ ...h, seconds: 20 }], drills, now).length, 1);
   assert.equal(practiceEvents([{ ...h, date: date(7) }], drills, now).length, 0);
 });
 test("practice daily cap, level thresholds, tests once per protocol/day", () => {

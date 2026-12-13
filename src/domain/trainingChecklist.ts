@@ -1,11 +1,20 @@
-import { currentDrillResult, tick, type AppData, type History } from "./model";
+import {
+  currentDrillResult,
+  creditedDrillCount,
+  creditedDrillResults,
+  normalizeHistoryCredit,
+  trainingResultStatus,
+  tick,
+  type AppData,
+  type History,
+} from "./model";
 import { localDateKey } from "./planning";
 import { programProgress } from "./trainingProgram";
 
 export type TrainingChecklistRow = {
   id: string;
   index: number;
-  status: "done" | "partial" | "skipped" | "next" | "upcoming";
+  status: "done" | "skipped" | "next" | "upcoming";
   seconds: number;
 };
 export type TrainingChecklist = {
@@ -65,17 +74,32 @@ export function trainingChecklist(
           ? Math.max(0, active.blockElapsed ?? active.duration - active.remaining)
           : 0,
     }));
-    // Replacements can leave extra partial results. Walk backward so each
+    // Replacements can leave extra recorded attempts. Walk backward so each
     // advanced slot receives its latest matching result, never another ID's.
     const results = active.results ?? [];
+    const credited = creditedDrillResults(results, active.elapsed);
     let cursor = results.length - 1;
     for (let index = Math.min(active.index, rows.length) - 1; index >= 0; index--) {
+      const slotResults = results.filter((result) => result.slot === index);
+      if (slotResults.length) {
+        const trained = [...slotResults]
+          .reverse()
+          .find((result) => credited.some((entry) => entry.result === result));
+        const result = trained ?? slotResults.at(-1)!;
+        rows[index] = {
+          id: result.id,
+          index,
+          status: trained ? "done" : "skipped",
+          seconds: result.seconds,
+        };
+        continue;
+      }
       for (let resultIndex = cursor; resultIndex >= 0; resultIndex--) {
         const result = results[resultIndex];
         if (result.id !== rows[index].id) continue;
         rows[index] = {
           ...rows[index],
-          status: result.status,
+          status: trainingResultStatus(result),
           seconds: result.seconds,
         };
         cursor = resultIndex - 1;
@@ -92,9 +116,14 @@ export function trainingChecklist(
     };
   }
 
-  const history = latestTrainingHistory(data, now);
+  const saved = latestTrainingHistory(data, now);
+  const history = saved && normalizeHistoryCredit(saved);
   const rows: TrainingChecklistRow[] = history
-    ? history.drills!.map((result, index) => ({ ...result, index }))
+    ? history.drills!.map((result, index) => ({
+        ...result,
+        status: trainingResultStatus(result),
+        index,
+      }))
     : ids.map((id, index) => ({
         id,
         index,
@@ -103,9 +132,11 @@ export function trainingChecklist(
       }));
   return {
     rows,
-    completed: rows.filter((row) => row.status === "done").length,
+    completed: history
+      ? creditedDrillCount(history.drills ?? [], history.total, history.seconds)
+      : 0,
     total: history?.total ?? rows.length,
-    ...(history ? { history } : ids.length ? { nextIndex: 0 } : {}),
+    ...(history ? { history: saved } : ids.length ? { nextIndex: 0 } : {}),
   };
 }
 

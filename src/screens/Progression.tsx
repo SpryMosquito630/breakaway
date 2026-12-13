@@ -207,7 +207,7 @@ export function Challenges() {
       <Text style={s.h2}>{copy("How XP works")}</Text>
       <Text style={s.body}>
         {copy(
-          "Each completed timed drill earns 10 XP plus 2 XP per full minute, up to 200 practice XP per day. Skipped drills, partial blocks and sessions without drill records earn no XP.",
+          "Each recorded timed drill with practice earns 10 XP plus 2 XP per full minute, up to 200 practice XP per day. Skipping without training and sessions without drill records earn no XP.",
         )}
       </Text>
       <Text style={s.small}>{line("totalXP", { xp: p.xp })}</Text>

@@ -55,12 +55,109 @@ export type Drill = {
   }[];
 };
 export type DrillResult = {
+  /** Planned slot; replacement attempts retain the same slot. Older records omit it. */
+  slot?: number;
+  /** Promoted legacy work follows previously completed events in the time budget. */
+  legacyPartial?: true;
   id: string;
   version: number;
   difficulty: number;
   status: "done" | "partial" | "skipped";
   seconds: number;
 };
+/** Legacy partial rows with recorded work receive the same credit as new work. */
+export function creditedDrillResult(result: DrillResult): boolean {
+  return (
+    (result.status === "done" || result.status === "partial") &&
+    !!result.id &&
+    Number.isInteger(result.version) &&
+    result.version >= 1 &&
+    [1, 2, 3].includes(result.difficulty) &&
+    Number.isFinite(result.seconds) &&
+    result.seconds >= 1
+  );
+}
+export function trainingResultStatus(result: DrillResult): "done" | "skipped" {
+  return creditedDrillResult(result) ? "done" : "skipped";
+}
+
+/** Pure, idempotent compatibility read for previously saved partial training.
+ * Slots prevent replacement attempts from completing untouched planned drills.
+ * Legacy rows keep their revision/stage identity; no missing evidence is invented. */
+export function normalizeHistoryCredit(history: History): History {
+  if (!history.drills?.some((row) => row.status === "partial")) return history;
+  const drills = history.drills.map((row) =>
+    row.status === "partial"
+      ? { ...row, status: trainingResultStatus(row), legacyPartial: true as const }
+      : row,
+  );
+  const done = creditedDrillCount(drills, history.total, history.seconds);
+  const skipped = Math.min(Math.max(0, history.total - done), skippedDrillCount(drills));
+  return {
+    ...history,
+    drills,
+    done,
+    skipped,
+    completed: history.total > 0 && done === history.total,
+  };
+}
+
+/** One allocator keeps counts, XP and League facts on the same recorded-time budget. */
+export function creditedDrillResults(
+  results: readonly DrillResult[],
+  budget: number,
+): { result: DrillResult; seconds: number }[] {
+  const credited: { result: DrillResult; seconds: number }[] = [];
+  const seen = new Set<string>();
+  let remaining = Math.floor(budget);
+  if (!(remaining > 0)) return credited;
+  // Old qualifying events retain their immutable IDs and original budget priority.
+  const previous = (row: DrillResult) =>
+    row.status === "done" && !row.legacyPartial && row.seconds >= 30;
+  for (const result of [
+    ...results.filter(previous),
+    ...results.filter((row) => !previous(row)),
+  ]) {
+    const signature = `${result.id}:${result.version}:${result.difficulty}`;
+    if (!creditedDrillResult(result) || seen.has(signature)) continue;
+    const seconds = Math.min(Math.floor(result.seconds), remaining);
+    if (seconds <= 0) continue;
+    seen.add(signature);
+    remaining -= seconds;
+    credited.push({ result, seconds });
+  }
+  return credited;
+}
+
+export function creditedDrillCount(
+  results: readonly DrillResult[],
+  total: number,
+  seconds = Infinity,
+): number {
+  if (!Number.isInteger(total) || total <= 0) return 0;
+  const slots = new Set(
+    creditedDrillResults(results, seconds).map(({ result }) =>
+      Number.isInteger(result.slot) && result.slot! >= 0 && result.slot! < total
+        ? `slot:${result.slot}`
+        : `${result.id}:${result.version}:${result.difficulty}`,
+    ),
+  );
+  return Math.min(total, slots.size);
+}
+
+function skippedDrillCount(results: readonly DrillResult[]): number {
+  const key = (row: DrillResult) =>
+    Number.isInteger(row.slot) && row.slot! >= 0
+      ? `slot:${row.slot}`
+      : `${row.id}:${row.version}:${row.difficulty}`;
+  const trained = new Set(results.filter(creditedDrillResult).map(key));
+  return new Set(
+    results
+      .filter((row) => trainingResultStatus(row) === "skipped" && !trained.has(key(row)))
+      .map(key),
+  ).size;
+}
+
 export type DrillSnapshot = {
   version: number;
   difficulty: number;
@@ -407,7 +504,7 @@ export function tick(a: Active, now = Date.now()): Active {
 export function pause(a: Active, now = Date.now()) {
   return { ...tick(a, now), running: false };
 }
-export function currentDrillResult(a: Active, skip = false): DrillResult | null {
+export function currentDrillResult(a: Active, _skip = false): DrillResult | null {
   const id = a.ids[a.index];
   if (!id) return null;
   const seconds = Math.round(a.blockElapsed ?? Math.max(0, a.duration - a.remaining));
@@ -415,12 +512,8 @@ export function currentDrillResult(a: Active, skip = false): DrillResult | null 
   return {
     id,
     ...snapshot,
-    status:
-      !skip && a.remaining <= 0 && !a.skippedWork?.some((seconds) => seconds > 0)
-        ? "done"
-        : seconds > 0
-          ? "partial"
-          : "skipped",
+    slot: a.index,
+    status: seconds > 0 ? "done" : "skipped",
     seconds,
   };
 }
@@ -454,7 +547,7 @@ export function replaceActiveDrill(
   const result = currentDrillResult(t);
   const results = [
     ...(t.results ?? []),
-    ...(result && result.seconds > 0 ? [{ ...result, status: "partial" as const }] : []),
+    ...(result && result.seconds > 0 ? [result] : []),
   ];
   const ids = [...t.ids];
   ids[index] = id;
@@ -483,7 +576,9 @@ export function recap(a: Active, now = Date.now()): History {
     ...(t.results ?? []),
     ...(current && (current.seconds > 0 || omittedWork) ? [current] : []),
   ];
-  const done = t.done + Number(current?.status === "done");
+  const done = results.length
+    ? creditedDrillCount(results, t.ids.length, Math.round(t.elapsed))
+    : Math.min(t.ids.length, t.done);
   return {
     id: t.id,
     ...(t.achievementContext ? { achievementContext: t.achievementContext } : {}),
@@ -491,7 +586,10 @@ export function recap(a: Active, now = Date.now()): History {
     date: new Date(now).toISOString(),
     seconds: Math.round(t.elapsed),
     done,
-    skipped: t.skipped,
+    skipped: Math.min(
+      results.length ? skippedDrillCount(results) : t.skipped,
+      t.ids.length - done,
+    ),
     total: t.ids.length,
     completed: done === t.ids.length,
     drills: results,

@@ -43,7 +43,7 @@ test("an old confirmation cannot act on a replacement session", () => {
   assert.equal(samePracticeBlock(replacement, old), false);
 });
 
-test("recap summarizes every saved partial and skipped result, including the current drill ended early", async () => {
+test("recap credits saved training, including a current drill ended early, and summarizes skips", async () => {
   const { advance, tick } = await import("../src/domain/model");
   const { practiceResultSummary } = await import("../src/domain/practiceActions");
   let active: Active = {
@@ -55,8 +55,9 @@ test("recap summarizes every saved partial and skipped result, including the cur
   active = advance(tick(active, 4000), true, 4000);
   active = { ...active, running: true, phase: "timer", last: 4000 };
   const saved = recap(active, 6000);
-  assert.equal(saved.skipped, 1); // Navigation counter intentionally excludes the unadvanced final drill.
-  assert.equal(practiceResultSummary(saved), "2 partial drills.");
+  assert.equal(saved.skipped, 0);
+  assert.equal(saved.done, 2);
+  assert.equal(practiceResultSummary(saved), undefined);
   const untouched = recap(
     advance(makeSession(["sole", "inside"], 15, 1000), true, 1000),
     1000,
@@ -64,7 +65,7 @@ test("recap summarizes every saved partial and skipped result, including the cur
   assert.equal(practiceResultSummary(untouched), "1 skipped.");
   assert.equal(
     practiceResultSummary({ ...saved, drills: undefined, skipped: 2 }),
-    "2 skipped or finished early.",
+    "2 skipped.",
   );
   assert.equal(practiceResultSummary({ ...saved, drills: [], skipped: 0 }), undefined);
 });

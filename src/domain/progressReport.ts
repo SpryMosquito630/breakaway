@@ -1,7 +1,7 @@
 import { assessmentProtocols, skillAssessmentHistory } from "./assessments";
 import { profileSkills } from "./skillProfile";
 import { localDateKey } from "./planning";
-import type { AppData } from "./model";
+import { normalizeHistoryCredit, type AppData } from "./model";
 export type ReportPeriod = 7 | 30 | 90 | "all";
 export function progressReport(data: AppData, period: ReportPeriod, now = new Date()) {
   const since =
@@ -13,6 +13,7 @@ export function progressReport(data: AppData, period: ReportPeriod, now = new Da
     return Number.isFinite(t) && t >= since && t <= now.getTime();
   };
   const sessions = data.history
+    .map(normalizeHistoryCredit)
     .filter((h) => inRange(h.date) && h.seconds > 0)
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const tests = (data.assessments ?? []).filter((t) => inRange(t.date));
@@ -67,7 +68,7 @@ export function progressReportHtml(
           .slice(0, 100)
           .map(
             (h) =>
-              `<tr><td>${date(h.date)}</td><td>${h.completed ? "Complete" : "Partial"} · ${h.done}/${h.total} drills</td><td>${Math.floor(h.seconds / 60)}:${String(Math.floor(h.seconds % 60)).padStart(2, "0")}</td></tr>`,
+              `<tr><td>${date(h.date)}</td><td>${h.completed ? "Complete" : "Saved"} · ${h.done}/${h.total} drills</td><td>${Math.floor(h.seconds / 60)}:${String(Math.floor(h.seconds % 60)).padStart(2, "0")}</td></tr>`,
           )
           .join("")}</tbody></table>`
       : "<p>No practice logged in this period.</p>"

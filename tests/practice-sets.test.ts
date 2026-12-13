@@ -71,7 +71,7 @@ test("work, automatic rest and the next set produce one result and credit only w
   assert.equal(active.elapsed, 30);
   assert.equal(active.blockElapsed, 30);
   assert.equal(active.running, true);
-  assert.equal(recap(active, active.last).drills?.[0].status, "partial");
+  assert.equal(recap(active, active.last).drills?.[0].status, "done");
   active = step(active, 4);
   assert.equal(active.setClock?.remaining, 6);
   assert.equal(active.elapsed, 30);

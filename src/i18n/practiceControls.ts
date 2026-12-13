@@ -12,7 +12,8 @@ const copy = {
     skipDrill: "Skip drill",
     paused: "The timer is paused.",
     endMessage: "Saves your practiced time and ends this session.",
-    drillMessage: "Saves practiced time without marking this drill complete.",
+    drillMessage:
+      "Recorded training counts as a completed drill. Skipping without training earns no credit.",
     nextMessage: "The next drill opens without starting its timer.",
     lastMessage: "This is the last drill, so the session will be saved and ended.",
   },
@@ -26,7 +27,8 @@ const copy = {
     skipDrill: "Saltar ejercicio",
     paused: "El temporizador está en pausa.",
     endMessage: "Guarda el tiempo practicado y termina esta sesión.",
-    drillMessage: "Guarda el tiempo practicado sin marcar el ejercicio como completo.",
+    drillMessage:
+      "La práctica registrada cuenta como un ejercicio completado. Saltarlo sin practicar no da crédito.",
     nextMessage: "El siguiente ejercicio se abre sin iniciar su temporizador.",
     lastMessage: "Es el último ejercicio: la sesión se guardará y terminará.",
   },

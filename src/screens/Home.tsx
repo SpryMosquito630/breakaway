@@ -46,7 +46,6 @@ import {
   Check,
   Play,
   ArrowRight,
-  CircleDot,
   Minus,
   SlidersHorizontal,
   LockKeyhole,
@@ -160,11 +159,15 @@ export function Today({ navigation }: { navigation: any }) {
         : sessionMinutesToday({ ...data, active: null }, selectedDate);
   const completed =
     day.kind === "past"
-      ? rows.filter((row) => row.status === "done").length
+      ? day.history.reduce((count, entry) => count + Math.min(entry.done, entry.total), 0)
       : isToday
         ? checklist.completed
         : 0;
-  const total = isToday ? checklist.total : rows.length;
+  const total = isToday
+    ? checklist.total
+    : day.kind === "past"
+      ? day.history.reduce((count, entry) => count + entry.total, 0)
+      : rows.length;
   const start = () => {
     if (!isToday || !day.ids.length) return;
     haptic("medium");
@@ -332,9 +335,9 @@ export function Today({ navigation }: { navigation: any }) {
             const drill =
               base && snapshot?.name ? { ...base, name: snapshot.name } : base;
             const primary = isToday && row.index === checklist.nextIndex;
-            const recorded = ["done", "partial", "skipped"].includes(row.status);
+            const recorded = ["done", "skipped"].includes(row.status);
             const rowTime = recorded
-              ? `${trainingDrillMinutes(row.seconds, locale, true)} · ${copy[row.status as "done" | "partial" | "skipped"]}`
+              ? `${trainingDrillMinutes(row.seconds, locale, true)} · ${copy[row.status as "done" | "skipped"]}`
               : trainingDrillMinutes(day.duration, locale);
             const name = drill ? drillName(drill, locale) : labels.archived;
             const review =
@@ -412,8 +415,6 @@ export function Today({ navigation }: { navigation: any }) {
                   )
                 ) : row.status === "done" ? (
                   <Check size={21} color={C.bg} strokeWidth={2} />
-                ) : row.status === "partial" ? (
-                  <CircleDot size={19} color={C.muted} strokeWidth={1.5} />
                 ) : row.status === "skipped" ? (
                   <Minus size={20} color={C.muted} strokeWidth={1.5} />
                 ) : !isToday ? (

@@ -6,9 +6,11 @@ import { drills } from "../src/data/drills";
 import {
   initialData,
   makeSession,
+  normalizeHistoryCredit,
   tick,
   type Active,
   type AppData,
+  type History,
 } from "../src/domain/model";
 import {
   finalPracticeBlockEnded,
@@ -69,7 +71,7 @@ test("the final timer completes atomically once; intermediate, setup and paused 
   assert.equal(finishPracticeData(replacement, active, result), replacement);
 });
 
-test("skipping the final work hands off a truthful saved session, never a celebration or XP", () => {
+test("skipping after recorded work retains credit, while a zero-work skip has no celebration or XP", () => {
   for (const work of [0, 1000]) {
     const start = {
       ...makeSession(["inside"], 3, at, drills),
@@ -87,14 +89,18 @@ test("skipping the final work hands off a truthful saved session, never a celebr
       finished,
       at + work,
     );
-    assert.equal(successfulPractice(saved.history[0]), false);
-    assert.equal(saved.history[0].completed, false);
-    assert.equal(saved.history[0].done, 0);
-    assert.equal(persistedPracticeXp(saved, skipped.id, drills, new Date(at + work)), 0);
+    assert.equal(successfulPractice(saved.history[0]), work > 0);
+    assert.equal(saved.history[0].completed, work > 0);
+    assert.equal(saved.history[0].done, work > 0 ? 1 : 0);
+    assert.equal(saved.history[0].seconds, work / 1000);
+    assert.equal(
+      persistedPracticeXp(saved, skipped.id, drills, new Date(at + work)),
+      work > 0 ? 10 : 0,
+    );
   }
 });
 
-test("acknowledged XP uses the canonical daily cap, duplicate fence and minimum work threshold", () => {
+test("acknowledged XP uses the canonical daily cap and duplicate fence while crediting short recorded work", () => {
   const active = ended();
   const saved = finishPracticeData(
     { ...initialData(), active },
@@ -135,7 +141,7 @@ test("acknowledged XP uses the canonical daily cap, duplicate fence and minimum 
       },
     ],
   };
-  assert.equal(persistedPracticeXp(short, active.id, drills), 0);
+  assert.equal(persistedPracticeXp(short, active.id, drills), 10);
 });
 
 test("failed async persistence retains the whole optimistic result and retry saves it without a duplicate", async () => {
@@ -244,6 +250,8 @@ function presentationHarness(
     saveError?: boolean;
     animate?: boolean;
     preview?: boolean;
+    session?: History;
+    xp?: number | null;
   } = {},
   initialFocused = true,
   locale = "en",
@@ -496,6 +504,132 @@ test("the actual shared completion clock uses Sereno's 3200ms timeline without r
       .props.disabled,
     false,
   );
+});
+
+test("fresh trained work rolls its actual totals after acknowledgement even when the remaining plan was skipped", async () => {
+  const active = ended();
+  const complete = finishPracticeData(
+    { ...initialData(), active },
+    active,
+    finalPracticeResult(active, at + 60000)!,
+    at + 60000,
+  ).history[0];
+  // A pre-policy record: one trained drill was classified as partial and the
+  // untouched rest of the plan was skipped. Its actual 32 seconds stay intact.
+  const legacy: History = {
+    ...complete,
+    completed: false,
+    done: 0,
+    total: 2,
+    skipped: 1,
+    seconds: 32,
+    drills: [
+      { ...complete.drills![0], status: "partial", seconds: 32 },
+      { ...complete.drills![0], id: "sole", status: "skipped", seconds: 0 },
+    ],
+  };
+  const session = normalizeHistoryCredit(legacy);
+  assert.equal(session.done, 1);
+  assert.equal(session.completed, false);
+  assert.equal(successfulPractice(legacy), true);
+  const savedData = { ...initialData(), history: [session] };
+  const xp = persistedPracticeXp(savedData, session.id, drills, new Date(at + 60000));
+  assert.ok(xp !== null && xp > 0);
+  const view = presentationHarness({ session, saved: false, xp: null }, false);
+  view.preference(false);
+  await Promise.resolve();
+  view.focus(true);
+  assert.equal(
+    view.animations.some((animation) => animation.started),
+    false,
+  );
+  view.set({ saveError: true });
+  assert.equal(
+    view.animations.some((animation) => animation.started),
+    false,
+  );
+  view.set({ saved: true, saveError: false, xp });
+  assert.equal(view.animations.filter((animation) => animation.started).length, 1);
+  const cards = view.nodes.filter((node) => node.type === "PracticeCompletionStat");
+  assert.deepEqual(
+    cards.map((node) => node.props.still),
+    [false, false, false],
+  );
+  assert.deepEqual(
+    cards.map((node) => node.props.value),
+    [xp, 1, 32],
+  );
+  assert.equal(cards[1].props.suffix, "/2");
+  const running = view.animations.find((animation) => animation.started);
+  assert.equal(running.clock.value, 0);
+  assert.ok(running.config.duration > 3150);
+  assert.equal(running.config.toValue, 3200);
+  view.render();
+  view.render();
+  assert.equal(view.animations.filter((animation) => animation.started).length, 1);
+  assert.ok(cards.every((node) => node.props.clock === running.clock));
+  const reopened = presentationHarness({ session, xp, animate: false });
+  reopened.preference(false);
+  await Promise.resolve();
+  reopened.render();
+  assert.equal(
+    reopened.animations.some((animation) => animation.started),
+    false,
+  );
+  assert.ok(
+    reopened.nodes
+      .filter((node) => node.type === "PracticeCompletionStat")
+      .every((node) => node.props.still),
+  );
+  const capped = presentationHarness({ session, xp: 0 });
+  capped.preference(false);
+  await Promise.resolve();
+  capped.render();
+  assert.equal(capped.animations.filter((animation) => animation.started).length, 1);
+  assert.equal(
+    capped.nodes.find((node) => node.type === "PracticeCompletionStat").props.value,
+    0,
+  );
+});
+
+test("a zero-work skip remains static, and Reduce Motion keeps a trained recap static", async () => {
+  const active = ended();
+  const complete = finishPracticeData(
+    { ...initialData(), active },
+    active,
+    finalPracticeResult(active, at + 60000)!,
+    at + 60000,
+  ).history[0];
+  const session: History = {
+    ...complete,
+    completed: false,
+    done: 0,
+    skipped: 1,
+    seconds: 0,
+    drills: complete.drills!.map((drill) => ({
+      ...drill,
+      status: "skipped",
+      seconds: 0,
+    })),
+  };
+  for (const [record, reduced] of [
+    [session, false],
+    [complete, true],
+  ] as const) {
+    const view = presentationHarness({ session: record, xp: 0 });
+    view.preference(reduced);
+    await Promise.resolve();
+    view.render();
+    assert.equal(
+      view.animations.some((animation) => animation.started),
+      false,
+    );
+    assert.ok(
+      view.nodes
+        .filter((node) => node.type === "PracticeCompletionStat")
+        .every((node) => node.props.still),
+    );
+  }
 });
 
 test("saved recaps omit the success status while pending, failed and preview states stay explicit in both languages", () => {

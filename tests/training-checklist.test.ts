@@ -57,7 +57,7 @@ test("fresh checklist identifies one next drill without mutating its inputs", ()
   assert.equal(trainingChecklist(data, [], day()).nextIndex, undefined);
 });
 
-test("active sessions retain frozen ids and distinguish partial, skipped and done", () => {
+test("active sessions retain frozen ids and credit recorded training", () => {
   const data = initialData();
   data.active = {
     ...makeSession(ids, 10, day().getTime()),
@@ -73,10 +73,10 @@ test("active sessions retain frozen ids and distinguish partial, skipped and don
   );
   assert.deepEqual(
     checklist.rows.map((row) => row.status),
-    ["partial", "skipped", "next"],
+    ["done", "skipped", "next"],
   );
   assert.equal(checklist.rows[2].seconds, 8);
-  assert.equal(checklist.completed, 0);
+  assert.equal(checklist.completed, 1);
   assert.equal(checklist.nextIndex, 2);
 });
 
@@ -87,6 +87,7 @@ test("a finished current timer remains actionable until explicitly advanced", ()
     phase: "timer",
     remaining: 0,
     blockElapsed: 160,
+    elapsed: 160,
   };
   assert.equal(trainingChecklist(data, ids, day()).completed, 1);
   assert.equal(trainingChecklist(data, ids, day()).rows[0].status, "done");
@@ -98,10 +99,14 @@ test("a finished current timer remains actionable until explicitly advanced", ()
 
 test("replacement partials cannot credit another frozen drill", () => {
   const data = initialData();
-  let active: Active = { ...makeSession(ids, 10, day().getTime()), blockElapsed: 15 };
+  let active: Active = {
+    ...makeSession(ids, 10, day().getTime()),
+    blockElapsed: 15,
+    elapsed: 15,
+  };
   active = replaceActiveDrill(active, 0, "turn", undefined, day().getTime());
   data.active = advance(
-    { ...active, remaining: 0, blockElapsed: 160 },
+    { ...active, remaining: 0, blockElapsed: 160, elapsed: 175 },
     false,
     day().getTime(),
   );
@@ -140,9 +145,9 @@ test("the newest same-day history supplies recorded checklist evidence", () => {
   assert.equal(checklist.history, latest);
   assert.deepEqual(
     checklist.rows.map((row) => row.status),
-    ["done", "partial", "skipped"],
+    ["done", "done", "skipped"],
   );
-  assert.equal(checklist.completed, 1);
+  assert.equal(checklist.completed, 2);
   assert.equal(checklist.nextIndex, undefined);
 });
 
@@ -174,7 +179,7 @@ test("saved results survive a regenerated plan while invalid dates never supply 
   }
 });
 
-test("saved partial sessions retain the assigned total and actual result statuses", () => {
+test("legacy saved training gets credit while retaining the assigned total", () => {
   const saved = {
     ...history(),
     done: 99,
@@ -186,16 +191,16 @@ test("saved partial sessions retain the assigned total and actual result statuse
     ["different"],
     day(),
   );
-  assert.equal(checklist.completed, 1);
+  assert.equal(checklist.completed, 2);
   assert.equal(checklist.total, 3);
   assert.deepEqual(
     checklist.rows.map((row) => row.status),
-    ["done", "partial"],
+    ["done", "done"],
   );
   assert.equal(checklist.nextIndex, undefined);
 });
 
-test("a completed set and omitted work never count as a naturally completed drill", () => {
+test("a completed set earns drill credit even when later work is omitted", () => {
   const data = initialData();
   data.active = {
     ...makeSession(ids, 10, day().getTime()),
@@ -204,9 +209,9 @@ test("a completed set and omitted work never count as a naturally completed dril
     blockElapsed: 20,
     setClock: { work: [20, 20], index: 0, phase: "rest", remaining: 10 },
   };
-  assert.equal(trainingChecklist(data, ids, day()).completed, 0);
+  assert.equal(trainingChecklist(data, ids, day()).completed, 1);
   data.active = { ...data.active, remaining: 0, skippedWork: [20, 0] };
-  assert.equal(trainingChecklist(data, ids, day()).completed, 0);
+  assert.equal(trainingChecklist(data, ids, day()).completed, 1);
 });
 
 function program() {
@@ -293,18 +298,18 @@ test("unstarted, paused and custom programs never expose a current lesson", () =
   );
 });
 
-test("incomplete or partial sessions do not become lessons and reading never changes enrollment", () => {
+test("legacy recorded training becomes lesson credit and reading never changes enrollment", () => {
   const data = program();
   data.history = [
     { ...qualifying(data, 0, 0), completed: false },
     { ...qualifying(data, 0, 1), drills: ids.map((id) => result(id, "partial")) },
   ];
   const before = JSON.stringify(data);
-  assert.equal(programLessonProgress(data, day(7))[0].status, "current");
+  assert.equal(programLessonProgress(data, day(7))[0].status, "done");
   assert.equal(
     programLessonProgress(data, day(7)).filter((lesson) => lesson.status === "done")
       .length,
-    0,
+    1,
   );
   assert.equal(JSON.stringify(data), before);
 });

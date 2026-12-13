@@ -228,8 +228,8 @@ export const spanishPresentation = {
   "Keep practicing": "Seguir practicando",
   "Save and end": "Guardar y finalizar",
   "Finish block early?": "¿Terminar el bloque antes?",
-  "Time is saved. This block will count as partial.":
-    "Se guarda el tiempo. Este bloque contará como parcial.",
+  "Recorded training counts as a completed drill.":
+    "La práctica registrada cuenta como un ejercicio completado.",
   "Finish block": "Terminar bloque",
   Paused: "En pausa",
   "Final 10 seconds": "Últimos 10 segundos",
@@ -253,7 +253,6 @@ export const spanishPresentation = {
   Challenging: "Exigente",
   "Archived drill": "Ejercicio archivado",
   Complete: "Completo",
-  Partial: "Parcial",
   Skipped: "Omitido",
   "Add a practice note": "Añadir nota de práctica",
   "No sessions yet.": "Aún no hay sesiones.",
@@ -272,7 +271,6 @@ export const spanishPresentation = {
   "Controlled touches": "Toques controlados",
   "Enter a whole number from 0 to 999.": "Introduce un número entero entre 0 y 999.",
   "Try again": "Intentar de nuevo",
-  "Partial session": "Sesión parcial",
   "Cancel test": "Cancelar prueba",
   "Start touch test": "Iniciar prueba de toques",
   "Get ready": "Prepárate",

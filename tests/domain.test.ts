@@ -57,17 +57,17 @@ test("pause excludes background and resume only counts newly elapsed practice", 
   a = tick(a, 1000000);
   assert.equal(a.elapsed, 6);
 });
-test("early advance is partial while full blocks complete", () => {
+test("early advance with training and full blocks both complete", () => {
   let a = { ...makeSession(["sole", "inside"], 5, 0), running: true };
   a = advance(a, false, 5000);
-  assert.equal(a.done, 0);
-  assert.equal(a.skipped, 1);
+  assert.equal(a.done, 1);
+  assert.equal(a.skipped, 0);
   assert.equal(a.elapsed, 5);
   a = { ...a, running: true, last: 5000 };
   a = advance(a, false, 1000000);
   const h = recap(a, 1000000);
-  assert.equal(h.done, 1);
-  assert.equal(h.completed, false);
+  assert.equal(h.done, 2);
+  assert.equal(h.completed, true);
   assert.equal(h.seconds, 95);
 });
 test("all finished timers create a completed recap; skipped blocks do not", () => {

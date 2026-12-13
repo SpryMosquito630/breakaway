@@ -1,3 +1,4 @@
+import { normalizeHistoryCredit } from "./model";
 import {
   allowed,
   days,
@@ -72,7 +73,9 @@ export function planForDate(
 export function adaptDrill(drill: Drill, history: History[]): Drill {
   let difficulty: 1 | 2 | 3 = 1;
   let easy = 0;
-  const ordered = [...history].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  const ordered = history
+    .map(normalizeHistoryCredit)
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   for (const session of ordered) {
     if (!session.completed || session.seconds <= 0) continue;
     const result = session.drills?.find(
@@ -103,6 +106,7 @@ export function weeklyProgress(history: History[], profile: Profile, now = new D
   const end = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7);
   const completedDates = new Set(
     history
+      .map(normalizeHistoryCredit)
       .filter(
         (h) =>
           h.completed &&

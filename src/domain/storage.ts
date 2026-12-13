@@ -23,26 +23,36 @@ import {
   positions,
   matchPlan,
   initialData,
+  normalizeHistoryCredit,
 } from "./model";
 const isRecord = (x: unknown): boolean => record(x);
 const record = (x: unknown): x is Record<string, unknown> =>
   x !== null && typeof x === "object" && !Array.isArray(x);
 function results(value: unknown): DrillResult[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  return value.filter(
-    (r): r is DrillResult =>
-      record(r) &&
-      typeof r.id === "string" &&
-      Number.isInteger(r.version) &&
-      Number(r.version) >= 1 &&
-      typeof r.difficulty === "number" &&
-      [1, 2, 3].includes(r.difficulty) &&
-      ["done", "partial", "skipped"].includes(String(r.status)) &&
-      typeof r.seconds === "number" &&
-      Number.isFinite(r.seconds) &&
-      r.seconds >= 0 &&
-      (r.status !== "done" || r.seconds > 0),
-  );
+  return value
+    .filter(
+      (r): r is DrillResult =>
+        record(r) &&
+        typeof r.id === "string" &&
+        Number.isInteger(r.version) &&
+        Number(r.version) >= 1 &&
+        typeof r.difficulty === "number" &&
+        [1, 2, 3].includes(r.difficulty) &&
+        ["done", "partial", "skipped"].includes(String(r.status)) &&
+        typeof r.seconds === "number" &&
+        Number.isFinite(r.seconds) &&
+        r.seconds >= 0 &&
+        (r.status !== "done" || r.seconds > 0),
+    )
+    .map((r) => {
+      const { slot, legacyPartial, ...result } = r;
+      return {
+        ...result,
+        ...(Number.isInteger(slot) && slot! >= 0 ? { slot } : {}),
+        ...(legacyPartial === true ? { legacyPartial: true as const } : {}),
+      };
+    });
 }
 function snapshots(value: unknown): Record<string, DrillSnapshot> | undefined {
   if (!record(value)) return undefined;
@@ -214,7 +224,7 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
     .map((h: any) => {
       const context = sanitizeAchievementContext(h.achievementContext);
       delete h.achievementContext;
-      return {
+      return normalizeHistoryCredit({
         ...h,
         ...(context ? { achievementContext: context } : {}),
         skipped:
@@ -226,7 +236,7 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
           ? h.effort
           : undefined,
         drills: results(h.drills),
-      };
+      });
     });
   p.benchmarks = p.benchmarks.filter(
     (b: any) =>

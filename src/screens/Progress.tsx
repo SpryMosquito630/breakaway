@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { useApp } from "../state/AppState";
 import { Button, Field, Link, Page, Title } from "../components/ui";
-import { time } from "../domain/model";
+import { time, normalizeHistoryCredit, trainingResultStatus } from "../domain/model";
 import { useTheme } from "../theme/ThemeProvider";
 import { canSaveBenchmark } from "../domain/benchmark";
 import { useBenchmarkClock } from "../hooks/useBenchmarkClock";
@@ -35,9 +35,9 @@ export function SessionHistory({ navigation }: { navigation: any }) {
   const { C, s } = useTheme();
   const { text, locale } = useLocale();
   const { data, catalog } = useApp();
-  const history = [...data.history].sort(
-    (a, b) => Date.parse(b.date) - Date.parse(a.date),
-  );
+  const history = data.history
+    .map(normalizeHistoryCredit)
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   return (
     <Page>
       {history.length ? (
@@ -51,7 +51,7 @@ export function SessionHistory({ navigation }: { navigation: any }) {
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={s.h3}>
-                {h.completed ? text("Session complete") : text("Partial session")}
+                {h.completed ? text("Session complete") : text("Session saved")}
               </Text>
               <Text style={s.small}>
                 <Text style={{ color: C.trainingDate }}>
@@ -73,11 +73,9 @@ export function SessionHistory({ navigation }: { navigation: any }) {
                       )
                     : text("Archived drill")}{" "}
                   · {template("practice.stage", { stage: drill.difficulty }, locale)} ·{" "}
-                  {drill.status === "done"
+                  {trainingResultStatus(drill) === "done"
                     ? text("Complete")
-                    : drill.status === "partial"
-                      ? text("Partial")
-                      : text("Skipped")}{" "}
+                    : text("Skipped")}{" "}
                   · {time(drill.seconds)}
                 </Text>
               ))}

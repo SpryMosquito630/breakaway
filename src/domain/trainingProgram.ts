@@ -1,3 +1,4 @@
+import { normalizeHistoryCredit, creditedDrillCount } from "./model";
 import { scheduleForDate } from "./trainingSchedule";
 import {
   allowed,
@@ -303,6 +304,7 @@ export function programProgress(data: AppData, now = new Date()) {
     (_, week) =>
       new Set(
         data.history
+          .map(normalizeHistoryCredit)
           .filter(
             (h) =>
               h.program?.id === program.id &&
@@ -310,8 +312,7 @@ export function programProgress(data: AppData, now = new Date()) {
               h.program.week === week &&
               h.completed &&
               h.seconds > 0 &&
-              h.drills?.every((d) => d.status === "done" && d.seconds > 0) &&
-              h.drills.length === h.total &&
+              creditedDrillCount(h.drills ?? [], h.total, h.seconds) === h.total &&
               Date.parse(h.date) >= Date.parse(program.startedAt) &&
               Date.parse(h.date) <= now.getTime(),
           )

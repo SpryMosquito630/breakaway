@@ -45,7 +45,7 @@ test("a replaced block keeps practiced partial result and resets cue flags", () 
     170000,
   );
   assert.equal(replacement.elapsed, 170);
-  assert.equal(replacement.results?.[0].status, "partial");
+  assert.equal(replacement.results?.[0].status, "done");
   assert.equal(replacement.results?.[0].seconds, 170);
   assert.equal(replacement.warningSent, false);
   assert.equal(replacement.finishSent, false);
@@ -63,7 +63,7 @@ test("new history attributes done/partial/skipped blocks without inventing old a
   const h = recap(a, 95000);
   assert.deepEqual(
     h.drills?.map((d) => d.status),
-    ["done", "partial", "skipped"],
+    ["done", "done", "skipped"],
   );
   assert.deepEqual(
     h.drills?.map((d) => d.seconds),

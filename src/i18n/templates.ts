@@ -188,19 +188,11 @@ export const templates = {
     es: "Sesiones: {sessions} · Pruebas: {tests}{drills}",
   },
   "exchange.drills": { en: " · {count} drills", es: " · Ejercicios: {count}" },
-  "practice.partial.one": {
-    en: "{count} partial drill",
-    es: "{count} ejercicio parcial",
-  },
-  "practice.partial.other": {
-    en: "{count} partial drills",
-    es: "{count} ejercicios parciales",
-  },
   "practice.skipped.one": { en: "{count} skipped", es: "{count} omitido" },
   "practice.skipped.other": { en: "{count} skipped", es: "{count} omitidos" },
   "practice.legacySkipped": {
-    en: "{count} skipped or finished early.",
-    es: "Omitidos o terminados antes: {count}.",
+    en: "{count} skipped.",
+    es: "Omitidos: {count}.",
   },
   "media.play": { en: "Play {title}", es: "Reproducir {title}" },
   "media.loadFrom": {

@@ -79,15 +79,15 @@ test("Skip set snapshots work once, omits the remainder and keeps the frozen sch
   const end = step(next, 30);
   const history = saved(end);
   assert.equal(history.seconds, 40);
-  assert.equal(history.done, 0);
-  assert.equal(history.skipped, 1);
-  assert.equal(history.completed, false);
+  assert.equal(history.done, 1);
+  assert.equal(history.skipped, 0);
+  assert.equal(history.completed, true);
   assert.equal(history.drills?.length, 1);
-  assert.equal(history.drills?.[0].status, "partial");
+  assert.equal(history.drills?.[0].status, "done");
   assert.equal(history.drills?.[0].seconds, 40);
   assert.equal(
     deriveProgression({ ...initialData(), history: [history] }, drills).practiceXP,
-    0,
+    10,
   );
 });
 
@@ -107,7 +107,7 @@ test("paused work and rest skips retain pause without crediting time", () => {
   assert.equal(end.elapsed, 7);
   assert.equal(end.blockElapsed, 7);
   assert.deepEqual(end.skippedWork, [25, 28]);
-  assert.equal(currentDrillResult(end)?.status, "partial");
+  assert.equal(currentDrillResult(end)?.status, "done");
   assert.equal(skipPracticeSegment(end, end), null);
 });
 
@@ -152,7 +152,7 @@ test("last-set skip and legacy single-set skip preserve actual work and frozen d
   const end = skip(last);
   assert.equal(end.duration, 70);
   assert.equal(end.elapsed, 35);
-  assert.equal(saved(end).drills?.[0].status, "partial");
+  assert.equal(saved(end).drills?.[0].status, "done");
   for (const seconds of [0, 12]) {
     const legacy = step(running(true), seconds);
     const ended = skip(legacy);
@@ -164,8 +164,8 @@ test("last-set skip and legacy single-set skip preserve actual work and frozen d
     assert.deepEqual(ended.skippedWork, [70 - seconds]);
     assert.deepEqual(serialized(restored(ended)), serialized(ended));
     const history = saved(ended);
-    assert.equal(history.done, 0);
-    assert.equal(history.drills?.[0].status, seconds > 0 ? "partial" : "skipped");
+    assert.equal(history.done, Number(seconds > 0));
+    assert.equal(history.drills?.[0].status, seconds > 0 ? "done" : "skipped");
   }
 });
 
@@ -194,7 +194,7 @@ test("omitted-work ledger survives work/rest/end roundtrips and is excluded from
     end.last,
   );
   assert.equal(replaced.skippedWork, undefined);
-  assert.equal(replaced.results?.[0].status, "partial");
+  assert.equal(replaced.results?.[0].status, "done");
 });
 
 test("malformed or inconsistent omissions reject the active session safely", () => {

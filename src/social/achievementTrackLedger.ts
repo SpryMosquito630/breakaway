@@ -1,4 +1,11 @@
-import type { AppData, Drill, History } from "../domain/model";
+import {
+  normalizeHistoryCredit,
+  creditedDrillResult,
+  creditedDrillCount,
+  type AppData,
+  type Drill,
+  type History,
+} from "../domain/model";
 import {
   assessmentProtocols,
   sanitizeAssessments,
@@ -118,27 +125,19 @@ function weekDays(week: string, selected: readonly string[]): string[] {
 }
 /** Completion status is corroborated by saved completed result rows, not navigation state. */
 export function fullyCompletedSession(session: History): boolean {
+  session = normalizeHistoryCredit(session);
   return (
     session.completed === true &&
     Number.isInteger(session.total) &&
     session.total > 0 &&
     session.done === session.total &&
     session.skipped === 0 &&
-    session.drills?.length === session.total &&
-    session.drills.every(
-      (row) =>
-        validId(row.id) &&
-        row.status === "done" &&
-        row.seconds >= 30 &&
-        Number.isFinite(row.seconds) &&
-        Number.isInteger(row.version) &&
-        row.version > 0 &&
-        [1, 2, 3].includes(row.difficulty),
-    ) &&
-    new Set(session.drills.map((row) => `${row.id}:${row.version}:${row.difficulty}`))
-      .size === session.total &&
+    Boolean(session.drills?.length) &&
+    (session.drills ?? []).filter(creditedDrillResult).every((row) => validId(row.id)) &&
+    creditedDrillCount(session.drills ?? [], session.total, session.seconds) ===
+      session.total &&
     Number.isFinite(session.seconds) &&
-    session.seconds >= session.drills.reduce((n, row) => n + row.seconds, 0)
+    session.seconds >= (session.drills ?? []).reduce((n, row) => n + row.seconds, 0)
   );
 }
 export function restoreAchievementTrackLedger(
@@ -158,7 +157,7 @@ export function restoreAchievementTrackLedger(
       typeof item.skill !== "string" ||
       item.skill.length > 100 ||
       !Number.isInteger(item.seconds) ||
-      item.seconds < 30 ||
+      item.seconds < 1 ||
       ![1, 2, 3].includes(item.difficulty) ||
       !Number.isInteger(item.version) ||
       item.version < 1
@@ -321,9 +320,9 @@ export function recordAchievementTraining(
     earned = { ...ledger.earned };
   const events = practiceEvents(data.history, catalog, now);
   const eventIds = new Set(events.map((event) => event.id));
-  const history = [...data.history].sort(
-    (a, b) => Date.parse(a.date) - Date.parse(b.date),
-  );
+  const history = data.history
+    .map(normalizeHistoryCredit)
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   const admitted = new Map<string, History>();
   for (const h of history)
     if (validId(h.id) && validAt(h.date, now) && !admitted.has(h.id))
@@ -340,7 +339,7 @@ export function recordAchievementTraining(
           (row) =>
             row.id === event.drill &&
             row.difficulty === event.difficulty &&
-            row.status === "done",
+            creditedDrillResult(row),
         );
         practice[event.id] = {
           ...event,

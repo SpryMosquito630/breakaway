@@ -1,4 +1,11 @@
-import { recap, type Active, type AppData, type Drill, type History } from "./model";
+import {
+  creditedDrillResult,
+  recap,
+  type Active,
+  type AppData,
+  type Drill,
+  type History,
+} from "./model";
 import { advancePractice, samePracticeBlock } from "./practiceActions";
 import { deriveProgression } from "../progression/engine";
 
@@ -38,14 +45,13 @@ export function finalPracticeResult(active: Active, now = Date.now()) {
 }
 
 export function successfulPractice(session: History) {
+  // Celebrate recorded training, including a shorter session or a daily XP cap.
+  // This is presentation eligibility; planned completion and XP stay canonical.
   return (
-    session.completed &&
     session.total > 0 &&
-    session.done === session.total &&
-    session.skipped === 0 &&
+    Number.isFinite(session.seconds) &&
     session.seconds > 0 &&
-    Boolean(session.drills?.length) &&
-    session.drills!.every((drill) => drill.status === "done")
+    Boolean(session.drills?.some(creditedDrillResult))
   );
 }
 

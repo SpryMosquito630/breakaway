@@ -1,4 +1,4 @@
-import { days, type AppData } from "./model";
+import { days, normalizeHistoryCredit, type AppData } from "./model";
 import { localDateKey } from "./planning";
 
 export type ScheduleOverride = { date: string; kind: "train" | "rest" };
@@ -27,13 +27,15 @@ export function scheduleForDate(data: AppData, date = new Date(), now = new Date
     ? override.kind === "train"
     : data.profile.days.includes(day);
   const planned = !match && trainingDay;
-  const completed = data.history.some(
-    (entry) =>
-      entry.completed &&
-      entry.seconds > 0 &&
-      localDateKey(new Date(entry.date)) === key &&
-      Date.parse(entry.date) <= now.getTime(),
-  );
+  const completed = data.history
+    .map(normalizeHistoryCredit)
+    .some(
+      (entry) =>
+        entry.completed &&
+        entry.seconds > 0 &&
+        localDateKey(new Date(entry.date)) === key &&
+        Date.parse(entry.date) <= now.getTime(),
+    );
   return { key, day, match, planned, trainingDay, completed, changed: !!override };
 }
 export function nextScheduledDate(data: AppData, now = new Date()) {
