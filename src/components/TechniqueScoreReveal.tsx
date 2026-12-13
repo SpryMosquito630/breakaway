@@ -541,15 +541,6 @@ export function TechniqueScoreReveal({
               >
                 {reducedMotion ? score : displayedScore}
               </Text>
-              <Text
-                allowFontScaling={false}
-                style={[
-                  styles.unit,
-                  { fontSize: diameter * 0.087, lineHeight: diameter * 0.11 },
-                ]}
-              >
-                /100
-              </Text>
             </Animated.View>
           </View>
           <Animated.View
@@ -623,14 +614,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontVariant: ["tabular-nums"],
     color: C.ink,
-  },
-  unit: {
-    fontFamily: systemFontFamily,
-    fontWeight: "500",
-    alignSelf: "center",
-    marginTop: 0,
-    marginLeft: 72,
-    color: C.muted,
   },
   estimateWrap: { marginTop: 30 },
   estimateCompact: { marginTop: 20 },

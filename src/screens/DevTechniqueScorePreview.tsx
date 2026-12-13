@@ -55,7 +55,6 @@ export function DevTechniqueScorePreview() {
             ]}
           >
             <Text style={[s.h3, styles.reading]}>{sample}</Text>
-            <Text style={s.small}>/100</Text>
           </Pressable>
         ))}
       </View>
