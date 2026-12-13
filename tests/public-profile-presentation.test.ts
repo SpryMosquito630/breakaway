@@ -7,7 +7,9 @@ import { initialData, positions } from "../src/domain/model";
 import { skillProfile } from "../src/domain/skillProfile";
 import { playerCardRatings } from "../src/domain/playerCardRatings";
 import { deriveProgression } from "../src/progression/engine";
-import { initialAvatarIdentity } from "../src/avatar/preset";
+import { initialAvatarIdentity, restoreAvatarIdentity } from "../src/avatar/preset";
+import { createLocalStoreCore } from "../src/features/localStoreCore";
+import { leagueSelfAvatarSeed } from "../src/avatar/leagueSelfAvatar";
 import { positionLabel } from "../src/i18n/domainLabels";
 import { socialCopy, leagueTierName } from "../src/i18n/social";
 import { trackCopy, trackTitle } from "../src/i18n/achievementTracks";
@@ -57,6 +59,7 @@ function render(
   props: any,
   locale = "en",
   fontScale = 1,
+  overrides: Record<string, unknown> = {},
 ) {
   const code = `${declaration("src/components/ProgressPlayerCard.tsx", "createPlayerCardStyles")}\n${declaration(`src/components/${name}.tsx`, name)}`;
   const script = ts.transpileModule(code, {
@@ -149,6 +152,7 @@ function render(
     Medal: "Medal",
     Shield: "Shield",
     Zap: "Zap",
+    ...overrides,
   };
   return new Function(...Object.keys(scope), `${script}; return ${name};`)(
     ...Object.values(scope),
@@ -228,6 +232,12 @@ test("a missing target card never borrows starting 50s or viewer ratings", () =>
 
 test("own card keeps avatar editing while all six ratings are read-only and omit test copy", () => {
   const card = render("ProgressPlayerCard", {});
+  assert.equal(find(card, (element) => element.type === "PlayerAvatar").length, 0);
+  assert.equal(find(card, (element) => element.type === "SocialAvatar").length, 1);
+  assert.equal(
+    find(card, (element) => element.type === "SocialAvatar")[0].props.avatarSeed,
+    undefined,
+  );
   const buttons = find(card, (element) => element.type === "Pressable");
   assert.equal(buttons.length, 1);
   assert.equal(buttons[0].props.accessibilityLabel, "Edit avatar");
@@ -240,6 +250,103 @@ test("own card keeps avatar editing while all six ratings are read-only and omit
       /test|retest|history|evaluad|prueba/i.test(String(value)),
     ),
   );
+});
+
+test("an unchosen player becomes an explicit avatar only after editor Save and immediately matches League", async () => {
+  const values = new Map<string, string>();
+  const store = createLocalStoreCore(
+    {
+      key: "synthetic-avatar",
+      initial: initialAvatarIdentity,
+      restore: restoreAvatarIdentity,
+    },
+    {
+      getItem: async (key) => values.get(key) ?? null,
+      setItem: async (key, value) => {
+        values.set(key, value);
+      },
+      removeItem: async (key) => {
+        values.delete(key);
+      },
+    },
+  );
+  await store.load();
+  const overrides = {
+    playerAvatarStore: {
+      ...store,
+      useStore: () => ({
+        ...store.getSnapshot(),
+        update: store.update,
+        retry: store.retry,
+      }),
+    },
+    useSocial: () => ({
+      connection: { user: { id: "synthetic-owner-a", verified: true } },
+      avatarPublicationError: false,
+    }),
+    haptic: () => {},
+  };
+  const before = render("ProgressPlayerCard", {}, "en", 1, overrides);
+  assert.equal(find(before, (element) => element.type === "PlayerAvatar").length, 0);
+  assert.equal(
+    leagueSelfAvatarSeed(
+      undefined,
+      "synthetic-owner-a",
+      "synthetic-owner-a",
+      store.getSnapshot(),
+    ),
+    undefined,
+  );
+  const openEditor = render("ProgressPlayerCard", {}, "en", 1, {
+    ...overrides,
+    useState: (initial: unknown) => [initial === false ? true : initial, () => {}],
+    AvatarEditorSheet: "AvatarEditorSheet",
+  });
+  assert.equal(
+    store.get().chosen,
+    false,
+    "opening the editor does not select its default draft",
+  );
+  const editor = find(openEditor, (element) => element.type === "AvatarEditorSheet")[0];
+  editor.props.onClose();
+  assert.equal(store.get().chosen, false, "Cancel leaves the player unchosen");
+  const preset = { skin: 5, hair: 4, jersey: 3 };
+  assert.equal(await editor.props.onSave(preset), true);
+  assert.equal(store.get().owner, "synthetic-owner-a");
+  const after = render("ProgressPlayerCard", {}, "en", 1, overrides);
+  assert.deepEqual(
+    find(after, (element) => element.type === "PlayerAvatar")[0].props.preset,
+    preset,
+  );
+  assert.equal(
+    leagueSelfAvatarSeed(
+      undefined,
+      "synthetic-owner-a",
+      "synthetic-owner-a",
+      store.getSnapshot(),
+    ),
+    "ba1:5:4:3",
+    "League reflects Save before any public fetch or avatar upload",
+  );
+});
+
+test("an unavailable local photo falls back to a question mark rather than an automatic character", () => {
+  const card = render("ProgressPlayerCard", {}, "en", 1, {
+    playerAvatarStore: {
+      useStore: () => ({
+        data: {
+          ...initialAvatarIdentity(),
+          chosen: true,
+          mode: "photo",
+          owner: "synthetic-owner-a",
+        },
+        ready: true,
+        resetting: false,
+      }),
+    },
+  });
+  assert.equal(find(card, (element) => element.type === "PlayerAvatar").length, 0);
+  assert.equal(find(card, (element) => element.type === "SocialAvatar").length, 1);
 });
 
 test("public card passes only its explicit target avatar and never exposes assessment actions", () => {

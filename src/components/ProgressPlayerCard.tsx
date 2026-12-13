@@ -13,6 +13,7 @@ import { PlayerCardFrame } from "./PlayerCardFrame";
 import { Pencil } from "lucide-react-native";
 import { Image } from "expo-image";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { SocialAvatar } from "./SocialAvatar";
 import { AvatarEditorSheet } from "./AvatarEditorSheet";
 import { playerAvatarStore } from "../avatar/store";
 import { useSocial } from "../social/SocialProvider";
@@ -186,8 +187,10 @@ export function ProgressPlayerCard() {
                   accessibilityLabel={profilePhotoCopy("title", locale)}
                   onError={() => setFailedPhoto(photo.photo?.id ?? null)}
                 />
-              ) : (
+              ) : avatar.data.chosen && avatar.data.mode === "avatar" ? (
                 <PlayerAvatar preset={avatar.data.preset} size={118 * scale} />
+              ) : (
+                <SocialAvatar name={name || text("Your game")} size={118 * scale} />
               )}
             </View>
             <View style={[styles.edit, { borderColor: C.lineStrong }]}>

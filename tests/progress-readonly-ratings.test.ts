@@ -65,6 +65,7 @@ function progressHarness(data: AppData, locale: "en" | "es" = "en") {
     "../utils/alerts": { AppAlert: {} },
     "./PlayerCardFrame": { PlayerCardFrame: host("PlayerCardFrame") },
     "./PlayerAvatar": { PlayerAvatar: host("PlayerAvatar") },
+    "./SocialAvatar": { SocialAvatar: host("SocialAvatar") },
     "./AvatarEditorSheet": { AvatarEditorSheet: () => null },
     "../components/ProfileSocial": { ProfileSocial: host("ProfileSocial") },
     "./Progression": { ProgressionSummary: host("ProgressionSummary") },

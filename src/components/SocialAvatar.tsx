@@ -7,10 +7,12 @@ export function SocialAvatar({
   name,
   avatarSeed,
   size = 48,
+  fallback = "question",
 }: {
   name: string;
   avatarSeed?: string;
   size?: number;
+  fallback?: "question" | "initial";
 }) {
   const { C } = useTheme();
   const preset = parseAvatarSeed(avatarSeed);
@@ -40,12 +42,9 @@ export function SocialAvatar({
             fontWeight: "400",
           }}
         >
-          {name
-            .trim()
-            .split(/\s+/u)
-            .slice(0, 2)
-            .map((part) => Array.from(part)[0])
-            .join("")}
+          {fallback === "initial"
+            ? (Array.from(name.trim().replace(/^@+/u, "").trim().toUpperCase())[0] ?? "?")
+            : "?"}
         </Text>
       )}
     </View>

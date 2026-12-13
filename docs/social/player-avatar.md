@@ -1,16 +1,18 @@
 # Player avatar
 
-The Progress player card includes a bundled character portrait and an **Edit
-avatar** action. One sheet edits six skin tones, six hairstyles and six jersey
-colors. Save commits the draft; Cancel discards it. The six stat rows remain
-read-only. Existing saved assessment evidence still contributes to ratings but
+The Progress player card starts with a question-mark placeholder and an **Edit
+avatar** action. A character appears only after Save. One sheet edits six skin
+tones, six hairstyles and six jersey colors. Save commits the draft; Cancel
+discards it. The six stat rows remain read-only. Existing saved assessment
+evidence still contributes to ratings but
 the card has no test counts, assessment actions or history links.
 
 `src/avatar/preset.ts` is the versioned allowlist. `ba1:S:H:J` represents three
 integer indexes from 0 through 5. An arbitrary string, UUID or URL never produces
-a character. Other players retain initials until their explicit preset is
-available. The same `PlayerAvatar` renderer serves the owner, public profile,
-connections and real league standings.
+a character. Profiles retain a question mark until their explicit preset is
+available; League rows use the first uppercase letter of the username, falling
+back to the display name. The same `PlayerAvatar` renderer serves the owner,
+public profile, connections and real league standings.
 
 The reset-aware `breakaway-player-avatar-v1` feature store saves the preset,
 photo/avatar display mode, explicit-choice flag and public-account binding. A
@@ -21,6 +23,12 @@ rebind a choice; switching A → B → A cannot publish A's portrait into B. Pub
 publication waits for successful disk persistence and retains account and reset
 fences across asynchronous work. Failed sharing leaves the local choice intact
 and offers retry on the own card.
+
+The real own League row immediately reflects an explicit local preset bound to
+the currently verified account, even while public sharing is pending. Loading,
+reset and error states, unbound choices, another account's choices and photo mode
+retain the published seed. Other players and sample previews never read this
+local avatar. Fictional computer players retain their authored portraits.
 
 Existing profile-photo files remain intact when an avatar is selected. **Use my
 photo** restores an existing photo; **Choose photo** retains the current photo

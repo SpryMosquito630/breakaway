@@ -20,6 +20,7 @@ import {
 } from "react-native-safe-area-context";
 import { Button, Link, Page } from "../components/ui";
 import { SocialAvatar } from "../components/SocialAvatar";
+import { LeagueSelfAvatar } from "../components/LeagueSelfAvatar";
 import { PublicPlayerIdentity } from "../components/PublicPlayerIdentity";
 import { PublicPlayerProgress } from "../components/PublicPlayerProgress";
 import { LeagueJourney, LeagueTierRail } from "../components/LeagueJourney";
@@ -45,7 +46,11 @@ import {
 } from "../social/leagueScreenState";
 import { trainingDestination } from "../navigation/training";
 import { useAchievements } from "../social/useAchievements";
-import type { LeagueZone, SharedLeague, SharedLeagueStanding } from "../social/networkTypes";
+import type {
+  LeagueZone,
+  SharedLeague,
+  SharedLeagueStanding,
+} from "../social/networkTypes";
 import {
   trackCopy,
   trackTitle,
@@ -635,14 +640,16 @@ function LeagueStandings({
             }
             xp={row.xp}
             avatarSeed={leaguePlayerAvatarSeed(row.player)}
+            avatarName={row.player.handle?.trim() || row.player.name}
+            avatarOwner={
+              !preview && row.player.kind === "real" && row.player.id === selfId
+                ? selfId
+                : undefined
+            }
             rank={row.rank}
             self={row.player.id === selfId}
             zone={row.zone}
-            onPress={
-              onPlayerPress
-                ? () => onPlayerPress(row.player)
-                : undefined
-            }
+            onPress={onPlayerPress ? () => onPlayerPress(row.player) : undefined}
           />
           {after ? <LeagueZoneDivider zone={after} /> : null}
         </View>
@@ -732,7 +739,9 @@ const leagueStyles = StyleSheet.create({
 
 function StandingRow({
   name,
+  avatarName = name,
   avatarSeed,
+  avatarOwner,
   xp,
   rank = null,
   self = false,
@@ -740,7 +749,9 @@ function StandingRow({
   onPress,
 }: {
   name: string;
+  avatarName?: string;
   avatarSeed?: string;
+  avatarOwner?: string;
   xp: number;
   rank?: number | null;
   self?: boolean;
@@ -783,7 +794,21 @@ function StandingRow({
       ) : (
         <Text style={[s.h3, leagueStyles.rank, { color: rankColor }]}>{rank ?? "—"}</Text>
       )}
-      <SocialAvatar name={name} avatarSeed={avatarSeed} size={avatarSize} />
+      {avatarOwner ? (
+        <LeagueSelfAvatar
+          name={avatarName}
+          owner={avatarOwner}
+          avatarSeed={avatarSeed}
+          size={avatarSize}
+        />
+      ) : (
+        <SocialAvatar
+          name={avatarName}
+          avatarSeed={avatarSeed}
+          size={avatarSize}
+          fallback="initial"
+        />
+      )}
       <View style={[leagueStyles.playerDetails, stacked && leagueStyles.stackedDetails]}>
         <View
           style={[leagueStyles.playerIdentity, stacked && leagueStyles.stackedIdentity]}
