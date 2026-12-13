@@ -453,7 +453,6 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
                 >
                   {value}
                 </Text>
-                <Text style={s.small}>{label}</Text>
               </View>
             </Pressable>
           ))}

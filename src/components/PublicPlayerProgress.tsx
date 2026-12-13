@@ -100,7 +100,6 @@ export function PublicPlayerProgress({
                 >
                   {display}
                 </Text>
-                <Text style={s.small}>{label}</Text>
               </View>
             </View>
           ))}
