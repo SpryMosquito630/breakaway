@@ -16,7 +16,7 @@ $$;
 
 create function app_breakaway_social.publish_progress(uid uuid,body jsonb) returns jsonb
 language plpgsql security invoker set search_path='' as $$
-declare s jsonb; a jsonb; c jsonb; skill jsonb; expected bigint; previous app_breakaway_social.progress_publications%rowtype; clean jsonb; earned jsonb; count_tested integer:=0; rating_sum integer:=0; starting_rating integer; ids text[]:=array['pace','shooting','passing','dribbling','defending','physical']; i integer; limits jsonb:=app_breakaway_social.progress_track_levels();
+declare s jsonb; a jsonb; c jsonb; skill jsonb; expected bigint; previous app_breakaway_social.progress_publications%rowtype; clean jsonb; earned jsonb; count_tested integer:=0; rating_sum integer:=0; starting_rating integer; starting_stats jsonb; baseline_sum integer:=0; baseline_rating integer; ids text[]:=array['pace','shooting','passing','dribbling','defending','physical']; i integer; limits jsonb:=app_breakaway_social.progress_track_levels();
 begin
  if uid is distinct from auth.uid() then raise exception 'Identity comes from your signed-in account.' using errcode='42501';end if;
  if body - array['baseRevision','summary'] <> '{}'::jsonb or jsonb_typeof(body->'baseRevision') is distinct from 'number' or (body->>'baseRevision') !~ '^[0-9]{1,16}$' then raise exception 'Invalid progress revision.';end if;
@@ -36,14 +36,31 @@ begin
  if (select count(distinct value->>'trackId') from jsonb_array_elements(s->'earnedAchievements'))<>jsonb_array_length(s->'earnedAchievements') then raise exception 'Duplicate achievement track.';end if;
  select coalesce(jsonb_agg(value order by value->>'trackId'),'[]'::jsonb) into earned from jsonb_array_elements(s->'earnedAchievements');
  c:=s->'playerCard';
- if jsonb_typeof(c) is distinct from 'object' or c - array['overall','tested','starting','skills'] <> '{}'::jsonb or jsonb_typeof(c->'skills') is distinct from 'array' or jsonb_array_length(c->'skills')<>6 or jsonb_typeof(c->'overall') is distinct from 'number' or (c->>'overall') !~ '^[0-9]{1,3}$' or jsonb_typeof(c->'tested') is distinct from 'number' or (c->>'tested') !~ '^[0-6]$' or jsonb_typeof(c->'starting') is distinct from 'boolean' then raise exception 'Invalid player card.';end if;
+ if jsonb_typeof(c) is distinct from 'object' or c - array['overall','tested','starting','skills','startingStats'] <> '{}'::jsonb or jsonb_typeof(c->'skills') is distinct from 'array' or jsonb_array_length(c->'skills')<>6 or jsonb_typeof(c->'overall') is distinct from 'number' or (c->>'overall') !~ '^[0-9]{1,3}$' or jsonb_typeof(c->'tested') is distinct from 'number' or (c->>'tested') !~ '^[0-6]$' or jsonb_typeof(c->'starting') is distinct from 'boolean' then raise exception 'Invalid player card.';end if;
+ starting_stats:=c->'startingStats';
+ if c ? 'startingStats' then
+  if jsonb_typeof(starting_stats) is distinct from 'object' or starting_stats - ids <> '{}'::jsonb then raise exception 'Invalid starting distribution.';end if;
+  foreach starting_rating in array array[0,1,2,3,4,5] loop
+   skill:=starting_stats->ids[starting_rating+1];
+   if jsonb_typeof(skill) is distinct from 'number' or skill::text !~ '^[0-9]{1,3}$' or (skill::text)::integer not between 1 and 100 then raise exception 'Invalid starting distribution.';end if;
+   baseline_sum:=baseline_sum+(skill::text)::integer;
+  end loop;
+  if baseline_sum not in (120,180,240,300) then raise exception 'Invalid starting distribution mean.';end if;
+  baseline_rating:=baseline_sum/6;
+  foreach starting_rating in array array[0,1,2,3,4,5] loop
+   if abs((starting_stats->>ids[starting_rating+1])::integer-baseline_rating)>18 then raise exception 'Invalid starting distribution range.';end if;
+  end loop;
+  starting_rating:=null;
+ end if;
  for i in 0..5 loop
   skill:=c->'skills'->i;
-  if jsonb_typeof(skill) is distinct from 'object' or skill - array['id','rating','starting'] <> '{}'::jsonb or skill->>'id' is distinct from ids[i+1] or jsonb_typeof(skill->'rating') is distinct from 'number' or (skill->>'rating') !~ '^[0-9]{1,3}$' or (skill->>'rating')::integer>100 or jsonb_typeof(skill->'starting') is distinct from 'boolean' or ((skill->>'starting')::boolean and (skill->>'rating')::integer not in (20,30,40,50)) then raise exception 'Invalid player card skill.';end if;
+  if jsonb_typeof(skill) is distinct from 'object' or skill - array['id','rating','starting'] <> '{}'::jsonb or skill->>'id' is distinct from ids[i+1] or jsonb_typeof(skill->'rating') is distinct from 'number' or (skill->>'rating') !~ '^[0-9]{1,3}$' or (skill->>'rating')::integer>100 or jsonb_typeof(skill->'starting') is distinct from 'boolean' or ((skill->>'starting')::boolean and case when starting_stats is null then (skill->>'rating')::integer not in (20,30,40,50) else (skill->>'rating')::integer<>(starting_stats->>ids[i+1])::integer end) then raise exception 'Invalid player card skill.';end if;
   rating_sum:=rating_sum+(skill->>'rating')::integer;
   if (skill->>'starting')::boolean then
+   if starting_stats is null then
    if starting_rating is not null and starting_rating<>(skill->>'rating')::integer then raise exception 'Inconsistent player card starting baseline.';end if;
    starting_rating:=(skill->>'rating')::integer;
+   end if;
   else count_tested:=count_tested+1;end if;
  end loop;
  if (c->>'overall')::integer<>round(rating_sum/6.0)::integer or (c->>'tested')::integer<>count_tested or (c->>'starting')::boolean<>(count_tested<6) then raise exception 'Inconsistent player card.';end if;

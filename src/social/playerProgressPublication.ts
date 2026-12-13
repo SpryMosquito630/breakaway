@@ -41,6 +41,7 @@ export function playerProgressPublication(
   const card = playerCardRatings(
     skillProfile(false, data.assessments),
     data.profile.startingOverall,
+    data.profile.startingStats,
   );
   return {
     totalXp: progress.xp,
@@ -55,6 +56,7 @@ export function playerProgressPublication(
       now.getDate() + 1,
     ).getTime(),
     playerCard: {
+      ...(card.startingStats ? { startingStats: card.startingStats } : {}),
       overall: card.overall,
       tested: card.tested,
       starting: card.starting,

@@ -42,6 +42,7 @@ function portableData(data: AppData): AppData {
       "goal",
       "experience",
       "startingOverall",
+      "startingStats",
       "days",
       "minutes",
       "gear",

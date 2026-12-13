@@ -22,6 +22,8 @@ export type AgeBand = (typeof ageBands)[number];
 export type Profile = {
   /** Chosen once at first setup; presentation baseline, never a saved skill test. */
   startingOverall?: import("./playerCardRatings").StartingOverall;
+  /** Frozen six-skill game distribution; portable, never assessment results. */
+  startingStats?: import("./playerCardRatings").StartingStats;
   ageBand?: AgeBand;
   position?: Position;
   goal: Goal;
@@ -675,6 +677,8 @@ export function updateTrainingProfile(
   profile = preserveAgeRestriction(data.profile, profile);
   if (data.profile.startingOverall !== undefined)
     profile = { ...profile, startingOverall: data.profile.startingOverall };
+  if (data.profile.startingStats !== undefined)
+    profile = { ...profile, startingStats: data.profile.startingStats };
   const changed = profileKey(data.profile) !== profileKey(profile);
   const keepPlan = !changed;
   const positionChanged = data.profile.position !== profile.position;
@@ -711,6 +715,8 @@ export function completeOnboarding(
   profile = preserveAgeRestriction(data.profile, profile);
   if (data.profile.startingOverall !== undefined)
     profile = { ...profile, startingOverall: data.profile.startingOverall };
+  if (data.profile.startingStats !== undefined)
+    profile = { ...profile, startingStats: data.profile.startingStats };
   const keepPlan =
     replay && data.onboarded && profileKey(data.profile) === profileKey(profile);
   return {

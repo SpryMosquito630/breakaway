@@ -5,7 +5,7 @@ import type {
   SharedPlayerCard,
   SharedPlayerProgress,
 } from "./networkTypes";
-import { isStartingOverall } from "../domain/playerCardRatings";
+import { isStartingOverall, isStartingStats } from "../domain/playerCardRatings";
 import { profileSkills } from "../domain/skillProfile";
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -28,7 +28,13 @@ export function parseSharedPlayerCard(value: unknown): SharedPlayerCard | null {
   };
   if (
     !record(value) ||
-    !exactKeys(value, ["overall", "tested", "starting", "skills"]) ||
+    !exactKeys(value, [
+      "overall",
+      "tested",
+      "starting",
+      "skills",
+      ...("startingStats" in value ? ["startingStats"] : []),
+    ]) ||
     !whole(value.overall, 0, 100) ||
     !whole(value.tested, 0, 6) ||
     typeof value.starting !== "boolean" ||
@@ -36,6 +42,10 @@ export function parseSharedPlayerCard(value: unknown): SharedPlayerCard | null {
     value.skills.length !== 6
   )
     return invalid();
+  if ("startingStats" in value && !isStartingStats(value.startingStats)) return invalid();
+  const startingStats = isStartingStats(value.startingStats)
+    ? value.startingStats
+    : undefined;
   const skills: SharedPlayerCard["skills"] = [];
   for (let i = 0; i < profileSkills.length; i++) {
     const skill = value.skills[i];
@@ -45,7 +55,10 @@ export function parseSharedPlayerCard(value: unknown): SharedPlayerCard | null {
       skill.id !== profileSkills[i].id ||
       !whole(skill.rating, 0, 100) ||
       typeof skill.starting !== "boolean" ||
-      (skill.starting && !isStartingOverall(skill.rating))
+      (skill.starting &&
+        (startingStats
+          ? skill.rating !== startingStats[profileSkills[i].id]
+          : !isStartingOverall(skill.rating)))
     )
       return invalid();
     skills.push({
@@ -55,14 +68,16 @@ export function parseSharedPlayerCard(value: unknown): SharedPlayerCard | null {
     });
   }
   if (
-    new Set(skills.filter((skill) => skill.starting).map((skill) => skill.rating)).size >
-      1 ||
+    (!startingStats &&
+      new Set(skills.filter((skill) => skill.starting).map((skill) => skill.rating))
+        .size > 1) ||
     value.tested !== skills.filter((skill) => !skill.starting).length ||
     value.starting !== skills.some((skill) => skill.starting) ||
     value.overall !== Math.round(skills.reduce((sum, skill) => sum + skill.rating, 0) / 6)
   )
     return invalid();
   return {
+    ...(startingStats ? { startingStats } : {}),
     overall: value.overall as number,
     tested: value.tested as number,
     starting: value.starting,

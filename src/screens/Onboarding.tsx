@@ -170,6 +170,7 @@ import { playerCardStatus } from "../i18n/playerCard";
 import {
   experienceStartingRatings,
   onboardingStartingOverall,
+  onboardingStartingStats,
   playerCardRatings,
 } from "../domain/playerCardRatings";
 import { haptic } from "../utils/haptics";
@@ -808,7 +809,13 @@ export function Onboarding({
     data,
     answers.playingLevel ?? answers.years,
   );
-  const playerCard = playerCardRatings(ratings, startingRating);
+  const startingStats = onboardingStartingStats(
+    data,
+    startingRating,
+    draft.position,
+    answers,
+  );
+  const playerCard = playerCardRatings(ratings, startingRating, startingStats);
   const matchCount = Object.values(answers.week ?? {}).filter(
     (row) => row?.activity === "Match",
   ).length;
@@ -2597,11 +2604,16 @@ export function Onboarding({
                 look={answers.snapshotStyle}
                 ratings={ratings}
                 startingRating={startingRating}
+                startingStats={startingStats}
                 active={focused && step === "snapshot"}
               />
             </View>
             <Copy muted style={{ textAlign: "center", fontSize: 12 }}>
-              {playerCardStatus(ratings.coverage, locale, startingRating)}
+              {playerCardStatus(
+                ratings.coverage,
+                locale,
+                startingStats ? undefined : startingRating,
+              )}
             </Copy>
             <Text style={styles.smallLabel}>Choose your look · optional</Text>
             <ScrollView

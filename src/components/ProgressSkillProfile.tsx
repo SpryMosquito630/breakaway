@@ -14,6 +14,7 @@ export function ProgressSkillProfile() {
   const profile = playerCardRatings(
     skillProfile(false, data.assessments),
     data.profile.startingOverall,
+    data.profile.startingStats,
   );
   return (
     <View style={{ gap: 12 }}>

@@ -79,6 +79,7 @@ export type SharedEarnedAchievement = {
   level: number;
 };
 export type SharedPlayerCard = {
+  startingStats?: import("../domain/playerCardRatings").StartingStats;
   overall: number;
   tested: number;
   starting: boolean;

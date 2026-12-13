@@ -55,7 +55,11 @@ export function ProgressPlayerCard() {
     }
   }, [focused]);
   const ratings = skillProfile(false, data.assessments);
-  const card = playerCardRatings(ratings, data.profile.startingOverall);
+  const card = playerCardRatings(
+    ratings,
+    data.profile.startingOverall,
+    data.profile.startingStats,
+  );
   const progression = deriveProgression(data, catalog);
   const name = data.onboardingAnswers?.name?.trim();
   const large = fontScale > 1.3;
@@ -240,9 +244,7 @@ export function ProgressPlayerCard() {
                     style={[
                       styles.fill,
                       { width: `${skill.rating}%` },
-                      skill.starting
-                        ? styles.startingFill
-                        : { backgroundColor: accent },
+                      skill.starting ? styles.startingFill : { backgroundColor: accent },
                     ]}
                   />
                 </View>

@@ -10,6 +10,7 @@ import { type OnboardingDraft, profileFromDraft } from "./onboarding";
 import {
   experienceStartingRatings,
   onboardingStartingOverall,
+  onboardingStartingStats,
 } from "./playerCardRatings";
 import { playerStyles, playerStylesForPosition, pitchPositions } from "./playerStyles";
 import { canAutoEnrollPositionProgram, enrollPositionProgram } from "./trainingWeekPlan";
@@ -499,10 +500,20 @@ export function finishOnboardingDraft(
     data,
     draft.answers?.playingLevel ?? draft.answers?.years,
   );
+  const startingStats = onboardingStartingStats(
+    data,
+    startingOverall,
+    profile.position,
+    draft.answers,
+  );
   const completed = {
     ...completeOnboarding(
       data,
-      startingOverall === undefined ? profile : { ...profile, startingOverall },
+      {
+        ...profile,
+        ...(startingOverall === undefined ? {} : { startingOverall }),
+        ...(startingStats ? { startingStats } : {}),
+      },
       matchPlan(catalog, profile),
       replay,
     ),

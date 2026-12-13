@@ -49,6 +49,7 @@ export function OnboardingPlayerCard({
   look,
   ratings,
   startingRating,
+  startingStats,
   size,
   onSkillPress,
 }: {
@@ -57,6 +58,7 @@ export function OnboardingPlayerCard({
   look?: string;
   ratings: ReturnType<typeof skillProfile>;
   startingRating?: number;
+  startingStats?: import("../domain/playerCardRatings").StartingStats;
   /** Scene activity is owned by the caller; the card has no automatic motion. */
   active?: boolean;
   /** Larger display in Progress; onboarding retains its reference size. */
@@ -65,7 +67,7 @@ export function OnboardingPlayerCard({
 }) {
   const { text, locale } = useLocale();
   const { width } = useWindowDimensions();
-  const card = playerCardRatings(ratings, startingRating);
+  const card = playerCardRatings(ratings, startingRating, startingStats);
   // Keep the six skill labels readable; explicit Progress sizing still takes precedence.
   const scale = Math.min(size ?? 252, width - 48) / 252;
   const styles = useMemo(() => createStyles(scale), [scale]);
