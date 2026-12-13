@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
@@ -37,6 +37,15 @@ const FOREST = "#07110B";
 const PANEL =
   "M 148 33 Q 151 29 158 30 L 245 47 Q 253 49 257 57 L 291 143 Q 294 152 290 159 L 263 199 Q 260 203 260 210 L 252 256 Q 250 265 241 268 L 180 286 Q 171 288 165 282 L 138 247 Q 134 242 128 240 L 69 212 Q 61 209 59 200 L 43 145 Q 41 137 46 129 L 62 98 Q 66 92 74 90 L 119 80 Q 125 79 129 73 Z";
 const easeOut = Easing.bezier(0.22, 1, 0.36, 1);
+const buildEase = Easing.bezier(0.42, 0, 0.58, 1);
+const SPARKS = [
+  { x: -0.48, y: -0.2, dx: -24, dy: -16, size: 3, rotate: "-35deg" },
+  { x: -0.51, y: 0.02, dx: -28, dy: 3, size: 2, rotate: "-75deg" },
+  { x: -0.45, y: 0.22, dx: -20, dy: 18, size: 3, rotate: "-125deg" },
+  { x: 0.46, y: -0.24, dx: 20, dy: -18, size: 2, rotate: "35deg" },
+  { x: 0.51, y: -0.02, dx: 28, dy: -3, size: 3, rotate: "75deg" },
+  { x: 0.47, y: 0.2, dx: 24, dy: 16, size: 2, rotate: "125deg" },
+] as const;
 
 /** Mount only for a newly accepted analysis, never from a saved report's state. */
 export function TechniqueScoreReveal({
@@ -58,11 +67,23 @@ export function TechniqueScoreReveal({
   const finalOffset = circumference * (1 - score / 100);
   const enter = useRef(new Animated.Value(0)).current;
   const ring = useRef(new Animated.Value(0)).current;
+  const sweep = useRef(new Animated.Value(0)).current;
   const landing = useRef(new Animated.Value(0)).current;
   const accents = useRef(new Animated.Value(0)).current;
+  const [displayedScore, setDisplayedScore] = useState(reducedMotion ? score : 0);
+  const lastDisplayedScore = useRef(reducedMotion ? score : 0);
   const arcOffset = reducedMotion
     ? finalOffset
-    : ring.interpolate({ inputRange: [0, 1], outputRange: [circumference, finalOffset] });
+    : ring.interpolate({
+        inputRange: [0, 1],
+        outputRange: [circumference, finalOffset],
+        extrapolate: "clamp",
+      });
+  const sweepOffset = sweep.interpolate({
+    inputRange: [0, 1],
+    outputRange: [circumference, finalOffset],
+    extrapolate: "clamp",
+  });
   const exit = useRef(new Animated.Value(1)).current;
   const complete = useRef(onComplete);
   complete.current = onComplete;
@@ -94,17 +115,31 @@ export function TechniqueScoreReveal({
         toValue,
         duration,
         delay,
-        easing: easeOut,
+        easing: value === ring || value === sweep ? buildEase : easeOut,
         // SVG stroke geometry needs the JS driver; all other animation stays on transform/opacity.
-        useNativeDriver: value !== ring && Platform.OS !== "web",
+        useNativeDriver: value !== ring && value !== sweep && Platform.OS !== "web",
       });
     // The final value stays legible from the start for assistive technology.
     // Reduced motion shows the final arc immediately and removes the energy accents.
     enter.setValue(reducedMotion ? 1 : 0);
     ring.setValue(reducedMotion ? 1 : 0);
+    sweep.setValue(0);
     landing.setValue(reducedMotion ? 1 : 0);
     accents.setValue(0);
     exit.setValue(1);
+    lastDisplayedScore.current = reducedMotion ? score : 0;
+    setDisplayedScore(lastDisplayedScore.current);
+    let active = true;
+    // Both number and arc read the same eased progress; only integer changes rerender.
+    const listener = reducedMotion
+      ? null
+      : ring.addListener(({ value }) => {
+          if (!active || finished.current || !Number.isFinite(value)) return;
+          const next = Math.round(score * Math.min(1, Math.max(0, value)));
+          if (next <= lastDisplayedScore.current) return;
+          lastDisplayedScore.current = next;
+          setDisplayedScore(next);
+        });
     const animation = Animated.parallel([
       timing(enter, 1, TECHNIQUE_REVEAL_TIMING.headingDurationMs),
       ...(!reducedMotion
@@ -115,6 +150,16 @@ export function TechniqueScoreReveal({
               TECHNIQUE_REVEAL_TIMING.ringDurationMs,
               TECHNIQUE_REVEAL_TIMING.ringDelayMs,
             ),
+            ...(score > 0
+              ? [
+                  timing(
+                    sweep,
+                    1,
+                    TECHNIQUE_REVEAL_TIMING.sweepDurationMs,
+                    TECHNIQUE_REVEAL_TIMING.sweepDelayMs,
+                  ),
+                ]
+              : []),
           ]
         : []),
       timing(
@@ -141,8 +186,12 @@ export function TechniqueScoreReveal({
       ),
     ]);
     animation.start();
-    return () => animation.stop();
-  }, [reducedMotion, enter, ring, landing, accents, exit]);
+    return () => {
+      active = false;
+      if (listener !== null) ring.removeListener(listener);
+      animation.stop();
+    };
+  }, [score, reducedMotion, enter, ring, sweep, landing, accents, exit]);
 
   return (
     <Modal
@@ -168,6 +217,129 @@ export function TechniqueScoreReveal({
           },
         ]}
       >
+        <View
+          testID="technique-score-effects"
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.effects}
+        >
+          <Animated.View
+            testID="technique-score-ambient"
+            style={{
+              position: "absolute",
+              top: height * 0.47 - diameter * 0.75,
+              left: width / 2 - diameter * 0.75,
+              width: diameter * 1.5,
+              height: diameter * 1.5,
+              opacity: reducedMotion
+                ? 0.45
+                : ring.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.15, 0.65],
+                    extrapolate: "clamp",
+                  }),
+              transform: [
+                {
+                  scale: reducedMotion
+                    ? 1
+                    : ring.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.88, 1],
+                        extrapolate: "clamp",
+                      }),
+                },
+              ],
+            }}
+          >
+            <Animated.View
+              testID="technique-score-ambient-pulse"
+              style={{
+                opacity: reducedMotion
+                  ? 1
+                  : sweep.interpolate({
+                      inputRange: [0, 0.5, 1],
+                      outputRange: [0.75, 1, 0.8],
+                      extrapolate: "clamp",
+                    }),
+                transform: [
+                  {
+                    scale: reducedMotion
+                      ? 1
+                      : sweep.interpolate({
+                          inputRange: [0, 0.5, 1],
+                          outputRange: [1, 1.06, 1],
+                          extrapolate: "clamp",
+                        }),
+                  },
+                ],
+              }}
+            >
+              <Svg width={diameter * 1.5} height={diameter * 1.5} viewBox="0 0 320 320">
+                <Defs>
+                  <RadialGradient id="technique-ambient" cx="50%" cy="50%" r="50%">
+                    <Stop offset="0" stopColor={C.lime} stopOpacity="0.28" />
+                    <Stop offset="0.5" stopColor={C.lime} stopOpacity="0.2" />
+                    <Stop offset="1" stopColor={C.lime} stopOpacity="0" />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx="160" cy="160" r="160" fill="url(#technique-ambient)" />
+              </Svg>
+            </Animated.View>
+          </Animated.View>
+          {!reducedMotion
+            ? SPARKS.map((spark, index) => (
+                <Animated.View
+                  key={index}
+                  testID={`technique-score-spark-${index}`}
+                  style={{
+                    position: "absolute",
+                    left: width / 2,
+                    top: height * 0.47,
+                    width: spark.size,
+                    height: spark.size * 2.2,
+                    borderRadius: spark.size,
+                    backgroundColor: C.lime,
+                    opacity: accents.interpolate({
+                      inputRange: [0, 0.15, 0.6, 1],
+                      outputRange: [0, 0.8, 0.65, 0],
+                      extrapolate: "clamp",
+                    }),
+                    transform: [
+                      {
+                        translateX: accents.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [
+                            diameter * spark.x,
+                            diameter * spark.x + spark.dx,
+                          ],
+                          extrapolate: "clamp",
+                        }),
+                      },
+                      {
+                        translateY: accents.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [
+                            diameter * spark.y,
+                            diameter * spark.y + spark.dy,
+                          ],
+                          extrapolate: "clamp",
+                        }),
+                      },
+                      {
+                        scale: accents.interpolate({
+                          inputRange: [0, 0.4, 1],
+                          outputRange: [0.5, 1, 0.4],
+                          extrapolate: "clamp",
+                        }),
+                      },
+                      { rotate: spark.rotate },
+                    ],
+                  }}
+                />
+              ))
+            : null}
+        </View>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={[styles.center, compact && styles.centerCompact]}
@@ -242,9 +414,17 @@ export function TechniqueScoreReveal({
                 />
                 {score > 0
                   ? [
-                      { id: "glow-wide", width: 30, opacity: 0.025 },
-                      { id: "glow-near", width: 19, opacity: 0.065 },
-                      { id: "progress", width: 11, opacity: 1 },
+                      {
+                        id: "glow-wide",
+                        width: 30,
+                        opacity: reducedMotion ? 0.025 : 0.01,
+                      },
+                      {
+                        id: "glow-near",
+                        width: 19,
+                        opacity: reducedMotion ? 0.065 : 0.03,
+                      },
+                      { id: "progress", width: 11, opacity: reducedMotion ? 1 : 0.45 },
                     ].map((stroke) => (
                       <AnimatedCircle
                         key={stroke.id}
@@ -259,6 +439,34 @@ export function TechniqueScoreReveal({
                         strokeDasharray={`${circumference} ${circumference}`}
                         strokeDashoffset={arcOffset}
                         opacity={stroke.opacity}
+                        transform="rotate(-90 160 160)"
+                      />
+                    ))
+                  : null}
+                {score > 0 && !reducedMotion
+                  ? [
+                      { id: "sweep-glow", width: 29, opacity: 0.08 },
+                      { id: "sweep-near", width: 17, opacity: 0.35 },
+                      { id: "sweep", width: 11, opacity: 1 },
+                      { id: "sweep-core", width: 3, opacity: 0.95 },
+                    ].map((stroke) => (
+                      <AnimatedCircle
+                        key={stroke.id}
+                        testID={`technique-score-${stroke.id}`}
+                        cx="160"
+                        cy="160"
+                        r="145"
+                        fill="none"
+                        stroke={stroke.id === "sweep-core" ? "#F4FFD9" : C.lime}
+                        strokeWidth={stroke.width}
+                        strokeLinecap="round"
+                        strokeDasharray={`${circumference} ${circumference}`}
+                        strokeDashoffset={sweepOffset}
+                        opacity={sweep.interpolate({
+                          inputRange: [0, 0.001, 1],
+                          outputRange: [0, stroke.opacity, stroke.opacity],
+                          extrapolate: "clamp",
+                        })}
                         transform="rotate(-90 160 160)"
                       />
                     ))
@@ -320,6 +528,7 @@ export function TechniqueScoreReveal({
               ]}
             >
               <Text
+                testID="technique-score-number"
                 allowFontScaling={false}
                 style={[
                   styles.score,
@@ -330,7 +539,7 @@ export function TechniqueScoreReveal({
                   },
                 ]}
               >
-                {score}
+                {reducedMotion ? score : displayedScore}
               </Text>
               <Text
                 allowFontScaling={false}
@@ -371,6 +580,14 @@ export function TechniqueScoreReveal({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: FOREST, alignItems: "center" },
+  effects: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    overflow: "hidden",
+  },
   scroll: { flex: 1, alignSelf: "stretch" },
   center: {
     flexGrow: 1,

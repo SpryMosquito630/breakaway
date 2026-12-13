@@ -24,10 +24,22 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
   const timings: Array<{ value: Value; config: Record<string, any> }> = [];
   const animations: Array<{ stopped: boolean }> = [];
   const announcements: string[] = [];
+  let stateUpdates = 0;
   class Value {
+    listeners = new Map<string, (event: { value: number }) => void>();
+    listenerId = 0;
     constructor(public current: number) {}
     setValue(next: number) {
       this.current = next;
+      this.listeners.forEach((callback) => callback({ value: next }));
+    }
+    addListener(callback: (event: { value: number }) => void) {
+      const id = String(++this.listenerId);
+      this.listeners.set(id, callback);
+      return id;
+    }
+    removeListener(id: string) {
+      this.listeners.delete(id);
     }
     interpolate(config: Record<string, any>) {
       return { value: this, ...config };
@@ -61,6 +73,17 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
         return {
           useRef(initial: unknown) {
             return (slots[cursor++] ??= { current: initial });
+          },
+          useState(initial: unknown) {
+            const index = cursor++;
+            if (!(index in slots)) slots[index] = initial;
+            return [
+              slots[index],
+              (next: unknown) => {
+                if (!Object.is(slots[index], next)) stateUpdates++;
+                slots[index] = next;
+              },
+            ];
           },
           useEffect(run: () => unknown, deps: unknown[]) {
             const index = cursor++;
@@ -157,6 +180,10 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
     announcements,
     nodes,
     timers,
+    stateUpdates: () => stateUpdates,
+    number: () =>
+      nodes().find((node) => node.props.testID === "technique-score-number")!.props
+        .children,
     completed: () => completed,
     advance(ms: number) {
       now += ms;
@@ -194,7 +221,7 @@ test("score reveal auto-completes at 8.6 seconds even when animation callbacks n
   view.unmount();
 });
 
-test("reveal gives the ring time to build, lands the score, then holds before exiting", () => {
+test("score counts with the base arc before one neon sweep, then holds before exiting", () => {
   const view = revealHarness();
   view.render();
   assert.deepEqual(
@@ -202,13 +229,14 @@ test("reveal gives the ring time to build, lands the score, then holds before ex
     [
       [0, 220],
       [200, 3200],
-      [4400, 600],
+      [3600, 1000],
+      [0, 200],
       [4500, 800],
       [8400, 200],
     ],
   );
   const settledAt = Math.max(
-    TECHNIQUE_REVEAL_TIMING.scoreDelayMs + TECHNIQUE_REVEAL_TIMING.scoreDurationMs,
+    TECHNIQUE_REVEAL_TIMING.sweepDelayMs + TECHNIQUE_REVEAL_TIMING.sweepDurationMs,
     TECHNIQUE_REVEAL_TIMING.accentsDelayMs + TECHNIQUE_REVEAL_TIMING.accentsDurationMs,
   );
   const exitAt = TECHNIQUE_REVEAL_DURATION_MS - TECHNIQUE_REVEAL_TIMING.exitDurationMs;
@@ -232,9 +260,20 @@ test("Continue, system back and accessibility escape each dismiss once without a
               .onAccessibilityEscape;
     dismiss();
     dismiss();
+    const ring = view.timings.find(
+      ({ config }) => config.duration === TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+    )!.value;
+    const updates = view.stateUpdates();
+    ring.setValue(0.8);
+    assert.equal(
+      view.stateUpdates(),
+      updates,
+      "dismissed counters ignore further frames",
+    );
     view.advance(TECHNIQUE_REVEAL_DURATION_MS);
     assert.equal(view.completed(), 1);
     view.unmount();
+    assert.equal(ring.listeners.size, 0);
   }
 });
 
@@ -346,7 +385,7 @@ test("the continuous rounded arc uses the actual score, keeps zero empty and rea
   }
 });
 
-test("only SVG arc geometry uses the JS driver; score landing and sparse accents remain native", () => {
+test("only the two SVG arc passes use the JS driver; score landing and sparse accents remain native", () => {
   const view = revealHarness();
   view.render();
   const arc = view
@@ -361,15 +400,228 @@ test("only SVG arc geometry uses the JS driver; score landing and sparse accents
   const geometry = view.timings.filter(
     (timing) => timing.config.useNativeDriver === false,
   );
-  assert.equal(geometry.length, 1);
+  assert.equal(geometry.length, 2);
   assert.equal(geometry[0].config.duration, TECHNIQUE_REVEAL_TIMING.ringDurationMs);
   assert.equal(geometry[0].config.delay, TECHNIQUE_REVEAL_TIMING.ringDelayMs);
+  assert.equal(geometry[1].config.duration, TECHNIQUE_REVEAL_TIMING.sweepDurationMs);
+  assert.equal(geometry[1].config.delay, TECHNIQUE_REVEAL_TIMING.sweepDelayMs);
   assert.equal(view.timings.filter((timing) => timing.config.useNativeDriver).length, 4);
   const accents = view
     .nodes()
     .filter((node) => node.type === "Path" && node.props.fill === "volt");
   assert.equal(accents.length, 2);
   view.unmount();
+});
+
+test("the visible number follows the base arc's exact progress, rounds, and never overshoots or regresses", () => {
+  for (const score of [0, 1, 25, 82, 100]) {
+    const view = revealHarness();
+    view.props.score = score;
+    view.render();
+    assert.equal(view.number(), 0);
+    const ring = view.timings.find(
+      ({ config }) => config.duration === TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+    )!.value;
+    if (score > 0) {
+      const arc = view
+        .nodes()
+        .find((node) => node.props.testID === "technique-score-progress")!;
+      assert.equal(arc.props.strokeDashoffset.value, ring);
+      assert.equal(arc.props.strokeDashoffset.extrapolate, "clamp");
+    }
+    let previous = 0;
+    for (const progress of [-0.1, 0, 0.125, 0.5, 0.501, 0.75, 0.25, 1, 1.2]) {
+      ring.setValue(progress);
+      view.render();
+      previous = Math.max(
+        previous,
+        Math.round(score * Math.min(1, Math.max(0, progress))),
+      );
+      assert.equal(view.number(), previous);
+    }
+    assert.equal(view.number(), score);
+    const updates = view.stateUpdates();
+    ring.setValue(1);
+    ring.setValue(NaN);
+    view.render();
+    assert.equal(
+      view.stateUpdates(),
+      updates,
+      "unchanged integers do not schedule React updates",
+    );
+    assert.equal(
+      view.timings.length,
+      score === 0 ? 5 : 6,
+      "counter rerenders never restart the sequence",
+    );
+    view.unmount();
+  }
+});
+
+test("the neon sweep starts after the base fill and stays bounded by the earned arc", () => {
+  for (const score of [0, 25, 82, 100]) {
+    const view = revealHarness();
+    view.props.score = score;
+    view.render();
+    const sweep = view
+      .nodes()
+      .find((node) => node.props.testID === "technique-score-sweep");
+    if (score === 0) assert.equal(sweep, undefined);
+    else {
+      assert.ok(sweep);
+      const circumference = 2 * Math.PI * 145;
+      assert.deepEqual(Array.from(sweep.props.strokeDashoffset.outputRange), [
+        circumference,
+        circumference * (1 - score / 100),
+      ]);
+      assert.equal(sweep.props.strokeDashoffset.extrapolate, "clamp");
+      assert.equal(
+        sweep.props.opacity.outputRange[0],
+        0,
+        "no bright cap appears before the sweep",
+      );
+      const core = view
+        .nodes()
+        .find((node) => node.props.testID === "technique-score-sweep-core")!;
+      assert.equal(core.props.stroke, "#F4FFD9");
+      assert.equal(core.props.strokeDashoffset.value, sweep.props.strokeDashoffset.value);
+    }
+    view.unmount();
+  }
+  assert.ok(
+    TECHNIQUE_REVEAL_TIMING.sweepDelayMs >
+      TECHNIQUE_REVEAL_TIMING.ringDelayMs + TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+  );
+});
+
+test("unmount and a reduced-motion change remove the count listener and fence queued frames", () => {
+  for (const changePreference of [false, true]) {
+    const view = revealHarness();
+    view.render();
+    const ring = view.timings.find(
+      ({ config }) => config.duration === TECHNIQUE_REVEAL_TIMING.ringDurationMs,
+    )!.value;
+    assert.equal(ring.listeners.size, 1);
+    const queued = [...ring.listeners.values()][0];
+    ring.setValue(0.5);
+    view.render();
+    assert.equal(view.number(), 38);
+    if (changePreference) {
+      view.props.reducedMotion = true;
+      view.render();
+      assert.equal(view.number(), 75);
+      assert.equal(
+        view.nodes().find((node) => node.props.testID === "technique-score-sweep"),
+        undefined,
+      );
+    } else view.unmount();
+    assert.equal(ring.listeners.size, 0);
+    const updates = view.stateUpdates();
+    queued({ value: 1 });
+    assert.equal(view.stateUpdates(), updates);
+    assert.equal(view.animations[0].stopped, true);
+    view.unmount();
+  }
+});
+
+test("ambient glow builds from the same arc and pulses once with the sweep; reduced motion stays static", () => {
+  for (const reducedMotion of [false, true]) {
+    const view = revealHarness({ reducedMotion });
+    view.render();
+    const glow = view
+      .nodes()
+      .find((node) => node.props.testID === "technique-score-ambient")!;
+    const pulse = view
+      .nodes()
+      .find((node) => node.props.testID === "technique-score-ambient-pulse")!;
+    if (reducedMotion) {
+      assert.equal(glow.props.style.opacity, 0.45);
+      assert.equal(pulse.props.style.transform[0].scale, 1);
+      assert.equal(pulse.props.style.opacity, 1);
+    } else {
+      const [ring, sweep] = view.timings.filter(({ config }) => !config.useNativeDriver);
+      assert.equal(glow.props.style.opacity.value, ring.value);
+      assert.equal(pulse.props.style.transform[0].scale.value, sweep.value);
+      assert.deepEqual(
+        Array.from(pulse.props.style.transform[0].scale.outputRange),
+        [1, 1.06, 1],
+      );
+    }
+    view.unmount();
+  }
+});
+
+test("glow and sparks use the full-screen background, outside the padded scrolling content", () => {
+  const view = revealHarness();
+  view.render();
+  const screen = view.nodes().find((node) => node.props.accessibilityViewIsModal)!;
+  const children = [screen.props.children].flat(2) as Element[];
+  const canvas = children.find(
+    (node) => node?.props?.testID === "technique-score-effects",
+  )!;
+  const scroll = children.find((node) => node?.type === "ScrollView")!;
+  assert.ok(children.indexOf(canvas) < children.indexOf(scroll));
+  assert.equal(canvas.props.pointerEvents, "none");
+  assert.equal(canvas.props.accessibilityElementsHidden, true);
+  assert.equal(canvas.props.importantForAccessibility, "no-hide-descendants");
+  assert.equal(canvas.props.style.position, "absolute");
+  for (const edge of ["top", "right", "bottom", "left"])
+    assert.equal(canvas.props.style[edge], 0);
+  assert.equal(canvas.props.style.overflow, "hidden");
+  assert.equal(
+    view.nodes(scroll).find((node) => node.props.testID === "technique-score-ambient"),
+    undefined,
+  );
+  const glow = view
+    .nodes(canvas)
+    .find((node) => node.props.testID === "technique-score-ambient")!;
+  assert.equal(glow.props.style.left + glow.props.style.width / 2, 160);
+  assert.equal(glow.props.style.top + glow.props.style.height / 2, 568 * 0.47);
+  assert.ok(
+    glow.props.style.left < 0,
+    "glow can extend beyond content padding to the screen edge",
+  );
+  view.unmount();
+});
+
+test("six decorative sparks move outward once with the finite settle animation and disappear", () => {
+  for (const reducedMotion of [false, true]) {
+    const view = revealHarness({ reducedMotion });
+    view.render();
+    const sparks = view
+      .nodes()
+      .filter((node) => node.props.testID?.startsWith("technique-score-spark-"));
+    assert.equal(sparks.length, reducedMotion ? 0 : 6);
+    if (!reducedMotion) {
+      const settle = view.timings.find(
+        ({ config }) => config.duration === TECHNIQUE_REVEAL_TIMING.accentsDurationMs,
+      )!;
+      assert.equal(settle.config.useNativeDriver, true);
+      for (const spark of sparks) {
+        const style = spark.props.style;
+        assert.equal(style.opacity.value, settle.value);
+        assert.deepEqual(Array.from(style.opacity.outputRange), [0, 0.8, 0.65, 0]);
+        assert.equal(style.backgroundColor, "volt");
+        assert.ok(style.width <= 3 && style.height < 7);
+        const x = style.transform[0].translateX;
+        const y = style.transform[1].translateY;
+        assert.equal(x.value, settle.value);
+        assert.equal(y.value, settle.value);
+        assert.ok(Math.abs(x.outputRange[1]) > Math.abs(x.outputRange[0]));
+        assert.ok(
+          Math.abs(y.outputRange[1]) < 100,
+          "sparks stay beside the medallion, away from title and footer",
+        );
+      }
+      assert.equal(
+        view.timings.length,
+        6,
+        "sparks reuse the sequence without an extra timer or loop",
+      );
+    }
+    view.unmount();
+    assert.ok(view.animations.every((animation) => animation.stopped));
+  }
 });
 
 test("gate accepts a score once per actual operation and fences stale or cancelled operations", () => {

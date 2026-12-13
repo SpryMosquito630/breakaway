@@ -2,13 +2,15 @@ import { validShotTechnique } from "./shotTechnique";
 
 export const TECHNIQUE_REVEAL_DURATION_MS = 8600;
 
-/** Deliberate buildup, score landing, then a readable hold before feedback opens. */
+/** Count with the base arc, brighten the earned arc once, then hold for reading. */
 export const TECHNIQUE_REVEAL_TIMING = {
   headingDurationMs: 220,
   ringDelayMs: 200,
   ringDurationMs: 3200,
-  scoreDelayMs: 4400,
-  scoreDurationMs: 600,
+  scoreDelayMs: 0,
+  scoreDurationMs: 200,
+  sweepDelayMs: 3600,
+  sweepDurationMs: 1000,
   accentsDelayMs: 4500,
   accentsDurationMs: 800,
   exitDurationMs: 200,
