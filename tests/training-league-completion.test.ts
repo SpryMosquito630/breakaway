@@ -18,6 +18,7 @@ import {
   skipPracticeSegment,
 } from "../src/domain/practiceActions";
 import { startPracticeSets } from "../src/domain/practiceSets";
+import { finishPracticeData } from "../src/domain/practiceCompletion";
 import { trainingChecklist } from "../src/domain/trainingChecklist";
 import { projectTrainingDay } from "../src/domain/trainingWeekPlan";
 import { practiceEvents } from "../src/progression/engine";
@@ -480,12 +481,15 @@ function practiceControls(store: ReturnType<typeof createAppStoreCore>) {
       commit: (active: Active | null) => store.update((data) => ({ ...data, active })),
     },
     samePracticeBlock,
+    finishPracticeData: (data: AppData, expected: Active, finished: Active) =>
+      finishPracticeData(data, expected, finished, now.getTime()),
     recap: (active: Active) => recap(active, now.getTime()),
     advancePractice: (live: Active | null, visible: Active, skip: boolean) =>
       advancePractice(live, visible, skip, now.getTime()),
     update: store.update,
     navigation: { replace: (route: string) => routes.push(route) },
     exitBypass: { current: false },
+    exitPrompt: { current: false },
   };
   const controls = new Function(...Object.keys(scope), `${script}; return { next };`)(
     ...Object.values(scope),

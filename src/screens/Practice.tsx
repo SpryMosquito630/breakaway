@@ -19,6 +19,14 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { drillTarget } from "../domain/targets";
 import { PracticeDrillVideo } from "../components/PracticeDrillVideo";
 import { SessionAchievementActions } from "../components/SessionAchievementActions";
+import { PracticeCompletion } from "../components/PracticeCompletion";
+import {
+  finalPracticeBlockEnded,
+  finalPracticeResult,
+  finishPracticeData,
+  persistedPracticeXp,
+} from "../domain/practiceCompletion";
+import { useFinalPracticeCompletion } from "../hooks/useFinalPracticeCompletion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -261,6 +269,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
           onPress: () => {
             if (!exitPrompt.current || !samePracticeBlock(clock.current(), paused))
               return;
+            exitBypass.current = true;
             clock.commit(paused);
             exitPrompt.current = false;
             navigation.dispatch(removal.action);
@@ -272,6 +281,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
           onPress: () => {
             if (!exitPrompt.current || !samePracticeBlock(clock.current(), paused))
               return;
+            exitBypass.current = true;
             update((st) => discardPracticeSession(st, paused.id));
             clock.commit(null);
             exitPrompt.current = false;
@@ -282,6 +292,39 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
       { cancelable: false },
     );
   });
+
+  const finish = (active: Active, expected = active) => {
+    if (
+      exitPrompt.current ||
+      exitBypass.current ||
+      !samePracticeBlock(clock.current(), expected)
+    )
+      return false;
+    let accepted = false;
+    update((st) => {
+      const next = finishPracticeData(st, expected, active);
+      accepted = next !== st;
+      return next;
+    });
+    if (!accepted) return false;
+    exitBypass.current = true;
+    navigation.replace("Recap", { id: active.id, celebrate: true });
+    return true;
+  };
+  useFinalPracticeCompletion({
+    active: a,
+    focused,
+    blocked: exitPrompt.current || backgroundClockBusy || startCountdown.busy,
+    current: clock.current,
+    finish: (active) => {
+      const result = finalPracticeResult(active);
+      return result ? finish(result, active) : false;
+    },
+  });
+
+  // The final timer hands off directly; never paint an extra Finish-session stop.
+  if (finalPracticeBlockEnded(a))
+    return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
   if (!a || !d)
     return (
@@ -304,14 +347,6 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
     ? (set?.work.length ?? 1)
     : practiceSetWork(a.duration, d.rawTarget).length;
   const explanation = practiceDrillDescription(d, locale);
-  const finish = (active = a, expected = active) => {
-    if (!samePracticeBlock(clock.current(), expected)) return;
-    const result = recap(active);
-    exitBypass.current = true;
-    clock.commit(null);
-    update((st) => ({ ...st, history: [...st.history, result] }));
-    navigation.replace("Recap", { id: result.id });
-  };
   const next = (skip = false, current?: Active) => {
     const live = clock.current();
     if (!samePracticeBlock(live, a)) return;
@@ -469,80 +504,61 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
 }
 
 export function Recap({ navigation, route }: { navigation: any; route: any }) {
-  const { data, update, catalog: drills, practicePreview } = useApp();
+  const { data, savedData, error, update, catalog: drills, practicePreview } = useApp();
   const { C, s } = useTheme();
   const { text, locale } = useLocale();
-  const reducedMotion = usePracticeReducedMotion();
   const h = data.history.find((h) => h.id === route.params.id);
   if (!h) return null;
+  const saved = Boolean(
+    practicePreview || savedData.history.some((session) => session.id === h.id),
+  );
+  const xp = practicePreview
+    ? 0
+    : saved
+      ? persistedPracticeXp(savedData, h.id, drills)
+      : null;
   const resultSummary = presentPracticeSummary(h, locale);
   return (
-    <Page
-      footer={<Button label={text("Done")} onPress={() => navigation.popToTop()} />}
-      contentStyle={{ gap: 24, paddingTop: 24 }}
+    <PracticeCompletion
+      session={h}
+      xp={xp}
+      saved={saved}
+      saveError={Boolean(error)}
+      preview={Boolean(practicePreview)}
+      animate={route.params.celebrate === true}
+      onRetry={() => update((current) => current)}
+      onContinue={() => navigation.popToTop()}
     >
-      <CompletionReveal reducedMotion={reducedMotion} recap>
-        <View
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            backgroundColor: C.pitchSoft,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Check size={30} color={C.green} />
-        </View>
-      </CompletionReveal>
-      <Title title={h.completed ? text("Session complete") : text("Practice saved")} />
-      <View style={[s.row, { justifyContent: "flex-start", flexWrap: "wrap", gap: 24 }]}>
-        <View style={{ gap: 4 }}>
-          <Text style={s.stat}>{time(h.seconds)}</Text>
-          <Text style={s.small}>{text("practiced")}</Text>
-        </View>
-        <View style={{ gap: 4 }}>
-          <Text style={s.stat}>
-            {h.done}/{h.total}
-          </Text>
-          <Text style={s.small}>{text("drills completed")}</Text>
-        </View>
-      </View>
       {resultSummary ? <Text style={s.small}>{resultSummary}</Text> : null}
-      {!practicePreview ? (
-        <SessionAchievementActions
-          key={h.id}
-          id={h.id}
-          onReflect={() => navigation.navigate("PracticeNotebook", { sessionId: h.id })}
-        />
-      ) : null}
-      <View style={{ gap: 12 }}>
-        <Text style={s.h2}>{text("How did it feel?")}</Text>
-        <View style={s.chips}>
-          {["Easy", "Just right", "Challenging"].map((v) => (
-            <Chip
-              key={v}
-              label={
-                v === "Easy"
-                  ? text("Easy")
-                  : v === "Just right"
-                    ? text("Just right")
-                    : text("Challenging")
-              }
-              selected={h.effort === v}
-              onPress={() =>
-                update((st) => ({
-                  ...st,
-                  history: st.history.map((x) =>
-                    x.id === h.id ? { ...x, effort: v } : x,
-                  ),
-                }))
-              }
-            />
-          ))}
+      {saved && !error ? (
+        <View style={{ gap: 12 }}>
+          <Text style={s.h2}>{text("How did it feel?")}</Text>
+          <View style={s.chips}>
+            {["Easy", "Just right", "Challenging"].map((v) => (
+              <Chip
+                key={v}
+                label={
+                  v === "Easy"
+                    ? text("Easy")
+                    : v === "Just right"
+                      ? text("Just right")
+                      : text("Challenging")
+                }
+                selected={h.effort === v}
+                onPress={() =>
+                  update((st) => ({
+                    ...st,
+                    history: st.history.map((x) =>
+                      x.id === h.id ? { ...x, effort: v } : x,
+                    ),
+                  }))
+                }
+              />
+            ))}
+          </View>
         </View>
-      </View>
-      {h.drills?.length ? (
+      ) : null}
+      {saved && !error && h.drills?.length ? (
         <Disclosure label={text("Drill results")}>
           {h.drills.map((r, i) => (
             <View key={`${r.id}-${i}`} style={s.row}>
@@ -569,15 +585,22 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
           ))}
         </Disclosure>
       ) : null}
-      {!practicePreview ? (
-        <Link
-          label={text("View progress")}
-          onPress={() => {
-            navigation.popToTop();
-            navigation.navigate("Main", { screen: "Progress" });
-          }}
-        />
+      {!practicePreview && saved && !error ? (
+        <Disclosure label={locale === "es" ? "Más opciones" : "More options"}>
+          <SessionAchievementActions
+            key={h.id}
+            id={h.id}
+            onReflect={() => navigation.navigate("PracticeNotebook", { sessionId: h.id })}
+          />
+          <Link
+            label={text("View progress")}
+            onPress={() => {
+              navigation.popToTop();
+              navigation.navigate("Main", { screen: "Progress" });
+            }}
+          />
+        </Disclosure>
       ) : null}
-    </Page>
+    </PracticeCompletion>
   );
 }

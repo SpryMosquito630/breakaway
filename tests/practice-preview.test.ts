@@ -147,7 +147,6 @@ test("preview has no persistence or services and does not mount media or ledger 
     /(?:AsyncStorage|lifetimeStores|notifications|network|fetch)\s*(?:[.(]|["'])/,
   );
   const practice = readFileSync("src/screens/Practice.tsx", "utf8");
-  assert.match(practice, /!practicePreview\s*\?\s*\(?\s*<SessionAchievementActions/);
   assert.match(practice, /!practicePreview\s*\?\s*\(?\s*<PracticeDrillVideo/);
   const app = readFileSync("App.tsx", "utf8");
   assert.match(app, /__DEV__\s*\?\s*\(\s*<Stack.Screen\s+name="DevDrillPreview"/);
@@ -189,6 +188,7 @@ test("the real preview recap leaves ledger actions and owner navigation entirely
   const symbols = Object.fromEntries(
     [
       "Page",
+      "PracticeCompletion",
       "Button",
       "CompletionReveal",
       "View",
@@ -212,6 +212,7 @@ test("the real preview recap leaves ledger actions and owner navigation entirely
     },
     useApp: () => ({
       data: store.getSnapshot(),
+      savedData: store.getSnapshot(),
       update: store.update,
       catalog: [practicePreviewDrill],
       practicePreview: true,
@@ -241,8 +242,6 @@ test("the real preview recap leaves ledger actions and owner navigation entirely
   );
   nodes.find((node) => node.type === "Chip")!.props.onPress();
   assert.equal(store.getSnapshot().history[0].effort, "Easy");
-  nodes
-    .find((node) => node.type === "Button" && node.props.label === "Done")!
-    .props.onPress();
+  nodes.find((node) => node.type === "PracticeCompletion")!.props.onContinue();
   assert.equal(closed, true);
 });

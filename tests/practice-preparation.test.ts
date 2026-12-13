@@ -31,6 +31,11 @@ import {
   advancePractice,
 } from "../src/domain/practiceActions";
 import { pause, recap } from "../src/domain/model";
+import {
+  finalPracticeBlockEnded,
+  finalPracticeResult,
+  finishPracticeData,
+} from "../src/domain/practiceCompletion";
 import { practiceControlCopy } from "../src/i18n/practiceControls";
 import { trainingChecklistCopy } from "../src/i18n/trainingChecklist";
 
@@ -83,6 +88,7 @@ function harness(
   let prevent: ((event: { data: { action: object } }) => void) | undefined;
   const refs: { current: any }[] = [];
   let cursor = 0;
+  let handoff: (() => void) | undefined;
   const route = { params: { autoStartSessionId: requestedStart } };
   const navigation = {
     setParams: (params: object) => Object.assign(route.params, params),
@@ -123,6 +129,7 @@ function harness(
       catalog: drills,
       update: (change: (data: AppData) => AppData) => {
         data = change(data);
+        active = data.active as Active;
       },
       backgroundClockBusy: false,
       setBackgroundPractice: () => {},
@@ -144,6 +151,21 @@ function harness(
     samePreparedPractice,
     canAutoStartPractice,
     useIsFocused: () => true,
+    useFinalPracticeCompletion: (options: {
+      blocked: boolean;
+      current: () => Active | null;
+      finish: (active: Active) => boolean;
+    }) => {
+      handoff = () => {
+        const current = options.current();
+        if (current && !options.blocked && finalPracticeBlockEnded(current))
+          options.finish(current);
+      };
+      handoff();
+    },
+    finalPracticeBlockEnded,
+    finalPracticeResult,
+    finishPracticeData,
     currentDrillResult,
     skipPracticeSegment,
     useRef: (value: unknown) => {
@@ -236,6 +258,11 @@ function harness(
     timers,
     pulses,
     back: () => prevent?.({ data: { action: { type: "GO_BACK" } } }),
+    handoff: () => handoff?.(),
+    setLiveActive: (next: Active) => {
+      active = next;
+      data = { ...data, active };
+    },
     get commits() {
       return commits;
     },
@@ -500,7 +527,7 @@ test("complete drill retains its Next action and does not save until the user ad
   assert.equal(app.active.setClock, undefined);
 });
 
-test("last Finish replays the prevented Recap replacement once and cannot duplicate saved history", () => {
+test("last timer hands off without an extra Finish button and cannot duplicate saved history", () => {
   const initial = {
     ...makeSession(["inside"], 5, 1000, drills),
     remaining: 0,
@@ -512,9 +539,10 @@ test("last Finish replays the prevented Recap replacement once and cannot duplic
   };
   const app = harness("en", initial);
   const tree = app.render();
-  const button = elements(pageFooter(tree)).find((node) => node.type === "Button")!;
-  assert.equal(button.props.label, "Finish session");
-  button.props.onPress();
+  assert.equal(
+    elements(tree).some((node) => node.type === "Button"),
+    false,
+  );
   assert.equal(app.active, null);
   assert.equal(app.data.active, null);
   assert.equal(app.data.history.length, 1);
@@ -524,11 +552,37 @@ test("last Finish replays the prevented Recap replacement once and cannot duplic
   assert.equal(app.data.history[0].drills?.length, 1);
   assert.equal(app.alerts.length, 0, "Finishing bypasses the exit confirmation");
   assert.deepEqual(app.dispatches, [
-    { type: "REPLACE", name: "Recap", params: { id: initial.id } },
+    { type: "REPLACE", name: "Recap", params: { id: initial.id, celebrate: true } },
   ]);
-  button.props.onPress();
+  app.render();
   assert.equal(app.data.history.length, 1);
   assert.equal(app.dispatches.length, 1);
+});
+
+test("a pre-render final-timer callback cannot override Save or Discard from the real Back prompt", () => {
+  for (const choice of [0, 1, 2]) {
+    const initial = {
+      ...makeSession(["inside"], 5, 1000, drills),
+      warmed: true,
+      phase: "timer" as const,
+      running: true,
+    };
+    const app = harness("en", initial);
+    app.render();
+    app.setLiveActive(tick(initial, initial.last + initial.duration * 1000));
+    app.back();
+    app.alerts[0].buttons[choice].onPress!();
+    // The listener registered before the alert still has its original props.
+    app.handoff();
+    if (choice === 0) {
+      assert.equal(app.data.history.length, 1);
+      assert.equal((app.dispatches[0] as { name: string }).name, "Recap");
+    } else {
+      assert.equal(app.data.history.length, 0);
+      assert.deepEqual(app.dispatches, [{ type: "GO_BACK" }]);
+      assert.equal(app.data.active === null, choice === 2);
+    }
+  }
 });
 
 test("Practice preserves a custom frozen instruction verbatim without Details, photos or movement options", () => {
@@ -647,13 +701,9 @@ test("Skip changes its label with the live segment and an ended skipped set stay
   assert.equal(app.active.remaining, 0);
   assert.equal(currentDrillResult(app.active)?.status, "skipped");
   tree = app.render();
-  assert.ok(
-    elements(tree).some(
-      (node) =>
-        node.type === "Text" &&
-        node.children.includes(practiceFlowCopy("en").drillFinished),
-    ),
-  );
+  assert.equal(app.data.active, null);
+  assert.equal(app.data.history[0].completed, false);
+  assert.equal(app.data.history[0].done, 0);
   assert.equal(
     elements(tree).some((node) => node.type === "CircleCheck"),
     false,
