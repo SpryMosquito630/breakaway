@@ -5,14 +5,22 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
+import uuid
 from unittest.mock import patch
 
 import coaching
 from pairing import DevPairing, PairingError
-from server import Service
+from server import Service, GATE
 
 ENV = {'GEMINI_API_KEY': 'test', 'GEMINI_MODEL': 'test-model', 'ALLOW_DEV_AI': '1', 'COACH_DEV_PAIRING': '1'}
+
+
+def dispatched_reply(*args, before_dispatch=None, **kwargs):
+    if before_dispatch:
+        before_dispatch()
+    return {'reply': 'Practice gently.', 'drillIds': [], 'source': 'gemini'}
 
 
 class PairingTests(unittest.TestCase):
@@ -52,11 +60,15 @@ class PairingTests(unittest.TestCase):
             thread = threading.Thread(target=service.serve_forever, daemon=True)
             thread.start()
             def request(path, value=None, headers=None):
+                if path == '/chat' and isinstance(value, dict): value = {'eligibility': {'ageBand': 'adult'}, 'consentPolicyVersion': 'openai-coach-saved-training-2026-12-v2', 'includeSavedTraining': False, **value}
                 connection = http.client.HTTPConnection('127.0.0.1', service.server_port, timeout=5)
-                connection.request('GET' if value is None else 'POST', path, None if value is None else json.dumps(value), {'Authorization': 'Bearer bundle-session', 'Content-Type': 'application/json', **(headers or {})})
+                connection.request('GET' if value is None else 'POST', path, None if value is None else json.dumps(value), {'Authorization': 'Bearer bundle-session', 'Content-Type': 'application/json', 'X-Request-ID': str(uuid.uuid4()), **(headers or {})})
                 response = connection.getresponse()
                 result = response.status, json.loads(response.read())
                 connection.close()
+                deadline = time.monotonic() + 2
+                while GATE.locked() and time.monotonic() < deadline:
+                    time.sleep(.005)
                 return result
             try: action(service, request)
             finally: service.shutdown(); service.server_close(); thread.join()
@@ -64,9 +76,15 @@ class PairingTests(unittest.TestCase):
     def test_http_pairing_enforced_before_provider_and_quota(self):
         def action(service, request):
             question = {'message': 'First touch practice?', 'context': {'allowedDrillIds': []}}
-            with patch('server.coach_respond', return_value={'reply': 'Practice gently.', 'drillIds': [], 'source': 'gemini'}) as provider:
+            dispatched = []
+            def reply(*args, **kwargs):
+                value = dispatched_reply(*args, **kwargs)
+                dispatched.append(True)
+                return value
+            with patch('server.coach_respond', side_effect=reply) as provider:
                 health = request('/health')[1]
                 self.assertTrue(health['chatPairRequired'])
+                self.assertEqual(health['chatAuthentication'], 'paired_development')
                 self.assertNotIn(service.pairing.code, json.dumps(health))
                 for headers in ({}, {'X-Coach-Pair': 'bad-token'}):
                     status, body = request('/chat', question, headers)
@@ -87,28 +105,36 @@ class PairingTests(unittest.TestCase):
                 self.assertEqual(coaching.AI_ATTEMPTS, 0)
                 provider.assert_not_called()
                 service.pairing.session_expires = expiry
-                for _ in range(5): self.assertEqual(request('/chat', question, headers)[0], 200)
+                for _ in range(10): self.assertEqual(request('/chat', question, headers)[0], 200)
                 self.assertEqual(request('/chat', question, headers)[0], 429)
-                self.assertEqual(provider.call_count, 5)
-                self.assertEqual(coaching.AI_ATTEMPTS, 5)
+                self.assertEqual(provider.call_count, 11)
+                self.assertEqual(len(dispatched), 10)
+                self.assertEqual(coaching.AI_ATTEMPTS, 0)
+                usage = request('/usage', headers=headers)[1]['usage']
+                self.assertEqual(usage['scope'], 'preview_service')
+                self.assertEqual(usage['coach'], {'limit': 10, 'used': 10, 'remaining': 0})
         self.run_service(ENV, action)
 
     def test_disabled_pairing_and_authenticated_precedence(self):
         def disabled(service, request):
             self.assertFalse(request('/health')[1]['chatAvailable'])
+            self.assertIsNone(request('/health')[1]['chatAuthentication'])
             self.assertEqual(request('/pair', {'code': '12345678'})[0], 404)
             self.assertEqual(request('/chat', {'message': 'Test?', 'context': {}})[0], 401)
             self.assertEqual(coaching.AI_ATTEMPTS, 0)
         self.run_service({**ENV, 'COACH_DEV_PAIRING': '0'}, disabled)
         def authenticated(service, request):
             self.assertIsNone(service.pairing)
-            self.assertFalse(request('/health')[1]['chatPairRequired'])
+            health = request('/health')[1]
+            self.assertFalse(health['chatPairRequired'])
+            self.assertFalse(health['chatDevAllowed'])
+            self.assertEqual(health['chatAuthentication'], 'account')
             self.assertEqual(request('/pair', {'code': '12345678'})[0], 404)
             question = {'message': 'Test?', 'context': {}}
             status, value = request('/chat', question, {'X-Coach-Pair': 'irrelevant'})
             self.assertEqual(status, 401)
             self.assertEqual(value['error']['code'], 'auth_required')
-            with patch('coaching.verified_user', return_value='verified-user'), patch('server.coach_respond', return_value={'reply': 'Test.', 'drillIds': [], 'source': 'gemini'}):
+            with patch('guardian_consent.consent_status', return_value={'ageBand': 'adult', 'policyVersion': 'openai-coach-saved-training-2026-12-v2', 'basicAllowed': True, 'savedTrainingAllowed': True}), patch('server.verified_user', return_value='verified-user'), patch('server.coach_respond', side_effect=dispatched_reply):
                 self.assertEqual(request('/chat', question, {'X-User-Token': 'valid-user-jwt'})[0], 200)
             self.assertEqual(coaching.AI_ATTEMPTS, 0)
         self.run_service({**ENV, 'SUPABASE_URL': 'https://example.supabase.co', 'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_test'}, authenticated)

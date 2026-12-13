@@ -29,7 +29,7 @@ export function ShotEvidence({
   if (!moments.length) return null;
   return (
     <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={s.h3}>
+      <Text accessibilityRole="header" style={s.sectionLabel}>
         {copy("Review moments")}
       </Text>
       <Text style={s.small}>
@@ -63,7 +63,7 @@ export function ShotEvidence({
               {moment.time.toFixed(2)} s
             </Text>
           </View>
-          <Text style={s.body}>{moment.text}</Text>
+          <Text style={[s.body, { color: C.ink }]}>{moment.text}</Text>
         </Pressable>
       ))}
       <Text style={s.small}>{review!.limitations}</Text>

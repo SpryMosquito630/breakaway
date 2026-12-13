@@ -1,3 +1,4 @@
+import { readAIUsage, type AIUsage } from "./usage";
 import { validCoachPair } from "./pairing";
 import type { AgeBand } from "../domain/model";
 
@@ -5,6 +6,7 @@ export class ServiceError extends Error {
   constructor(
     message: string,
     public code?: string,
+    public usage?: AIUsage,
   ) {
     super(message);
     this.name = "ServiceError";
@@ -13,9 +15,11 @@ export class ServiceError extends Error {
 export type CoachRequestIdentity = {
   userId: string | null;
   pairRevision?: number;
+  accountRevision?: number;
   currentHostedAgeBand?: () => AgeBand | undefined;
   currentHostedPermission?: () => boolean;
   currentHostedPermissionRevision?: () => number;
+  openAiPermission?: import("./openAiCoachConsent").OpenAiCoachPermission;
 };
 
 /** Memory-only sharing scope: a paired grant and account are independent identities. */
@@ -27,8 +31,9 @@ export function coachConsentKey(service: {
   chatPairToken?: string;
   hostedCoach?: boolean;
   hostedAgeBand?: AgeBand;
+  accountRevision?: number;
 }) {
-  return `chat-v2-${service.chatMemoryAvailable ? "memory" : "single"}|${service.base}|${service.chatProvider}|${service.coachIdentity ?? ""}|${service.chatPairToken ?? ""}${service.hostedCoach ? `|adult-policy-v1:${service.hostedAgeBand ?? "unknown"}` : ""}`;
+  return `chat-v2-${service.chatMemoryAvailable ? "memory" : "single"}|${service.base}|${service.chatProvider}|${service.coachIdentity ?? ""}|${service.chatPairToken ?? ""}${service.hostedCoach ? `|adult-policy-v1:${service.hostedAgeBand ?? "unknown"}` : ""}${service.accountRevision === undefined ? "" : `|account-revision:${service.accountRevision}`}`;
 }
 
 /** Never place provider HTML, objects or unbounded diagnostics into a UI message. */
@@ -58,6 +63,7 @@ export async function readServiceResponse<T>(response: {
         ? message.trim()
         : "The analysis service is unavailable. Try again.",
       typeof code === "string" && /^[a-z_]{1,80}$/.test(code) ? code : undefined,
+      readAIUsage(value) ?? undefined,
     );
   }
   return value as T;
@@ -85,6 +91,7 @@ export function assertCoachRequestIdentity(
   expected: CoachRequestIdentity,
   actual: {
     userId: string | null;
+    accountRevision?: number;
     pairRevision: number;
     pair: unknown;
     base: string;
@@ -92,7 +99,11 @@ export function assertCoachRequestIdentity(
     now?: number;
   },
 ) {
-  if (expected.userId !== actual.userId)
+  if (
+    expected.userId !== actual.userId ||
+    (expected.accountRevision !== undefined &&
+      expected.accountRevision !== actual.accountRevision)
+  )
     throw new ServiceError(
       "Your account changed. Retry your question to review sharing before using AI.",
       "account_changed",

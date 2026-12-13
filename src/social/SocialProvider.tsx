@@ -1,4 +1,9 @@
-import { streakStore } from "./lifetimeStores";
+import {
+  streakStore,
+  awardStore,
+  achievementTrackStore,
+  trainingLifetime,
+} from "./lifetimeStores";
 import {
   createContext,
   useCallback,
@@ -10,13 +15,31 @@ import {
 } from "react";
 import { useApp } from "../state/AppState";
 import { practiceEvents } from "../progression/engine";
-import { socialNetwork } from "./network";
+import { practiceEventsToSync } from "./networkSync";
+import { socialNetwork, socialConnection } from "./network";
+import {
+  playerProgressPublication,
+  publishSharedPlayerProgress,
+} from "./playerProgressPublication";
 import { useSocialConnection } from "./useSocialConnection";
 import type { PublicPlayer, SharedLeague, SharedAchievement } from "./networkTypes";
+import { useAvatarPublication } from "../avatar/useAvatarPublication";
 function useSharedPlayers() {
-  const { data: liveData, savedData: data, catalog } = useApp();
+  const {
+    data: liveData,
+    savedData: data,
+    catalog,
+    loading: appLoading,
+    recovery,
+    lifetimeClock,
+  } = useApp();
   const ageAllowed = (age: string | undefined) => age === "adult" || age === "13to17";
   const savedDays = streakStore.useStore();
+  const savedAwards = awardStore.useStore();
+  const savedTracks = achievementTrackStore.useStore();
+  const publicationTail = useRef<Promise<unknown>>(Promise.resolve());
+  const published = useRef({ owner: "", scope: -1, key: "" });
+  const [publicationError, setPublicationError] = useState({ owner: "", error: false });
   const connection = useSocialConnection(
     ageAllowed(liveData.profile.ageBand) && ageAllowed(data.profile.ageBand)
       ? liveData.profile.ageBand
@@ -39,7 +62,7 @@ function useSharedPlayers() {
     loading: false,
     error: false,
   });
-  const [syncError, setSyncError] = useState(false);
+  const [sync, setSync] = useState({ owner: "", pending: 0, error: false });
   const synced = useRef({ owner: "", ids: new Set<string>() });
   const id = connection.user?.verified ? connection.user.id : null;
   const activeOwner = useRef(id);
@@ -98,27 +121,175 @@ function useSharedPlayers() {
     };
   }, [id, connection.configured, connection.eligible, revision]);
   const own = state.owner === id ? state.own : null;
+  const avatarPublicationError = useAvatarPublication({
+    id,
+    own,
+    allowed:
+      connection.configured &&
+      connection.eligible &&
+      !appLoading &&
+      !recovery &&
+      data.onboarded,
+    onPublished: refresh,
+    retry: syncRevision,
+  });
   useEffect(() => {
-    if (!id || !own?.listed || !savedDays.ready || savedDays.resetting || savedDays.error)
+    if (
+      !id ||
+      own?.id !== id ||
+      !own.listed ||
+      appLoading ||
+      recovery ||
+      !data.onboarded ||
+      !connection.eligible ||
+      !savedDays.ready ||
+      !savedAwards.ready ||
+      !savedTracks.ready ||
+      [savedDays, savedAwards, savedTracks].some(
+        (store) => store.resetting || store.error,
+      ) ||
+      !socialConnection
+    )
       return;
-    if (synced.current.owner !== id) synced.current = { owner: id, ids: new Set() };
-    const events = practiceEvents(data.history, catalog, new Date())
-      .filter(
-        (event) => !!savedDays.data.events[event.id] && !synced.current.ids.has(event.id),
+    const activeConnection = socialConnection;
+    const scope = activeConnection.getRevision();
+    const featureStores = [awardStore, streakStore, achievementTrackStore];
+    const featureEpochs = featureStores.map((store) => store.getGeneration());
+    let live = true;
+    const assertPublicationCurrent = () => {
+      if (
+        !live ||
+        activeOwner.current !== id ||
+        featureStores.some(
+          (store, index) =>
+            store.getGeneration() !== featureEpochs[index] ||
+            store.getSnapshot().resetting ||
+            store.getSnapshot().error,
+        )
       )
-      .map((event) => ({ ...event, day: savedDays.data.events[event.id] ?? event.day }));
+        throw Error("Player progress changed before it could be shared.");
+    };
+    const task = publicationTail.current
+      .catch(() => {})
+      .then(async () => {
+        if (!live || activeOwner.current !== id) return;
+        activeConnection.assertAccess(scope);
+        // Lifetime recording and all pending feature writes must commit first.
+        await trainingLifetime.record(data, catalog, new Date());
+        const [awards, streak, tracks] = await Promise.all([
+          awardStore.readPersisted(),
+          streakStore.readPersisted(),
+          achievementTrackStore.readPersisted(),
+        ]);
+        if (
+          !live ||
+          activeOwner.current !== id ||
+          !awards ||
+          !streak ||
+          !tracks ||
+          featureStores.some(
+            (store, index) =>
+              store.getGeneration() !== featureEpochs[index] ||
+              store.getSnapshot().resetting ||
+              store.getSnapshot().error,
+          )
+        )
+          return;
+        activeConnection.assertAccess(scope);
+        const summary = playerProgressPublication(
+          data,
+          catalog,
+          { awards, streak, tracks },
+          state.owner === id ? state.achievements : [],
+        );
+        const key = JSON.stringify(summary);
+        if (
+          published.current.owner === id &&
+          published.current.scope === scope &&
+          published.current.key === key
+        )
+          return;
+        await publishSharedPlayerProgress(
+          activeConnection,
+          summary,
+          scope,
+          assertPublicationCurrent,
+        );
+        if (live && activeOwner.current === id) {
+          published.current = { owner: id, scope, key };
+          setPublicationError({ owner: id, error: false });
+        }
+      })
+      .catch(() => {
+        if (live && activeOwner.current === id)
+          setPublicationError({ owner: id, error: true });
+      });
+    publicationTail.current = task;
+    return () => {
+      live = false;
+    };
+  }, [
+    id,
+    own?.id,
+    own?.listed,
+    appLoading,
+    recovery,
+    data,
+    catalog,
+    connection.eligible,
+    savedDays.ready,
+    savedDays.resetting,
+    savedDays.error,
+    savedDays.data,
+    savedAwards.ready,
+    savedAwards.resetting,
+    savedAwards.error,
+    savedAwards.data,
+    savedTracks.ready,
+    savedTracks.resetting,
+    savedTracks.error,
+    savedTracks.data,
+    state.owner,
+    state.achievements,
+    syncRevision,
+    lifetimeClock,
+  ]);
+  useEffect(() => {
+    if (!id || !own?.listed || savedDays.resetting) return;
+    if (synced.current.owner !== id) synced.current = { owner: id, ids: new Set() };
+    const events = practiceEventsToSync(
+      practiceEvents(data.history, catalog, new Date()),
+      synced.current.ids,
+      savedDays.data.events,
+    );
     if (!events.length) return;
     const batch = synced.current;
     for (const event of events) batch.ids.add(event.id);
-    setSyncError(false);
+    setSync((previous) => ({
+      owner: id,
+      pending: (previous.owner === id ? previous.pending : 0) + 1,
+      error: false,
+    }));
     void socialNetwork
       .syncPractice(events)
       .then(() => {
-        if (activeOwner.current === id) setRevision((value) => value + 1);
+        if (activeOwner.current === id) {
+          setSync((previous) =>
+            previous.owner !== id
+              ? previous
+              : { ...previous, pending: Math.max(0, previous.pending - 1) },
+          );
+          setRevision((value) => value + 1);
+        }
       })
       .catch(() => {
         for (const event of events) batch.ids.delete(event.id);
-        if (activeOwner.current === id) setSyncError(true);
+        if (activeOwner.current === id)
+          setSync((previous) =>
+            previous.owner !== id
+              ? previous
+              : { ...previous, pending: Math.max(0, previous.pending - 1), error: true },
+          );
       });
   }, [
     id,
@@ -131,6 +302,17 @@ function useSharedPlayers() {
     savedDays.error,
     savedDays.data,
   ]);
+  const syncError = sync.owner === id && sync.error;
+  // Include work awaiting its first effect, so a stale unranked read never asks
+  // the player to repeat a drill while its persisted result is being submitted.
+  const syncing =
+    !!id &&
+    !!own?.listed &&
+    ((sync.owner === id && sync.pending > 0) ||
+      (!syncError &&
+        practiceEvents(data.history, catalog, new Date()).some(
+          (event) => synced.current.owner !== id || !synced.current.ids.has(event.id),
+        )));
   return {
     connection,
     own,
@@ -142,6 +324,9 @@ function useSharedPlayers() {
         : false,
     error: state.owner === id ? state.error : false,
     syncError,
+    progressPublicationError: publicationError.owner === id && publicationError.error,
+    avatarPublicationError,
+    syncing,
     refresh,
     network: socialNetwork,
   };

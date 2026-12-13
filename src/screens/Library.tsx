@@ -1,4 +1,3 @@
-import { presentDrill, presentDrillTarget } from "../i18n/presentDrill";
 import { drillName } from "../i18n/drillNames";
 import { goalLabel, gearLabel, spaceLabel } from "../i18n/domainLabels";
 import { countLabel, template } from "../i18n/templates";
@@ -6,17 +5,14 @@ import type { Goal } from "../domain/model";
 import { useLocale } from "../i18n/LocaleProvider";
 import { trainingCopy } from "../i18n/trainingPresentation";
 import { profileForToday, trainingPlanToday } from "../domain/training";
-import { DrillInstructions } from "../components/DrillInstructions";
 import { haptic } from "../utils/haptics";
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { AppAlert as Alert } from "../utils/alerts";
 import {
-  Bookmark,
-  BookmarkCheck,
   ChevronDown,
-  MoreHorizontal,
   Play,
+  MoreHorizontal,
   SlidersHorizontal,
 } from "lucide-react-native";
 import { useApp } from "../state/AppState";
@@ -28,19 +24,15 @@ import {
   getDrillDuration,
   time,
 } from "../domain/model";
-import {
-  Page,
-  Title,
-  Button,
-  Chip,
-  DrillRow,
-  SearchField,
-  IconButton,
-  Link,
-} from "../components/ui";
+import { Page, Title, Button, Chip, DrillRow, SearchField, Link } from "../components/ui";
 import { useTheme } from "../theme/ThemeProvider";
 import { adaptDrill } from "../domain/planning";
 import { hasAvailableDrillVideo } from "../data/drill-video-availability";
+import { PracticeDrillVideo } from "../components/PracticeDrillVideo";
+import { practiceDrillDescription } from "../i18n/practiceDrillDescription";
+import { practiceFlowCopy } from "../i18n/practiceFlow";
+import { trainingChecklistCopy } from "../i18n/trainingChecklist";
+import { practiceSetWork } from "../domain/practiceSets";
 export function Library({ navigation }: { navigation: any }) {
   const { data, catalog: drills } = useApp();
   const { C, s } = useTheme();
@@ -289,14 +281,17 @@ export function Library({ navigation }: { navigation: any }) {
     </Page>
   );
 }
+/** Catalog preparation is read-only until the player explicitly starts. */
 export function Detail({ navigation, route }: { navigation: any; route: any }) {
   const { data, update, catalog: drills } = useApp();
   const { C, s } = useTheme();
   const { text, locale } = useLocale();
+  const { width, height } = useWindowDimensions();
+  const compact = width < 360 || height < 740;
+  const starting = useRef(false);
+  const flow = practiceFlowCopy(locale);
+  const startLabel = trainingChecklistCopy(locale).startDrill;
   const base = drills.find((x) => x.id === route.params.id);
-  const [difficulty, setDifficulty] = useState(
-    base ? (adaptDrill(base, data.history).difficulty ?? 1) : 1,
-  );
   if (!base)
     return (
       <Page>
@@ -307,153 +302,128 @@ export function Detail({ navigation, route }: { navigation: any; route: any }) {
         <Button label={text("Back to drills")} onPress={() => navigation.popToTop()} />
       </Page>
     );
-  const variant = base.variants?.find((v) => v.difficulty === difficulty);
-  const d = variant ? { ...base, ...variant, difficulty } : base;
-  const shownVariants = presentDrill(base, locale).variants;
-  const fits = allowed(d, profileForToday(data));
+  const d = adaptDrill(base, data.history);
+  const duration = getDrillDuration(5, 1);
+  const target = d.variants?.find(
+    (variant) => variant.difficulty === d.difficulty,
+  )?.target;
+  const totalSets = practiceSetWork(duration, target).length;
+  const resumePrompt = () => {
+    Alert.alert(
+      text("Session in progress"),
+      text("Resume or end your current session first."),
+      [
+        {
+          text: text("Cancel"),
+          style: "cancel",
+          onPress: () => haptic("selection"),
+        },
+        {
+          text: text("Resume"),
+          onPress: () => {
+            haptic("light");
+            navigation.navigate("Practice");
+          },
+        },
+      ],
+    );
+  };
   const begin = () => {
+    if (starting.current) return;
+    starting.current = true;
+    let created: ReturnType<typeof makeSession> | undefined;
+    let blocked = false;
+    update((st) => {
+      // Confirmation callbacks and rapid taps must never replace frozen work.
+      if (st.active) {
+        blocked = true;
+        return st;
+      }
+      created = makeSession([d.id], 5, Date.now(), [d]);
+      return { ...st, active: created };
+    });
+    if (created) {
+      navigation.navigate("Practice", { autoStartSessionId: created.id });
+    }
+    starting.current = false;
+    if (blocked) resumePrompt();
+  };
+  const prepare = () => {
     if (data.active) {
-      Alert.alert(
-        text("Session in progress"),
-        text("Resume or end your current session first."),
-        [
-          {
-            text: text("Cancel"),
-            style: "cancel",
-            onPress: () => haptic("selection"),
-          },
-          {
-            text: text("Resume"),
-            onPress: () => {
-              haptic("medium");
-              navigation.navigate("Practice");
-            },
-          },
-        ],
-      );
+      resumePrompt();
       return;
     }
-    update((st) => ({
-      ...st,
-      active: makeSession([d.id], 5, Date.now(), [d]),
-    }));
-    navigation.navigate("Practice");
+    if (allowed(d, profileForToday(data))) {
+      begin();
+      return;
+    }
+    Alert.alert(
+      text("Check your setup"),
+      template(
+        "library.setup",
+        {
+          space: spaceLabel(d.space, locale).toLowerCase(),
+          gear: d.gear.length
+            ? ` + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
+            : "",
+        },
+        locale,
+      ),
+      [
+        {
+          text: text("Cancel"),
+          style: "cancel",
+          onPress: () => haptic("selection"),
+        },
+        { text: startLabel, onPress: begin },
+      ],
+    );
   };
-  const start = () =>
-    fits
-      ? begin()
-      : Alert.alert(
-          text("Check your setup"),
-          template(
-            "library.setup",
-            {
-              space: spaceLabel(d.space, locale).toLowerCase(),
-              gear: d.gear.length
-                ? ` + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
-                : "",
-            },
-            locale,
-          ),
-          [
-            {
-              text: text("Cancel"),
-              style: "cancel",
-              onPress: () => haptic("selection"),
-            },
-            {
-              text: text("Start drill"),
-              onPress: () => {
-                haptic("medium");
-                begin();
-              },
-            },
-          ],
-        );
   return (
     <Page
       footer={
         <Button
-          label={template(
-            "practice.start",
-            { time: time(getDrillDuration(5, 1)) },
+          size="large"
+          kind="lime"
+          label={startLabel}
+          icon={Play}
+          feedback={false}
+          accessibilityLabel={template(
+            "practice.startLabel",
+            { name: drillName(d, locale), time: time(duration) },
             locale,
           )}
-          icon={Play}
-          onPress={start}
+          onPress={prepare}
         />
       }
+      contentStyle={{ gap: compact ? 12 : 20, paddingTop: 4 }}
     >
-      <View style={{ gap: 12 }}>
-        <View style={[s.row, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Title title={drillName(d, locale)} />
-            <Text style={s.small}>
-              {d.gear.length
-                ? `${text("Ball")} + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
-                : text("Ball only")}{" "}
-              · {spaceLabel(d.space, locale)}
-            </Text>
-          </View>
-          <IconButton
-            icon={data.favorites?.includes(d.id) ? BookmarkCheck : Bookmark}
-            color={data.favorites?.includes(d.id) ? C.green : C.muted}
-            label={
-              data.favorites?.includes(d.id)
-                ? text("Remove from saved drills")
-                : text("Save drill")
-            }
-            onPress={() =>
-              update((st) => ({
-                ...st,
-                favorites: st.favorites?.includes(d.id)
-                  ? st.favorites.filter((id) => id !== d.id)
-                  : [...(st.favorites ?? []), d.id],
-              }))
-            }
-          />
-        </View>
-        {base.variants?.length ? (
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {base.variants?.map((v) => (
-                <Chip
-                  key={v.difficulty}
-                  label={
-                    shownVariants?.find((item) => item.difficulty === v.difficulty)
-                      ?.label ?? v.label
-                  }
-                  selected={difficulty === v.difficulty}
-                  onPress={() => setDifficulty(v.difficulty)}
-                />
-              ))}
-            </View>
-          </View>
-        ) : null}
-      </View>
-      <DrillInstructions
-        key={d.id}
-        drill={d}
-        note={[
-          presentDrillTarget(d, variant?.target, getDrillDuration(5, 1), locale),
-          base.variants?.length
-            ? text("Two completed Easy sessions move your plan up a level.")
-            : "",
-          text("Start with an easy warm-up."),
-        ]
-          .filter(Boolean)
-          .join("\n\n")}
-      />
-      {!fits ? (
-        <Text style={[s.small, { color: C.danger }]}>
-          {text("Requires a different setup from your plan.")}
+      <PracticeDrillVideo key={d.id} id={d.id} />
+      <Text style={s.body}>{practiceDrillDescription(d, locale)}</Text>
+      <View style={{ alignItems: "center", gap: 8, paddingVertical: compact ? 0 : 8 }}>
+        <Text accessibilityRole="header" style={s.h1}>
+          {flow.set(1, totalSets)}
         </Text>
-      ) : null}
-      {d.id.startsWith("custom-") ? (
-        <Link
-          label={text("Edit drill")}
-          onPress={() => navigation.navigate("CustomDrillEditor", { id: d.id })}
-        />
-      ) : null}
+        <Text
+          accessibilityRole="timer"
+          accessibilityLabel={flow.readyTimer}
+          adjustsFontSizeToFit
+          minimumFontScale={0.65}
+          numberOfLines={1}
+          style={{
+            fontFamily: "IBMPlexMono_500Medium",
+            fontSize: compact ? 72 : 88,
+            lineHeight: compact ? 94 : 112,
+            fontVariant: ["tabular-nums"],
+            letterSpacing: -2,
+            color: C.ink,
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {time(0)}
+        </Text>
+      </View>
     </Page>
   );
 }

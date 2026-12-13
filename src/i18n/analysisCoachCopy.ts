@@ -2,28 +2,41 @@ import type { Locale } from "./catalog";
 /** Authored UI only. Never pass user messages or saved report observations. */
 export const analysisCoachSpanish = {
   s: "s",
+  Analyze: "Analizar",
+  "Analyze shot": "Analizar tiro",
+  "Retry analysis": "Reintentar análisis",
+  "Cancel analysis": "Cancelar análisis",
+  "Shot analysis": "Análisis del tiro",
+  "Your feedback": "Tus comentarios",
+  "Technique score": "Puntuación de técnica",
+  "Pause the clip at this observation.": "Pausar el vídeo en esta observación.",
   "Report options": "Opciones de informes",
   "Close report options": "Cerrar opciones de informes",
   "Analysis views": "Vistas de análisis",
   "New clip": "Nuevo vídeo",
+  "No saved reports yet.": "Aún no hay informes guardados.",
+  "Analysis is optional. Review sharing before sending.":
+    "El análisis es opcional. Revisa qué se compartirá antes de enviar.",
   "My reports": "Mis informes",
   "Stop and tell a parent or coach.": "Para y avisa a tu madre, padre o entrenador.",
   "This offline guide only matches football drills. For health, injury or food questions, ask a qualified professional or a trusted adult.":
     "Esta guía sin conexión solo busca ejercicios de fútbol. Para preguntas sobre salud, lesiones o alimentación, consulta a un profesional cualificado o a un adulto de confianza.",
-  "This offline guide matches catalog drills, rather than answering general questions. Try Passing, Weaker foot, Dribbling or Ball control. You can also ask about your saved plan, sessions or tests.":
-    "Esta guía sin conexión busca ejercicios del catálogo. Prueba con Pases, Pie menos hábil, Regate o Control del balón. También puedes preguntar por tu plan, sesiones o pruebas guardadas.",
+  "This offline guide matches catalog drills, rather than answering general questions. Try Passing, Weaker foot, Dribbling or Ball control. You can also ask about your saved plan or sessions.":
+    "Esta guía sin conexión busca ejercicios del catálogo. Prueba con Pases, Pie menos hábil, Regate o Control del balón. También puedes preguntar por tu plan o tus sesiones guardadas.",
   "No catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.":
     "Ningún ejercicio del catálogo se adapta a tu preparación. Actualiza el material o el espacio en Preferencias de entrenamiento, o explora Ejercicios.",
   "Here’s a good place to start.": "Aquí tienes un buen punto de partida.",
   "You have no saved skill assessments yet. Open Retest to record a baseline using the instructions for that test.":
     "Aún no tienes pruebas de habilidad guardadas. Abre Repetir la prueba para registrar una referencia siguiendo las instrucciones de esa prueba.",
-  "Your plan has no available drills. Open the drill library to choose a practice drill. I can summarize your plan, saved sessions and self-reported tests.":
-    "Tu plan no tiene ejercicios disponibles. Abre la biblioteca para elegir un ejercicio. Puedo resumir tu plan, las sesiones guardadas y las pruebas registradas por ti.",
+  "Your plan has no available drills. Open the drill library to choose a practice drill. I can summarize your plan and saved sessions.":
+    "Tu plan no tiene ejercicios disponibles. Abre la biblioteca para elegir un ejercicio. Puedo resumir tu plan y las sesiones guardadas.",
   "Connection works for this app session, but could not be saved. Unlock your device and reconnect before restarting.":
     "La conexión funciona durante esta sesión, pero no se pudo guardar. Desbloquea el dispositivo y vuelve a conectarte antes de reiniciar.",
   "Coach Breakaway": "Entrenador Breakaway",
   "Offline guide · no AI": "Guía sin conexión · sin IA",
   "AI training assistant": "Asistente de entrenamiento con IA",
+  "AI isn’t connected yet. Find drills or check your saved plan below.":
+    "La IA aún no está conectada. Busca ejercicios o consulta tu plan guardado abajo.",
   "New chat": "Nuevo chat",
   "Clear this conversation and start fresh":
     "Borrar esta conversación y empezar de nuevo",
@@ -160,6 +173,8 @@ export const analysisCoachSpanish = {
     "No se pudo alinear el seguimiento con este vídeo. Prueba otra grabación.",
   "No clear body landmarks were found. Keep one whole person visible and try again.":
     "No se encontraron puntos corporales claros. Mantén a una persona de cuerpo entero visible y reinténtalo.",
+  "More than one person is visible. Choose a clip with one whole person clearly visible.":
+    "Se ve a más de una persona. Elige un vídeo en el que se vea claramente a una sola persona de cuerpo entero.",
   "Review stopped. Your video is still available.":
     "Revisión detenida. Tu vídeo sigue disponible.",
   "Body tracking stopped. Your video is still available for review.":
@@ -174,6 +189,11 @@ export const analysisCoachSpanish = {
     "¿Borrar este vídeo y su informe del dispositivo?",
   "Could not delete this replay.": "No se pudo borrar esta repetición.",
   "Discard replay?": "¿Descartar repetición?",
+  "Save your takeaway?": "¿Guardar tu conclusión?",
+  "Save or discard your takeaway before leaving this video.":
+    "Guarda o descarta tu conclusión antes de salir de este vídeo.",
+  "Save & continue": "Guardar y continuar",
+  "Discard changes": "Descartar cambios",
   Discard: "Descartar",
   Pause: "Pausar",
   Replay: "Repetir",
@@ -208,6 +228,19 @@ export const analysisCoachSpanish = {
   "Replace video": "Cambiar vídeo",
   Replace: "Cambiar",
   "Tracking movement…": "Siguiendo el movimiento…",
+  "Checking analysis connection…": "Comprobando la conexión de análisis…",
+  "Cancel connection check": "Cancelar comprobación de conexión",
+  "Your selected video, including any recorded audio, goes to Breakaway’s Google Cloud service for body tracking.":
+    "El vídeo seleccionado, incluido el audio grabado, se envía al servicio de Breakaway en Google Cloud para realizar el seguimiento corporal.",
+  "Your selected video, including any recorded audio, goes to your connected analysis computer for body tracking.":
+    "El vídeo seleccionado, incluido el audio grabado, se envía al ordenador de análisis conectado para realizar el seguimiento corporal.",
+  "AI technique feedback is unavailable on this connection.":
+    "Los comentarios de IA sobre la técnica no están disponibles en esta conexión.",
+  "The feedback provider changed. Review sharing and try again.":
+    "El proveedor de comentarios ha cambiado. Revisa qué se comparte e inténtalo de nuevo.",
+  "Estimated 2D landmarks. Track again checks the connection and asks before sending this clip. Results are saved with this replay.":
+    "Puntos corporales 2D estimados. Repetir seguimiento comprueba la conexión y pide permiso antes de enviar este vídeo. Los resultados se guardan con esta repetición.",
+  "Reviewing your shot…": "Revisando tu disparo…",
   "Cancel body tracking": "Cancelar seguimiento corporal",
   "Retry body tracking": "Reintentar seguimiento corporal",
   "Preparing body tracking…": "Preparando seguimiento corporal…",
@@ -433,6 +466,8 @@ export const analysisCoachSpanish = {
   "Reviewing the visible shot sequence…": "Revisando la secuencia visible del tiro…",
   "Analyze movement to review this video’s technique.":
     "Analiza el movimiento para revisar la técnica de este vídeo.",
+  "Review checks the current connection and asks before sending video frames.":
+    "La revisión comprueba la conexión actual y pide permiso antes de enviar fotogramas.",
   "Review sends video frames to Google Gemini. Local temporary files are deleted after processing.":
     "La revisión envía fotogramas a Google Gemini. Los archivos temporales locales se borran tras el procesamiento.",
   "Review again": "Revisar de nuevo",
@@ -620,6 +655,10 @@ export function analysisCoachStatus(value: string, locale: Locale): string {
 }
 
 export const analysisCoachTemplates = {
+  "For AI technique feedback, up to 40 reduced-size frames and their timestamps go to {0}. Audio is not sent to {0}.":
+    "Para recibir comentarios de IA sobre la técnica, se envían a {0} hasta 40 imágenes de tamaño reducido y sus marcas de tiempo. El audio no se envía a {0}.",
+  "One shot · up to {0}s": "Un tiro · hasta {0} s",
+  "Up to {0} MB": "Hasta {0} MB",
   "No {0} catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.":
     "Ningún ejercicio de {0} del catálogo se adapta a tu preparación. Actualiza el material o el espacio en Preferencias de entrenamiento, o explora Ejercicios.",
   "Let’s work on {0}.": "Vamos a trabajar {0}.",

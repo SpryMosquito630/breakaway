@@ -2,7 +2,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import { socialConnection } from "./network";
 import { socialAgeAllowed } from "./networkConfig";
 import type { SocialUser } from "./networkTypes";
-const empty = { user: null as SocialUser | null, loading: false, error: "" };
+const empty = {
+  user: null as SocialUser | null,
+  loading: false,
+  error: "",
+  sessionPersistenceIssue: false,
+};
 const noopSubscribe = () => () => {};
 export function useSocialConnection(ageBand: string | undefined) {
   const eligible = socialAgeAllowed(ageBand);

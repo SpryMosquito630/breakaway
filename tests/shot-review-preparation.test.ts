@@ -8,7 +8,11 @@ import {
 import type { CoachPair } from "../src/coachAi/pairing";
 
 const now = 1800000000000;
-const service = { base: "https://preview.example/api/replay", shotReviewAvailable: true };
+const service = {
+  base: "https://preview.example/api/replay",
+  shotReviewAvailable: true,
+  shotReviewProvider: "gemini",
+};
 const pair: CoachPair = {
   base: service.base,
   token: "x".repeat(43),
@@ -262,4 +266,39 @@ test("a pre-aborted operation never starts its task", async () => {
     waitForShotTask(abort.signal, async () => assert.fail()),
     { name: "AbortError" },
   );
+});
+
+test("an available but unidentified provider fails closed without reading credentials", async () => {
+  for (const provider of [undefined, null, "unknown"]) {
+    const deps = {
+      pairingEnabled: true,
+      readPair: async () => {
+        throw Error("must not read credentials");
+      },
+      restorePair: () => {
+        throw Error("must not restore credentials");
+      },
+      signedIn: async () => {
+        throw Error("must not read account");
+      },
+    };
+    assert.deepEqual(
+      await prepareShotReviewConnection(
+        { ...service, shotReviewProvider: provider },
+        deps,
+        new AbortController().signal,
+      ),
+      { status: "service_unavailable" },
+    );
+  }
+  for (const provider of ["openai", "gemini"]) {
+    const result = await prepareShotReviewConnection(
+      { ...service, shotReviewProvider: provider },
+      { ...dependencies(pair), pairingEnabled: false, signedIn: async () => true },
+      new AbortController().signal,
+    );
+    assert.equal(result.status, "ready");
+    if (result.status === "ready")
+      assert.equal(result.service.shotReviewProvider, provider);
+  }
 });

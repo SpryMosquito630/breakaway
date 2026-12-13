@@ -1,9 +1,13 @@
+import { coachAccountAgeAllowed } from "../src/coachAi/guardianConsent";
+import { guardianCoachCopy } from "../src/i18n/guardianCoach";
+import { hostedCoachAccess } from "../src/coachAi/hostedCoachEligibility";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { ChatGeneration } from "../src/coachAi/memory";
 import {
+  COACH_PERMISSION_POLICY,
   cancelForPermissionChange,
   adultCoachPermission,
   createCoachPermissionStore,
@@ -11,6 +15,8 @@ import {
   permissionMatches,
   restoreCoachPermission,
 } from "../src/coachAi/permission";
+import { coachPermissionCopy } from "../src/i18n/coachPermission";
+import { openAiCoachBasicAllowed } from "../src/coachAi/openAiCoachConsent";
 import { CoachSendFlow } from "../src/coachAi/sendFlow";
 import { requestHostedCoach } from "../src/coachAi/hostedCoachTransport";
 import { hostedCoachBody } from "../src/coachAi/hostedCoachEligibility";
@@ -66,13 +72,24 @@ test("actual Coach continuation cannot consume a new chat's question after an ol
       generation: { current: generation },
       COACH_REMOTE_ENABLED: true,
       consentKey: () => "scope",
+      requestConsentScope: () => "scope",
+      openAiCoachBasicAllowed,
       coachPermissionStore: {
         load: () => loaded,
-        getSnapshot: () => ({ record: null }),
+        getSnapshot: () => ({
+          record: permissionFor("adult", "allowed"),
+          ready: true,
+          error: false,
+          revision: 1,
+        }),
         allowed: () => true,
       },
       currentAgeBand: { current: "adult" },
+      hostedCoachAccess,
+      coachAccountAgeAllowed,
+      basicPermission: () => true,
       savedConsent: { current: null },
+      savedTrainingIncluded: () => false,
       shareSaved: false,
       savedChoiceScope: { current: null },
       sendAI: async (question: string) => {
@@ -159,8 +176,8 @@ test("adult allow and refusal persist independently of training and do not nag a
   assert.equal(store.getSnapshot().record?.decision, "declined");
   assert.equal(store.allowed("adult"), false);
   assert.equal(
-    JSON.stringify(store.getSnapshot().record).includes("savedTraining"),
-    false,
+    JSON.stringify(store.getSnapshot().record).includes("savedTrainingAllowed"),
+    true,
   );
 });
 test("clear fences an in-flight allow write and removes its eventual persisted value", async () => {
@@ -341,4 +358,51 @@ test("revocation during auth and revoke-then-reallow cannot send or accept an ol
     );
     assert.equal(sent, false);
   }
+});
+
+test("expanded saved-training v2 migration rejects old Allow while preserving old refusal", async () => {
+  const old = {
+    version: 1,
+    provider: "openai",
+    policy: "openai-coach-basic-2026-11-v1",
+    ageBand: "adult",
+    decision: "allowed",
+    declarant: "self",
+  };
+  assert.equal(restoreCoachPermission(old), null);
+  const store = createCoachPermissionStore({
+    read: async () => JSON.stringify(old),
+    write: async () => {},
+    remove: async () => {},
+  });
+  await store.load();
+  assert.equal(store.allowed("adult"), false);
+  assert.equal(store.getSnapshot().record, null);
+  const refusal = restoreCoachPermission({
+    ...old,
+    decision: "declined",
+    declarant: "none",
+  });
+  assert.equal(refusal?.decision, "declined");
+  assert.equal(refusal?.version, 2);
+  assert.equal(refusal?.policy, COACH_PERMISSION_POLICY);
+  assert.equal(adultCoachPermission(refusal, "adult"), false);
+  assert.equal(permissionFor("adult", "allowed")?.version, 2);
+});
+
+test("first-use permission separates basic messages and optional saved training", () => {
+  for (const locale of ["en", "es"] as const) {
+    const copy = guardianCoachCopy(locale);
+    assert.ok(copy.sharing.length > 20);
+    assert.ok(copy.savedDetails.length > 20);
+    assert.ok(copy.declaration.length > 20);
+  }
+  const popup = readFileSync("src/components/CoachPermissionPopup.tsx", "utf8");
+  assert.match(popup, /guardianText.sharing/);
+  assert.match(popup, /guardianText.savedDetails/);
+  assert.match(popup, /guardianAttested/);
+  assert.match(
+    readFileSync("src/screens/Settings.tsx", "utf8"),
+    /<GuardianCoachSettings/,
+  );
 });

@@ -11,6 +11,45 @@ const options = {
     return { count: (v as any).count };
   },
 };
+test("persisted publication reads wait for writes and reject failed writes, reads and reset generations", async () => {
+  let finish!: () => void;
+  let fail = false;
+  const store = createLocalStoreCore(options, {
+    getItem: async () => null,
+    setItem: async () => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      if (fail) throw Error("disk");
+    },
+    removeItem: async () => {},
+  });
+  await store.load();
+  const update = store.update(() => ({ count: 9 }));
+  await new Promise((resolve) => setImmediate(resolve));
+  let resolved = false;
+  const read = store.readPersisted().then((value) => {
+    resolved = true;
+    return value;
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(resolved, false);
+  fail = true;
+  finish();
+  await update;
+  assert.equal(await read, null);
+  const resetRead = store.readPersisted();
+  await store.reset();
+  assert.equal(await resetRead, null);
+  const broken = createLocalStoreCore(options, {
+    getItem: async () => {
+      throw Error("read");
+    },
+    setItem: async () => {},
+    removeItem: async () => {},
+  });
+  assert.equal(await broken.readPersisted(), null);
+});
 function memory(raw: string | null = null) {
   let value = raw;
   return {

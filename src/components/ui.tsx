@@ -39,6 +39,7 @@ import { ScalePressable } from "./usePressScale";
 export { palette as C } from "../theme/palette";
 import { palette as C } from "../theme/palette";
 import { createStyles } from "../theme/styles";
+import { systemFontFamily } from "../theme/typography";
 export const s = createStyles(C);
 import { useTheme } from "../theme/ThemeProvider";
 export { useTheme } from "../theme/ThemeProvider";
@@ -157,7 +158,8 @@ export function Button({
     >
       <Text
         style={{
-          fontFamily: "Archivo_500Medium",
+          fontFamily: systemFontFamily,
+          fontWeight: "500",
           fontSize: size === "large" ? 18 : 15,
           lineHeight: size === "large" ? 24 : 22,
           flexShrink: 1,
@@ -253,7 +255,8 @@ export function Link({
     >
       <Text
         style={{
-          fontFamily: "Archivo_500Medium",
+          fontFamily: systemFontFamily,
+          fontWeight: "500",
           color: C.green,
           fontSize: 14,
         }}
@@ -298,7 +301,8 @@ export function Chip({
     >
       <Text
         style={{
-          fontFamily: "Archivo_500Medium",
+          fontFamily: systemFontFamily,
+          fontWeight: "500",
           fontSize: 14,
           lineHeight: 22,
           color: selected ? C.onPrimary : C.muted,
@@ -439,7 +443,8 @@ export function SearchField({
         placeholderTextColor={C.muted}
         style={{
           flex: 1,
-          fontFamily: "Archivo_400Regular",
+          fontFamily: systemFontFamily,
+          fontWeight: "400",
           fontSize: 15,
           minHeight: 52,
           color: C.ink,

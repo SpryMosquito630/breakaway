@@ -16,7 +16,7 @@ export type ShotTechnique = TargetResultMetadata & {
   target?: { sourceSha256: string; selectionHash: string };
   targetConfirmed?: boolean;
   bodyRegions?: BodyRegionObservation[];
-  source: "gemini";
+  source: "gemini" | "openai";
   subjective: true;
   label: "AI coaching estimate";
   score: number | null;
@@ -51,7 +51,7 @@ export function validShotTechnique(
   if (
     !validTargetMetadata(v, duration) ||
     !validBodyRegionFeedback(v, duration) ||
-    v.source !== "gemini" ||
+    !["gemini", "openai"].includes(v.source) ||
     v.subjective !== true ||
     v.label !== "AI coaching estimate" ||
     !score(v.score) ||

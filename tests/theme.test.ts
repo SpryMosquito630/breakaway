@@ -30,7 +30,7 @@ for (const theme of ["light", "dark"] as const) {
       [c.onDeep, c.deep],
     ])
       assert.ok(contrast(text, fill) >= 4.5, `${text} on ${fill}`);
-    for (const text of [c.ink, c.muted])
+    for (const text of [c.ink, c.muted, c.trainingDate])
       for (const fill of [c.bg, c.white]) assert.ok(contrast(text, fill) >= 4.5);
   });
 }

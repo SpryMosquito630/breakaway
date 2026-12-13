@@ -19,7 +19,7 @@ test("new focuses select actual authored drills under both initial and rotating 
       space: "Open space",
     };
     const historicalEntries = focusDrills.filter((d) => d.skill === goal);
-    assert.equal(historicalEntries.length, 2);
+    assert.equal(historicalEntries.length, goal === "Finishing" ? 3 : 2);
     const entries = drills.filter((d) => d.skill === goal);
     assert.ok(matchPlan(drills, profile).some((id) => entries.some((d) => d.id === id)));
     for (const day of [2, 4, 6]) {
@@ -45,9 +45,11 @@ test("new focuses select actual authored drills under both initial and rotating 
     assert.ok(suggestions.every((d) => d.skill === goal));
   }
 });
-test("finishing requires a declared target setup and other focuses offer limited-space practice", () => {
+test("actual finishing shots require a target setup while setup rehearsal fits limited space", () => {
   const base = initialData().profile;
-  for (const drill of focusDrills.filter((d) => d.skill === "Finishing")) {
+  for (const drill of focusDrills.filter(
+    (d) => d.skill === "Finishing" && d.id !== "finish-setup-rehearsal",
+  )) {
     assert.equal(allowed(drill, base), false);
     assert.equal(allowed(drill, { ...base, space: "Open space" }), false);
     assert.equal(allowed(drill, { ...base, gear: ["markers", "wall"] }), false);
@@ -55,6 +57,16 @@ test("finishing requires a declared target setup and other focuses offer limited
       allowed(drill, { ...base, gear: ["markers", "wall"], space: "Open space" }),
       true,
     );
+  }
+  const rehearsal = focusDrills.find((d) => d.id === "finish-setup-rehearsal")!;
+  assert.ok(allowed(rehearsal, base));
+  assert.deepEqual(rehearsal.gear, []);
+  assert.equal(rehearsal.skill, "Finishing");
+  assert.equal(rehearsal.space, "Small space");
+  for (const variant of rehearsal.variants!) {
+    assert.match(variant.steps.join(" "), /stopping before contact/);
+    assert.match(variant.steps.join(" "), /Do not kick or shoot/);
+    assert.match(variant.tip, /does not train shot power or measure shooting accuracy/);
   }
   for (const goal of newGoals.slice(1))
     assert.ok(focusDrills.some((d) => d.skill === goal && allowed(d, base)));

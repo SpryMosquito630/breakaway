@@ -20,6 +20,8 @@ export type Position = (typeof positions)[number];
 export const ageBands = ["under13", "13to17", "adult"] as const;
 export type AgeBand = (typeof ageBands)[number];
 export type Profile = {
+  /** Chosen once at first setup; presentation baseline, never a saved skill test. */
+  startingOverall?: import("./playerCardRatings").StartingOverall;
   ageBand?: AgeBand;
   position?: Position;
   goal: Goal;
@@ -69,6 +71,10 @@ export type DrillSnapshot = {
   target?: string;
 };
 export type Active = {
+  /** Present only for drills explicitly started in the set-aware flow. */
+  setClock?: { work: number[]; index: number; phase: "work" | "rest"; remaining: number };
+  /** Omitted work seconds per frozen set; legacy blocks have one entry. */
+  skippedWork?: number[];
   achievementContext?: import("./achievementContext").AchievementContext;
   program?: import("./trainingProgram").ProgramTag;
   /** Frozen when the first block starts; absent until then. */
@@ -113,6 +119,8 @@ export type AppData = {
   achievementProgress?: import("../social/achievementTrackLedger").AchievementTrackLedger;
   practiceNotes?: import("./practiceJournal").PracticeNote[];
   trainingProgram?: import("./trainingProgram").TrainingProgram;
+  /** One-time ordinary-plan adoption, or an explicit choice to keep ordinary sessions. */
+  positionProgramSetupHandled?: boolean;
   /** Optional onboarding reflections stored only on this device. */
   onboardingAnswers?: import("./onboardingFlow").OnboardingAnswers;
   backgroundPractice?: boolean;
@@ -354,6 +362,38 @@ export function makeSession(
 }
 export function tick(a: Active, now = Date.now()): Active {
   if (!a.running) return a;
+  if (a.setClock) {
+    let next = { ...a, setClock: { ...a.setClock }, last: now };
+    // A delayed interval may finish its visible segment, never credit unseen sets.
+    let delta = Math.min(a.setClock.remaining, Math.max(0, (now - a.last) / 1000));
+    while (delta > 0 && next.remaining > 0) {
+      const segment = next.setClock;
+      const used = Math.min(segment.remaining, delta, next.remaining);
+      next.remaining = Math.max(0, next.remaining - used);
+      if (segment.phase === "work") {
+        next.elapsed += used;
+        next.blockElapsed = (next.blockElapsed ?? 0) + used;
+      }
+      delta -= used;
+      segment.remaining = Math.max(0, segment.remaining - used);
+      if (segment.remaining > 0) break;
+      if (segment.phase === "work" && segment.index < segment.work.length - 1) {
+        segment.phase = "rest";
+        segment.remaining = 10;
+      } else if (segment.phase === "rest") {
+        segment.index++;
+        segment.phase = "work";
+        segment.remaining = segment.work[segment.index];
+      } else {
+        next.remaining = 0;
+        break;
+      }
+      next.warningSent = false;
+      next.finishSent = false;
+    }
+    next.running = next.remaining > 0;
+    return next;
+  }
   const used = Math.min(a.remaining, Math.max(0, (now - a.last) / 1000));
   return {
     ...a,
@@ -375,14 +415,19 @@ export function currentDrillResult(a: Active, skip = false): DrillResult | null 
   return {
     id,
     ...snapshot,
-    status: !skip && a.remaining <= 0 ? "done" : seconds > 0 ? "partial" : "skipped",
+    status:
+      !skip && a.remaining <= 0 && !a.skippedWork?.some((seconds) => seconds > 0)
+        ? "done"
+        : seconds > 0
+          ? "partial"
+          : "skipped",
     seconds,
   };
 }
 export function advance(a: Active, skip = false, now = Date.now()) {
   const t = pause(a, now);
-  const completed = !skip && t.remaining <= 0;
   const result = currentDrillResult(t, skip);
+  const completed = result?.status === "done";
   return {
     ...t,
     done: t.done + Number(completed),
@@ -390,6 +435,8 @@ export function advance(a: Active, skip = false, now = Date.now()) {
     results: [...(t.results ?? []), ...(result ? [result] : [])],
     index: t.index + 1,
     remaining: t.duration,
+    setClock: undefined,
+    skippedWork: undefined,
     blockElapsed: 0,
     warningSent: false,
     finishSent: false,
@@ -420,6 +467,8 @@ export function replaceActiveDrill(
       [id]: snapshotDrill(drill),
     },
     remaining: t.duration,
+    setClock: undefined,
+    skippedWork: undefined,
     blockElapsed: 0,
     warningSent: false,
     finishSent: false,
@@ -429,9 +478,10 @@ export function replaceActiveDrill(
 export function recap(a: Active, now = Date.now()): History {
   const t = pause(a, now);
   const current = currentDrillResult(t);
+  const omittedWork = t.skippedWork?.some((seconds) => seconds > 0);
   const results = [
     ...(t.results ?? []),
-    ...(current && current.seconds > 0 ? [current] : []),
+    ...(current && (current.seconds > 0 || omittedWork) ? [current] : []),
   ];
   const done = t.done + Number(current?.status === "done");
   return {
@@ -455,7 +505,20 @@ export function tickWithSignals(
   const next = tick(a, now);
   const signals: TimerSignal[] = [];
   if (!a.running) return { active: next, signals };
-  if (next.remaining > 0 && next.remaining <= 10 && !next.warningSent) {
+  if (
+    a.setClock &&
+    next.setClock &&
+    (a.setClock.index !== next.setClock.index || a.setClock.phase !== next.setClock.phase)
+  ) {
+    signals.push("finish");
+  }
+  const remaining = next.setClock?.remaining ?? next.remaining;
+  if (
+    remaining > 0 &&
+    remaining <= 10 &&
+    next.setClock?.phase !== "rest" &&
+    !next.warningSent
+  ) {
     next.warningSent = true;
     signals.push("warning");
   }
@@ -507,6 +570,8 @@ export function updateTrainingProfile(
   catalog: Drill[],
 ): AppData {
   profile = preserveAgeRestriction(data.profile, profile);
+  if (data.profile.startingOverall !== undefined)
+    profile = { ...profile, startingOverall: data.profile.startingOverall };
   const changed = profileKey(data.profile) !== profileKey(profile);
   const keepPlan = !changed;
   const positionChanged = data.profile.position !== profile.position;
@@ -541,6 +606,8 @@ export function completeOnboarding(
   replay = false,
 ): AppData {
   profile = preserveAgeRestriction(data.profile, profile);
+  if (data.profile.startingOverall !== undefined)
+    profile = { ...profile, startingOverall: data.profile.startingOverall };
   const keepPlan =
     replay && data.onboarded && profileKey(data.profile) === profileKey(profile);
   return {

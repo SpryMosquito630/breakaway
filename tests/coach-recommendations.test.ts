@@ -41,7 +41,7 @@ test("Offline guide labels its source and uses actual catalog cues and saved act
     offlineCoach("my sessions", data, drills).reply,
     /0 completed saved sessions/,
   );
-  assert.match(offlineCoach("tests", data, drills).reply, /no saved skill assessments/);
+  assert.match(offlineCoach("tests", data, drills).reply, /0 completed saved sessions/);
   assert.deepEqual(offlineCoach("injury pain", data, drills).drillIds, []);
   assert.equal(
     offlineCoach("injury pain", data, drills).reply,
@@ -99,9 +99,24 @@ test("Shooting and fitness requests use the new catalog focus while respecting s
     "shooting practice",
     "how can I improve shooting",
   ]) {
-    const unavailable = offlineCoach(query, data, drills);
-    assert.deepEqual(unavailable.drillIds, []);
-    assert.match(unavailable.reply, /No finishing catalog drills match your setup/);
+    for (let mask = 0; mask < 8; mask++) {
+      data.profile.gear = ["markers", "wall", "partner"].filter(
+        (_, i) => mask & (1 << i),
+      );
+      const preparation = offlineCoach(query, data, drills);
+      assert.deepEqual(preparation.drillIds, ["finish-setup-rehearsal"]);
+      assert.match(preparation.reply, /Rehearse without shooting/);
+      const rehearsal = drills.find((drill) => drill.id === preparation.drillIds[0])!;
+      assert.equal(rehearsal.skill, "Finishing");
+      assert.ok(allowed(rehearsal, data.profile));
+      const unavailable = offlineCoach(
+        query,
+        data,
+        drills.filter((drill) => drill.id !== rehearsal.id),
+      );
+      assert.deepEqual(unavailable.drillIds, [], "actual shots still need open space");
+      assert.match(unavailable.reply, /No finishing catalog drills match your setup/);
+    }
   }
   data.profile.space = "Open space";
   data.profile.gear = ["markers", "wall"];
@@ -121,6 +136,12 @@ test("Shooting and fitness requests use the new catalog focus while respecting s
       query,
     );
   }
+  assert.ok(
+    coachDrills("shooting drills", data, drills).some(
+      (drill) => drill.id !== "finish-setup-rehearsal" && drill.space === "Open space",
+    ),
+    "a suitable open setup offers actual finishing shots",
+  );
 });
 
 test("Coach is available for every saved age range only when remote is enabled", () => {

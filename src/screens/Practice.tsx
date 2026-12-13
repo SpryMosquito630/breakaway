@@ -1,15 +1,24 @@
+import { BlurTargetView } from "expo-blur";
+import { PracticeStartOverlay } from "../components/PracticeStartOverlay";
+import { usePracticeStartCountdown } from "../hooks/usePracticeStartCountdown";
+import {
+  canAutoStartPractice,
+  samePreparedPractice,
+} from "../domain/practiceStartCountdown";
+import { useIsFocused, usePreventRemove } from "@react-navigation/native";
+import { practiceFlowCopy } from "../i18n/practiceFlow";
+import { practiceSetWork, startPracticeSets } from "../domain/practiceSets";
+import { keepPracticeTraining, discardPracticeSession } from "../domain/practiceExit";
+import { trainingChecklistCopy } from "../i18n/trainingChecklist";
 import { presentPracticeSummary } from "../i18n/practiceSummary";
 import { sessionAchievementContext } from "../domain/achievementContext";
-import { presentPracticeNotice } from "../i18n/practiceNotifications";
-import { gearLabel, spaceLabel } from "../i18n/domainLabels";
-import { presentDrill, presentDrillTarget } from "../i18n/presentDrill";
+import { practiceDrillDescription } from "../i18n/practiceDrillDescription";
 import { drillName } from "../i18n/drillNames";
 import { template } from "../i18n/templates";
 import { useLocale } from "../i18n/LocaleProvider";
 import { drillTarget } from "../domain/targets";
-import { DrillInstructions } from "../components/DrillInstructions";
+import { PracticeDrillVideo } from "../components/PracticeDrillVideo";
 import { SessionAchievementActions } from "../components/SessionAchievementActions";
-import { haptic } from "../utils/haptics";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -22,32 +31,17 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { AppAlert as Alert } from "../utils/alerts";
-import {
-  Check,
-  Pause,
-  Play,
-  ArrowRight,
-  Footprints,
-  CircleCheck,
-} from "lucide-react-native";
+import { Check, Pause, Play, ArrowRight, CircleCheck } from "lucide-react-native";
 import { useApp } from "../state/AppState";
-import { Active, recap, time } from "../domain/model";
+import { Active, currentDrillResult, recap, time } from "../domain/model";
 import {
   advancePractice,
+  skipPracticeSegment,
   samePracticeBlock,
   practiceResultSummary,
 } from "../domain/practiceActions";
 import { usePracticeClock } from "../hooks/usePracticeClock";
-import {
-  Button,
-  Chip,
-  Disclosure,
-  Link,
-  Page,
-  Steps,
-  Title,
-  useTheme,
-} from "../components/ui";
+import { Button, Chip, Disclosure, Link, Page, Title, useTheme } from "../components/ui";
 
 function usePracticeReducedMotion() {
   const [reduced, setReduced] = useState(true);
@@ -163,30 +157,133 @@ function resolvePracticeDrill(
     stage,
   };
 }
-export function Practice({ navigation }: { navigation: any }) {
+export function Practice({ navigation, route }: { navigation: any; route?: any }) {
   const {
     data,
     update,
     catalog: drills,
-    backgroundClockMessage,
     backgroundClockBusy,
-    setBackgroundPractice,
+    practicePreview,
   } = useApp();
   const { width, height } = useWindowDimensions();
   const compact = width < 360 || height < 740;
   const { C, s } = useTheme();
   const { text, locale } = useLocale();
+  const flow = practiceFlowCopy(locale);
+  const checklistCopy = trainingChecklistCopy(locale);
   const reducedMotion = usePracticeReducedMotion();
   const clock = usePracticeClock();
   const a = clock.active;
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", () => {
-        if (clock.current()) clock.pauseCurrent();
-      }),
-    [navigation, clock.current, clock.pauseCurrent],
-  );
-  if (!a)
+  const focused = useIsFocused();
+  const consumedStart = useRef<string | null>(null);
+  const exitBypass = useRef(false);
+  const exitPrompt = useRef(false);
+  const d = a ? resolvePracticeDrill(a, a.index, drills) : null;
+  const blurTarget = useRef<import("react").ComponentRef<typeof View> | null>(null);
+  const startCountdown = usePracticeStartCountdown({
+    active: a,
+    current: clock.current,
+    navigation,
+    onComplete: (expected) => {
+      const live = clock.current();
+      if (exitPrompt.current || !samePreparedPractice(live, expected)) return;
+      const drill = resolvePracticeDrill(live, live.index, drills);
+      if (!drill) return;
+      clock.commit({
+        ...startPracticeSets(live, drill.rawTarget),
+        backgroundClock: live.backgroundClock ?? data.backgroundPractice === true,
+        achievementContext: sessionAchievementContext(live, data),
+        warmed: true,
+        phase: "timer",
+        running: true,
+        last: Date.now(),
+      });
+    },
+  });
+
+  useEffect(() => {
+    navigation.setOptions({ title: d ? drillName(d, locale) : text("Practice") });
+  }, [navigation, d?.id, d?.name, locale]);
+
+  const requestedStart = route?.params?.autoStartSessionId;
+  useEffect(() => {
+    if (!requestedStart || !focused || backgroundClockBusy) return;
+    if (consumedStart.current === requestedStart) return;
+    // Consume the navigation intent before beginning: re-renders, Cancel, Back
+    // and a later Resume must never replay an old countdown request.
+    consumedStart.current = requestedStart;
+    navigation.setParams({ autoStartSessionId: undefined });
+    const live = clock.current();
+    if (exitPrompt.current || !d || !canAutoStartPractice(live, requestedStart)) return;
+    startCountdown.begin(live);
+  }, [
+    requestedStart,
+    focused,
+    backgroundClockBusy,
+    a,
+    d?.id,
+    navigation,
+    startCountdown.begin,
+  ]);
+
+  usePreventRemove(Boolean(a), ({ data: removal }) => {
+    startCountdown.cancel();
+    if (exitBypass.current) {
+      navigation.dispatch(removal.action);
+      return;
+    }
+    if (exitPrompt.current) return;
+    const live = clock.current();
+    if (!live) {
+      navigation.dispatch(removal.action);
+      return;
+    }
+    const wasRunning = live.running;
+    const paused = clock.pauseCurrent();
+    if (!paused) return;
+    exitPrompt.current = true;
+    Alert.alert(
+      flow.leaveTitle,
+      flow.leaveMessage,
+      [
+        {
+          text: flow.keep,
+          style: "cancel",
+          onPress: () => {
+            if (!exitPrompt.current) return;
+            exitPrompt.current = false;
+            const resumed = keepPracticeTraining(clock.current(), paused, wasRunning);
+            if (resumed) clock.commit(resumed);
+          },
+        },
+        {
+          text: flow.save,
+          onPress: () => {
+            if (!exitPrompt.current || !samePracticeBlock(clock.current(), paused))
+              return;
+            clock.commit(paused);
+            exitPrompt.current = false;
+            navigation.dispatch(removal.action);
+          },
+        },
+        {
+          text: flow.discard,
+          style: "destructive",
+          onPress: () => {
+            if (!exitPrompt.current || !samePracticeBlock(clock.current(), paused))
+              return;
+            update((st) => discardPracticeSession(st, paused.id));
+            clock.commit(null);
+            exitPrompt.current = false;
+            navigation.dispatch(removal.action);
+          },
+        },
+      ],
+      { cancelable: false },
+    );
+  });
+
+  if (!a || !d)
     return (
       <Page>
         <Title title={text("Session saved")} />
@@ -198,13 +295,19 @@ export function Practice({ navigation }: { navigation: any }) {
         />
       </Page>
     );
-  const d = resolvePracticeDrill(a, a.index, drills)!;
-  const shown = presentDrill(d, locale);
-  const target = presentDrillTarget(d, d.rawTarget, a.duration, locale);
+  const timed = a.warmed && a.phase === "timer";
+  const complete = timed && a.remaining <= 0;
+  const completedWork = complete && currentDrillResult(a)?.status === "done";
   const upcoming = resolvePracticeDrill(a, a.index + 1, drills);
+  const set = a.setClock;
+  const totalSets = timed
+    ? (set?.work.length ?? 1)
+    : practiceSetWork(a.duration, d.rawTarget).length;
+  const explanation = practiceDrillDescription(d, locale);
   const finish = (active = a, expected = active) => {
     if (!samePracticeBlock(clock.current(), expected)) return;
     const result = recap(active);
+    exitBypass.current = true;
     clock.commit(null);
     update((st) => ({ ...st, history: [...st.history, result] }));
     navigation.replace("Recap", { id: result.id });
@@ -217,460 +320,156 @@ export function Practice({ navigation }: { navigation: any }) {
     if (command.kind === "finish") finish(command.active, live);
     else clock.commit(command.active);
   };
-  const end = () => {
-    const paused = clock.pauseCurrent();
-    if (!paused) return;
-    Alert.alert(text("End session?"), text("Your practiced time will be saved."), [
-      {
-        text: text("Keep practicing"),
-        style: "cancel",
-        onPress: () => haptic("selection"),
-      },
-      {
-        text: text("Save and end"),
-        onPress: () => {
-          haptic("success");
-          finish(paused);
-        },
-      },
-    ]);
+  const startBlock = () => {
+    const live = clock.current();
+    if (!live || live !== a || live.phase === "timer" || exitPrompt.current) return;
+    startCountdown.begin(live);
   };
-  const advanceBlock = () => {
-    const paused = clock.pauseCurrent();
-    if (!paused) return;
-    if (paused.remaining <= 0) {
-      next(false, paused);
-      return;
-    }
-    Alert.alert(
-      text("Finish block early?"),
-      text("Time is saved. This block will count as partial."),
-      [
-        {
-          text: text("Keep practicing"),
-          style: "cancel",
-          onPress: () => haptic("selection"),
-        },
-        {
-          text: text("Finish block"),
-          onPress: () => {
-            haptic("warning");
-            next(false, paused);
-          },
-        },
-      ],
-    );
+  const toggle = () => {
+    const live = clock.current();
+    if (!samePracticeBlock(live, a) || live.remaining <= 0) return;
+    if (live.running) clock.pauseCurrent();
+    else clock.commit({ ...live, running: true, last: Date.now() });
   };
-  const swap = () => {
-    clock.pauseCurrent();
-    navigation.navigate("Replace", { mode: "active", index: a.index });
-  };
-  const timed = a.warmed && a.phase === "timer";
-  const complete = timed && a.remaining <= 0;
-  const status = complete
-    ? text("Drill complete")
-    : !a.running
-      ? text("Paused")
-      : a.remaining <= 10
-        ? text("Final 10 seconds")
-        : text("Running");
-  const startBlock = () =>
-    clock.commit({
-      ...a,
-      backgroundClock: a.backgroundClock ?? data.backgroundPractice === true,
-      achievementContext: sessionAchievementContext(a, data),
-      phase: "timer",
-      running: true,
-      last: Date.now(),
-    });
-  const skipLink = (
-    <Link label={text("Skip drill")} feedback="warning" onPress={() => next(true)} />
-  );
   const footer = (
-    <View style={{ gap: 12 }}>
-      {!a.warmed ? (
-        <Button
-          size="large"
-          label={text("Warm-up done")}
-          icon={ArrowRight}
-          onPress={() => clock.commit({ ...a, warmed: true })}
-        />
-      ) : !timed ? (
-        <>
-          <Button
-            size="large"
-            label={template("practice.start", { time: time(a.duration) }, locale)}
-            disabled={backgroundClockBusy}
-            accessibilityLabel={template(
-              "practice.startLabel",
-              { name: drillName(d, locale), time: time(a.duration) },
-              locale,
-            )}
-            icon={Play}
-            onPress={startBlock}
+    <View style={{ gap: 4 }}>
+      <Button
+        size="large"
+        kind="lime"
+        label={
+          !timed
+            ? checklistCopy.startDrill
+            : complete
+              ? upcoming
+                ? text("Next drill")
+                : text("Finish session")
+              : a.running
+                ? text("Pause")
+                : text("Resume")
+        }
+        disabled={!timed && (backgroundClockBusy || startCountdown.busy)}
+        feedback={!timed ? false : "light"}
+        accessibilityLabel={
+          !timed
+            ? template(
+                "practice.startLabel",
+                { name: drillName(d, locale), time: time(a.duration) },
+                locale,
+              )
+            : complete
+              ? upcoming
+                ? template("practice.next", { name: drillName(upcoming, locale) }, locale)
+                : text("Finish and save session")
+              : a.running
+                ? text("Pause practice timer")
+                : text("Resume practice timer")
+        }
+        icon={!timed ? Play : complete ? ArrowRight : a.running ? Pause : Play}
+        onPress={!timed ? startBlock : complete ? () => next() : toggle}
+      />
+      {timed && !complete && !startCountdown.countdown ? (
+        <View style={{ alignItems: "center" }}>
+          <Link
+            label={a.setClock?.phase === "rest" ? flow.skipRest : flow.skipSet}
+            feedback="light"
+            onPress={() => {
+              const next = skipPracticeSegment(clock.current(), a);
+              if (next) clock.commit(next);
+            }}
           />
-          <View style={s.row}>
-            <View style={{ flex: 1 }}>
-              <Link label={text("Replace drill")} feedback="light" onPress={swap} />
-            </View>
-            <View style={{ flex: 1, alignItems: "flex-end" }}>{skipLink}</View>
-          </View>
-        </>
-      ) : complete ? (
-        <Button
-          size="large"
-          kind="lime"
-          label={upcoming ? text("Next drill") : text("Finish session")}
-          accessibilityLabel={
-            upcoming
-              ? template("practice.next", { name: upcoming.name }, locale)
-              : text("Finish and save session")
-          }
-          icon={ArrowRight}
-          onPress={() => next()}
-        />
-      ) : (
-        <>
-          <Button
-            size="large"
-            kind={a.running ? "lime" : "primary"}
-            label={a.running ? text("Pause") : text("Resume")}
-            accessibilityLabel={
-              a.running ? text("Pause practice timer") : text("Resume practice timer")
-            }
-            icon={a.running ? Pause : Play}
-            onPress={() =>
-              a.running
-                ? clock.pauseCurrent()
-                : clock.commit({ ...a, running: true, last: Date.now() })
-            }
-          />
-          <View style={{ flexDirection: "row", gap: 12 }}>
-            {!a.running ? (
-              <View style={{ flex: 1 }}>
-                <Link label={text("Replace")} feedback="light" onPress={swap} />
-              </View>
-            ) : null}
-            <View style={{ flex: 1 }}>{skipLink}</View>
-            <View style={{ flex: 1, alignItems: "flex-end" }}>
-              <Link label={text("Finish early")} onPress={advanceBlock} />
-            </View>
-          </View>
-        </>
-      )}
-    </View>
-  );
-  const preview = upcoming ? (
-    <View style={{ gap: 8, borderTopWidth: 1, borderColor: C.line, paddingTop: 24 }}>
-      <Text style={s.small}>
-        {template("practice.upNext", { index: a.index + 2, total: a.ids.length }, locale)}
-      </Text>
-      <Text style={s.h2}>{drillName(upcoming, locale)}</Text>
-      <Text style={s.small}>
-        {template("practice.stage", { stage: upcoming.stage }, locale)} ·{" "}
-        {time(a.duration)}
-      </Text>
-      {upcoming.target ? (
-        <Text style={s.body}>
-          {presentDrillTarget(upcoming, upcoming.rawTarget, a.duration, locale)}
-        </Text>
+        </View>
       ) : null}
     </View>
-  ) : null;
+  );
+  const countdown = timed ? (set?.remaining ?? a.remaining) : 0;
+  const rest = set?.phase === "rest";
   return (
-    <Page
-      key={`${a.id}:${a.index}:${a.warmed ? "drill" : "warmup"}:${a.phase}:${complete ? "complete" : "active"}`}
-      footer={footer}
-      contentStyle={{ gap: compact ? 16 : 24, paddingTop: 4 }}
-    >
-      <View style={{ gap: 8 }}>
-        <View style={s.row}>
-          <Text style={s.small}>
-            {a.warmed
-              ? template(
-                  "practice.drill",
-                  { index: a.index + 1, total: a.ids.length },
-                  locale,
-                )
-              : text("Before you start")}
-          </Text>
-          <Link label={text("End session")} onPress={end} />
-        </View>
-        <View
-          accessibilityLabel={template(
-            "practice.progress",
-            {
-              percent: Math.round(
-                ((a.index + (timed ? 1 - a.remaining / a.duration : 0)) / a.ids.length) *
-                  100,
-              ),
-            },
-            locale,
-          )}
-          style={{ flexDirection: "row", gap: 6 }}
-        >
-          {a.ids.map((id, i) => {
-            const fill =
-              i < a.index
-                ? 1
-                : i === a.index && timed
-                  ? Math.max(0, Math.min(1, 1 - a.remaining / a.duration))
-                  : 0;
-            return (
-              <View
-                key={`${id}-${i}`}
+    <View style={{ flex: 1 }}>
+      <BlurTargetView
+        ref={blurTarget}
+        style={{ flex: 1 }}
+        accessibilityElementsHidden={startCountdown.countdown !== null}
+        importantForAccessibility={
+          startCountdown.countdown ? "no-hide-descendants" : "auto"
+        }
+      >
+        <Page footer={footer} contentStyle={{ gap: compact ? 12 : 20, paddingTop: 4 }}>
+          {!practicePreview ? (
+            <PracticeDrillVideo key={`${a.id}:${a.index}`} id={d.id} />
+          ) : null}
+          <Text style={s.body}>{explanation}</Text>
+          {complete ? (
+            <CompletionReveal reducedMotion={reducedMotion}>
+              <View style={{ alignItems: "center", gap: 12, paddingVertical: 12 }}>
+                {completedWork ? (
+                  <CircleCheck size={30} color={C.success} strokeWidth={1.8} />
+                ) : null}
+                <Text accessibilityRole="header" style={s.h1}>
+                  {completedWork ? text("Drill complete") : flow.drillFinished}
+                </Text>
+                {upcoming ? (
+                  <Text style={s.body}>
+                    {text("Next drill")}: {drillName(upcoming, locale)}
+                  </Text>
+                ) : null}
+              </View>
+            </CompletionReveal>
+          ) : (
+            <View
+              style={{ alignItems: "center", gap: 8, paddingVertical: compact ? 0 : 8 }}
+            >
+              <Text accessibilityRole="header" style={s.h1}>
+                {rest ? flow.rest : flow.set((set?.index ?? 0) + 1, totalSets)}
+              </Text>
+              <Text
+                accessibilityRole="timer"
+                accessibilityLabel={
+                  timed ? flow.remaining(time(countdown)) : flow.readyTimer
+                }
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+                numberOfLines={1}
                 style={{
-                  height: 4,
-                  flex: 1,
-                  borderRadius: 2,
-                  backgroundColor: C.line,
-                  overflow: "hidden",
+                  fontFamily: "IBMPlexMono_500Medium",
+                  fontSize: compact ? 72 : 88,
+                  lineHeight: compact ? 94 : 112,
+                  fontVariant: ["tabular-nums"],
+                  letterSpacing: -2,
+                  color: rest ? C.green : C.ink,
+                  width: "100%",
+                  textAlign: "center",
                 }}
               >
-                <View
-                  style={{
-                    height: 4,
-                    width: `${fill * 100}%`,
-                    backgroundColor: i < a.index ? C.green : C.lime,
-                  }}
-                />
-              </View>
-            );
-          })}
-        </View>
-      </View>
-      {!a.warmed ? (
-        <>
-          <View style={{ gap: 16 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Footprints size={24} color={C.green} strokeWidth={1.5} />
-              <Text style={s.h1}>{text("Warm up")}</Text>
-            </View>
-            <Text style={[s.stat, { fontSize: 44, lineHeight: 56 }]}>
-              {text("2 min")}
-            </Text>
-            <Text style={s.body}>
-              {text("Walk or jog easily, then gently move your ankles and hips.")}
-            </Text>
-            <Text style={s.small}>
-              {text("Self-paced · Warm-up time is not logged.")}
-            </Text>
-          </View>
-          <View
-            style={{
-              gap: 8,
-              borderTopWidth: 1,
-              borderColor: C.line,
-              paddingTop: 24,
-            }}
-          >
-            <Text style={s.small}>{text("First drill")}</Text>
-            <Text style={s.h2}>{drillName(d, locale)}</Text>
-            <Text style={s.small}>
-              {time(a.duration)} {text("· Check your space before you begin.")}
-            </Text>
-          </View>
-        </>
-      ) : complete ? (
-        <>
-          <CompletionReveal reducedMotion={reducedMotion}>
-            <View style={{ gap: 16, paddingTop: 12 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <CircleCheck size={26} color={C.success} strokeWidth={1.8} />
-                <Text accessibilityRole="header" style={[s.h2, { color: C.success }]}>
-                  {text("Drill complete")}
-                </Text>
-              </View>
-              <Text style={s.h1}>{drillName(d, locale)}</Text>
-              <Text style={s.body}>
-                {template(
-                  "practice.summary",
-                  {
-                    time: time(a.blockElapsed ?? a.duration),
-                    done: a.done + 1,
-                    total: a.ids.length,
-                  },
-                  locale,
-                )}
+                {time(countdown)}
               </Text>
-            </View>
-          </CompletionReveal>
-          {preview ?? (
-            <View
-              style={{
-                gap: 8,
-                borderTopWidth: 1,
-                borderColor: C.line,
-                paddingTop: 24,
-              }}
-            >
-              <Text style={s.h2}>{text("That was your last drill.")}</Text>
-              <Text style={s.body}>
-                {text("Finish the session to save your practice.")}
-              </Text>
-            </View>
-          )}
-        </>
-      ) : timed ? (
-        <>
-          <View style={{ gap: compact ? 6 : 8 }}>
-            <Text
-              accessibilityRole="header"
-              style={[s.h1, compact ? { fontSize: 23, lineHeight: 29 } : null]}
-            >
-              {drillName(d, locale)}
-              {compact ? (
-                <Text style={s.small}>
-                  {" "}
-                  · {template("practice.stage", { stage: d.stage }, locale)}
+              {timed && !a.running ? (
+                <Text accessibilityLiveRegion="polite" style={s.small}>
+                  {text("Paused")}
                 </Text>
               ) : null}
-            </Text>
-            {!compact ? (
-              <Text style={s.small}>
-                {template("practice.stage", { stage: d.stage }, locale)}
-              </Text>
-            ) : null}
-            {d.target ? (
-              <Text
-                style={[
-                  s.body,
-                  {
-                    fontSize: compact ? 15 : 17,
-                    lineHeight: compact ? 22 : 25,
-                    color: C.muted,
-                  },
-                ]}
-              >
-                {target}
-              </Text>
-            ) : null}
-          </View>
-          <View
-            style={{
-              alignItems: "center",
-              gap: 8,
-              paddingVertical: compact ? 8 : 16,
-              backgroundColor: C.white,
-              borderRadius: 16,
-              borderWidth: 1,
-              borderColor: C.line,
-            }}
-          >
-            <Text
-              accessibilityRole="timer"
-              accessibilityLabel={`${time(a.remaining)} remaining`}
-              adjustsFontSizeToFit
-              minimumFontScale={0.6}
-              numberOfLines={1}
-              style={{
-                fontFamily: "IBMPlexMono_500Medium",
-                fontSize: compact ? 64 : 80,
-                lineHeight: compact ? 84 : 100,
-                letterSpacing: -3,
-                color: C.ink,
-                width: "100%",
-                textAlign: "center",
-              }}
-            >
-              {time(a.remaining)}
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              {a.running ? (
-                <Play
-                  size={14}
-                  color={a.remaining <= 10 ? C.flare : C.green}
-                  fill={a.remaining <= 10 ? C.flare : C.green}
-                />
-              ) : (
-                <Pause size={14} color={C.muted} />
-              )}
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[
-                  s.h3,
-                  {
-                    color: !a.running ? C.muted : a.remaining <= 10 ? C.flare : C.green,
-                  },
-                ]}
-              >
-                {status}
-              </Text>
             </View>
-            {a.backgroundClock ? (
-              <Text style={s.small}>
-                {text("Keeps time when locked · Next drill waits for you")}
-              </Text>
-            ) : null}
-          </View>
-          <Text style={[s.body, { textAlign: "center", color: C.ink }]}>{shown.cue}</Text>
-          <View style={{ borderTopWidth: 1, borderColor: C.line }}>
-            <Disclosure label={text("Drill instructions")}>
-              <Steps drill={d} />
-              <Text style={s.small}>{shown.tip}</Text>
-            </Disclosure>
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={{ gap: 8 }}>
-            <Title title={drillName(d, locale)} />
-            <Text style={s.small}>
-              {template("practice.stage", { stage: d.stage }, locale)} ·{" "}
-              {time(a.duration)}
-            </Text>
-            <Text style={s.small}>
-              {d.gear.length
-                ? `${text("Ball")} + ${d.gear.map((gear) => gearLabel(gear, locale)).join(" + ")}`
-                : text("Ball only")}{" "}
-              · {spaceLabel(d.space, locale)}
-            </Text>
-          </View>
-          <DrillInstructions key={d.id} drill={d} note={target} />
-        </>
-      )}
-      {a.backgroundClock === undefined ? (
-        <Disclosure
-          label={`${text("Screen-lock timer")} · ${data.backgroundPractice ? text("On") : text("Off")}`}
-        >
-          <Chip
-            label={
-              backgroundClockBusy
-                ? text("Checking notifications…")
-                : text("Continue when screen locks")
-            }
-            selected={data.backgroundPractice === true}
-            onPress={() => {
-              if (!backgroundClockBusy)
-                void setBackgroundPractice(!data.backgroundPractice);
-            }}
-          />
-          <Text style={s.small}>
-            {data.backgroundPractice
-              ? text(
-                  "Current block keeps time while locked or in another app. A notification marks the end; device settings may delay it. Next drill waits for you.",
-                )
-              : text(
-                  "Optional · Off by default. Practice pauses when you leave the app. Turning this on requests notification permission.",
-                )}
-          </Text>
-          {backgroundClockMessage ? (
-            <Text style={s.small}>
-              {presentPracticeNotice(backgroundClockMessage, locale)}
-            </Text>
-          ) : null}
-        </Disclosure>
-      ) : backgroundClockMessage ? (
-        <Text style={s.small}>
-          {presentPracticeNotice(backgroundClockMessage, locale)}
-        </Text>
+          )}
+        </Page>
+      </BlurTargetView>
+      {startCountdown.countdown ? (
+        <PracticeStartOverlay
+          countdown={startCountdown.countdown}
+          blurTarget={blurTarget}
+          reducedMotion={reducedMotion}
+          onPresented={startCountdown.presented}
+          onCancel={startCountdown.cancel}
+          onBack={() => {
+            startCountdown.cancel();
+            navigation.goBack();
+          }}
+        />
       ) : null}
-    </Page>
+    </View>
   );
 }
 
 export function Recap({ navigation, route }: { navigation: any; route: any }) {
-  const { data, update, catalog: drills } = useApp();
+  const { data, update, catalog: drills, practicePreview } = useApp();
   const { C, s } = useTheme();
   const { text, locale } = useLocale();
   const reducedMotion = usePracticeReducedMotion();
@@ -710,11 +509,13 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
         </View>
       </View>
       {resultSummary ? <Text style={s.small}>{resultSummary}</Text> : null}
-      <SessionAchievementActions
-        key={h.id}
-        id={h.id}
-        onReflect={() => navigation.navigate("PracticeNotebook", { sessionId: h.id })}
-      />
+      {!practicePreview ? (
+        <SessionAchievementActions
+          key={h.id}
+          id={h.id}
+          onReflect={() => navigation.navigate("PracticeNotebook", { sessionId: h.id })}
+        />
+      ) : null}
       <View style={{ gap: 12 }}>
         <Text style={s.h2}>{text("How did it feel?")}</Text>
         <View style={s.chips}>
@@ -768,13 +569,15 @@ export function Recap({ navigation, route }: { navigation: any; route: any }) {
           ))}
         </Disclosure>
       ) : null}
-      <Link
-        label={text("View progress")}
-        onPress={() => {
-          navigation.popToTop();
-          navigation.navigate("Main", { screen: "Progress" });
-        }}
-      />
+      {!practicePreview ? (
+        <Link
+          label={text("View progress")}
+          onPress={() => {
+            navigation.popToTop();
+            navigation.navigate("Main", { screen: "Progress" });
+          }}
+        />
+      ) : null}
     </Page>
   );
 }

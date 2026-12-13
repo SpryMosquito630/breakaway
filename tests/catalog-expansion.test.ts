@@ -34,12 +34,12 @@ const gearSets = [
   ["wall", "markers", "partner"],
 ];
 
-test("the appended catalog contains exactly 100 unique complete routines across every supported focus", () => {
-  assert.equal(catalog.length, 100);
+test("the appended catalog contains exactly 101 unique complete routines across every supported focus", () => {
+  assert.equal(catalog.length, 101);
   assert.equal(expandedDrills.length, 62);
-  assert.equal(new Set(catalog.map((d) => d.id)).size, 100);
-  assert.equal(new Set(catalog.map((d) => d.name)).size, 100);
-  assert.equal(new Set(catalog.map((d) => d.steps.join("\n"))).size, 100);
+  assert.equal(new Set(catalog.map((d) => d.id)).size, 101);
+  assert.equal(new Set(catalog.map((d) => d.name)).size, 101);
+  assert.equal(new Set(catalog.map((d) => d.steps.join("\n"))).size, 101);
   assert.equal(new Set(expansionDefinitions.map((d) => d.distinction)).size, 62);
   for (const goal of goals)
     assert.ok(
@@ -109,7 +109,7 @@ test("every new routine has an auditable primary coaching source and honest medi
     exactFullRoutineVideosVerified: 0,
   });
   assert.equal(offlineSummary.videos, 19);
-  assert.equal(offlineSummary.missingVideos.length, 81);
+  assert.equal(offlineSummary.missingVideos.length, 82);
 });
 
 test("generated plans respect age, position, space and equipment across onboarding combinations", () => {

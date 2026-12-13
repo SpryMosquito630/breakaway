@@ -4,7 +4,6 @@ import {
   progressionText,
   progressionTemplate,
   presentProgression,
-  presentPersonalBest,
 } from "../i18n/progressionCopy";
 import { Text, View } from "react-native";
 import { Award, Flag, GitBranch, Shield, Trophy } from "lucide-react-native";
@@ -13,7 +12,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { Button, Choice, Page, SettingRow, Title } from "../components/ui";
 import { drills } from "../data/drills";
 import type { Drill } from "../domain/model";
-import { dayKey, deriveProgression, latestPersonalBest } from "../progression/engine";
+import { dayKey, deriveProgression } from "../progression/engine";
 import { seasonPreferences } from "../progression/store";
 
 function useProgression() {
@@ -77,7 +76,6 @@ export function ProgressionSummary({ navigation }: { navigation: any }) {
   const p = useProgression();
   const { C, s } = useTheme();
   const { locale } = useLocale();
-  const best = presentPersonalBest(latestPersonalBest(p.data), locale);
   const copy = (key: Parameters<typeof progressionText>[0]) =>
     progressionText(key, locale);
   const line = (
@@ -99,19 +97,9 @@ export function ProgressionSummary({ navigation }: { navigation: any }) {
           target={p.levelEnd - p.levelStart}
         />
         <Text style={s.small}>
-          {copy(
-            "XP records completed practice and tests. Your ability scores come from assessments.",
-          )}
+          {copy("XP records saved activity. Player ratings are shown separately.")}
         </Text>
       </View>
-      {best ? (
-        <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
-          <Text style={s.h3}>{best.title}</Text>
-          <Text style={s.small}>
-            {best.detail} · {new Date(best.date).toLocaleDateString(locale)}
-          </Text>
-        </View>
-      ) : null}
       <View style={[s.row, { flexWrap: "wrap" }]}>
         <Text style={[s.h3, { flexGrow: 1, flexBasis: 180 }]}>
           {line(p.weekDays === 1 ? "weekDay" : "weekDays", { days: p.weekDays })}
@@ -219,12 +207,10 @@ export function Challenges() {
       <Text style={s.h2}>{copy("How XP works")}</Text>
       <Text style={s.body}>
         {copy(
-          "Each completed timed drill earns 10 XP plus 2 XP per full minute, up to 200 practice XP per day. A saved test earns 5 XP, once per test protocol per day. Skipped drills, partial blocks and sessions without drill records earn no XP.",
+          "Each completed timed drill earns 10 XP plus 2 XP per full minute, up to 200 practice XP per day. Skipped drills, partial blocks and sessions without drill records earn no XP.",
         )}
       </Text>
-      <Text style={s.small}>
-        {line("xpBreakdown", { xp: p.xp, practice: p.practiceXP, tests: p.testXP })}
-      </Text>
+      <Text style={s.small}>{line("totalXP", { xp: p.xp })}</Text>
     </Page>
   );
 }
@@ -323,7 +309,7 @@ export function Seasons() {
       <Title
         title={seasonName}
         body={copy(
-          "Each calendar month is a fresh season. Your lifetime XP and test results stay with you.",
+          "Each calendar month is a fresh season. Your lifetime XP stays with you.",
         )}
       />
       <Text style={s.h2}>

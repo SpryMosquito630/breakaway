@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { Palette } from "./palette";
+import { systemFontFamily, systemTypography } from "./typography";
 export function createStyles(C: Palette) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: C.bg },
@@ -10,35 +11,27 @@ export function createStyles(C: Palette) {
       gap: 24,
     },
     h1: {
-      fontFamily: "Archivo_600SemiBold",
-      fontSize: 28,
-      lineHeight: 34,
-      letterSpacing: 0,
+      ...systemTypography.title,
       color: C.ink,
     },
     h2: {
-      fontFamily: "Archivo_500Medium",
-      fontSize: 18,
-      lineHeight: 24,
-      letterSpacing: 0,
+      ...systemTypography.heading,
       color: C.ink,
     },
     h3: {
-      fontFamily: "Archivo_500Medium",
-      fontSize: 15,
-      lineHeight: 22,
+      ...systemTypography.rowTitle,
       color: C.ink,
     },
     body: {
-      fontFamily: "Archivo_400Regular",
-      fontSize: 15,
-      lineHeight: 24,
+      ...systemTypography.body,
       color: C.muted,
     },
     small: {
-      fontFamily: "Archivo_400Regular",
-      fontSize: 13,
-      lineHeight: 20,
+      ...systemTypography.metadata,
+      color: C.muted,
+    },
+    sectionLabel: {
+      ...systemTypography.sectionLabel,
       color: C.muted,
     },
     row: {
@@ -71,7 +64,8 @@ export function createStyles(C: Palette) {
       paddingHorizontal: 16,
       color: C.ink,
       backgroundColor: C.white,
-      fontFamily: "Archivo_400Regular",
+      fontFamily: systemFontFamily,
+      fontWeight: "400",
       fontSize: 16,
       borderWidth: 1,
       borderColor: C.lineStrong,

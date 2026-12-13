@@ -13,9 +13,11 @@ import { Button, Link, useTheme } from "./ui";
 export function OnlineDrillDemo({
   demo,
   preferred = false,
+  compact = false,
 }: {
   demo: YoutubeDrillDemo;
   preferred?: boolean;
+  compact?: boolean;
 }) {
   const { text, locale } = useLocale();
   const { C, s } = useTheme();
@@ -68,10 +70,12 @@ export function OnlineDrillDemo({
   };
   return (
     <View style={{ gap: 10 }}>
-      <Text style={preferred ? s.h3 : s.small}>
-        {preferred ? text("Technique video") : text("Online demo · YouTube")}
-      </Text>
-      {preferred ? (
+      {!compact ? (
+        <Text style={preferred ? s.h3 : s.small}>
+          {preferred ? text("Technique video") : text("Online demo · YouTube")}
+        </Text>
+      ) : null}
+      {preferred && !compact ? (
         <Text style={s.small}>
           {demo.credit} · {time(demo.startSeconds)}–{time(demo.endSeconds)}
         </Text>
@@ -134,7 +138,7 @@ export function OnlineDrillDemo({
           ) : null}
         </>
       )}
-      <Text style={s.small}>{limit}</Text>
+      {!compact ? <Text style={s.small}>{limit}</Text> : null}
       {!preferred && eligible ? (
         <Link label={text("Open original on YouTube")} onPress={openOriginal} />
       ) : null}

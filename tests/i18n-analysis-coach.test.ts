@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { clipLimits } from "../src/coachAi/clipValidation";
 import {
   analysisCoachText,
   analysisCoachStatus,
@@ -10,6 +11,28 @@ import {
   type AnalysisCoachKey,
   type AnalysisCoachTemplateKey,
 } from "../src/i18n/analysisCoachCopy";
+
+test("pre-picker requirements show the active validation limits in English and Spanish", () => {
+  for (const hosted of [true, false]) {
+    const limits = clipLimits(hosted);
+    assert.equal(
+      analysisCoachFormat("One shot · up to {0}s", "en", limits.maxDurationSeconds),
+      "One shot · up to 30s",
+    );
+    assert.equal(
+      analysisCoachFormat("One shot · up to {0}s", "es", limits.maxDurationSeconds),
+      "Un tiro · hasta 30 s",
+    );
+    assert.equal(
+      analysisCoachFormat("Up to {0} MB", "en", limits.maxMegabytes),
+      hosted ? "Up to 25 MB" : "Up to 50 MB",
+    );
+    assert.equal(
+      analysisCoachFormat("Up to {0} MB", "es", limits.maxMegabytes),
+      hosted ? "Hasta 25 MB" : "Hasta 50 MB",
+    );
+  }
+});
 
 test("Coach and Analyze authored catalog preserves English and supplies Spanish", () => {
   for (const [key, spanish] of Object.entries(analysisCoachSpanish)) {

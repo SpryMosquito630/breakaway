@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialData, goals } from "../src/domain/model";
+import { initialData, goals, allowed } from "../src/domain/model";
 import { drills } from "../src/data/drills";
 import { coachQuestionSuggestions } from "../src/coachAi/savedContext";
 import { offlineCoach, coachDrills } from "../src/coachAi/recommendations";
@@ -11,7 +11,7 @@ import {
   presentCoachDrillQuestion,
 } from "../src/coachAi/authoredQuestions";
 
-test("Spanish authored suggestion chips dispatch the same actual offline plan/routine/test answers", () => {
+test("Spanish authored suggestion chips dispatch the same plan and practice answers", () => {
   const data = { ...initialData(), plan: ["sole", "inside"] };
   const questions = coachQuestionSuggestions(data, drills);
   const replies = questions.map((question) => {
@@ -37,8 +37,7 @@ test("Spanish authored suggestion chips dispatch the same actual offline plan/ro
     replies[1].drillIds.length > 0,
     "Routine suggestion returns real drill cards",
   );
-  assert.match(replies[2].reply, /no saved skill assessments/);
-  assert.deepEqual(replies[2].drillIds, []);
+  assert.equal(replies.length, 2);
 });
 
 test("Spanish start chips retain each requested training focus", () => {
@@ -67,16 +66,34 @@ test("Spanish start chips retain each requested training focus", () => {
   }
 });
 
-test("Spanish finishing chips explain unavailable setup without substituting unrelated drills", () => {
+test("Spanish finishing chips recommend compatible preparation without suggesting actual shots in small space", () => {
   const data = initialData();
   data.profile.goal = "Finishing";
   const english = "Where should I start with finishing?";
   const spanish = presentCoachQuestion(english, data, "es");
   const reply = offlineCoach(spanish, data, drills);
   assert.deepEqual(reply, offlineCoach(english, data, drills));
+  assert.deepEqual(reply.drillIds, ["finish-setup-rehearsal"]);
+  assert.match(reply.reply, /Rehearse without shooting/);
+  const rehearsal = drills.find((drill) => drill.id === reply.drillIds[0])!;
+  assert.equal(rehearsal.skill, "Finishing");
+  assert.ok(allowed(rehearsal, data.profile));
+  const translated = offlineCoach(spanish, data, drills, "es");
+  assert.deepEqual(translated.drillIds, reply.drillIds);
+  assert.match(translated.reply, /Ensaya sin tirar/);
+});
+
+test("Spanish finishing chips still explain unavailable setup when the catalog only offers actual shots", () => {
+  const data = initialData();
+  data.profile.goal = "Finishing";
+  const catalog = drills.filter((drill) => drill.id !== "finish-setup-rehearsal");
+  const english = "Where should I start with finishing?";
+  const spanish = presentCoachQuestion(english, data, "es");
+  const reply = offlineCoach(spanish, data, catalog);
+  assert.deepEqual(reply, offlineCoach(english, data, catalog));
   assert.deepEqual(reply.drillIds, []);
   assert.match(reply.reply, /No finishing catalog drills match your setup/);
-  const translated = offlineCoach(spanish, data, drills, "es");
+  const translated = offlineCoach(spanish, data, catalog, "es");
   assert.deepEqual(translated.drillIds, []);
   assert.match(translated.reply, /Ningún ejercicio de finalización del catálogo/);
 });
@@ -121,7 +138,7 @@ test("Authored recognition leaves arbitrary user text and original data untouche
   );
 });
 
-test("Spanish saved-history and saved-test chips summarize the actual records", () => {
+test("Spanish saved-history prompts summarize practice while retired test requests avoid test advice", () => {
   const data = initialData();
   data.history = [
     {
@@ -150,19 +167,23 @@ test("Spanish saved-history and saved-test chips summarize the actual records", 
     drills,
   );
   const tests = offlineCoach(
-    presentCoachQuestion(suggestions[2], data, "es"),
+    presentCoachQuestion("What do my self-reported tests show?", data, "es"),
     data,
     drills,
   );
   assert.deepEqual(history, offlineCoach(suggestions[1], data, drills));
-  assert.deepEqual(tests, offlineCoach(suggestions[2], data, drills));
+  assert.deepEqual(
+    tests,
+    offlineCoach("What do my self-reported tests show?", data, drills),
+  );
   assert.match(history.reply, /1 completed saved sessions across 1 saved sessions/);
-  assert.match(tests.reply, /20-pass gate test: 7 count \(2026-11-03\)/);
+  assert.match(tests.reply, /1 completed saved sessions across 1 saved sessions/);
+  assert.doesNotMatch(tests.reply, /20-pass gate|baseline|Retest/);
   assert.deepEqual(history.drillIds, []);
   assert.deepEqual(tests.drillIds, []);
 });
 
-test("New Spanish local replies generate translated plan, drill, test, fallback and safety guidance", () => {
+test("New Spanish local replies generate translated plan, drill, practice, fallback and safety guidance", () => {
   const data = { ...initialData(), plan: ["sole", "inside"] };
   const questions = coachQuestionSuggestions(data, drills).map((question) =>
     presentCoachQuestion(question, data, "es"),
@@ -178,7 +199,10 @@ test("New Spanish local replies generate translated plan, drill, test, fallback 
     /Aquí tienes un buen punto de partida\.\n\nPrueba Rodadas con la planta\./,
   );
   assert.doesNotMatch(replies[1].reply, /Soft touch|Sole rolls|Here’s/);
-  assert.match(replies[2].reply, /Aún no tienes pruebas de habilidad guardadas/);
+  assert.match(
+    offlineCoach("How should I record a baseline test?", data, drills, "es").reply,
+    /Has completado 0 de 0 sesiones guardadas/,
+  );
   assert.equal(
     offlineCoach("injury pain", data, drills, "es").reply,
     "Para y avisa a tu madre, padre o entrenador.",
@@ -205,7 +229,7 @@ test("New Spanish local replies generate translated plan, drill, test, fallback 
   );
 });
 
-test("New Spanish saved-test and session replies retain canonical values and localize only authored labels", () => {
+test("New Spanish session replies preserve stored legacy assessments without advertising tests", () => {
   const data = initialData();
   data.history = [
     {
@@ -236,15 +260,14 @@ test("New Spanish saved-test and session replies retain canonical values and loc
     "es",
   );
   const tests = offlineCoach(
-    presentCoachQuestion(suggestions[2], data, "es"),
+    presentCoachQuestion("What do my self-reported tests show?", data, "es"),
     data,
     drills,
     "es",
   );
   assert.match(sessions.reply, /Has completado 1 de 1 sesiones guardadas/);
-  assert.match(tests.reply, /Tus últimas pruebas registradas:/);
-  assert.match(tests.reply, /7 recuento \(2026-11-03\)/);
-  assert.doesNotMatch(tests.reply, /20-pass gate test|count|Your latest/);
+  assert.match(tests.reply, /Has completado 1 de 1 sesiones guardadas/);
+  assert.doesNotMatch(tests.reply, /20-pass gate test|count|Your latest|pruebas|inicial/);
   assert.equal(JSON.stringify(data), before);
   const privateAnswer = {
     source: "gemini" as const,

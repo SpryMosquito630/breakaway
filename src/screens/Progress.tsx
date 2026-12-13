@@ -3,11 +3,8 @@ import { drillName } from "../i18n/drillNames";
 import { template } from "../i18n/templates";
 import { effortLabel } from "../i18n/domainLabels";
 import { useLocale } from "../i18n/LocaleProvider";
-import { AdaptivePractice } from "../components/AdaptivePractice";
 import { ProgressionSummary } from "./Progression";
-import { ProgressSkillProfile } from "../components/ProgressSkillProfile";
 import { ProgressPlayerCard } from "../components/ProgressPlayerCard";
-import { PersonalRating } from "../components/PersonalRating";
 import { haptic } from "../utils/haptics";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
@@ -20,36 +17,13 @@ import { useBenchmarkClock } from "../hooks/useBenchmarkClock";
 
 export function Progress({ navigation }: { navigation: any }) {
   return (
-    <Page contentStyle={{ paddingTop: 24, paddingBottom: 24 }}>
-      <ProgressPlayerCard
-        onAssess={(skill) => navigation.navigate("Assessment", { skill })}
-      />
+    <Page contentStyle={{ paddingTop: 16, paddingBottom: 24, gap: 20 }}>
+      <ProgressPlayerCard />
       <ProfileSocial navigation={navigation} />
     </Page>
   );
 }
 
-export function SkillProfileScreen({ navigation }: { navigation: any }) {
-  return (
-    <Page>
-      <ProgressSkillProfile
-        onAssess={(skill) => navigation.navigate("Assessment", { skill })}
-      />
-      <AdaptivePractice onOpen={(id) => navigation.navigate("Detail", { id })} />
-    </Page>
-  );
-}
-export function TouchProgress({ navigation }: { navigation: any }) {
-  const { data } = useApp();
-  return (
-    <Page>
-      <PersonalRating
-        results={data.benchmarks}
-        onTest={() => navigation.navigate("Benchmark")}
-      />
-    </Page>
-  );
-}
 export function PracticeMilestones({ navigation }: { navigation: any }) {
   return (
     <Page>
@@ -80,11 +54,13 @@ export function SessionHistory({ navigation }: { navigation: any }) {
                 {h.completed ? text("Session complete") : text("Partial session")}
               </Text>
               <Text style={s.small}>
-                {new Date(h.date).toLocaleDateString(locale, {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}{" "}
+                <Text style={{ color: C.trainingDate }}>
+                  {new Date(h.date).toLocaleDateString(locale, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </Text>{" "}
                 · {h.done}/{h.total} {text("Drills").toLowerCase()}
                 {h.effort ? " · " + effortLabel(h.effort, locale) : ""}
               </Text>

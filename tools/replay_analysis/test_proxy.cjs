@@ -15,10 +15,12 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
       authorization: req.headers.authorization,
       ...(req.headers["x-shot-target"] ? { target: req.headers["x-shot-target"] } : {}),
       ...(req.headers["x-coach-pair"] ? { pair: req.headers["x-coach-pair"] } : {}),
+      ...(req.headers["x-request-id"] ? { requestId: req.headers["x-request-id"] } : {}),
       ...(req.url === "/shot-review"
         ? {
             includePose: req.headers["x-include-pose"],
             user: req.headers["x-user-token"],
+            provider: req.headers["x-shot-review-provider"],
           }
         : {}),
     });
@@ -148,6 +150,24 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
       200,
     );
     assert.equal(requests.at(-1).pair, "private-phone-token");
+    assert.equal(
+      (
+        await fetch(`${pairedBase}/usage`, {
+          headers: {
+            Authorization: "Bearer usage-session",
+            "X-Coach-Pair": "usage-pair",
+            "X-User-Token": "verified-usage",
+          },
+        })
+      ).status,
+      200,
+    );
+    assert.equal(requests.at(-1).path, "/usage");
+    assert.equal(requests.at(-1).pair, "usage-pair");
+    assert.equal(
+      (await fetch(`${pairedBase}/usage`, { method: "POST", body: "{}" })).status,
+      405,
+    );
     await close(proxy);
     proxy = http.createServer(
       middleware(fallback, root, { poseOnly: true, shotReview: true }),
@@ -164,6 +184,8 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
             "X-Coach-Pair": "private-phone-token",
             "X-User-Token": "verified-user-token",
             "X-Include-Pose": "1",
+            "X-Shot-Review-Provider": "openai",
+            "X-Request-ID": "8a733ad1-1a8d-45df-9478-fd4de719e34f",
           },
         })
       ).status,
@@ -175,7 +197,15 @@ test("shot pose proxy permits only health and authenticated pose transport", asy
       pair: "private-phone-token",
       user: "verified-user-token",
       includePose: "1",
+      provider: "openai",
+      requestId: "8a733ad1-1a8d-45df-9478-fd4de719e34f",
     });
+    const preflight = await fetch(`${shotBase}/shot-review`, { method: "OPTIONS" });
+    assert.equal(preflight.status, 200);
+    assert.match(
+      preflight.headers.get("Access-Control-Allow-Headers"),
+      /X-Shot-Review-Provider/,
+    );
     assert.equal((await fetch(`${shotBase}/shot-review`)).status, 405);
     for (const route of ["analyze", "chat", "coach", "food", "pair"])
       assert.equal(

@@ -2,6 +2,12 @@ import type { Locale } from "./catalog";
 import type { deriveProgression, latestPersonalBest } from "../progression/engine";
 
 export const progressionSpanish = {
+  "XP records saved activity. Player ratings are shown separately.":
+    "Los XP registran la actividad guardada. Las puntuaciones del jugador se muestran por separado.",
+  "Each calendar month is a fresh season. Your lifetime XP stays with you.":
+    "Cada mes empieza una nueva temporada. Conservas tus XP acumulados.",
+  "Each completed timed drill earns 10 XP plus 2 XP per full minute, up to 200 practice XP per day. Skipped drills, partial blocks and sessions without drill records earn no XP.":
+    "Cada ejercicio cronometrado completado da 10 XP más 2 XP por minuto completo, hasta 200 XP de práctica al día. Los ejercicios omitidos, los bloques parciales y las sesiones sin ejercicios registrados no dan XP.",
   "Challenges & badges": "Retos e insignias",
   "Practice skill tree": "Árbol de práctica",
   "Milestones earned through actual practice": "Hitos ganados mediante la práctica real",

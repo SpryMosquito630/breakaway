@@ -17,6 +17,7 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
   let canceled = false;
   let reads = 0;
   let onStart = () => {};
+  let responseSource = "gemini";
   class NativeFormData {
     _parts: unknown[] = [];
   }
@@ -52,7 +53,7 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
     "expo-constants": { default: {} },
     "expo-file-system": { File: LocalFile },
     "expo-crypto": {
-      randomUUID: () => "synthetic-request-id",
+      randomUUID: () => "00000000-0000-4000-8000-000000000001",
       CryptoDigestAlgorithm: { SHA256: "SHA-256" },
       digest: async (_algorithm: string, bytes: ArrayBuffer | Uint8Array) => {
         const value = createHash("sha256").update(new Uint8Array(bytes)).digest();
@@ -78,6 +79,11 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
       }),
     },
     [path.join(root, "src/config/coach.ts")]: { COACH_DEV_ENABLED: true },
+    [path.join(root, "src/coachAi/playerAccount.ts")]: {
+      getPlayerAiSession: async () => {
+        throw Error("Account mode must explicitly use player auth");
+      },
+    },
     [path.join(root, "src/connected/client.ts")]: {
       connectedClient: {
         auth: {
@@ -94,6 +100,11 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
     },
     [path.join(root, "src/coachAi/pairStore.ts")]: {
       coachPairRevision: () => 0,
+      readCoachPair: async () => ({
+        base: "https://synthetic.example/api/replay",
+        token: "p".repeat(43),
+        expiresAt: Date.now() + 600000,
+      }),
       forgetStoredCoachPair: async () => {},
     },
     [path.join(expoRoot, "fetch/ExpoFetchModule.ts")]: {
@@ -119,7 +130,7 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
           if (this.stopped)
             throw Object.assign(new Error("Stopped"), { name: "AbortError" });
           return {
-            source: "gemini",
+            source: responseSource,
             subjective: true,
             label: "AI coaching estimate",
             score: null,
@@ -184,6 +195,9 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
     files,
     requests,
     reads: () => reads,
+    responseSource: (value: string) => {
+      responseSource = value;
+    },
     canceled: () => canceled,
     onStart: (callback: () => void) => {
       onStart = callback;
@@ -196,11 +210,54 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
 const service = {
   base: "https://synthetic.example/api/replay",
   token: "synthetic-service-token",
-  chatPairToken: "synthetic-pair-token",
+  shotReviewAvailable: true,
+  shotReviewProvider: "gemini",
+  chatPairToken: "p".repeat(43),
   chatPairExpiresAt: Date.now() + 600000,
 };
 const uri = "file:///synthetic/shot.mov";
 const bytes = new Uint8Array([0, 255, 13, 10, 42, 128]);
+
+test("advertised clip limits match preflight boundaries for both analysis modes", async () => {
+  for (const hosted of [true, false]) {
+    const h = uploadHarness("ios", hosted);
+    try {
+      const limits = h.service.CLIP_LIMITS;
+      assert.equal(limits.maxMegabytes, hosted ? 25 : 50);
+      assert.equal(limits.maxDurationSeconds, 30);
+      assert.equal(limits.maxDurationMilliseconds, 30050);
+      assert.equal(limits.maxBytes, limits.maxMegabytes * 1024 * 1024);
+      h.files.set(uri, { bytes, size: limits.maxBytes });
+      const asset = {
+        uri,
+        fileSize: limits.maxBytes,
+        duration: limits.maxDurationMilliseconds,
+      };
+      assert.equal((await h.service.validateClipAsset(asset)).size, limits.maxBytes);
+      await assert.rejects(
+        h.service.validateClipAsset({ ...asset, fileSize: limits.maxBytes + 1 }),
+        new RegExp(`smaller than ${limits.maxMegabytes} MB`),
+      );
+      await assert.rejects(
+        h.service.validateClipAsset({
+          ...asset,
+          duration: limits.maxDurationMilliseconds + 1,
+        }),
+        /up to 30 seconds/,
+      );
+      // The exported file can exceed the picker estimate; it must still be checked.
+      h.files.set(uri, { bytes, size: limits.maxBytes + 1 });
+      await assert.rejects(
+        h.service.validateClipAsset(asset),
+        new RegExp(`smaller than ${limits.maxMegabytes} MB`),
+      );
+      assert.equal(h.reads(), 0);
+      assert.equal(h.requests.length, 0);
+    } finally {
+      h.restore();
+    }
+  }
+});
 
 test("hosted native upload uses Firebase auth and stable caller operation ID without local credentials", async () => {
   const h = uploadHarness("ios", true);
@@ -214,12 +271,13 @@ test("hosted native upload uses Firebase auth and stable caller operation ID wit
       new AbortController().signal,
       false,
       undefined,
-      "synthetic-operation-id",
+      "00000000-0000-4000-8000-000000000001",
     );
     const headers = Object.fromEntries(h.requests[0].init.headers);
     assert.equal(headers.Authorization, "Bearer firebase-id-token");
     assert.equal(headers["X-Firebase-AppCheck"], "app-attestation");
-    assert.equal(headers["X-Request-ID"], "synthetic-operation-id");
+    assert.equal(headers["X-Request-ID"], "00000000-0000-4000-8000-000000000001");
+    assert.equal(headers["X-Shot-Review-Provider"], "gemini");
     assert.equal(headers["X-User-Token"], undefined);
     assert.equal(headers["X-Coach-Pair"], undefined);
     assert.ok(Buffer.from(h.requests[0].body).includes(Buffer.from(bytes)));
@@ -286,6 +344,9 @@ test("native video reaches Expo's native request with binary multipart, context 
         "shot-review",
         form,
         new AbortController().signal,
+        false,
+        undefined,
+        "00000000-0000-4000-8000-000000000001",
       );
       assert.equal(result.source, "gemini");
       assert.equal(result.score, null);
@@ -297,6 +358,7 @@ test("native video reaches Expo's native request with binary multipart, context 
       assert.equal(headers["X-User-Token"], "synthetic-user-token");
       assert.equal(headers["X-Coach-Pair"], service.chatPairToken);
       assert.equal(headers["X-Include-Pose"], "1");
+      assert.equal(headers["X-Shot-Review-Provider"], "gemini");
       const boundary = headers["Content-Type"].split("boundary=")[1];
       assert.match(boundary, /^----ExpoFetchFormBoundary\w{16}$/);
       const text = new TextDecoder().decode(request.body);
@@ -473,6 +535,109 @@ test("native selected-player upload hashes the same File bytes and rejects chang
     });
     assert.equal(h.requests.length, 0);
   } finally {
+    h.restore();
+  }
+});
+
+test("technique transport pins OpenAI disclosure and rejects a mismatched provider result", async () => {
+  const h = uploadHarness();
+  try {
+    h.files.set(uri, { bytes });
+    const form = await h.service.clipForm({ uri });
+    h.responseSource("openai");
+    const result = await h.service.requestService(
+      { ...service, shotReviewProvider: "openai" },
+      "shot-review",
+      form,
+      new AbortController().signal,
+      false,
+      undefined,
+      "00000000-0000-4000-8000-000000000001",
+    );
+    assert.equal(result.source, "openai");
+    assert.equal(
+      Object.fromEntries(h.requests[0].init.headers)["X-Shot-Review-Provider"],
+      "openai",
+    );
+    h.responseSource("gemini");
+    await assert.rejects(
+      h.service.requestService(
+        { ...service, shotReviewProvider: "openai" },
+        "shot-review",
+        form,
+        new AbortController().signal,
+        false,
+        undefined,
+        "00000000-0000-4000-8000-000000000001",
+      ),
+      (error: any) => error.code === "provider_changed",
+    );
+    assert.equal(
+      h.requests.length,
+      2,
+      "one requested provider only; no silent provider retry",
+    );
+  } finally {
+    h.restore();
+  }
+});
+
+test("unnamed and unavailable technique providers cannot serialize or upload a clip", async () => {
+  const h = uploadHarness();
+  try {
+    h.files.set(uri, { bytes });
+    const form = await h.service.clipForm({ uri });
+    for (const capability of [
+      { shotReviewAvailable: false, shotReviewProvider: "gemini" },
+      { shotReviewAvailable: true, shotReviewProvider: undefined },
+      { shotReviewAvailable: true, shotReviewProvider: "unknown" },
+    ])
+      await assert.rejects(
+        h.service.requestService(
+          { ...service, ...capability },
+          "shot-review",
+          form,
+          new AbortController().signal,
+        ),
+        (error: any) => error.code === "service_unavailable",
+      );
+    assert.equal(h.reads(), 0);
+    assert.equal(h.requests.length, 0);
+  } finally {
+    h.restore();
+  }
+});
+
+test("health discovery retains only explicit available OpenAI/Gemini technique identity", async () => {
+  const h = uploadHarness("ios", true);
+  const originalFetch = globalThis.fetch;
+  try {
+    let health: Record<string, unknown> = {
+      available: true,
+      hosted: true,
+      authentication: "firebase",
+      jointViewAvailable: true,
+    };
+    globalThis.fetch = (async () => new Response(JSON.stringify(health))) as typeof fetch;
+    for (const [available, provider, expected] of [
+      [true, "openai", "openai"],
+      [true, "gemini", "gemini"],
+      [true, undefined, null],
+      [true, "unknown", null],
+      [false, "openai", null],
+    ]) {
+      health = {
+        ...health,
+        shotReviewAvailable: available,
+        shotReviewProvider: provider,
+      };
+      const discovered = await h.service.discoverService();
+      assert.equal(discovered.shotReviewProvider, expected);
+      assert.equal(discovered.shotReviewAvailable, available);
+    }
+    assert.equal(h.requests.length, 0, "metadata-only preflight never uploads video");
+  } finally {
+    globalThis.fetch = originalFetch;
     h.restore();
   }
 });

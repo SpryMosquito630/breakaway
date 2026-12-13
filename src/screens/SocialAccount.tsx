@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useFocusEffect, usePreventRemove } from "@react-navigation/native";
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from "react-native";
 import { Button, Link, Page } from "../components/ui";
+import { AccountEntry } from "../components/AccountEntry";
+import { AccountCode } from "../components/AccountCode";
+import { accountEntryCopy } from "../i18n/accountEntry";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy, socialIssueKey, type SocialCopyKey } from "../i18n/social";
@@ -48,7 +52,16 @@ export function SocialAccount({ navigation }: { navigation: any }) {
   const { s } = useTheme();
   const { locale } = useLocale();
   const { connection, own, loading, network, refresh } = useSocial();
-  const [mode, setMode] = useState<"signIn" | "signUp" | "reset" | "verify">("signIn");
+  const [mode, setMode] = useState<"email" | "code" | "reset" | "verify">("email");
+  const [challengeEmail, setChallengeEmail] = useState("");
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const active = useRef(true);
+  const generation = useRef(0);
+  const busyRef = useRef(false);
+  const owner = useRef(connection.user?.id);
+  owner.current = connection.user?.id;
+  const copy = accountEntryCopy(locale);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -64,32 +77,103 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     setName(own?.name ?? "");
     setHandle(own?.handle ?? "");
   }, [own?.id, own?.name, own?.handle]);
+  useLayoutEffect(() => {
+    navigation.setOptions?.({
+      title: connection.user ? socialCopy("playerAccount", locale) : "",
+    });
+  }, [navigation, connection.user?.id, locale]);
   useEffect(() => {
-    if (!connection.user) {
-      setEmail("");
-      setResetRequested(false);
-    }
+    generation.current++;
+    busyRef.current = false;
+    setBusy(false);
+    setMode("email");
+    setChallengeEmail("");
+    if (!connection.user) setEmail("");
+    setResetRequested(false);
     setCode("");
     setPassword("");
     setNotice(null);
     setError(null);
-  }, [connection.user?.id]);
+  }, [connection.user?.id, connection.eligible]);
+  useFocusEffect(
+    useCallback(() => {
+      active.current = true;
+      return () => {
+        active.current = false;
+        generation.current++;
+        busyRef.current = false;
+        network.cancelEmailCode();
+        setBusy(false);
+        setCode("");
+        setChallengeEmail("");
+        setMode("email");
+      };
+    }, [network]),
+  );
+  useEffect(() => {
+    if (mode !== "code" || resendAt <= Date.now()) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [mode, resendAt]);
+  function changeEmail() {
+    if (network.cancelEmailCode() === "accepted") return;
+    generation.current++;
+    busyRef.current = false;
+    setBusy(false);
+    setCode("");
+    setPassword("");
+    setChallengeEmail("");
+    setNotice(null);
+    setError(null);
+    setMode("email");
+  }
+  usePreventRemove(!connection.user && mode !== "email", changeEmail);
   async function run(
-    action: () => Promise<unknown>,
+    action: (current: () => boolean) => Promise<unknown>,
     success?: "resetSent" | "verificationSent" | "profileSaved",
   ) {
-    if (busy) return;
+    if (busyRef.current) return;
+    const captured = generation.current;
+    const capturedOwner = owner.current;
+    const current = () =>
+      active.current &&
+      captured === generation.current &&
+      capturedOwner === owner.current;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      await action();
-      if (success) setNotice(success);
+      await action(current);
+      if (current() && success) setNotice(success);
     } catch (failure) {
-      setError(socialIssueKey(failure));
+      if (current()) {
+        setError(socialIssueKey(failure));
+        const wait = (failure as { retryAfterSeconds?: unknown })?.retryAfterSeconds;
+        if (typeof wait === "number" && Number.isFinite(wait) && wait > 0) {
+          setNow(Date.now());
+          setResendAt(Date.now() + wait * 1000);
+        }
+      }
     } finally {
-      setBusy(false);
+      if (current()) {
+        busyRef.current = false;
+        setBusy(false);
+      }
     }
+  }
+  function requestCode(resend = false) {
+    const address = (resend ? challengeEmail : email).trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return;
+    void run(async (current) => {
+      await network.requestEmailCode(address);
+      if (!current()) return;
+      setChallengeEmail(address);
+      setCode("");
+      setNow(Date.now());
+      setResendAt(Date.now() + 60_000);
+      setMode("code");
+    });
   }
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const validAlias =
@@ -104,12 +188,29 @@ export function SocialAccount({ navigation }: { navigation: any }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={100}
     >
-      <Page>
+      <Page
+        contentStyle={
+          !connection.user && !unavailable
+            ? {
+                width: "100%",
+                maxWidth: 480,
+                alignSelf: "center",
+                paddingHorizontal: 28,
+                gap: 16,
+              }
+            : undefined
+        }
+      >
         {!connection.eligible ? null : unavailable ? (
           <Text style={s.body}>{socialCopy("sharedUnavailable", locale)}</Text>
         ) : connection.user ? (
           <>
             <Text style={s.body}>{connection.user.email}</Text>
+            {connection.sessionPersistenceIssue ? (
+              <Text accessibilityLiveRegion="polite" style={s.small}>
+                {copy.sessionNotSaved}
+              </Text>
+            ) : null}
             <Text style={s.small}>{socialCopy("accountPrivate", locale)}</Text>
             {!connection.user.verified ? (
               <>
@@ -149,7 +250,7 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                   onPress={() => {
                     void run(async () => {
                       await network.signOut();
-                      setMode("signIn");
+                      setMode("email");
                     });
                   }}
                 />
@@ -231,19 +332,48 @@ export function SocialAccount({ navigation }: { navigation: any }) {
               }}
             />
           </>
+        ) : mode === "email" ? (
+          <AccountEntry
+            email={email}
+            onChangeEmail={(value) => {
+              setEmail(value);
+              setError(null);
+            }}
+            onContinue={() => requestCode()}
+            busy={busy}
+          />
+        ) : mode === "code" ? (
+          <AccountCode
+            email={challengeEmail}
+            code={code}
+            onChangeCode={setCode}
+            busy={busy}
+            resendSeconds={Math.max(0, Math.ceil((resendAt - now) / 1000))}
+            onVerify={() => {
+              if (!validCode || !challengeEmail) return;
+              void run(async (current) => {
+                await network.verifyEmailCode(challengeEmail, code.trim());
+                if (!current()) return;
+                setCode("");
+                refresh();
+              });
+            }}
+            onResend={() => requestCode(true)}
+            onChangeEmail={changeEmail}
+            onRecovery={() => {
+              if (network.cancelEmailCode() === "accepted") return;
+              generation.current++;
+              setChallengeEmail("");
+              setCode("");
+              setError(null);
+              setMode("reset");
+            }}
+          />
         ) : (
           <>
             <Text accessibilityRole="header" style={s.h2}>
-              {socialCopy(
-                mode === "reset"
-                  ? "forgotPassword"
-                  : mode === "verify"
-                    ? "verifyCode"
-                    : mode,
-                locale,
-              )}
+              {socialCopy(mode === "verify" ? "verifyCode" : "forgotPassword", locale)}
             </Text>
-            <Text style={s.small}>{socialCopy("accountPrivate", locale)}</Text>
             <AccountField
               label={socialCopy("email", locale)}
               value={email}
@@ -264,9 +394,11 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                   label={socialCopy("verifyCode", locale)}
                   disabled={busy || !validEmail || !validCode}
                   onPress={() => {
-                    void run(async () => {
+                    void run(async (current) => {
                       await network.verifyEmail(email.trim(), code.trim());
+                      if (!current()) return;
                       await connection.refresh();
+                      if (!current()) return;
                       setCode("");
                       refresh();
                     });
@@ -283,68 +415,6 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                     );
                   }}
                 />
-                <Link
-                  label={socialCopy("signIn", locale)}
-                  onPress={() => {
-                    setMode("signIn");
-                    setError(null);
-                  }}
-                />
-              </>
-            ) : mode !== "reset" ? (
-              <>
-                <AccountField
-                  label={socialCopy("password", locale)}
-                  value={password}
-                  onChange={setPassword}
-                  secure
-                />
-                {mode === "signUp" ? (
-                  <Text style={s.small}>{socialCopy("passwordHint", locale)}</Text>
-                ) : null}
-                <Button
-                  label={socialCopy(mode, locale)}
-                  disabled={
-                    busy ||
-                    !validEmail ||
-                    (mode === "signUp" ? password.length < 8 : !password)
-                  }
-                  onPress={() => {
-                    void run(async () => {
-                      if (mode === "signUp") await network.signUp(email.trim(), password);
-                      else await network.signIn(email.trim(), password);
-                      setPassword("");
-                      refresh();
-                    });
-                  }}
-                />
-                <Button
-                  label={socialCopy(mode === "signIn" ? "signUp" : "signIn", locale)}
-                  kind="secondary"
-                  disabled={busy}
-                  onPress={() => {
-                    setMode(mode === "signIn" ? "signUp" : "signIn");
-                    setPassword("");
-                    setError(null);
-                  }}
-                />
-                <Link
-                  label={socialCopy("continueVerification", locale)}
-                  onPress={() => {
-                    setMode("verify");
-                    setPassword("");
-                    setCode("");
-                    setError(null);
-                  }}
-                />
-                <Link
-                  label={socialCopy("forgotPassword", locale)}
-                  onPress={() => {
-                    setMode("reset");
-                    setPassword("");
-                    setError(null);
-                  }}
-                />
               </>
             ) : (
               <>
@@ -352,9 +422,9 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                   label={socialCopy("sendResetCode", locale)}
                   disabled={busy || !validEmail}
                   onPress={() => {
-                    void run(async () => {
+                    void run(async (current) => {
                       await network.resetPassword(email.trim());
-                      setResetRequested(true);
+                      if (current()) setResetRequested(true);
                     }, "resetSent");
                   }}
                 />
@@ -378,15 +448,16 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                       label={socialCopy("savePassword", locale)}
                       disabled={busy || !validEmail || !validCode || password.length < 8}
                       onPress={() => {
-                        void run(async () => {
+                        void run(async (current) => {
                           await network.recoverPassword(
                             email.trim(),
                             code.trim(),
                             password,
                           );
+                          if (!current()) return;
                           setPassword("");
                           setCode("");
-                          setMode("signIn");
+                          setMode("email");
                           refresh();
                         });
                       }}
@@ -394,14 +465,20 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                   </>
                 ) : null}
                 <Link
-                  label={socialCopy("signIn", locale)}
-                  onPress={() => setMode("signIn")}
+                  label={socialCopy("continueVerification", locale)}
+                  onPress={() => {
+                    setCode("");
+                    setPassword("");
+                    setError(null);
+                    setMode("verify");
+                  }}
                 />
               </>
             )}
+            <Link label={copy.backToEmail} onPress={changeEmail} />
           </>
         )}
-        {busy ? (
+        {busy && (connection.user || mode === "reset" || mode === "verify") ? (
           <Text accessibilityLiveRegion="polite" style={s.small}>
             {socialCopy("loading", locale)}
           </Text>

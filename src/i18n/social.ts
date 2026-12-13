@@ -36,6 +36,42 @@ const copy = {
     "Las conexiones entre jugadores se están configurando. Tu entrenamiento y tus trofeos siguen disponibles.",
   ],
   connectPlayers: ["Connect with players", "Conectar con jugadores"],
+  leagueProfileUnavailable: [
+    "League unavailable for this profile.",
+    "La liga no está disponible para este perfil.",
+  ],
+  reviewSettings: ["Review settings", "Revisar ajustes"],
+  signInToLeague: [
+    "Sign in to join the weekly league.",
+    "Inicia sesión para unirte a la liga semanal.",
+  ],
+  createPlayerProfile: ["Create player profile", "Crear perfil de jugador"],
+  previewLeague: ["Preview league", "Vista previa de la liga"],
+  leaguePreviewLabel: [
+    "Preview · sample standings",
+    "Vista previa · clasificación de ejemplo",
+  ],
+  closeLeaguePreview: ["Close preview", "Cerrar vista previa"],
+  sampleProfileLabel: ["Preview · sample profile", "Vista previa · perfil de ejemplo"],
+  sharedProgress: ["Overview", "Resumen"],
+  sharedRatingsUnavailable: ["Ratings not shared", "Puntuaciones no compartidas"],
+  earnedAchievements: ["Earned achievements", "Logros desbloqueados"],
+  sharedAchievementsUnavailable: [
+    "Shared achievements are unavailable.",
+    "Los logros compartidos no están disponibles.",
+  ],
+  noSharedAchievements: ["No shared achievements yet.", "Aún no hay logros compartidos."],
+  publicProgressError: [
+    "Shared progress couldn't be loaded.",
+    "No se pudo cargar el progreso compartido.",
+  ],
+  backToStandings: ["Back to standings", "Volver a la clasificación"],
+  samplePlayer: ["Sample player", "Jugador de ejemplo"],
+  savingTraining: ["Saving training…", "Guardando entrenamiento…"],
+  trainingNotSaved: [
+    "Training hasn't saved yet.",
+    "El entrenamiento aún no se ha guardado.",
+  ],
   signIn: ["Sign in", "Iniciar sesión"],
   signUp: ["Create account", "Crear cuenta"],
   signOut: ["Sign out", "Cerrar sesión"],
@@ -69,6 +105,18 @@ const copy = {
     "That code is invalid or expired. Request a new code.",
     "Ese código no es válido o ha caducado. Solicita uno nuevo.",
   ],
+  emailRateLimited: [
+    "Too many email requests. Wait before requesting another email.",
+    "Se han solicitado demasiados correos. Espera antes de pedir otro.",
+  ],
+  accountRateLimited: [
+    "Too many account requests. Wait a few minutes and try again.",
+    "Demasiadas solicitudes de cuenta. Espera unos minutos e inténtalo de nuevo.",
+  ],
+  emailNotConfirmed: [
+    "Verify your email before signing in. Use Continue email verification to request another email.",
+    "Verifica tu correo antes de iniciar sesión. Usa Continuar verificación para solicitar otro correo.",
+  ],
   emailDelivery: [
     "Email delivery isn't ready. Try again later.",
     "El envío de correos aún no está listo. Inténtalo más tarde.",
@@ -89,8 +137,8 @@ const copy = {
     "Únete a la clasificación semanal con un apodo público.",
   ],
   joinBody: [
-    "Choose a public name and username. Joining shares your completed practice XP with other players. Your email, photo and private training notes stay private.",
-    "Elige un nombre público y un nombre de usuario. Al unirte, compartes tu XP de práctica completada con otros jugadores. Tu correo, foto y notas privadas no se comparten.",
+    "Choose a public name and username. Joining shares your chosen avatar, total XP, current streak, earned achievements, player-card ratings, league and Top 3 finishes. Your email, photo and private training notes stay private.",
+    "Elige un nombre público y un nombre de usuario. Al unirte, compartes el avatar que elijas, tu XP total, racha actual, logros desbloqueados, puntuaciones de la tarjeta, liga y puestos entre los tres primeros. Tu correo, foto y notas privadas no se comparten.",
   ],
   aliasHint: [
     "Use a nickname; avoid your full name.",
@@ -119,6 +167,15 @@ const copy = {
     "Player details couldn't be loaded. Try again.",
     "No se pudieron cargar los datos del jugador. Inténtalo de nuevo.",
   ],
+  syncingPractice: [
+    "Syncing your saved practice…",
+    "Sincronizando tu práctica guardada…",
+  ],
+  finishToSubmit: [
+    "Your completed drill is in a saved session. Finish the session to submit it to League.",
+    "Tu ejercicio completado está en una sesión guardada. Finaliza la sesión para enviarla a la Liga.",
+  ],
+  resumeSession: ["Resume saved session", "Continuar sesión guardada"],
   syncError: [
     "Practice XP hasn't synced yet. Retry when you're connected.",
     "La XP de práctica aún no se ha sincronizado. Reintenta cuando tengas conexión.",
@@ -177,7 +234,7 @@ const copy = {
     "Illustrative scores don’t affect rankings.",
     "Los puntos de ejemplo no afectan a la clasificación.",
   ],
-  promotion: ["Top 6 advance", "Los 6 primeros ascienden"],
+  promotion: ["Top 11 advance", "Los 11 primeros ascienden"],
   demotion: ["Bottom 4 move down", "Los 4 últimos descienden"],
   promotionZone: ["Promotion zone", "Zona de ascenso"],
   demotionZone: ["Demotion zone", "Zona de descenso"],
@@ -356,6 +413,30 @@ export function socialIssueKey(failure: unknown): SocialCopyKey {
   const message = (
     failure instanceof Error ? failure.message : String(failure ?? "")
   ).toLowerCase();
+  const code =
+    failure &&
+    typeof failure === "object" &&
+    "code" in failure &&
+    typeof failure.code === "string"
+      ? failure.code
+      : "";
+  if (
+    code === "over_email_send_rate_limit" ||
+    message.includes("too many email requests")
+  )
+    return "emailRateLimited";
+  if (code === "over_request_rate_limit" || message.includes("too many account requests"))
+    return "accountRateLimited";
+  if (
+    code === "email_not_confirmed" ||
+    message.includes("verify your email, then sign in")
+  )
+    return "emailNotConfirmed";
+  if (
+    code === "email_address_not_authorized" ||
+    /error sending (confirmation|recovery|magic link|email)/.test(message)
+  )
+    return "emailDelivery";
   if (
     message.includes("handle") &&
     (message.includes("taken") ||

@@ -7,9 +7,8 @@ import {
   type ProgressCopyKey,
 } from "../i18n/progressCopy";
 import { formatNumber } from "../i18n/catalog";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Modal,
@@ -26,6 +25,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type AssessmentSkill } from "../domain/assessments";
 import type { skillProfile } from "../domain/skillProfile";
 import { Button, IconButton, useTheme } from "./ui";
+import { systemFontFamily } from "../theme/typography";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 type Result = ReturnType<typeof skillProfile>["skills"][number];
 export function SkillHistorySheet({
@@ -43,27 +44,11 @@ export function SkillHistorySheet({
   const inset = useSafeAreaInsets();
   const [retainedSkill, setRetainedSkill] = useState(requestedSkill);
   const [sheetHeight, setSheetHeight] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(true);
+  const reducedMotion = useReducedMotion();
   const visibility = useRef(new Animated.Value(0)).current;
   const presence = useRef(createSheetPresence()).current;
   const open = !!requestedSkill;
   const skill = requestedSkill ?? retainedSkill;
-  useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled()
-      .then((enabled) => {
-        if (active) setReducedMotion(enabled);
-      })
-      .catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReducedMotion,
-    );
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
   useLayoutEffect(() => {
     if (requestedSkill) setRetainedSkill(requestedSkill);
   }, [requestedSkill]);
@@ -193,7 +178,9 @@ export function SkillHistorySheet({
                     >
                       <View style={{ flex: 1, gap: 3 }}>
                         <Text style={s.h3}>{rawValue(result.value)}</Text>
-                        <Text style={s.small}>{date(result.date)}</Text>
+                        <Text style={[s.small, { color: C.trainingDate }]}>
+                          {date(result.date)}
+                        </Text>
                       </View>
                       <Text style={[s.h3, { color: index === 0 ? C.green : C.ink }]}>
                         {result.score}/100
@@ -231,7 +218,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   content: { gap: 16, paddingBottom: 12 },
-  score: { fontFamily: "Archivo_700Bold", fontSize: 34, lineHeight: 44 },
+  score: {
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
+    fontSize: 34,
+    lineHeight: 44,
+  },
   delta: { flexDirection: "row", alignItems: "center", gap: 4 },
   result: {
     flexDirection: "row",

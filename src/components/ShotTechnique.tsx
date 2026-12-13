@@ -1,3 +1,4 @@
+import { systemFontFamily } from "../theme/typography";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   analysisCoachText,
@@ -6,10 +7,23 @@ import {
   type AnalysisCoachTemplateKey,
   type AnalysisCoachKey,
 } from "../i18n/analysisCoachCopy";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react-native";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  AppState,
+  Easing,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import type { ShotTechnique as Review } from "../domain/shotTechnique";
+import { createSheetPresence } from "../domain/sheetPresence";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Button, useTheme } from "./ui";
 import { haptic } from "../utils/haptics";
 
@@ -41,7 +55,76 @@ export function ShotTechnique({
     analysisCoachFormat(key, locale, ...values);
   const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
   const statusCopy = (value: string) => analysisCoachStatus(value, locale);
-  const [open, setOpen] = useState(false);
+  // A distinct request survives close/reopen/close batched into one React commit.
+  const [request, setRequest] = useState({ open: false });
+  const { open } = request;
+  const [present, setPresent] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const visibility = useRef(new Animated.Value(0)).current;
+  const presence = useRef(createSheetPresence()).current;
+  const requestedOpen = useRef(false);
+  const active = useRef(
+    AppState.currentState !== "background" && AppState.currentState !== "inactive",
+  );
+  const animation = useRef<Animated.CompositeAnimation | null>(null);
+  const show = () => {
+    if (requestedOpen.current) return;
+    presence.cancel();
+    requestedOpen.current = true;
+    setPresent(true);
+    setRequest({ open: true });
+  };
+  const close = (immediate = false) => {
+    if (!requestedOpen.current && !immediate) return;
+    presence.cancel();
+    requestedOpen.current = false;
+    setRequest({ open: false });
+    if (immediate) {
+      animation.current?.stop();
+      visibility.setValue(0);
+      setPresent(false);
+    }
+  };
+  useLayoutEffect(() => {
+    if (!present) return;
+    const finish = presence.begin(open);
+    const toValue = open ? 1 : 0;
+    if (!active.current) {
+      visibility.setValue(toValue);
+      if (finish(true)) setPresent(false);
+      return () => presence.cancel();
+    }
+    const transition = Animated.timing(visibility, {
+      toValue,
+      duration: reducedMotion ? 160 : open ? 220 : 160,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: Platform.OS !== "web",
+    });
+    animation.current = transition;
+    transition.start(({ finished }) => {
+      if (finish(finished)) setPresent(false);
+    });
+    return () => {
+      presence.cancel();
+      transition.stop();
+      if (animation.current === transition) animation.current = null;
+    };
+  }, [request, open, present, reducedMotion, presence, visibility]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      active.current = state === "active";
+      if (active.current) return;
+      presence.cancel();
+      animation.current?.stop();
+      visibility.setValue(requestedOpen.current ? 1 : 0);
+      if (!requestedOpen.current) setPresent(false);
+    });
+    return () => {
+      subscription.remove();
+      presence.cancel();
+      animation.current?.stop();
+    };
+  }, [presence, visibility]);
   const score = review?.score ?? null;
   const status = busy
     ? "Reviewing…"
@@ -66,11 +149,20 @@ export function ShotTechnique({
         accessibilityState={{ expanded: open, busy }}
         onPress={() => {
           haptic("selection");
-          setOpen(true);
+          show();
         }}
         style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.78 : 1 }]}
       >
-        <Text style={[styles.label, { color: C.muted }]}>{copy("Technique")}</Text>
+        <View style={styles.scoreLabel}>
+          <Text style={s.h3}>{copy("Technique score")}</Text>
+          <Text style={[styles.caption, { color: C.muted }]}>
+            {score !== null && busy
+              ? copy("AI estimate · Reviewing…")
+              : score !== null
+                ? copy("AI estimate")
+                : statusCopy(status)}
+          </Text>
+        </View>
         <View style={styles.reading}>
           <Text
             accessibilityLiveRegion="polite"
@@ -82,31 +174,52 @@ export function ShotTechnique({
             <Text style={[styles.unit, { color: C.muted }]}>/100</Text>
           ) : null}
         </View>
-        <View style={styles.action}>
-          <Text style={[styles.caption, { color: C.muted }]}>
-            {score !== null && busy
-              ? copy("AI estimate · Reviewing…")
-              : copy("AI estimate")}
-          </Text>
-          <ChevronRight size={14} color={C.muted} aria-hidden={true} />
-        </View>
+        <ChevronRight size={16} color={C.muted} aria-hidden={true} />
       </Pressable>
       <Modal
-        visible={open}
+        visible={present}
         transparent
         animationType="none"
-        onRequestClose={() => setOpen(false)}
+        onRequestClose={() => close()}
       >
-        <View style={styles.shade}>
+        <View
+          style={styles.shade}
+          pointerEvents={open ? "auto" : "none"}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+        >
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: "rgba(0,0,0,0.5)", opacity: visibility },
+            ]}
+          />
           <Pressable
             accessible={false}
             style={StyleSheet.absoluteFill}
-            onPress={() => setOpen(false)}
+            onPress={() => close()}
           />
-          <View
+          <Animated.View
             accessibilityViewIsModal
-            onAccessibilityEscape={() => setOpen(false)}
-            style={[styles.sheet, { backgroundColor: C.bg }]}
+            onAccessibilityEscape={() => close()}
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: C.bg,
+                opacity: visibility,
+                transform: [
+                  {
+                    scale: reducedMotion
+                      ? 1
+                      : visibility.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0.97, 1],
+                        }),
+                  },
+                ],
+              },
+            ]}
           >
             <View style={[s.row, { paddingHorizontal: 20, paddingTop: 8 }]}>
               <Text accessibilityRole="header" style={s.h2}>
@@ -115,7 +228,7 @@ export function ShotTechnique({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={copy("Close technique details")}
-                onPress={() => setOpen(false)}
+                onPress={() => close()}
                 style={styles.close}
               >
                 <Text style={[s.h3, { color: C.green }]}>{copy("Done")}</Text>
@@ -137,7 +250,7 @@ export function ShotTechnique({
                       ? copy("Shot type not clear")
                       : review.shotStyle.replaceAll("_", " ")}
                   </Text>
-                  <Text style={s.body}>{review.summary}</Text>
+                  <Text style={[s.body, { color: C.ink }]}>{review.summary}</Text>
                   {review.categories.map((c) => (
                     <View key={c.id} style={{ gap: 6 }}>
                       <View style={s.row}>
@@ -146,7 +259,7 @@ export function ShotTechnique({
                           {c.score === null ? "—" : `${c.score}/100`}
                         </Text>
                       </View>
-                      <Text style={s.body}>{c.reason}</Text>
+                      <Text style={[s.body, { color: C.ink }]}>{c.reason}</Text>
                       {c.timestampSeconds !== null ? (
                         <Pressable
                           accessibilityRole="button"
@@ -157,8 +270,8 @@ export function ShotTechnique({
                           )}
                           style={styles.close}
                           onPress={() => {
+                            close(true);
                             onSeek(c.timestampSeconds!);
-                            setOpen(false);
                           }}
                         >
                           <Text style={[s.small, { color: C.green }]}>
@@ -170,8 +283,12 @@ export function ShotTechnique({
                   ))}
                   {review.improvement ? (
                     <View style={{ gap: 6 }}>
-                      <Text style={s.h3}>{copy("Next shot")}</Text>
-                      <Text style={s.body}>{review.improvement.text}</Text>
+                      <Text style={[s.sectionLabel, { color: C.green }]}>
+                        {copy("Next shot")}
+                      </Text>
+                      <Text style={[s.body, { color: C.ink }]}>
+                        {review.improvement.text}
+                      </Text>
                     </View>
                   ) : null}
                   <Text style={s.small}>{review.limitations}</Text>
@@ -186,7 +303,7 @@ export function ShotTechnique({
               )}
               <Text style={s.small}>
                 {copy(
-                  "Review sends video frames to Google Gemini. Local temporary files are deleted after processing.",
+                  "Review checks the current connection and asks before sending video frames.",
                 )}
               </Text>
               {!busy ? (
@@ -195,13 +312,13 @@ export function ShotTechnique({
                   kind="secondary"
                   disabled={retryDisabled}
                   onPress={() => {
-                    setOpen(false);
+                    close(true);
                     onRetry();
                   }}
                 />
               ) : null}
             </ScrollView>
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     </>
@@ -209,17 +326,14 @@ export function ShotTechnique({
 }
 const styles = StyleSheet.create({
   tile: {
-    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
     minWidth: 0,
-    minHeight: 96,
-    gap: 6,
+    minHeight: 72,
+    gap: 12,
     paddingVertical: 12,
   },
-  label: {
-    fontFamily: "Archivo_500Medium",
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  scoreLabel: { flex: 1, minWidth: 0, gap: 4 },
   reading: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -228,31 +342,34 @@ const styles = StyleSheet.create({
     minHeight: 34,
   },
   value: {
-    fontFamily: "Archivo_600SemiBold",
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
     fontSize: 28,
     lineHeight: 34,
   },
   empty: {
-    fontFamily: "Archivo_600SemiBold",
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
     fontSize: 18,
     lineHeight: 26,
   },
   unit: {
-    fontFamily: "Archivo_400Regular",
+    fontFamily: systemFontFamily,
+    fontWeight: "400",
     fontSize: 13,
     lineHeight: 20,
   },
   action: { flexDirection: "row", alignItems: "center", gap: 2, flexWrap: "wrap" },
   caption: {
-    fontFamily: "Archivo_400Regular",
+    fontFamily: systemFontFamily,
+    fontWeight: "400",
     fontSize: 12,
     lineHeight: 18,
     flexShrink: 1,
   },
   shade: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,

@@ -3,18 +3,23 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { analysisCoachFormat } from "../src/i18n/analysisCoachCopy";
+import { clipLimits } from "../src/coachAi/clipValidation";
 
 type Element = { type: string; props: Record<string, any> };
-function workspace() {
+function workspace(savedCount = 2) {
   let cursor = 0;
   const slots: any[] = [];
   const effects: (() => void)[] = [];
   let headerOptions: any = {};
+  const destinations: string[] = [];
+  const removed: string[] = [];
+  const confirmations: any[][] = [];
   const navigation = {
     setOptions: (options: any) => {
       headerOptions = options;
     },
-    navigate() {},
+    navigate: (destination: string) => destinations.push(destination),
   };
   const released: string[] = [];
   let finishOpen!: (uri: string) => void;
@@ -25,6 +30,11 @@ function workspace() {
     analysis: { width: 192, height: 108, duration: 1.4 },
     report: { version: 1 },
   };
+  let records = Array.from({ length: savedCount }, (_, index) => ({
+    ...record,
+    id: index === 0 ? record.id : `replay-${index}`,
+  }));
+  let refresh = () => {};
   const react = {
     useRef: (value: unknown) => {
       const index = cursor++;
@@ -86,7 +96,8 @@ function workspace() {
           Text: "Text",
           StyleSheet: { create: (value: object) => value },
           AppState: { addEventListener: () => ({ remove() {} }) },
-          Platform: { OS: "web" },
+          Platform: { OS: "ios" },
+          Alert: { alert: (...args: any[]) => confirmations.push(args) },
           useWindowDimensions: () => ({ fontScale: 1 }),
         };
       if (name === "@react-navigation/native") return { useIsFocused: () => true };
@@ -95,6 +106,7 @@ function workspace() {
         return {
           analysisCoachText: (key: string) => key,
           analysisCoachStatus: (key: string) => key,
+          analysisCoachFormat,
         };
       if (name === "../components/ui")
         return {
@@ -106,12 +118,22 @@ function workspace() {
       if (name.includes("replays/storage"))
         return {
           replays: {
-            list: async () => [record, { ...record, id: "replay-second" }],
-            subscribe: () => () => {},
+            list: async () => records,
+            subscribe: (listener: () => void) => {
+              refresh = listener;
+              return () => {};
+            },
             open: () => opening,
+            remove: async (id: string) => {
+              removed.push(id);
+              records = records.filter((item) => item.id !== id);
+              refresh();
+            },
             release: (uri: string) => released.push(uri),
           },
         };
+      if (name === "../coachAi/service") return { CLIP_LIMITS: clipLimits(true) };
+      if (name.includes("haptics")) return { haptic() {} };
       if (name.includes("clipUrlOwner"))
         return {
           createClipUrlOwner: () => ({
@@ -140,7 +162,16 @@ function workspace() {
   return {
     render,
     record,
-    menu: () => headerOptions.headerRight().props.onPress(),
+    header: () => headerOptions.headerRight(),
+    destinations,
+    removed,
+    confirmations,
+    options: () =>
+      nodes().find(
+        (node) =>
+          node.props.accessibilityLabel === "Report options" ||
+          node.props.accessibilityLabel === "Close report options",
+      )!,
     released,
     finishOpen,
     node: (type: string) =>
@@ -161,7 +192,7 @@ test("late saved replay open cannot override a newer pane or comparison destinat
     view.render();
     view.node("AnalysisPanes").props.onChange("reports");
     view.render();
-    view.menu();
+    view.options().props.onPress();
     view.render();
     const task = view.node("ShotReplayLibrary").props.onOpen(view.record);
     if (destination === "new") view.node("AnalysisPanes").props.onChange("new");
@@ -209,7 +240,7 @@ test("saved replay and comparison close return to reports with the landing libra
   assert.equal(view.node("AnalysisPanes").props.pane, "reports");
   assert.equal(view.node("AnalysisPanes").props.active, true);
   assert.deepEqual(view.released, ["blob:saved"]);
-  view.menu();
+  view.options().props.onPress();
   view.render();
   view.button("Compare saved clips").props.onPress();
   view.render();
@@ -217,4 +248,103 @@ test("saved replay and comparison close return to reports with the landing libra
   view.render();
   assert.equal(view.node("AnalysisPanes").props.pane, "reports");
   assert.equal(view.node("AnalysisPanes").props.active, true);
+});
+
+test("Settings keeps the same gear and destination across report options and workspaces", async () => {
+  const view = workspace();
+  view.render();
+  await Promise.resolve();
+  view.render();
+  const assertSettings = () => {
+    const header = view.header();
+    assert.equal(header.props.label, "Settings");
+    assert.equal(header.props.icon, "Settings2");
+    header.props.onPress();
+    assert.equal(view.destinations.at(-1), "Settings");
+  };
+  assertSettings();
+  view.node("AnalysisPanes").props.onChange("reports");
+  view.render();
+  assertSettings();
+  assert.equal(view.options().props.accessibilityState.expanded, false);
+  view.options().props.onPress();
+  view.render();
+  assert.equal(view.options().props.accessibilityState.expanded, true);
+  assert.equal(view.node("ShotReplayLibrary").props.manage, true);
+  assert.equal(view.button("Settings"), undefined, "No duplicate Settings row");
+  assertSettings();
+  view.button("Compare saved clips").props.onPress();
+  view.render();
+  assertSettings();
+  view.node("ShotComparison").props.onClose();
+  view.render();
+  view.options().props.onPress();
+  view.render();
+  assert.equal(view.node("ShotReplayLibrary").props.manage, false);
+  assert.equal(view.button("Compare saved clips"), undefined);
+  const task = view.node("ShotReplayLibrary").props.onOpen(view.record);
+  view.finishOpen("blob:settings-check");
+  await task;
+  view.render();
+  assertSettings();
+});
+
+test("report options require a saved report and Compare needs two reports", async () => {
+  for (const savedCount of [0, 1, 2]) {
+    const view = workspace(savedCount);
+    view.render();
+    await Promise.resolve();
+    view.render();
+    view.node("AnalysisPanes").props.onChange("reports");
+    view.render();
+    assert.equal(view.button("Compare saved clips"), undefined);
+    if (savedCount === 0) {
+      assert.equal(view.options(), undefined);
+      assert.equal(view.node("ShotReplayLibrary").props.manage, false);
+      assert.equal(view.header().props.label, "Settings");
+      view.header().props.onPress();
+      assert.equal(view.destinations.at(-1), "Settings");
+      view.button("New clip").props.onPress();
+      view.render();
+      assert.equal(view.node("AnalysisPanes").props.pane, "new");
+      continue;
+    }
+    assert.ok(view.options());
+    const style = view.options().props.style({ pressed: false })[0];
+    assert.ok(style.minHeight >= 48);
+    assert.ok(style.minWidth >= 48);
+    assert.equal(style.maxWidth, "100%");
+    view.options().props.onPress();
+    view.render();
+    assert.equal(view.node("ShotReplayLibrary").props.manage, true);
+    assert.equal(Boolean(view.button("Compare saved clips")), savedCount >= 2);
+    view.node("AnalysisPanes").props.onChange("new");
+    view.render();
+    assert.equal(view.node("ShotReplayLibrary").props.manage, false);
+  }
+});
+
+test("report deletion still requires the destructive confirmation", async () => {
+  const view = workspace(1);
+  view.render();
+  await Promise.resolve();
+  view.render();
+  view.node("AnalysisPanes").props.onChange("reports");
+  view.render();
+  view.options().props.onPress();
+  view.render();
+  view.node("ShotReplayLibrary").props.onDelete(view.record);
+  const [title, , actions] = view.confirmations[0];
+  assert.equal(title, "Delete replay?");
+  assert.equal(actions.find((action: any) => action.text === "Cancel").style, "cancel");
+  assert.deepEqual(view.removed, []);
+  const confirm = actions.find((action: any) => action.text === "Delete");
+  assert.equal(confirm.style, "destructive");
+  confirm.onPress();
+  await Promise.resolve();
+  view.render();
+  assert.deepEqual(view.removed, [view.record.id]);
+  assert.equal(view.options(), undefined);
+  assert.equal(view.node("ShotReplayLibrary").props.manage, false);
+  assert.ok(view.button("New clip"));
 });

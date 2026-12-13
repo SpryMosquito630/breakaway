@@ -35,7 +35,7 @@ const ready: FlowDraft = {
   },
 };
 
-test("setup starts with an optional name after welcome and ends with the real session then player card", () => {
+test("setup acknowledges training and ends at the real session preview", () => {
   assert.deepEqual(flowSteps, [
     "welcome",
     "name",
@@ -50,8 +50,8 @@ test("setup starts with an optional name after welcome and ends with the real se
     "days",
     "identity",
     "measurements",
+    "beforeStart",
     "plan",
-    "playerCard",
   ]);
   assert.deepEqual(autoAdvanceSteps, [
     "position",

@@ -255,7 +255,7 @@ export function TrainingProgramSection() {
             st.active
               ? st
               : program
-                ? { ...st, trainingProgram: undefined }
+                ? { ...st, trainingProgram: undefined, positionProgramSetupHandled: true }
                 : startTrainingProgram(st, new Date(), selection),
           )
         }

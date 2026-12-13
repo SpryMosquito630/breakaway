@@ -16,7 +16,11 @@ import { createRequire } from "node:module";
 test("professional references use original reviewed creator sources and bounded core actions", () => {
   const catalog = new Set([...drills, ...keeperDrills].map((d) => d.id));
   assert.equal(Object.keys(professionalDrillReferences).length, 100);
-  assert.deepEqual(new Set(Object.keys(professionalDrillReferences)), catalog);
+  assert.deepEqual(
+    new Set(Object.keys(professionalDrillReferences)),
+    new Set([...catalog].filter((id) => id !== "finish-setup-rehearsal")),
+  );
+  assert.equal(getProfessionalDrillReference("finish-setup-rehearsal"), undefined);
   for (const [id, demo] of Object.entries(professionalDrillReferences)) {
     assert.ok(catalog.has(id), id);
     assert.ok(validYoutubeDemo(demo), id);
@@ -123,9 +127,9 @@ test("in-app playback needs actual current provider evidence and the existing ol
 });
 
 test("professional online references never fill the offline video ledger or certify unsupported routines", () => {
-  assert.equal(offlineSummary.drills, 100);
+  assert.equal(offlineSummary.drills, 101);
   assert.equal(offlineSummary.videos, 19);
-  assert.equal(offlineSummary.missingVideos.length, 81);
+  assert.equal(offlineSummary.missingVideos.length, 82);
   for (const id of ["dribble-cruyff", "dribble-double-touch", "receive-wall-turn-away"]) {
     assert.ok(professionalDrillReferences[id], id);
     assert.equal(offlineDrills.find((d) => d.id === id)?.video, false, id);
@@ -143,6 +147,8 @@ test("library availability includes eligible professional references and keeps o
     };
   }
   const { hasAvailableDrillVideo } = await import("../src/data/drill-video-availability");
+  const { getDrillDemo } = await import("../src/data/drill-demos");
+  assert.equal(getDrillDemo("finish-setup-rehearsal"), undefined);
   const catalog = [...drills, ...keeperDrills];
   const sources = Object.values(professionalReferenceSources);
   const current =
@@ -172,4 +178,9 @@ test("library availability includes eligible professional references and keeps o
     19,
   );
   assert.equal(hasAvailableDrillVideo("custom-test", "adult", current), false);
+  for (const ageBand of ["under13", "13to17", "adult"] as const)
+    assert.equal(
+      hasAvailableDrillVideo("finish-setup-rehearsal", ageBand, current),
+      false,
+    );
 });

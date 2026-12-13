@@ -20,7 +20,8 @@ class SelectedTargetTests(unittest.TestCase):
         return {'version':1,'sourceSha256':hashlib.sha256(b'synthetic video').hexdigest(),'timestampSeconds':0,'point':{'x':.2,'y':.4}}
 
     def configure(self,stale=False):
-        def worker(mode,path,pose,timeout,selection=None):
+        def worker(mode,path,pose,timeout,selection=None,before_dispatch=None):
+            if before_dispatch: before_dispatch()
             self.calls.append(selection)
             return {'targetSelection':selection,'targetAssociation':{'version':1,'selectionHash':'stale' if stale else selection_hash(selection)}}
         self.client=create_app(verify_user=lambda _:self.claims,verify_app=lambda _:None,ledger=self.ledger,worker=worker).test_client()

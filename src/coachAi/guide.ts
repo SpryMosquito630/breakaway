@@ -2,7 +2,6 @@ import type { Locale } from "../i18n/catalog";
 import { analysisCoachText, analysisCoachFormat } from "../i18n/analysisCoachCopy";
 import { goalLabel } from "../i18n/domainLabels";
 import { presentDrill } from "../i18n/presentDrill";
-import { presentAssessmentProtocol } from "../i18n/progressCopy";
 import type { AppData, Drill } from "../domain/model";
 import { assessmentProtocols } from "../domain/assessments";
 export function trainingContext(data: AppData, catalog: Drill[]) {
@@ -41,31 +40,7 @@ export function localGuide(
   locale: Locale = "en",
 ) {
   const query = message.toLowerCase();
-  if (/test|score|assess|progress/.test(query)) {
-    const tests = (data.assessments ?? []).slice(-3);
-    return tests.length
-      ? analysisCoachFormat(
-          "Your latest self-reported tests: {0}. These are manual test results, not video measurements. Repeat the same setup to compare.",
-          locale,
-          tests
-            .map((t) => {
-              const protocol = presentAssessmentProtocol(t.skill, locale);
-              const unit =
-                locale === "es"
-                  ? protocol.measure === "seconds"
-                    ? "segundos"
-                    : "recuento"
-                  : protocol.measure;
-              return `${protocol.title}: ${t.value} ${unit} (${t.date.slice(0, 10)})`;
-            })
-            .join("; "),
-        )
-      : analysisCoachText(
-          "You have no saved skill assessments yet. Open Retest to record a baseline using the instructions for that test.",
-          locale,
-        );
-  }
-  if (/session|history|complete|week/.test(query)) {
+  if (/test|score|assess|progress|session|history|complete|week/.test(query)) {
     const count = data.history.filter((h) => h.completed).length;
     return analysisCoachFormat(
       "You have {0} completed saved sessions across {1} saved sessions. Your training goal is {2}. Completion records describe practice activity, not measured skill improvement.",
@@ -93,7 +68,7 @@ export function localGuide(
         data.profile.minutes,
       )
     : analysisCoachText(
-        "Your plan has no available drills. Open the drill library to choose a practice drill. I can summarize your plan, saved sessions and self-reported tests.",
+        "Your plan has no available drills. Open the drill library to choose a practice drill. I can summarize your plan and saved sessions.",
         locale,
       );
 }

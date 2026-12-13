@@ -59,6 +59,8 @@ export function usePracticeClock() {
       setActive((previous) =>
         !previous ||
         Math.ceil(previous.remaining) !== Math.ceil(result.active.remaining) ||
+        previous.setClock?.index !== result.active.setClock?.index ||
+        previous.setClock?.phase !== result.active.setClock?.phase ||
         previous.running !== result.active.running ||
         previous.warningSent !== result.active.warningSent ||
         previous.finishSent !== result.active.finishSent

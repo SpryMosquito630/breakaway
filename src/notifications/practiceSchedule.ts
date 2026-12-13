@@ -5,7 +5,7 @@ import type { Active } from "../domain/model";
 export const PRACTICE_NOTIFICATION_ID = "breakaway-practice-block-v1";
 export interface PracticeNotifier {
   cancel(): Promise<void>;
-  schedule(deadline: number, locale?: Locale): Promise<void>;
+  schedule(deadline: number, locale?: Locale, interval?: boolean): Promise<void>;
 }
 /** Serialize native work and invalidate pending schedules immediately on every new intent. */
 export function createPracticeNotifier(
@@ -29,7 +29,15 @@ export function createPracticeNotifier(
       const work = async () => {
         await api.cancel();
         if (revision !== generation || deadline === null || deadline <= now()) return;
-        await api.schedule(deadline, locale);
+        await api.schedule(
+          deadline,
+          locale,
+          Boolean(
+            active?.setClock &&
+            (active.setClock.phase === "rest" ||
+              active.setClock.index < active.setClock.work.length - 1),
+          ),
+        );
         // A pause/reset may arrive while the native scheduler is still resolving.
         if (revision !== generation) await api.cancel();
       };

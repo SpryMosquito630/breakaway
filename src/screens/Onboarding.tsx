@@ -43,9 +43,16 @@ import { ScalePressable } from "../components/usePressScale";
 import { OnboardingHeading } from "../components/OnboardingHeading";
 import { OnboardingComparison } from "../components/OnboardingComparison";
 import { OnboardingFeedbackToast } from "../components/OnboardingFeedbackToast";
-import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
-import { coachPermissionStore, useCoachPermission } from "../coachAi/permissionStore";
-import { permissionMatches } from "../coachAi/permission";
+import { OnboardingAcknowledgement } from "../components/OnboardingAcknowledgement";
+import {
+  onboardingAcknowledged,
+  onboardingCoachAllowed,
+  type OnboardingAcknowledgement as Acknowledgement,
+  type OnboardingCoachChoice,
+} from "../domain/onboardingAcknowledgement";
+import { coachPermissionStore } from "../coachAi/permissionStore";
+import { permissionFor } from "../coachAi/permission";
+import { onboardingAcknowledgementCopy } from "../i18n/onboardingAcknowledgement";
 import {
   barLabelStyle,
   entranceStyle,
@@ -126,6 +133,8 @@ import {
   answerOptions,
   trainingLocations,
   trainingSetupForLocation,
+  equipmentChoices,
+  toggleEquipment,
   pitchMarkerSelected,
   patchFlowDraft,
   aspirations,
@@ -154,10 +163,15 @@ import {
   createSceneTransition,
   sceneTransitionForSteps,
 } from "../domain/questionAdvance";
-import { planForDate } from "../domain/planning";
+import { trainingPlanToday } from "../domain/training";
 import { useReminders } from "../notifications/RemindersProvider";
 import { skillProfile } from "../domain/skillProfile";
 import { playerCardStatus } from "../i18n/playerCard";
+import {
+  experienceStartingRatings,
+  onboardingStartingOverall,
+  playerCardRatings,
+} from "../domain/playerCardRatings";
 import { haptic } from "../utils/haptics";
 import {
   OnboardingPlayerCard,
@@ -185,7 +199,7 @@ const questionTitles: Partial<Record<(typeof flowSteps)[number], [string, string
   motivation: ["Question #6", "What’s your main goal right now?"],
   trainingLocation: ["Where can you train?"],
   position: ["Where do you play?"],
-  experience: ["How long have you been playing?"],
+  experience: ["What’s your playing level?"],
   bodyGoal: ["Your training goal", "What feels right for you?"],
   consistency: ["Question #11", "How would you describe your current consistency?"],
   duration: ["Your session", "How much time can you protect?"],
@@ -329,7 +343,7 @@ function Option({
   return (
     <Pressable
       accessibilityRole={multiple ? "checkbox" : "radio"}
-      accessibilityLabel={label}
+      accessibilityLabel={sub ? `${label}. ${sub}` : label}
       accessibilityState={{ checked: selected, selected }}
       aria-checked={selected}
       onPress={() => {
@@ -444,8 +458,17 @@ export function Onboarding({
   const needText = needsCopy[locale];
   const reminders = useReminders();
   const [remindersRequested, setRemindersRequested] = useState(false);
-  useCoachPermission();
-  const [coachPermissionPopup, setCoachPermissionPopup] = useState(false);
+  const consentCopy = onboardingAcknowledgementCopy[locale];
+  const [coachChoice, setCoachChoice] = useState<OnboardingCoachChoice>({
+    allowOpenAi: false,
+    savedTrainingAllowed: false,
+  });
+  const [savingCoachChoice, setSavingCoachChoice] = useState(false);
+  const [coachPermissionNotice, setCoachPermissionNotice] = useState<string | null>(null);
+  const [acknowledgement, setAcknowledgement] = useState<Acknowledgement>({
+    trainingSafety: false,
+    aiLimitations: false,
+  });
   const finishingOnboarding = useRef(false);
   const completionAttempt = useRef(0);
   const checkingCoachPermission = useRef(false);
@@ -483,6 +506,10 @@ export function Onboarding({
   const visitedScenes = useRef(new Set([0]));
   const [firstSceneVisit, setFirstSceneVisit] = useState(true);
   const [draft, setDraft] = useState<FlowDraft>({});
+  useLayoutEffect(() => {
+    setCoachChoice({ allowOpenAi: false, savedTrainingAllowed: false });
+    setCoachPermissionNotice(null);
+  }, [draft.ageBand]);
   const liveDraft = useRef(draft);
   liveDraft.current = draft;
   const [imperial, setImperial] = useState(false);
@@ -527,7 +554,11 @@ export function Onboarding({
   const goTo = (next: number) => {
     if (next !== currentIndex.current) {
       completionAttempt.current++;
-      setCoachPermissionPopup(false);
+      if (checkingCoachPermission.current) {
+        checkingCoachPermission.current = false;
+        setSavingCoachChoice(false);
+        void coachPermissionStore.clear();
+      }
     }
     pendingAdvance.cancel();
     // Freeze a partially revealed intro for its outgoing dissolve, rather than
@@ -666,6 +697,7 @@ export function Onboarding({
     });
     return () => {
       mounted.current = false;
+      if (checkingCoachPermission.current) void coachPermissionStore.clear();
       introReveal.stopAnimation();
       introDetails.stopAnimation();
       pendingAdvance.cancel();
@@ -767,12 +799,22 @@ export function Onboarding({
     (row) => row?.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time),
   );
   const ready =
-    isFlowStepReady(draft, step, drills) && (step !== "schedule" || !invalidWeekTime);
+    isFlowStepReady(draft, step, drills) &&
+    (step !== "schedule" || !invalidWeekTime) &&
+    (step !== "beforeStart" ||
+      (onboardingAcknowledged(acknowledgement) && !savingCoachChoice));
   const ratings = skillProfile(false, data.assessments ?? []);
+  const startingRating = onboardingStartingOverall(
+    data,
+    answers.playingLevel ?? answers.years,
+  );
+  const playerCard = playerCardRatings(ratings, startingRating);
   const matchCount = Object.values(answers.week ?? {}).filter(
     (row) => row?.activity === "Match",
   ).length;
-  const patch = (next: Partial<FlowDraft>) => {
+  const patch = (
+    next: Partial<FlowDraft> | ((current: FlowDraft) => Partial<FlowDraft>),
+  ) => {
     if (
       currentIndex.current !== index ||
       transitionBusy.current ||
@@ -782,8 +824,10 @@ export function Onboarding({
     )
       return;
     const apply = () => {
-      setDraft((d) => patchFlowDraft(d, next));
-      const message = feedbackAfterAnswer(step, patchFlowDraft(draft, next));
+      const resolve = (current: FlowDraft) =>
+        patchFlowDraft(current, typeof next === "function" ? next(current) : next);
+      setDraft(resolve);
+      const message = feedbackAfterAnswer(step, resolve(draft));
       if (message) setFeedback(message);
     };
     if (!automatic) {
@@ -833,65 +877,89 @@ export function Onboarding({
       finishingOnboarding.current ||
       !mounted.current ||
       currentIndex.current !== index ||
-      step !== "playerCard" ||
+      step !== "plan" ||
       !profile ||
+      !onboardingAcknowledged(acknowledgement) ||
       permissionDraftAge.current !== liveDraft.current.ageBand
     )
       return;
     finishingOnboarding.current = true;
-    setCoachPermissionPopup(false);
     haptic("success");
     update((st) => finishOnboardingDraft(st, liveDraft.current, drills, replay) ?? st);
     if (remindersRequested) void reminders.setEnabled(true);
     onComplete?.();
   };
-  const finishWithCoachChoice = async () => {
-    if (finishingOnboarding.current || checkingCoachPermission.current || !profile)
+  const finishWithCoachChoice = async (allow = coachChoice.allowOpenAi) => {
+    if (
+      finishingOnboarding.current ||
+      checkingCoachPermission.current ||
+      !profile ||
+      step !== "beforeStart" ||
+      !onboardingAcknowledged(acknowledgement)
+    )
       return;
     checkingCoachPermission.current = true;
+    setSavingCoachChoice(true);
+    setCoachPermissionNotice(null);
     const attempt = completionAttempt.current;
     permissionDraftAge.current = draft.ageBand;
+    const allowed = allow && onboardingCoachAllowed(draft.ageBand, coachChoice);
+    const record = permissionFor(
+      draft.ageBand,
+      allowed ? "allowed" : "declined",
+      undefined,
+      allowed && coachChoice.savedTrainingAllowed,
+    );
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const loaded = await Promise.race([
-      coachPermissionStore.load().then(() => true),
+    const saved = await Promise.race([
+      record ? coachPermissionStore.save(record) : coachPermissionStore.clear(),
       new Promise<false>((resolve) => {
         timer = setTimeout(() => resolve(false), 4000);
       }),
     ]);
     if (timer) clearTimeout(timer);
-    checkingCoachPermission.current = false;
     if (
       attempt !== completionAttempt.current ||
       !mounted.current ||
       currentIndex.current !== index ||
       liveDraft.current !== draft ||
       permissionDraftAge.current !== liveDraft.current.ageBand
-    )
-      return;
-    if (!loaded) {
-      void coachPermissionStore.clear();
-      commitOnboarding();
-      return;
-    }
-    const state = coachPermissionStore.getSnapshot();
-    if (
-      (draft.ageBand === "adult" || draft.ageBand === "13to17") &&
-      (state.error || !permissionMatches(state.record, draft.ageBand))
-    )
-      setCoachPermissionPopup(true);
-    else {
-      if (state.record && !permissionMatches(state.record, draft.ageBand))
+    ) {
+      if (attempt === completionAttempt.current && checkingCoachPermission.current) {
+        checkingCoachPermission.current = false;
+        if (mounted.current) setSavingCoachChoice(false);
         void coachPermissionStore.clear();
-      commitOnboarding();
+      }
+      return;
     }
+    checkingCoachPermission.current = false;
+    setSavingCoachChoice(false);
+    if (!saved) {
+      void coachPermissionStore.clear();
+      setCoachPermissionNotice(consentCopy.saveFailed);
+    }
+    continueAfterCoachChoice();
+  };
+  const continueAfterCoachChoice = () => {
+    if (
+      !mounted.current ||
+      currentIndex.current !== index ||
+      step !== "beforeStart" ||
+      !onboardingAcknowledged(acknowledgement) ||
+      permissionDraftAge.current !== liveDraft.current.ageBand
+    )
+      return;
+    goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
   };
   const advance = () => {
     if (currentIndex.current !== index || transitionBusy.current) return;
     pendingAdvance.cancel();
     if (step === "name") Keyboard.dismiss();
-    if (step === "playerCard") {
+    if (step === "beforeStart") {
       if (!profile) return;
       void finishWithCoachChoice();
+    } else if (step === "plan") {
+      commitOnboarding();
     } else {
       const message = step === "equipment" ? null : feedbackAfterContinue(step, draft);
       if (message) setFeedback(message);
@@ -900,15 +968,7 @@ export function Onboarding({
     }
   };
   const nextData = profile ? finishOnboardingDraft(data, draft, drills, replay) : null;
-  const ids = nextData
-    ? planForDate(
-        drills,
-        nextData.profile,
-        nextData.plan,
-        new Date(),
-        nextData.planCustomized,
-      )
-    : [];
+  const ids = nextData ? trainingPlanToday(nextData, drills) : [];
   const photoScreen = [
     "welcome",
     "intro",
@@ -926,20 +986,24 @@ export function Onboarding({
     step === "focus"
       ? [needText.focusTitle, needText.focusSubtitle]
       : step === "priority"
-        ? [needText.priorityTitle, needText.prioritySubtitle]
+        ? [needText.priorityTitle]
         : step === "obstacles"
           ? [
               needText.obstaclesTitle,
               `${answers.priority === "not-sure" ? needText.unsureStarter + " " : answers.priority ? helpAreaLabel(answers.priority, locale) + ". " : ""}${needText.obstaclesSubtitle}`,
             ]
           : step === "trainingLocation"
-            ? [text("Where can you train?"), needText.locationSubtitle]
+            ? [text("Where can you train?")]
             : step === "equipment"
-              ? [needText.equipmentHeading, needText.equipmentSubtitle]
+              ? [needText.equipmentHeading]
               : step === "position"
                 ? [text("Where do you play?")]
                 : step === "experience"
-                  ? [text("How long have you been playing?")]
+                  ? [
+                      locale === "es"
+                        ? "¿Cuál es tu nivel de juego?"
+                        : "What’s your playing level?",
+                    ]
                   : questionTitles[step];
   let content: React.ReactNode = null;
 
@@ -1195,20 +1259,22 @@ export function Onboarding({
               label={needText.ballOnly}
               multiple
               selected={Array.isArray(draft.gear) && draft.gear.length === 0}
-              onPress={() => patch({ gear: [] })}
+              onPress={() =>
+                patch((current) => ({
+                  gear: toggleEquipment(current.gear, "ball-only"),
+                }))
+              }
             />
-            {(["markers", "wall", "partner"] as const).map((gear) => (
+            {equipmentChoices.map((gear) => (
               <Option
                 key={gear}
                 label={needText[gear]}
                 multiple
                 selected={draft.gear?.includes(gear) ?? false}
                 onPress={() =>
-                  patch({
-                    gear: draft.gear?.includes(gear)
-                      ? draft.gear.filter((item) => item !== gear)
-                      : [...(draft.gear ?? []), gear],
-                  })
+                  patch((current) => ({
+                    gear: toggleEquipment(current.gear, gear),
+                  }))
                 }
               />
             ))}
@@ -1537,20 +1603,27 @@ export function Onboarding({
       case "experience":
         content = (
           <View style={{ gap: 12 }}>
-            {answerOptions.years.map((label, i) => (
-              <Option
-                key={label}
-                label={text(label)}
-                number={i + 1}
-                selected={answers.years === label}
-                onPress={() => {
-                  patch({
-                    experience: i === 0 ? "New to training" : "Some experience",
-                    answers: { years: label },
-                  });
-                }}
-              />
-            ))}
+            {experienceStartingRatings.map(
+              ({ level: label, rating, trainingExperience }, i) => (
+                <Option
+                  key={label}
+                  label={
+                    locale === "es"
+                      ? ["Principiante", "En desarrollo", "Intermedio", "Avanzado"][i]
+                      : label
+                  }
+                  sub={`${rating} OVR`}
+                  number={i + 1}
+                  selected={answers.playingLevel === label}
+                  onPress={() => {
+                    patch({
+                      experience: trainingExperience,
+                      answers: { playingLevel: label },
+                    });
+                  }}
+                />
+              ),
+            )}
           </View>
         );
         break;
@@ -1923,7 +1996,10 @@ export function Onboarding({
               <Text style={[styles.smallLabel, { marginBottom: 8 }]}>Building from</Text>
               <SummaryRow label="Focus" value={draft.goal ?? ""} />
               <SummaryRow label="Position" value={draft.position ?? ""} />
-              <SummaryRow label="Experience" value={draft.experience ?? ""} />
+              <SummaryRow
+                label="Experience"
+                value={answers.playingLevel ?? answers.years ?? draft.experience ?? ""}
+              />
               {answers.commitment ? (
                 <SummaryRow label="Intention" value={answers.commitment} />
               ) : null}
@@ -2440,7 +2516,7 @@ export function Onboarding({
               ))}
             </View>
             <Copy muted style={{ fontSize: 13, lineHeight: 20 }}>
-              Your answers set the context. Skill ratings come from completed tests.
+              Your experience sets your starting card ratings. Skill tests are optional.
             </Copy>
           </View>
         );
@@ -2524,11 +2600,12 @@ export function Onboarding({
                 }
                 look={answers.snapshotStyle}
                 ratings={ratings}
+                startingRating={startingRating}
                 active={focused && step === "snapshot"}
               />
             </View>
             <Copy muted style={{ textAlign: "center", fontSize: 12 }}>
-              {playerCardStatus(ratings.coverage, locale)}
+              {playerCardStatus(ratings.coverage, locale, startingRating)}
             </Copy>
             <Text style={styles.smallLabel}>Choose your look · optional</Text>
             <ScrollView
@@ -2587,37 +2664,30 @@ export function Onboarding({
           </View>
         );
         break;
-      case "playerCard":
+      case "beforeStart":
         content = (
-          <View style={{ gap: 20 }}>
-            <OnboardingHeading
-              text={template("onboarding.card", { greeting }, locale)}
-              animationKey={step}
-              focused={focused}
-              reducedMotion={reducedMotionEnabled || !firstSceneVisit}
-              style={styles.heading}
-            />
-            <View style={{ gap: 16 }}>
-              <View style={{ alignSelf: "flex-start" }}>
-                <OnboardingPlayerCard
-                  name={name}
-                  position={
-                    answers.positionDetail
-                      ? pitchLabel(answers.positionDetail, locale)
-                      : draft.position
-                        ? positionLabel(draft.position, locale)
-                        : "—"
-                  }
-                  look={answers.snapshotStyle}
-                  ratings={ratings}
-                  active={focused && step === "playerCard"}
-                />
-              </View>
-              <Copy muted style={{ fontSize: 12 }}>
-                {playerCardStatus(ratings.coverage, locale)}
-              </Copy>
-            </View>
-          </View>
+          <OnboardingAcknowledgement
+            value={acknowledgement}
+            ageBand={draft.ageBand}
+            coachChoice={coachChoice}
+            busy={savingCoachChoice}
+            onCoachToggle={(key) => {
+              if (checkingCoachPermission.current) return;
+              haptic("selection");
+              setCoachChoice((current) =>
+                key === "allowOpenAi"
+                  ? { allowOpenAi: !current.allowOpenAi, savedTrainingAllowed: false }
+                  : { ...current, savedTrainingAllowed: !current.savedTrainingAllowed },
+              );
+            }}
+            locale={locale}
+            colors={colors}
+            onToggle={(key) => {
+              if (checkingCoachPermission.current) return;
+              haptic("selection");
+              setAcknowledgement((current) => ({ ...current, [key]: !current[key] }));
+            }}
+          />
         );
         break;
       case "plan":
@@ -2636,8 +2706,15 @@ export function Onboarding({
                 {draft.goal ? goalLabel(draft.goal, locale) : ""} ·{" "}
                 {draft.days?.map((day) => weekdayLabel(day, locale)).join(" / ")}
               </Copy>
-              {answers.priority === "not-sure" ? (
-                <Copy muted>{needText.unsureStarter}</Copy>
+              <Copy muted>
+                {locale === "es"
+                  ? `${playerCard.tested === 0 ? "Puntuación general inicial" : "Tu puntuación general"}: ${playerCard.overall}`
+                  : `${playerCard.tested === 0 ? "Starting OVR" : "Your OVR"}: ${playerCard.overall}`}
+              </Copy>
+              {coachPermissionNotice ? (
+                <Text accessibilityRole="alert" style={styles.consentNotice}>
+                  {coachPermissionNotice}
+                </Text>
               ) : null}
             </View>
             <View style={{ gap: 12 }}>
@@ -2728,36 +2805,45 @@ export function Onboarding({
       )),
     );
   }
-  const secondaryLabel = secondaryActionForStep(step);
+  const secondaryLabel =
+    step === "beforeStart" && (draft.ageBand === "adult" || draft.ageBand === "13to17")
+      ? consentCopy.notNow
+      : secondaryActionForStep(step);
   const canSkip = secondaryLabel !== null;
   const buttonLabel =
-    step === "diet" || step === "allergies" || step === "comparison"
-      ? text("Next")
-      : step === "assessment"
-        ? text("Show me")
-        : step === "strengths"
-          ? text("Now the harder part")
-          : step === "growth"
-            ? text("Continue")
-            : step === "fuel"
-              ? text("Let’s build it")
-              : step === "welcome"
-                ? text("Get started")
-                : step === "intro"
-                  ? text("I’m ready")
-                  : step === "playerCard"
-                    ? replay
-                      ? text("Save changes")
-                      : text("Finish setup")
-                    : step === "brief"
-                      ? text("Yes, let’s go!")
-                      : step === "aspirations"
-                        ? text("Confirm")
-                        : step === "commitment"
-                          ? "Lock it in"
-                          : step === "schedule"
-                            ? "Save my week"
-                            : text("Continue");
+    step === "beforeStart"
+      ? savingCoachChoice
+        ? consentCopy.saving
+        : onboardingCoachAllowed(draft.ageBand, coachChoice)
+          ? consentCopy.allowAction
+          : consentCopy.continueAction
+      : step === "diet" || step === "allergies" || step === "comparison"
+        ? text("Next")
+        : step === "assessment"
+          ? text("Show me")
+          : step === "strengths"
+            ? text("Now the harder part")
+            : step === "growth"
+              ? text("Continue")
+              : step === "fuel"
+                ? text("Let’s build it")
+                : step === "welcome"
+                  ? text("Get started")
+                  : step === "intro"
+                    ? text("I’m ready")
+                    : step === "plan"
+                      ? replay
+                        ? text("Save changes")
+                        : text("Finish setup")
+                      : step === "brief"
+                        ? text("Yes, let’s go!")
+                        : step === "aspirations"
+                          ? text("Confirm")
+                          : step === "commitment"
+                            ? "Lock it in"
+                            : step === "schedule"
+                              ? "Save my week"
+                              : text("Continue");
   const showTitle = !!title;
   const currentScene = (
     <View style={{ flex: 1 }}>
@@ -2906,7 +2992,13 @@ export function Onboarding({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={secondaryLabel ?? undefined}
+              accessibilityState={{ disabled: step === "beforeStart" && !ready }}
+              disabled={step === "beforeStart" && !ready}
               onPress={() => {
+                if (step === "beforeStart") {
+                  void finishWithCoachChoice(false);
+                  return;
+                }
                 if (step === "notifications") setRemindersRequested(false);
                 if (step === "measurements") {
                   setDraft((current) =>
@@ -2950,11 +3042,6 @@ export function Onboarding({
       ]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <CoachPermissionPopup
-        visible={coachPermissionPopup}
-        ageBand={draft.ageBand}
-        onDone={() => commitOnboarding()}
-      />
       <StatusBar style="light" />
       {step === "welcome" || enteringIntro ? (
         <Animated.View
@@ -3627,6 +3714,12 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingVertical: 16,
     alignItems: "flex-start",
+  },
+  consentNotice: {
+    color: colors.muted,
+    fontFamily: "Archivo_400Regular",
+    fontSize: 14,
+    lineHeight: 21,
   },
   footer: { paddingHorizontal: 24, paddingTop: 12, gap: 0 },
   primary: {

@@ -171,7 +171,11 @@ export function PlayerConnections({
               <View
                 style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}
               >
-                <SocialAvatar name={player.name} size={56} />
+                <SocialAvatar
+                  name={player.name}
+                  avatarSeed={player.avatarSeed}
+                  size={56}
+                />
                 <View style={{ flex: 1 }}>
                   <Text style={s.h3}>{player.name}</Text>
                   <Text style={s.small}>@{player.handle}</Text>

@@ -1,5 +1,180 @@
 # Breakaway — native training notebook
 
+## December 12 video-first Practice
+
+Practice is a focused drill screen: the native back control and real drill name,
+an existing demonstration video, one clear localized action instruction explaining the
+drill, the timer, and one primary action. Preparation
+shows the actual Set 1 of N above 0:00 and Start drill. Start opens a full-screen,
+softly blurred and dimmed 3–2–1 overlay, one second per number with one short
+beep and one gentle haptic per number. Audio is loaded, silently warmed and
+rewound before the sequence; each fully opaque numeral's native presentation
+starts its prepared one-shot beep and full one-second interval. The training
+clock starts only after all three presented seconds, without an additional start beep. Cancelling the countdown stops
+its audio and prevents delayed audio callbacks from an older attempt playing.
+The countdown is ephemeral, earns no practice time and cancels on native Back,
+dismissal, background, route blur, session replacement or unmount. Resume and between-set
+rests do not repeat it. Native blur targets the current Practice view on Android;
+the modal covers the header and footer without a visible Cancel control.
+Training shows the large set countdown and Pause or Resume. Completion offers
+Next drill or Finish session. The user's latest refinement removes Details,
+Photo and Movement guide from Practice, including its hidden advanced controls.
+Every drill entry now opens the same simple preparation surface, headed by the
+actual localized drill name, with no legacy details interstitial, stage chips,
+bookmark, photo or movement guide. Catalog preview never creates or replaces an
+active session. Start drill checks setup, protects any existing session, and
+hands a newly created session directly to the single 3–2–1 countdown. Media
+attribution and source licenses remain in Settings → Privacy & practice notes →
+Sources & licenses. Practice shows real bundled footage first, an
+eligible online video only after explicit loading, or an honest unavailable state.
+Practice instruction copy covers every authored drill and its material stage
+differences; content guards preserve custom or changed frozen instructions verbatim.
+Video playback and training time remain independent.
+
+New interval drills use their authored work periods with ten seconds of rest
+between sets and no final rest, within the frozen planned drill duration.
+Rest uses the same layout and lime countdown without a next-set caption.
+A quiet Skip set or Skip rest control follows Pause/Resume; skipped work remains
+partial or skipped and earns no completion credit, while skipping rest adds no
+practiced time. Skipping preserves a paused timer's paused state. Main drill
+controls use light haptics; Start's first numbered pulse supplies its feedback.
+Rest does not earn practiced seconds or XP. Continuous drills remain one set; already-started
+legacy sessions retain their exact saved countdown and frozen instructions.
+
+Back pauses before asking Keep training, Save & exit or Discard session. Keeping
+training restores the prior running state. Saving retains the current drill,
+set, phase and time; discarding removes only the unfinished session. Prior saved
+history and earned results remain intact.
+
+## December 12 connected daily drill flow
+
+The approved drill-flow mockup replaces Train's drill cards. The user's subsequent
+refinement groups focus, actual time/count and the thin progress rail in one
+quiet raised summary card, with its outer edges aligned to the Monday and Sunday
+calendar cards and its content inset by 14 points. A short connected sequence
+uses the real assigned drill count: completed
+checks, distinct partial/skipped marks, quiet numbered upcoming steps, and one
+larger volt play node with an attached Start drill, Continue or Review label.
+Names and rounded minute labels stay beside their steps; no filler nodes, invented
+progress, extra XP claims or sprawling program path are introduced.
+Positive recorded work below one minute reads <1 min. Stored seconds and the
+Practice countdown stay precise. The action label is a compact 32-point visual
+inside the full row's touch target; a slim centered pointer touches its play
+circle at the tip without merging the two shapes.
+
+The current step opens existing Practice preparation or the exact frozen active
+session. It never starts a timer merely by opening. Other today's drills retain
+their Detail destination. Other-date previews remain dated, clearly marked and
+inert, with Back to today; saved sessions retain recap and Train again. Practice now follows the video/timer-only refinement above; its former warm-up
+disclosure is removed. Narrow phones and large text put the action label above its play node
+when necessary. The whole row is a single accessible touch target.
+
+Header typography, position program/week, weekly calendar, selected segment,
+five permanent tabs and forest/volt palette remain the shared system above the
+sequence. This supersedes the earlier bordered checklist-row presentation below.
+
+## December 12 content reduction
+
+Content earns its place by helping with the next action. Remove repeated labels
+and generic explanations; do not add sections or expand spacing to fill the
+viewport. Keep actual instructions, saved results, errors, consent and meaningful
+limits available where the user needs them.
+
+Train keeps the full current date under its native title, with the position plan
+and week close to This week. The Today summary leads with focus, time and progress;
+other-day previews retain their exact date and Past/Upcoming context. The drill sequence has no repeated section heading. Today’s
+calendar card is taller on both sides of the compact surrounding cards, uses
+solid volt with dark text, and shows Train or Rest. It stays highlighted while
+another day is previewed. Equal outer touch frames preserve chronological accessibility order.
+The small starter segment changes only presentation; saved completion counts and
+spoken progress remain exact.
+
+Analyze omits its upfront file-size caption while enforcing the same upload
+limit. Coach keeps its offline identity and actionable suggestions without an
+intro that repeats them. Progress retains all four overview values in compact
+rows and one trophy-case title/count. Settings omits static row descriptions that
+repeat clear labels; onboarding omits self-evident selection instructions while
+retaining every choice and disclosure. No filler replaces the removed content.
+
+## December 12 shared reference typography
+
+The approved Train typography now carries through Analyze, Coach, League and
+Progress, their native navigation headers, shared controls and supporting views.
+The shared type roles live in `src/theme/typography.ts`: platform system sans,
+bold primary titles, regular body text and muted metadata, with compact uppercase
+tracked section labels. Player names, chat messages, user notes and report titles
+retain normal casing. Pitch marks important context and actions; the softer
+derived sage marks dates and secondary context. Error, warning, locked and
+inactive states retain their existing semantic colors.
+
+Existing specialized measurement numerals, the brand wordmark, rank artwork and
+all screen interactions remain intact. No additional font download is required.
+
+## December 12 Train reference typography
+
+Train's native title, current date, Plan/Drills labels and minimal Plan content
+use the platform system sans: iOS System, Android sans-serif and web system-ui.
+This reference match establishes the shared treatment described above.
+The screen title, session focus and drill names use bold primary ink. The actual
+program title is compact, uppercase and tracked in semantic pitch (volt in dark,
+forest in light), followed inline by the real, muted Week N of 4. This week,
+Warm-up and Main work use matching small uppercase, tracked muted labels.
+The selected session date uses uppercase tracked sage, mixed from 40% pitch and
+60% muted ink in each theme; durations, weekdays,
+week numbers and the full current date remain regular muted text. Larger text
+may wrap naturally, including the program/week line. No new session behavior,
+font asset or additional description is introduced.
+
+## December 12 selectable week and minimal drill rows
+
+Train keeps Plan/Drills and the five permanent tabs. The header identifies the
+actual saved position program and real Week N of 4 when enrolled; an existing
+adaptive or custom plan keeps its own honest label. Only pristine new onboarding
+may automatically enroll in the matching authored four-week program. Legacy
+players can explicitly start one when no active, manual, path or paused program
+would be overwritten. Existing calendar/checkpoint gates remain authoritative.
+
+This week has seven individual date controls, with a filled volt selection and
+a permanent Today label on the real date. Narrow phones scroll the date strip
+instead of shrinking touch targets below 44 points. Other dates are clearly
+Past/Upcoming with an exact date and Back to today. Future sessions are read-only
+previews of the currently earned curriculum stage; past dates show only saved
+results. Selecting a date never starts practice or changes program state.
+
+Today's compact summary leads with date, then actual drill focus, duration/count
+and a thin completion rail. Customize opens only time, equipment and space for
+today, retaining existing readiness caps and frozen-session guards. A collapsed
+two-minute warm-up row expands its self-paced instructions inline, without a
+Done gate. Main work uses compact quiet bordered rows: a tiny thin sage geometric
+stick figure and plain ball, drill name, duration and play. No arrows, patterned
+balls, colored artwork tiles or instruction paragraphs appear on the list.
+The next row opens existing preparation; Start drill remains the explicit timer
+action. Other today's drills open details without replacing a frozen session.
+
+
+## December 11 checklist-first Train
+
+Train preserves the existing Plan/Drills segment, five permanent tabs and
+forest/volt identity. This week and Adjust today lead the Plan page, followed
+by a compact focus, saved timing/status, truthful completion summary and the
+actual session checklist.
+The current drill's whole row is the leading action into Practice. Other rows
+open drill details; skipped and partial work retain their own labels. No standalone start hero or
+ornamental path is added.
+
+View program opens a separate native stack screen. An active four-week program
+shows its eight actual session slots, authored stages, distinct-day progress,
+calendar/checkpoint gates and final retest status. A selected training path shows
+its existing three stages; a personalized/custom plan shows the actual daily
+plan without invented lesson totals. Viewing never enrolls, restarts or resets.
+
+First-drill preparation includes the existing self-paced two-minute warm-up
+instructions. Start drill is the single explicit action into the real drill
+timer; warm-up remains unlogged. Active IDs, snapshots and timing remain frozen.
+Recorded done, partial and skipped rows use saved evidence, and the current
+finished timer remains actionable until Next/Finish. XP encouragement contains
+no assumed earned amount.
+
 ## December 4 expandable achievement collection
 
 The user's Duolingo recording refines the trophy-case flow: the profile shows
@@ -315,3 +490,13 @@ The profile photo is a separate local feature: an owned Documents copy and gener
 ## Photo-picker presentation — December 1, 2026
 
 The pencil now selects the modern iOS PHPicker route by disabling iOS's legacy edit/crop picker option. Android retains square editing, and the card continues circular cover display. A small busy indicator replaces the pencil immediately while picking/saving, keeping the current photo visible. The maximum pixel bound is64MP so removing the iOS crop step does not reject common48MP originals; the10MB actual-byte limit,16k per-dimension bound and ownership/transaction protections remain. The avatar explicitly permits expo-image downscaling. This changes the native presentation route, without claiming a measured device speed improvement.
+
+
+## Analyze capture and automatic feedback — December 12, 2026
+
+Choose video is the leading lime capture action; Record stays secondary. A newly chosen or recorded playable clip opens the existing source-specific transfer approval automatically once. Keeping the video local, cancelling, interrupting, or failing consumes that automatic attempt; further analysis requires an explicit retry. Opening saved reports, autosave updates, rerenders and refocus never restart analysis. Player choice still requires its fresh disclosure, and existing authorization and service capability gates remain authoritative. Processing/recovery sits beside the replay; actual technique feedback uses the existing review cue and evidence. Body tracking alone does not claim successful coaching feedback. No service/provider behavior or native build changes.
+
+
+## Provider-specific Analyze sharing — December 12, 2026
+
+A playable new clip checks health metadata before displaying one transfer approval; this preflight sends no media or profile. The disclosure names the explicitly advertised OpenAI or Google Gemini technique provider, or states that only body tracking is available. Unknown providers never inherit technique permission. Approval is bound to the endpoint, provider, capabilities and chosen player, with a dispatch recheck and fresh disclosure after changes. Both valid saved Gemini and OpenAI reports retain their real source. Responses from another provider are rejected, and the local technique request pins the disclosed provider in its header. Existing authorization, age gates, automatic-once behavior and interruption cancellation remain in force.

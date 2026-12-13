@@ -22,7 +22,7 @@ import {
 export type CoachReply = {
   reply: string;
   drillIds: string[];
-  source: "offline" | "openai" | "gemini";
+  source: "offline" | "openai" | "gemini" | "apple";
 };
 /** Coach availability is independent of the saved age range. Other features keep their own gates. */
 export function remoteCoachAllowed(
@@ -119,7 +119,7 @@ export function offlineCoach(
     return {
       source: "offline",
       reply: analysisCoachText(
-        "This offline guide matches catalog drills, rather than answering general questions. Try Passing, Weaker foot, Dribbling or Ball control. You can also ask about your saved plan, sessions or tests.",
+        "This offline guide matches catalog drills, rather than answering general questions. Try Passing, Weaker foot, Dribbling or Ball control. You can also ask about your saved plan or sessions.",
         locale,
       ),
       drillIds: [],
@@ -168,6 +168,7 @@ export function coachContextWithCoverage(
   data: AppData,
   catalog: Drill[],
   includeSaved = false,
+  catalogScope?: "authored-only",
 ) {
   const eligible = catalog.filter(
     (d) => allowed(d, data.profile) && recommendedForPosition(d, data.profile),
@@ -177,6 +178,7 @@ export function coachContextWithCoverage(
     goal: data.profile.goal,
     plan: [],
     allowedDrillIds: [],
+    ...(catalogScope ? { catalogScope } : {}),
     ...(includeSaved ? savedCoachContext(data, catalog) : {}),
   };
   const currentIds = new Set(context.currentPlan?.map((row) => row.id) ?? []);

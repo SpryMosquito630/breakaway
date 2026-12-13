@@ -4,6 +4,21 @@ export type SyncConnection = {
   assertAccess(scope: number): void;
   call<T>(action: string, body: unknown, scope: number): Promise<T>;
 };
+/** The training history already supplies validated events. A separate lifetime
+ * ledger preserves first-seen local days when available, but cannot block uploads. */
+export function practiceEventsToSync(
+  events: readonly PracticeEvent[],
+  synced: ReadonlySet<string>,
+  savedDays: Readonly<Record<string, string>> = {},
+) {
+  return events
+    .filter((event) => !synced.has(event.id))
+    .map((event) => ({
+      ...event,
+      day: savedDays[event.id] ?? event.day,
+    }));
+}
+
 /** One immutable account/session scope covers every batch, including after async retries. */
 export async function syncSharedPractice(
   active: SyncConnection,

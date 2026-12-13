@@ -1,3 +1,4 @@
+import { systemFontFamily } from "../theme/typography";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   analysisCoachText,
@@ -68,7 +69,7 @@ export function ShotSpeed({
         }}
         style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.78 : 1 }]}
       >
-        <Text style={[styles.label, { color: C.muted }]}>{copy("Shot speed")}</Text>
+        <Text style={s.sectionLabel}>{copy("Shot speed")}</Text>
         <View style={styles.reading}>
           <Text
             accessibilityLiveRegion="polite"
@@ -233,11 +234,6 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 12,
   },
-  label: {
-    fontFamily: "Archivo_500Medium",
-    fontSize: 14,
-    lineHeight: 20,
-  },
   reading: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -246,24 +242,28 @@ const styles = StyleSheet.create({
     minHeight: 34,
   },
   value: {
-    fontFamily: "Archivo_600SemiBold",
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
     fontSize: 28,
     lineHeight: 34,
   },
   empty: {
-    fontFamily: "Archivo_600SemiBold",
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
     fontSize: 18,
     lineHeight: 26,
   },
   unit: {
-    fontFamily: "Archivo_400Regular",
+    fontFamily: systemFontFamily,
+    fontWeight: "400",
     fontSize: 13,
     lineHeight: 20,
   },
   action: { flexDirection: "row", alignItems: "center", gap: 2, flexWrap: "wrap" },
   caption: {
-    fontFamily: "Archivo_400Regular",
+    fontFamily: systemFontFamily,
+    fontWeight: "400",
     fontSize: 12,
     lineHeight: 18,
     flexShrink: 1,

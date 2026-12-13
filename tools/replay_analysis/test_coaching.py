@@ -1,5 +1,5 @@
 """No paid requests: mocked provider contract + actual local media/pose checks."""
-import io,json,os,tempfile,unittest,threading,http.client,time
+import io,json,os,tempfile,unittest,threading,http.client,time,uuid
 from pathlib import Path
 from unittest.mock import patch
 import cv2,numpy as np
@@ -14,10 +14,13 @@ class ContractTests(unittest.TestCase):
    with self.assertRaises(CoachingError):respond([], {})
    call.assert_not_called()
  def test_optin_and_quota(self):
-  with patch.dict(os.environ,{'OPENAI_API_KEY':'test','OPENAI_MODEL':'explicit-test-model','ALLOW_DEV_AI':'1'}),patch.object(coaching,'AI_ATTEMPTS',0):
+  with patch.dict(os.environ,{'OPENAI_API_KEY':'test','OPENAI_MODEL':'explicit-test-model','ALLOW_DEV_AI':'1'},clear=True),patch.object(coaching,'AI_ATTEMPTS',0):
    for _ in range(5):coaching.reserve_attempt()
-   self.assertFalse(coaching.configured())
+   self.assertTrue(coaching.configured())
+   self.assertTrue(coaching.chat_configured())
+   self.assertEqual(coaching.AI_ATTEMPTS,5)
    with self.assertRaises(CoachingError):coaching.reserve_attempt()
+   self.assertEqual(coaching.AI_ATTEMPTS,5)
  def test_structured_request_and_refusal(self):
   captured=[]
   def transport(request,timeout):
@@ -35,6 +38,20 @@ class ContractTests(unittest.TestCase):
    with self.assertRaises(CoachingError):validate_result(value,['sole'],3)
   value['observations'][0]['timestampSeconds']=1;value['observations'][0]['drillId']='invented'
   with self.assertRaises(CoachingError):validate_result(value,['sole'],3)
+ def test_luna_chat_uses_no_reasoning_with_existing_strict_output_budget(self):
+  captured=[]
+  def transport(request,timeout):
+   captured.append(json.loads(request.data))
+   return io.BytesIO(json.dumps({'status':'completed','output':[{'type':'message','content':[{'type':'output_text','text':json.dumps({'reply':'Use your saved plan.','drillIds':[]})}]}]}).encode())
+  with patch.dict(os.environ,{'OPENAI_API_KEY':'test','OPENAI_MODEL':'gpt-6-luna','ALLOW_DEV_AI':'1'},clear=True):
+   respond([{'type':'input_text','text':'plan?'}],{'allowedDrillIds':[]},transport=transport)
+   self.assertEqual(captured[0]['reasoning'],{'effort':'none'})
+   self.assertEqual(captured[0]['max_output_tokens'],1800)
+   self.assertTrue(captured[0]['text']['format']['strict'])
+   self.assertFalse(captured[0]['store'])
+  with patch.dict(os.environ,{'OPENAI_API_KEY':'test','OPENAI_MODEL':'explicit-test-model','ALLOW_DEV_AI':'1'},clear=True):
+   respond([{'type':'input_text','text':'plan?'}],{'allowedDrillIds':[]},transport=transport)
+   self.assertNotIn('reasoning',captured[1])
  def test_decode_bounds_and_missing_model(self):
   with tempfile.TemporaryDirectory() as tmp:
    path=Path(tmp)/'blank.mp4';writer=cv2.VideoWriter(str(path),cv2.VideoWriter_fourcc(*'mp4v'),24,(320,240))
@@ -68,7 +85,7 @@ class ContractTests(unittest.TestCase):
    self.assertEqual(missing.exception.code,'auth_required')
    captured=[]
    def verify(request,timeout):
-    captured.append(request);return io.BytesIO(json.dumps({'id':uid}).encode())
+    captured.append(request);return io.BytesIO(json.dumps({'id':uid,'is_anonymous':False,'email_confirmed_at':'2026-12-12T00:00:00Z'}).encode())
    with patch('urllib.request.urlopen',side_effect=verify):
     for _ in range(5):coaching.authorize_attempt('user-jwt')
     with self.assertRaises(CoachingError) as quota:coaching.authorize_attempt('user-jwt')
@@ -120,7 +137,7 @@ class ContractTests(unittest.TestCase):
    service=Service(('127.0.0.1',0),'test-token',Path(tmp)/'model',tmp)
    thread=threading.Thread(target=service.serve_forever,daemon=True);thread.start()
    def request(path,body,auth=True):
-    c=http.client.HTTPConnection('127.0.0.1',service.server_port,timeout=5);c.request('POST',path,body,{'Authorization':'Bearer test-token' if auth else '', 'Content-Type':'application/json'});r=c.getresponse();value=(r.status,json.loads(r.read()));c.close();return value
+    c=http.client.HTTPConnection('127.0.0.1',service.server_port,timeout=5);c.request('POST',path,body,{'Authorization':'Bearer test-token' if auth else '', 'Content-Type':'application/json','X-Request-ID':str(uuid.uuid4())});r=c.getresponse();value=(r.status,json.loads(r.read()));c.close();return value
    try:
     self.assertEqual(request('/chat',b'{}',False)[0],401)
     self.assertEqual(request('/chat',b'{"message":"plan?","context":{}}')[0],503)

@@ -21,16 +21,16 @@ function fixture(overrides: Partial<SharedLeague> = {}): SharedLeague {
     start: "2026-11-30T00:00:00.000Z",
     end: "2026-12-07T00:00:00.000Z",
     cohortId: "cohort-real-1",
-    participantCount: 18,
-    capacity: 18,
-    promotionCount: 6,
+    participantCount: 15,
+    capacity: 15,
+    promotionCount: 11,
     demotionCount: 4,
-    promotionRankEnd: 6,
-    demotionRankStart: 15,
-    items: Array.from({ length: 18 }, (_, index): SharedLeagueStanding => ({
+    promotionRankEnd: 11,
+    demotionRankStart: 12,
+    items: Array.from({ length: 15 }, (_, index): SharedLeagueStanding => ({
       rank: index + 1,
       xp: 100,
-      zone: index < 6 ? "promotion" : index >= 14 ? "demotion" : "hold",
+      zone: index < 11 ? "promotion" : "demotion",
       player: {
         kind: "real",
         id: `real-${index + 1}`,
@@ -58,26 +58,26 @@ test("weekly cohort dividers follow authoritative ranks despite equal XP", () =>
   const rows = leagueZoneMarkers(fixture());
   assert.deepEqual(
     rows.filter((row) => row.after).map((row) => row.standing.rank),
-    [6],
+    [11],
   );
   assert.deepEqual(
     rows.filter((row) => row.before).map((row) => row.standing.rank),
-    [15],
+    [12],
   );
   assert.deepEqual(
     rows.map((row) => row.standing.rank),
-    Array.from({ length: 18 }, (_, i) => i + 1),
+    Array.from({ length: 15 }, (_, i) => i + 1),
   );
 });
 
 test("hidden cohort members do not renumber or move zone boundaries", () => {
   const league = fixture();
-  league.items = league.items.filter((row) => ![6, 7, 15].includes(row.rank));
+  league.items = league.items.filter((row) => ![11, 12].includes(row.rank));
   const rows = leagueZoneMarkers(league);
-  assert.equal(rows.find((row) => row.after)?.standing.rank, 5);
-  assert.equal(rows.find((row) => row.before)?.standing.rank, 16);
-  assert.equal(league.participantCount, 18);
-  assert.equal(rows[5].standing.rank, 8);
+  assert.equal(rows.find((row) => row.after)?.standing.rank, 10);
+  assert.equal(rows.find((row) => row.before)?.standing.rank, 13);
+  assert.equal(league.participantCount, 15);
+  assert.equal(rows[10].standing.rank, 13);
 });
 
 test("Bronze has no demotion divider and Summit has no promotion divider", () => {
@@ -98,16 +98,16 @@ test("Bronze has no demotion divider and Summit has no promotion divider", () =>
 test("partial cohorts use server promotion limits without inventing demotion places", () => {
   const league = fixture({
     participantCount: 5,
-    promotionCount: 2,
-    promotionRankEnd: 2,
+    promotionCount: 5,
+    promotionRankEnd: 5,
     demotionCount: 0,
     demotionRankStart: null,
   });
   league.items = league.items
     .slice(0, 5)
-    .map((row) => ({ ...row, zone: row.rank <= 2 ? "promotion" : "hold" }));
+    .map((row) => ({ ...row, zone: row.rank <= 5 ? "promotion" : "hold" }));
   const rows = leagueZoneMarkers(league);
-  assert.equal(rows.find((row) => row.after)?.standing.rank, 2);
+  assert.equal(rows.find((row) => row.after)?.standing.rank, 5);
   assert.ok(rows.every((row) => row.before === null));
 });
 
@@ -198,6 +198,14 @@ test("journey maps current and historic server tiers without shifting rank, XP o
   }));
   for (const tier of [4, 5, 6, 7, 8, 9, 10]) {
     const league = fixture({ tier, podiumCount: 3, history });
+    if (tier === 10) {
+      league.promotionCount = 0;
+      league.promotionRankEnd = null;
+      league.items = league.items.map((row) => ({
+        ...row,
+        zone: row.zone === "promotion" ? "hold" : row.zone,
+      }));
+    }
     assert.equal(parseSharedLeague(league), league);
     const presentation = sharedLeaguePresentation(league);
     assert.equal(presentation.tier, leagueTierForId(tier));
@@ -239,4 +247,39 @@ test("no shared account keeps Bronze as an unearned preview", () => {
   assert.equal(preview.joined, false);
   assert.equal(preview.topThree, 0);
   assert.deepEqual(preview.ledger.weeks, []);
+});
+
+test("staged legacy responses keep all 18 authoritative rows without coercion", () => {
+  const legacy = fixture({
+    capacity: 18,
+    participantCount: 18,
+    promotionCount: 6,
+    promotionRankEnd: 6,
+    demotionRankStart: 15,
+  });
+  legacy.items = Array.from({ length: 18 }, (_, index) => ({
+    ...fixture().items[index % 15],
+    rank: index + 1,
+    zone: index < 6 ? "promotion" : index >= 14 ? "demotion" : "hold",
+    player: { ...fixture().items[0].player, id: `legacy-${index}` },
+  }));
+  assert.equal(parseSharedLeague(legacy), legacy);
+  assert.equal(legacy.items.length, 18);
+  for (const invalid of [
+    fixture({ capacity: 16 as any }),
+    fixture({ participantCount: 16 }),
+    fixture({ promotionCount: 12, promotionRankEnd: 12 }),
+    { ...legacy, promotionCount: 11, promotionRankEnd: 11 },
+  ]) {
+    assert.throws(() => parseSharedLeague(invalid), /Weekly league response is invalid/);
+  }
+});
+
+test("a full current cohort has adjacent cutoffs and no hold rows", () => {
+  const league = fixture();
+  assert.equal(parseSharedLeague(league), league);
+  const rows = leagueZoneMarkers(league);
+  assert.equal(rows[10].after, "promotion");
+  assert.equal(rows[11].before, "demotion");
+  assert.ok(league.items.every((row) => row.zone !== "hold"));
 });

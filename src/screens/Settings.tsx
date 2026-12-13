@@ -1,3 +1,4 @@
+import { usePlayerAiAccount } from "../coachAi/playerAccount";
 import { socialCopy } from "../i18n/social";
 import { trainingLifetime } from "../social/lifetimeStores";
 import { profilePhotoStore, useProfilePhoto } from "../profilePhoto/store";
@@ -14,6 +15,7 @@ import { replays } from "../replays/storage";
 import { resetFeatureStores } from "../features/localStore";
 import { haptic } from "../utils/haptics";
 import { AppAlert } from "../utils/alerts";
+import { GuardianCoachSettings } from "../components/GuardianCoachSettings";
 import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
 import { coachPermissionStore, useCoachPermission } from "../coachAi/permissionStore";
 import { permissionMatches } from "../coachAi/permission";
@@ -46,7 +48,6 @@ import {
   Download,
   ChartNoAxesColumn,
   UserRound,
-  ClipboardCheck,
   BookOpen,
   History,
   FileChartColumn,
@@ -88,6 +89,7 @@ export function Settings({ navigation }: { navigation: any }) {
   const [resetError, setResetError] = useState("");
   const [linkError, setLinkError] = useState("");
   const permission = useCoachPermission();
+  const playerAccount = usePlayerAiAccount();
   const [permissionPopup, setPermissionPopup] = useState(false);
   const permissionText = (key: Parameters<typeof coachPermissionCopy>[0]) =>
     coachPermissionCopy(key, locale);
@@ -130,125 +132,146 @@ export function Settings({ navigation }: { navigation: any }) {
       <CoachPermissionPopup
         visible={permissionPopup}
         ageBand={data.profile.ageBand}
+        accountId={playerAccount.userId ?? undefined}
         onDone={() => setPermissionPopup(false)}
       />
-      <View style={s.group}>
-        <SettingRow
-          icon={UserRound}
-          label={locale === "es" ? "Datos del jugador" : "Player details"}
-          value={data.onboardingAnswers?.name?.trim() || text("Your game")}
-          onPress={() => navigation.navigate("Preferences", { section: "player" })}
-        />
-        {data.profile.ageBand === "adult" || data.profile.ageBand === "13to17" ? (
-          <SettingRow
-            label={socialCopy("playerAccount", locale)}
-            onPress={() => navigation.navigate("SocialAccount")}
-          />
-        ) : null}
-        <SettingRow
-          icon={SlidersHorizontal}
-          label={text("Training preferences")}
-          value={`${goalLabel(data.profile.goal, locale)} · ${data.profile.position ? positionLabel(data.profile.position, locale) : text("Position not set")}`}
-          onPress={() => navigation.navigate("Preferences", { section: "all" })}
-        />
-        <SettingRow
-          icon={SlidersHorizontal}
-          label={text("Age range")}
-          value={
-            data.profile.ageBand === "under13"
-              ? text("Under 13")
-              : data.profile.ageBand === "13to17"
-                ? text("13–17")
-                : data.profile.ageBand === "adult"
-                  ? text("18 or older")
-                  : text("Not set")
-          }
-          onPress={() => navigation.navigate("Preferences", { section: "age" })}
-        />
-        <SettingRow
-          icon={ListChecks}
-          label={text("My plan")}
-          value={
-            data.trainingProgram && !data.trainingProgram.paused
-              ? template(
-                  "home.program",
-                  {
-                    name: programName(data.trainingProgram.id, locale),
-                    week: (programProgress(data, now)?.week ?? 0) + 1,
-                  },
-                  locale,
-                )
-              : goalLabel(profileForToday(data, now).goal, locale)
-          }
-          onPress={() => navigation.navigate("MyPlan")}
-        />
-        {data.profile.ageBand === "adult" || data.profile.ageBand === "13to17" ? (
-          <SettingRow
-            icon={SlidersHorizontal}
-            label={permissionText("OpenAI Coach permission")}
-            value={
-              permission.error ||
-              !permissionMatches(permission.record, data.profile.ageBand)
-                ? permissionText("No permission saved")
-                : permission.record?.decision === "declined"
-                  ? permissionText("Built-in guidance selected")
-                  : data.profile.ageBand === "adult"
-                    ? permissionText("Allowed for adults")
-                    : permissionText("Parent declaration saved · teen access pending")
-            }
-            onPress={() => setPermissionPopup(true)}
-          />
-        ) : null}
-        <SettingRow
-          icon={RotateCcw}
-          label={text("Replay onboarding")}
-          onPress={() => {
-            if (data.active?.running)
-              update((st) => ({
-                ...st,
-                active: st.active ? pause(st.active) : null,
-              }));
-            navigation.navigate("ReplayOnboarding");
-          }}
-        />
-        {DEVELOPER_FEATURES ? (
-          <SettingRow
-            icon={Compass}
-            label={text("Developer tools")}
-            onPress={() => navigation.navigate("Tools")}
-          />
-        ) : null}
-      </View>
-      {permission.record || permission.error ? (
-        <Link
-          label={permissionText("Clear OpenAI Coach permission")}
-          onPress={() => {
-            void coachPermissionStore.clear();
-          }}
-        />
-      ) : null}
-      {permission.error ? (
-        <Text accessibilityLiveRegion="polite" style={s.small}>
-          {permissionText(
-            "Permission could not be cleared from storage. Online Coach is blocked for this session; try again.",
-          )}
-        </Text>
-      ) : null}
       <View style={{ gap: 12 }}>
         <Text accessibilityRole="header" style={s.h3}>
-          {text("Progress")}
+          {locale === "es" ? "Jugador" : "Player"}
         </Text>
         <View style={s.group}>
           <SettingRow
-            icon={ClipboardCheck}
-            label={text("Skill tests")}
-            onPress={() => navigation.navigate("SkillProfile")}
+            icon={UserRound}
+            label={locale === "es" ? "Datos del jugador" : "Player details"}
+            value={data.onboardingAnswers?.name?.trim() || text("Your game")}
+            onPress={() => navigation.navigate("Preferences", { section: "player" })}
+          />
+          {data.profile.ageBand === "adult" || data.profile.ageBand === "13to17" ? (
+            <SettingRow
+              label={socialCopy("playerAccount", locale)}
+              onPress={() => navigation.navigate("SocialAccount")}
+            />
+          ) : null}
+          <SettingRow
+            icon={SlidersHorizontal}
+            label={text("Age range")}
+            value={
+              data.profile.ageBand === "under13"
+                ? text("Under 13")
+                : data.profile.ageBand === "13to17"
+                  ? text("13–17")
+                  : data.profile.ageBand === "adult"
+                    ? text("18 or older")
+                    : text("Not set")
+            }
+            onPress={() => navigation.navigate("Preferences", { section: "age" })}
+          />
+        </View>
+      </View>
+      <View style={{ gap: 12 }}>
+        <Text accessibilityRole="header" style={s.h3}>
+          {text("Training")}
+        </Text>
+        <View style={s.group}>
+          <SettingRow
+            icon={SlidersHorizontal}
+            label={text("Training preferences")}
+            value={`${goalLabel(data.profile.goal, locale)} · ${data.profile.position ? positionLabel(data.profile.position, locale) : text("Position not set")}`}
+            onPress={() => navigation.navigate("Preferences", { section: "all" })}
           />
           <SettingRow
-            icon={ClipboardCheck}
-            label={text("Touch test")}
-            onPress={() => navigation.navigate("TouchProgress")}
+            icon={ListChecks}
+            label={text("My plan")}
+            value={
+              data.trainingProgram && !data.trainingProgram.paused
+                ? template(
+                    "home.program",
+                    {
+                      name: programName(data.trainingProgram.id, locale),
+                      week: (programProgress(data, now)?.week ?? 0) + 1,
+                    },
+                    locale,
+                  )
+                : goalLabel(profileForToday(data, now).goal, locale)
+            }
+            onPress={() => navigation.navigate("MyPlan")}
           />
+          {data.profile.ageBand === "adult" ? (
+            <SettingRow
+              icon={SlidersHorizontal}
+              label={permissionText("OpenAI Coach permission")}
+              value={
+                permission.error ||
+                !permissionMatches(
+                  permission.record,
+                  data.profile.ageBand,
+                  playerAccount.userId ?? undefined,
+                )
+                  ? permissionText("No permission saved")
+                  : permission.record?.decision === "declined"
+                    ? permissionText("Built-in guidance selected")
+                    : data.profile.ageBand === "adult"
+                      ? permissionText("Allowed for adults")
+                      : permissionText("Parent declaration saved · teen access pending")
+              }
+              onPress={() => setPermissionPopup(true)}
+            />
+          ) : null}
+          <SettingRow
+            icon={RotateCcw}
+            label={text("Replay onboarding")}
+            onPress={() => {
+              if (data.active?.running)
+                update((st) => ({
+                  ...st,
+                  active: st.active ? pause(st.active) : null,
+                }));
+              navigation.navigate("ReplayOnboarding");
+            }}
+          />
+          {DEVELOPER_FEATURES ? (
+            <SettingRow
+              icon={Compass}
+              label={text("Developer tools")}
+              onPress={() => navigation.navigate("Tools")}
+            />
+          ) : null}
+          {__DEV__ ? (
+            <SettingRow
+              icon={Compass}
+              label={
+                locale === "es"
+                  ? "Prueba de ejercicio de 5 segundos"
+                  : "5-second drill preview"
+              }
+              onPress={() => navigation.navigate("DevDrillPreview")}
+            />
+          ) : null}
+        </View>
+        {data.profile.ageBand === "13to17" ? (
+          <GuardianCoachSettings onSignIn={() => navigation.navigate("SocialAccount")} />
+        ) : null}
+        {data.profile.ageBand !== "13to17" && (permission.record || permission.error) ? (
+          <Link
+            label={permissionText("Clear OpenAI Coach permission")}
+            onPress={() => {
+              void coachPermissionStore.clear();
+            }}
+          />
+        ) : null}
+        {permission.error ? (
+          <Text accessibilityLiveRegion="polite" style={s.small}>
+            {permissionText(
+              "Permission could not be cleared from storage. Online Coach is blocked for this session; try again.",
+            )}
+          </Text>
+        ) : null}
+      </View>
+      <View style={{ gap: 12 }}>
+        <Text accessibilityRole="header" style={s.h3}>
+          {locale === "es" ? "Historial" : "History"}
+        </Text>
+        <View style={s.group}>
           <SettingRow
             icon={FileChartColumn}
             label={text("Results & reports")}
@@ -331,93 +354,104 @@ export function Settings({ navigation }: { navigation: any }) {
         <View style={s.rule} />
         <ReminderSettings />
       </View>
-      <View style={s.group}>
-        <SettingRow
-          icon={FolderArchive}
-          label={text("Coach exchange")}
-          onPress={() => navigation.navigate("CoachExchange")}
-        />
-        <SettingRow
-          icon={FolderArchive}
-          label={text("Training backup")}
-          onPress={() => navigation.navigate("TrainingBackup")}
-        />
-        <SettingRow
-          icon={Download}
-          label={text("Offline library")}
-          onPress={() => navigation.navigate("OfflineLibrary")}
-        />
-        <SettingRow
-          icon={ChartNoAxesColumn}
-          label={text("Local diagnostics")}
-          onPress={() => navigation.navigate("LocalDiagnostics")}
-        />
-      </View>
-      <View style={[s.group, { paddingHorizontal: 16 }]}>
-        <Link
-          label={text("Privacy policy")}
-          onPress={() =>
-            openLink("https://sprymosquito630.github.io/breakaway-support/privacy.html")
-          }
-        />
-        <Link
-          label={text("Support")}
-          onPress={() => openLink("https://sprymosquito630.github.io/breakaway-support/")}
-        />
-        {linkError ? (
-          <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
-            {linkError}
+      <View style={{ gap: 12 }}>
+        <Text accessibilityRole="header" style={s.h3}>
+          {locale === "es" ? "Datos y ayuda" : "Data & support"}
+        </Text>
+        <View style={s.group}>
+          <SettingRow
+            icon={FolderArchive}
+            label={text("Coach exchange")}
+            onPress={() => navigation.navigate("CoachExchange")}
+          />
+          <SettingRow
+            icon={FolderArchive}
+            label={text("Training backup")}
+            onPress={() => navigation.navigate("TrainingBackup")}
+          />
+          <SettingRow
+            icon={Download}
+            label={text("Offline library")}
+            onPress={() => navigation.navigate("OfflineLibrary")}
+          />
+          <SettingRow
+            icon={ChartNoAxesColumn}
+            label={text("Local diagnostics")}
+            onPress={() => navigation.navigate("LocalDiagnostics")}
+          />
+        </View>
+        <View style={[s.group, { paddingHorizontal: 16 }]}>
+          <Link
+            label={text("Privacy policy")}
+            onPress={() =>
+              openLink("https://sprymosquito630.github.io/breakaway-support/privacy.html")
+            }
+          />
+          <Link
+            label={text("Support")}
+            onPress={() =>
+              openLink("https://sprymosquito630.github.io/breakaway-support/")
+            }
+          />
+          {linkError ? (
+            <Text accessibilityRole="alert" style={[s.small, { color: C.danger }]}>
+              {linkError}
+            </Text>
+          ) : null}
+        </View>
+        <Disclosure label={text("Player photo credits")}>
+          <Text style={s.small}>
+            {text(
+              "Playing-style inspiration. No affiliation or endorsement. Photos are cropped, resized and recompressed; individual source and change details follow.",
+            )}
+          </Text>
+          {playerPhotoCredits.map((credit) => (
+            <View key={credit.file} style={{ gap: 8, paddingVertical: 8 }}>
+              <Text style={s.small}>{credit.attribution}</Text>
+              <Text style={s.small}>{credit.changes}</Text>
+              <Link
+                label={template("photo.source", { author: credit.author }, locale)}
+                onPress={() => openLink(credit.sourceUrl)}
+              />
+              <Link label={credit.license} onPress={() => openLink(credit.licenseUrl)} />
+            </View>
+          ))}
+        </Disclosure>
+        <Disclosure label={text("Privacy & practice notes")}>
+          <Text style={s.small}>
+            {text(
+              "Your training preferences and progress stay on this device. Reset all data clears this device’s saved training.",
+            )}
+          </Text>
+          <Disclaimer />
+          <Link
+            label={locale === "es" ? "Fuentes y licencias" : "Sources & licenses"}
+            onPress={() => navigation.navigate("DrillSources")}
+          />
+          <Text style={s.small}>{trainHero.credit}</Text>
+          <Link
+            label={text("Train photo source")}
+            onPress={() => openLink(trainHero.page)}
+          />
+          <Link
+            label={text("CC BY-SA 4.0 photo license")}
+            onPress={() => openLink(trainHero.license)}
+          />
+        </Disclosure>
+        <View style={s.group}>
+          <SettingRow
+            icon={Trash2}
+            label={text("Reset all data")}
+            danger
+            onPress={confirmReset}
+          />
+        </View>
+        {resetError ? (
+          <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
+            {resetError}
           </Text>
         ) : null}
       </View>
-      <Disclosure label={text("Player photo credits")}>
-        <Text style={s.small}>
-          {text(
-            "Playing-style inspiration. No affiliation or endorsement. Photos are cropped, resized and recompressed; individual source and change details follow.",
-          )}
-        </Text>
-        {playerPhotoCredits.map((credit) => (
-          <View key={credit.file} style={{ gap: 8, paddingVertical: 8 }}>
-            <Text style={s.small}>{credit.attribution}</Text>
-            <Text style={s.small}>{credit.changes}</Text>
-            <Link
-              label={template("photo.source", { author: credit.author }, locale)}
-              onPress={() => openLink(credit.sourceUrl)}
-            />
-            <Link label={credit.license} onPress={() => openLink(credit.licenseUrl)} />
-          </View>
-        ))}
-      </Disclosure>
-      <Disclosure label={text("Privacy & practice notes")}>
-        <Text style={s.small}>
-          {text(
-            "Your training preferences and progress stay on this device. Reset all data clears this device’s saved training.",
-          )}
-        </Text>
-        <Disclaimer />
-        <Text style={s.small}>{trainHero.credit}</Text>
-        <Link
-          label={text("Train photo source")}
-          onPress={() => openLink(trainHero.page)}
-        />
-        <Link
-          label={text("CC BY-SA 4.0 photo license")}
-          onPress={() => openLink(trainHero.license)}
-        />
-      </Disclosure>
-      <View style={s.group}>
-        <SettingRow
-          icon={Trash2}
-          label={text("Reset all data")}
-          danger
-          onPress={confirmReset}
-        />
-      </View>
-      {resetError ? (
-        <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
-          {resetError}
-        </Text>
-      ) : null}
     </Page>
   );
 }

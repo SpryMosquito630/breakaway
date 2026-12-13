@@ -23,7 +23,7 @@ export async function discoverHostedCoach(
     body.chatMinimumAge !== 18 ||
     !Number.isInteger(body.chatLimits?.userDaily) ||
     body.chatLimits.userDaily < 1 ||
-    body.chatLimits.userDaily > 5
+    body.chatLimits.userDaily > 10
   )
     return null;
   return {

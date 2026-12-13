@@ -7,6 +7,7 @@ import {
   playerCardOverallLabel,
   playerCardStartingLabel,
   playerCardStatus,
+  playerCardCoverageLabel,
 } from "../src/i18n/playerCard";
 
 const result = (skill: AssessmentSkill, value: number, day = 1): SkillAssessment => ({
@@ -73,12 +74,21 @@ test("all tested cards use the actual overall and latest chronological saved sco
 test("starting, mixed and fully tested card copy is explicit in English and Spanish", () => {
   assert.equal(playerCardStatus(0, "en"), "Starting ratings");
   assert.equal(playerCardStatus(0, "es"), "Puntuaciones iniciales");
-  assert.match(playerCardStatus(2, "en"), /2 of 6 tested.*50/);
-  assert.match(playerCardStatus(2, "es"), /2 de 6 evaluadas.*50/);
+  assert.match(playerCardStatus(2, "en", 50), /2 of 6 tested.*50/);
+  assert.match(playerCardStatus(2, "es", 50), /2 de 6 evaluadas.*50/);
   assert.equal(playerCardStatus(6, "en"), "Based on saved skill tests.");
   assert.equal(playerCardStatus(6, "es"), "Basado en pruebas de habilidades guardadas.");
   assert.equal(playerCardStartingLabel(50, "en"), "50 starting rating");
   assert.match(playerCardStartingLabel(50, "es"), /50.*inicial/);
   assert.match(playerCardOverallLabel(50, true, "en"), /includes starting ratings/);
   assert.match(playerCardOverallLabel(50, true, "es"), /incluye puntuaciones iniciales/);
+});
+
+test("compact visible coverage keeps the tested count explicit in both locales", () => {
+  for (const tested of [0, 1, 3, 6]) {
+    assert.equal(playerCardCoverageLabel(tested, "en"), `${tested}/6 tested`);
+    assert.equal(playerCardCoverageLabel(tested, "es"), `${tested}/6 evaluadas`);
+  }
+  const card = playerCardRatings(skillProfile(false, [result("passing", 0)]));
+  assert.equal(playerCardCoverageLabel(card.tested, "en"), "1/6 tested");
 });

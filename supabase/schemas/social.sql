@@ -1,5 +1,5 @@
 -- Breakaway-only desired declarative schema. Existing application tables/Auth settings untouched.
--- Apply together with weekly_leagues.sql before serving RPC traffic; see docs/social/weekly-leagues.md.
+-- Apply with weekly_leagues.sql and player_progress.sql before serving new RPC actions.
 create schema if not exists app_breakaway_social;
 revoke all on schema app_breakaway_social from public, anon, authenticated;
 grant usage on schema app_breakaway_social to authenticated;
@@ -8,7 +8,8 @@ create table app_breakaway_social.profiles (
  name text not null check(length(trim(name)) between 1 and 32),
  handle text not null unique check(handle ~ '^[a-z0-9_]{3,24}$'),
  position text not null default '' check(length(position)<=40),
- listed boolean not null default false
+ listed boolean not null default false,
+ avatar_seed text constraint breakaway_avatar_preset check(avatar_seed is null or avatar_seed ~ '^ba1:[0-5]:[0-5]:[0-5]$')
 );
 create table app_breakaway_social.follows (
  follower_id uuid not null references app_breakaway_social.profiles on delete cascade,
@@ -68,7 +69,7 @@ $$;
 create function app_breakaway_social.player(viewer uuid,target uuid,counts boolean default false) returns jsonb
 language sql stable security invoker set search_path='' as $$
  select jsonb_build_object('kind','real','id',p.user_id,'name',p.name,'handle',p.handle,'position',p.position,
- 'avatarSeed',p.user_id,'listed',p.listed,'achievementCount',null,
+ 'avatarSeed',coalesce(p.avatar_seed,p.user_id::text),'listed',p.listed,'achievementCount',null,
  'weeklyXp',coalesce((select sum(d.xp) from app_breakaway_social.daily_xp d where d.user_id=p.user_id
   and d.utc_day >= date_trunc('week',now() at time zone 'UTC')::date
   and d.utc_day < date_trunc('week',now() at time zone 'UTC')::date+7),0),
@@ -125,10 +126,27 @@ begin
   insert into app_breakaway_social.profiles(user_id,name,handle,position,listed) values(uid,alias_value,handle_value,position_value,listed_value)
   on conflict(user_id) do update set name=excluded.name,handle=excluded.handle,position=excluded.position,listed=excluded.listed;
   return app_breakaway_social.player(uid,uid,true);
+ elsif action='setPlayerAvatar' then
+  perform u.id from auth.users u where u.id=uid for update;
+  if body - array['avatarSeed'] <> '{}'::jsonb or not body ? 'avatarSeed'
+   or (jsonb_typeof(body->'avatarSeed') <> 'null' and (jsonb_typeof(body->'avatarSeed') <> 'string' or (body->>'avatarSeed') !~ '^ba1:[0-5]:[0-5]:[0-5]$')) then
+   raise exception 'Choose a valid player avatar.';
+  end if;
+  update app_breakaway_social.profiles set avatar_seed=body->>'avatarSeed' where user_id=uid;
+  if not found then raise exception 'Save your public player profile first.';end if;
+  return app_breakaway_social.player(uid,uid,true);
  elsif action='getWeeklyLeague' then
   if body <> '{}'::jsonb then raise exception 'Unexpected league fields.';end if;
   return app_breakaway_social.league_view(uid);
  elsif action='getPlayer' then return app_breakaway_social.player(uid,target,true);
+ elsif action='getPlayerProgress' then
+  if body - array['id'] <> '{}'::jsonb or jsonb_typeof(body->'id') is distinct from 'string' then raise exception 'Choose a player ID.';end if;
+  return app_breakaway_social.player_progress(uid,target);
+ elsif action='getPlayerProgressPublication' then
+  if body <> '{}'::jsonb then raise exception 'Unexpected progress fields.';end if;
+  return jsonb_build_object('revision',coalesce((select revision from app_breakaway_social.progress_publications where user_id=uid),0));
+ elsif action='publishPlayerProgress' then
+  return app_breakaway_social.publish_progress(uid,body);
  elsif action in ('setFollowing','blockPlayer','unblockPlayer') then
   if target=uid then raise exception 'Choose another player.';end if;
   -- Stable account lock order serializes follow/block races without deadlocks.

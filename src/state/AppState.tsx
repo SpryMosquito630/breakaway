@@ -25,9 +25,14 @@ import { createAppStoreCore } from "./appStoreCore";
 import { recordDiagnostic } from "../diagnostics/state";
 import { trainingDiagnosticEvents } from "../diagnostics/trainingEvents";
 import { coachPermissionStore } from "../coachAi/permissionStore";
+import {
+  createPracticePreviewStore,
+  practicePreviewDrill,
+} from "../domain/practicePreview";
 
 type Store = ReturnType<typeof createAppStoreCore>;
 type ContextValue = ReturnType<Store["getSnapshot"]> & {
+  practicePreview?: boolean;
   catalog: import("../domain/model").Drill[];
   update: Store["update"];
   reset: Store["reset"];
@@ -45,6 +50,47 @@ type ContextValue = ReturnType<Store["getSnapshot"]> & {
   setBackgroundPractice: (enabled: boolean) => Promise<void>;
 };
 const Context = createContext<ContextValue | null>(null);
+
+/** Shares Practice's interface, but never mounts AppProvider or its persistence effects. */
+export function PracticePreviewProvider({ children }: { children: React.ReactNode }) {
+  const [store] = useState(() => createPracticePreviewStore());
+  const data = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot,
+  );
+  const unavailable = async (): Promise<never> => {
+    throw new Error("Saved training is unavailable in a preview.");
+  };
+  return (
+    <Context.Provider
+      value={{
+        data,
+        savedData: data,
+        loading: false,
+        recovery: false,
+        error: null,
+        practicePreview: true,
+        catalog: [practicePreviewDrill],
+        lifetimeClock: new Date(0),
+        backgroundClockMessage: "",
+        backgroundClockBusy: false,
+        setBackgroundPractice: unavailable,
+        update: store.update,
+        checkpointActive: store.checkpointActive,
+        reset: unavailable,
+        exportRecoveryRaw: unavailable,
+        restoreTrainingBackup: unavailable,
+        listTrainingRecoveryCopies: unavailable,
+        readTrainingRecoveryCopy: unavailable,
+        startFreshPreservingBackup: unavailable,
+        retry: () => {},
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const { locale } = useLocale();
   const [savedData, setSavedData] = useState<import("../domain/model").AppData | null>(

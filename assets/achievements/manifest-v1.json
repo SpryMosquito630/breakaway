@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-03",
+  "generationMode": "built-in ChatGPT image_gen.imagegen",
+  "transparentBackground": true,
+  "assets": {
+    "drills": {
+      "file": "completed-drills-v1.png",
+      "targets": [
+        1,
+        10,
+        25,
+        50,
+        100,
+        250
+      ],
+      "tiers": [
+        "bronze",
+        "silver",
+        "gold",
+        "emerald",
+        "sapphire",
+        "diamond"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: original transparent achievement award illustration for Breakaway soccer training app.\nPrimary request: create one modern minimalist completed-drills award. Subject: a sculptural ivory soccer ball with only a few large forest-green geometric panels, nested in a simple deep-forest shield-like open cradle; one small volt-green completion notch at its lower right. A premium collectible sports award, original silhouette and composition, not a standard stock icon.\nScene/backdrop: genuinely transparent alpha background, isolated object, no backdrop or floor.\nStyle/medium: polished minimal raster illustration with very restrained tactile enamel depth; crisp broad shapes and nearly flat front-facing geometry, no glossy plastic. Strong silhouette recognizable at 76px.\nComposition/framing: single centered complete award on a square canvas, object occupies about 80% width and height, even transparent margins, straight-on, no cropping.\nColor palette: forest #112719 and #31551C, warm ivory #F6F7F2, tiny volt #B6FF3B accent. No other colors.\nLighting/mood: quiet soft diffuse upper-left light, subtle bevel only, no cast shadow outside object.\nConstraints: no text, no numerals, no letters, no ribbons, no wreaths, no crowns, no sparks, no glows, no rainbow effects, no cartoon faces, no mascot, no watermark, no grid or contact sheet, no simulated checkerboard. Actual transparent pixels around object."
+    },
+    "days": {
+      "file": "training-days-v1.png",
+      "targets": [
+        1,
+        3,
+        7,
+        14,
+        30,
+        60
+      ],
+      "tiers": [
+        "bronze",
+        "silver",
+        "gold",
+        "emerald",
+        "sapphire",
+        "diamond"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: original transparent achievement award illustration for Breakaway soccer training app.\nPrimary request: create one modern minimalist training-days award. Subject: one square ivory training-calendar page with gently rounded corners, two broad forest-green binding tabs, a deep forest header bar and a single large sculptural volt-green check inset across the otherwise blank face. The page sits in a shallow deep-forest shield-like open cradle ending at a centered downward point. A premium collectible sports award, original silhouette, not a thin line stock icon.\nScene/backdrop: genuinely transparent alpha background, isolated object, no backdrop or floor.\nStyle/medium: polished minimal raster illustration with restrained tactile matte enamel depth, crisp broad shapes, nearly flat front-facing geometry; should visually belong with a forest shield containing an ivory and forest football.\nComposition/framing: single centered complete award on square canvas, object occupies about 80% width and height, even transparent margins, straight-on, no cropping. Avoid small details, optimized for clear readability at 76px.\nColor palette: forest #112719 and #31551C, warm ivory #F6F7F2, one controlled volt #B6FF3B accent. No other colors.\nLighting/mood: quiet soft diffuse upper-left light, subtle bevel only, no cast shadow outside object.\nConstraints: no text, numerals, letters, rows of tiny calendar dates, ribbons, wreaths, crowns, sparks, glows, rainbow effects, cartoon faces, mascot, watermark, grid or contact sheet. No simulated checkerboard. Actual transparent pixels around object."
+    },
+    "minutes": {
+      "file": "training-minutes-v1.png",
+      "targets": [
+        5,
+        30,
+        60,
+        180,
+        600,
+        1200
+      ],
+      "tiers": [
+        "bronze",
+        "silver",
+        "gold",
+        "emerald",
+        "sapphire",
+        "diamond"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: original transparent achievement award illustration for Breakaway soccer training app.\nPrimary request: create one modern minimalist training-minutes award. Subject: one bold ivory stopwatch with a forest-green circular rim, short broad forest top button, two broad forest hands pointing upward and right, and a small volt-green arc inset in the upper-right of the blank dial. The lower stopwatch sits in a shallow deep-forest shield-like open cradle ending at a centered downward point. A premium collectible sports award, original silhouette, not a thin line stock icon.\nScene/backdrop: genuinely transparent alpha background, isolated object, no backdrop or floor.\nStyle/medium: polished minimal raster illustration with restrained tactile matte enamel depth, crisp broad shapes, nearly flat front-facing geometry; visually belongs with a forest shield containing an ivory and forest football and an ivory training calendar.\nComposition/framing: single centered complete award on square canvas, object occupies about 80% width and height, even transparent margins, straight-on, no cropping. Avoid tiny tickmarks, optimized for clear readability at 76px.\nColor palette: forest #112719 and #31551C, warm ivory #F6F7F2, small controlled volt #B6FF3B accent. No other colors.\nLighting/mood: quiet soft diffuse upper-left light, subtle bevel only, no cast shadow outside object.\nConstraints: no text, numerals, letters, clock numbers, tiny ticks, ribbons, wreaths, crowns, sparks, glows, rainbow effects, cartoon faces, mascot, watermark, grid or contact sheet. No simulated checkerboard. Actual transparent pixels around object."
+    },
+    "variety": {
+      "file": "drill-variety-v1.png",
+      "targets": [
+        1,
+        3,
+        5,
+        10,
+        15,
+        25
+      ],
+      "tiers": [
+        "bronze",
+        "silver",
+        "gold",
+        "emerald",
+        "sapphire",
+        "diamond"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: original transparent achievement award illustration for Breakaway soccer training app.\nPrimary request: create one modern minimalist drill-variety award. Subject: a compact soccer training composition of two simple broad ivory training cones, one taller behind to the right and one shorter to the left, with one forest-green stripe across each cone; a small ivory-and-forest soccer ball rests in front at lower center. One short volt-green route curve links the cones behind the ball. All three elements sit in a shallow deep-forest shield-like open cradle ending at a centered downward point. A premium collectible sports award with an original bold silhouette, not a thin line stock icon.\nScene/backdrop: genuinely transparent alpha background, isolated object, no backdrop or floor.\nStyle/medium: polished minimal raster illustration with restrained tactile matte enamel depth; crisp broad shapes and nearly flat front-facing geometry, no glossy plastic. Visually belongs with a forest cradle holding an ivory football, calendar, and stopwatch.\nComposition/framing: single centered complete award on a square canvas, object occupies about 80% width and height, even transparent margins, straight-on, no cropping. Simple large shapes readable at 76px.\nColor palette: forest #112719 and #31551C, warm ivory #F6F7F2, one small controlled volt #B6FF3B accent. No other colors.\nLighting/mood: quiet soft diffuse upper-left light, subtle bevel only, no cast shadow outside object.\nConstraints: no text, numerals, letters, ribbons, wreaths, crowns, sparks, glows, rainbow effects, cartoon faces, mascot, watermark, grid or contact sheet. No simulated checkerboard. Actual transparent pixels around object."
+    }
+  },
+  "proof": {
+    "file": "preview-v1.png",
+    "origin": "Origin: Browser screenshot captured December 3, 2026 from assets/achievements/preview-v1.html with Chrome DevTools take_screenshot, fullPage: true. This is a rendered proof of the four original ChatGPT-generated award PNGs at 76px and 220px on light surfaces and 76px on dark surfaces, not an AI-generated image or an edited source asset.",
+    "pixelSha256": "66670c620f2da341f9cd06506ebd1fcb9581f6ee3f2f2796feb19b0f127dcefc",
+    "fileSha256": "c973e74658695ef35e2b72c52d3e05af27c4b3fcc2f91e3070822bf9a3e0f6fd",
+    "metadataOnlyPixelCheck": "unchanged"
+  },
+  "promptMetadata": "Embedded using Impeccable embed-prompt; exact generation prompt for artwork, capture origin for browser proof."
+}

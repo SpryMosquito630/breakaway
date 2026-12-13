@@ -190,7 +190,9 @@ export function AnalysisPanes({
                 }}
                 style={({ pressed }) => [styles.segment, { opacity: pressed ? 0.7 : 1 }]}
               >
-                <Text style={[s.h3, styles.label, { color: selected ? C.ink : C.muted }]}>
+                <Text
+                  style={[s.h3, styles.label, { color: selected ? C.green : C.muted }]}
+                >
                   {analysisCoachText(name === "new" ? "New clip" : "My reports", locale)}
                 </Text>
               </Pressable>

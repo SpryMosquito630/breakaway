@@ -17,18 +17,12 @@ import { socialCopy } from "./src/i18n/social";
 import { trackCopy } from "./src/i18n/achievementTracks";
 import { useLocale, LocaleProvider } from "./src/i18n/LocaleProvider";
 import { useCoachInviteCapture } from "./src/coachAi/useCoachInviteCapture";
+import { useReducedMotion } from "./src/hooks/useReducedMotion";
 import { haptic } from "./src/utils/haptics";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { DEVELOPER_FEATURES } from "./src/config/features";
 import { setConnectedAgeBand } from "./src/connected/access";
-import {
-  AccessibilityInfo,
-  Platform,
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Platform, ActivityIndicator, ScrollView, Text, View } from "react-native";
 import {
   NavigationContainer,
   NavigationRouteContext,
@@ -67,18 +61,14 @@ import { RecoveryActions } from "./src/components/RecoveryActions";
 import { Onboarding, ReplayOnboarding } from "./src/screens/Onboarding";
 import { Plan } from "./src/screens/Home";
 import { TrainingHome } from "./src/screens/TrainingHome";
+import { TrainingProgram } from "./src/screens/TrainingProgram";
 import { trainingDestination } from "./src/navigation/training";
+import { DrillSources } from "./src/screens/DrillSources";
+import { drillName } from "./src/i18n/drillNames";
 import { Detail, Replace } from "./src/screens/Library";
 import { Practice, Recap } from "./src/screens/Practice";
-import { Assessment } from "./src/screens/Assessment";
-import {
-  Progress,
-  Benchmark,
-  SkillProfileScreen,
-  TouchProgress,
-  PracticeMilestones,
-  SessionHistory,
-} from "./src/screens/Progress";
+import { DevDrillPreview } from "./src/screens/DevDrillPreview";
+import { Progress, PracticeMilestones, SessionHistory } from "./src/screens/Progress";
 import { Settings, EditPreferences } from "./src/screens/Settings";
 import { CoachExchange } from "./src/screens/CoachExchange";
 import { TrainingBackup } from "./src/screens/TrainingBackup";
@@ -88,22 +78,30 @@ import { OfflineLibraryScreen } from "./src/screens/OfflineLibraryScreen";
 import { LocalDiagnosticsScreen } from "./src/screens/LocalDiagnosticsScreen";
 import { Link, IconButton, useTheme } from "./src/components/ui";
 import { ThemeProvider } from "./src/theme/ThemeProvider";
+import { systemFontFamily } from "./src/theme/typography";
 import { RemindersProvider } from "./src/notifications/RemindersProvider";
 import { TrainingPlanner, CustomDrillEditor, Playlists } from "./src/screens/Training";
 import { Challenges, SkillTree, Seasons } from "./src/screens/Progression";
-function developerScreen(load: () => Promise<{ default: React.ComponentType<any> }>) {
+import { AnalysisLoadingSkeleton } from "./src/components/AnalysisLoadingSkeleton";
+import { CoachLoadingSkeleton } from "./src/components/CoachLoadingSkeleton";
+function developerScreen(
+  load: () => Promise<{ default: React.ComponentType<any> }>,
+  fallback: React.ReactNode = <ActivityIndicator accessibilityLabel="Loading screen" />,
+) {
   const Screen = lazy(load);
   return (props: any) => (
-    <Suspense fallback={<ActivityIndicator accessibilityLabel="Loading screen" />}>
+    <Suspense fallback={fallback}>
       <Screen {...props} />
     </Suspense>
   );
 }
-const ShotAnalysis = developerScreen(() =>
-  import("./src/screens/ShotAnalysis").then((m) => ({ default: m.ShotAnalysis })),
+const ShotAnalysis = developerScreen(
+  () => import("./src/screens/ShotAnalysis").then((m) => ({ default: m.ShotAnalysis })),
+  <AnalysisLoadingSkeleton />,
 );
-const Coach = developerScreen(() =>
-  import("./src/screens/Coach").then((m) => ({ default: m.Coach })),
+const Coach = developerScreen(
+  () => import("./src/screens/Coach").then((m) => ({ default: m.Coach })),
+  <CoachLoadingSkeleton />,
 );
 const Replay = developerScreen(() =>
   import("./src/screens/DeveloperScreens").then((m) => ({ default: m.Replay })),
@@ -209,8 +207,10 @@ function Main({ navigation, route }: { navigation: any; route: any }) {
           headerShadowVisible: false,
           headerTitleAlign: "left",
           headerTitleStyle: {
-            fontFamily: "Archivo_600SemiBold",
-            fontSize: 28,
+            fontFamily: systemFontFamily,
+            fontWeight: "700",
+            fontSize: 30,
+            letterSpacing: -0.4,
             color: C.ink,
           },
           headerRight: () => (
@@ -231,7 +231,8 @@ function Main({ navigation, route }: { navigation: any; route: any }) {
           },
           tabBarItemStyle: { minHeight: 48 },
           tabBarLabelStyle: {
-            fontFamily: "Archivo_500Medium",
+            fontFamily: systemFontFamily,
+            fontWeight: "500",
             fontSize: 12,
             lineHeight: 16,
           },
@@ -291,6 +292,7 @@ function Shell() {
   const { C, s, isDark } = useTheme();
   const {
     data,
+    catalog,
     loading,
     recovery,
     error,
@@ -299,12 +301,7 @@ function Shell() {
     startFreshPreservingBackup,
   } = useApp();
   setConnectedAgeBand(data.profile.ageBand);
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
-    return () => sub.remove();
-  }, []);
+  const reduce = useReducedMotion();
   if (loading)
     return (
       <View style={[s.page, { justifyContent: "center", alignItems: "center", gap: 16 }]}>
@@ -395,7 +392,7 @@ function Shell() {
                   : undefined,
               headerStyle: { backgroundColor: C.bg },
               headerTintColor: C.ink,
-              headerTitleStyle: { fontFamily: "Archivo_600SemiBold" },
+              headerTitleStyle: { fontFamily: systemFontFamily, fontWeight: "600" },
               headerShadowVisible: false,
               headerBackButtonDisplayMode: "minimal",
               contentStyle: { backgroundColor: C.bg },
@@ -420,7 +417,19 @@ function Shell() {
             <Stack.Screen
               name="Detail"
               component={Detail}
-              options={{ title: text("Drill details") }}
+              options={({ route }) => {
+                const drill = catalog.find(
+                  (item) => item.id === (route.params as { id?: string } | undefined)?.id,
+                );
+                return { title: drill ? drillName(drill, locale) : text("Practice") };
+              }}
+            />
+            <Stack.Screen
+              name="DrillSources"
+              component={DrillSources}
+              options={{
+                title: locale === "es" ? "Fuentes y licencias" : "Sources & licenses",
+              }}
             />
             <Stack.Screen
               name="Replace"
@@ -428,10 +437,22 @@ function Shell() {
               options={{ title: text("Replace drill") }}
             />
             <Stack.Screen
+              name="TrainingProgram"
+              component={TrainingProgram}
+              options={{ title: locale === "es" ? "Programa" : "Program" }}
+            />
+            <Stack.Screen
               name="Practice"
               component={Practice}
               options={{ title: text("Practice") }}
             />
+            {__DEV__ ? (
+              <Stack.Screen
+                name="DevDrillPreview"
+                component={DevDrillPreview}
+                options={{ headerShown: false }}
+              />
+            ) : null}
             <Stack.Screen
               name="Recap"
               component={Recap}
@@ -561,16 +582,6 @@ function Shell() {
               }}
             />
             <Stack.Screen
-              name="SkillProfile"
-              component={SkillProfileScreen}
-              options={{ title: text("Skill tests") }}
-            />
-            <Stack.Screen
-              name="TouchProgress"
-              component={TouchProgress}
-              options={{ title: text("Touch test") }}
-            />
-            <Stack.Screen
               name="PracticeMilestones"
               component={PracticeMilestones}
               options={{ title: text("Practice milestones") }}
@@ -598,11 +609,6 @@ function Shell() {
                 options={{ title: "Video replay" }}
               />
             ) : null}
-            <Stack.Screen
-              name="Assessment"
-              component={Assessment}
-              options={{ title: text("Skill assessment") }}
-            />
             <Stack.Screen
               name="TrainingPlanner"
               component={TrainingPlanner}
@@ -730,11 +736,6 @@ function Shell() {
             {DEVELOPER_FEATURES ? (
               <Stack.Screen name="Membership" component={MembershipScreen} />
             ) : null}
-            <Stack.Screen
-              name="Benchmark"
-              component={Benchmark}
-              options={{ title: text("Record a benchmark") }}
-            />
           </Stack.Navigator>
         </NavigationContainer>
       )}

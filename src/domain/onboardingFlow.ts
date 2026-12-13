@@ -7,7 +7,12 @@ import {
   matchPlan,
 } from "./model";
 import { type OnboardingDraft, profileFromDraft } from "./onboarding";
+import {
+  experienceStartingRatings,
+  onboardingStartingOverall,
+} from "./playerCardRatings";
 import { playerStyles, playerStylesForPosition, pitchPositions } from "./playerStyles";
+import { canAutoEnrollPositionProgram, enrollPositionProgram } from "./trainingWeekPlan";
 import {
   sanitizeTrainingNeeds,
   supportedGoalForPriority,
@@ -15,7 +20,7 @@ import {
 } from "./trainingNeeds";
 export { playerStyles } from "./playerStyles";
 
-/** Optional on-device reflections, never a source of measured skill ratings. */
+/** On-device setup answers; experience chooses a game starting value, never a measured skill rating. */
 export type OnboardingAnswers = TrainingNeedAnswers & {
   frequency?: string;
   club?: string;
@@ -39,11 +44,27 @@ export type OnboardingAnswers = TrainingNeedAnswers & {
   diet?: string;
   foodSource?: string;
   years?: string;
+  playingLevel?: (typeof experienceStartingRatings)[number]["level"];
   allergies?: string[];
   snapshotStyle?: string;
   week?: Partial<Record<string, { activity: string; time?: string }>>;
 };
 export type FlowDraft = OnboardingDraft & { answers?: OnboardingAnswers };
+export const equipmentChoices = ["markers", "wall", "partner"] as const;
+export type EquipmentChoice = (typeof equipmentChoices)[number] | "ball-only";
+
+/** Empty gear means an explicit ball-only answer; undefined means no answer. */
+export function toggleEquipment(
+  gear: FlowDraft["gear"],
+  choice: EquipmentChoice,
+): FlowDraft["gear"] {
+  if (choice === "ball-only") return gear?.length === 0 ? undefined : [];
+  const next = gear?.includes(choice)
+    ? gear.filter((item) => item !== choice)
+    : [...(gear ?? []), choice];
+  return next.length ? next : undefined;
+}
+
 export function pitchMarkerSelected(
   answers: Pick<OnboardingAnswers, "positionDetail" | "positionMarker">,
   short: string,
@@ -126,6 +147,7 @@ export const answerOptions = {
     "Mostly at the club or ground",
   ],
   years: ["Less than 1 year", "1–2 years", "2–5 years", "5+ years"],
+  playingLevel: experienceStartingRatings.map((choice) => choice.level),
 } as const;
 export const allergyOptions = [
   "Milk / dairy",
@@ -192,7 +214,7 @@ const legacyFlowSteps = [
 // Legacy identifiers remain readable for persisted reflections and old replay data.
 export type FlowStep =
   | (typeof legacyFlowSteps)[number]
-  | "playerCard"
+  | "beforeStart"
   | "name"
   | "priority"
   | "obstacles"
@@ -211,8 +233,8 @@ export const flowSteps: readonly FlowStep[] = [
   "days",
   "identity",
   "measurements",
+  "beforeStart",
   "plan",
-  "playerCard",
 ];
 
 /** A single explicit help choice already answers the priority question. */
@@ -437,8 +459,8 @@ export function isFlowStepReady(
         isFlowStepReady(d, "trainingLocation") &&
         (!catalog || hasEligiblePriorityDrill(d, catalog))
       );
+    case "beforeStart":
     case "plan":
-    case "playerCard":
       return (
         profileFromDraft(d) !== null && (!catalog || hasEligiblePriorityDrill(d, catalog))
       );
@@ -457,6 +479,7 @@ export function finishOnboardingDraft(
   draft: FlowDraft,
   catalog: Drill[],
   replay = false,
+  now = new Date(),
 ): AppData | null {
   const hasTrainingNeeds = ["helpAreas", "priority", "obstacles"].some(
     (key) => draft.answers && key in draft.answers,
@@ -472,10 +495,22 @@ export function finishOnboardingDraft(
   const goal = supportedGoalForPriority(draft.answers?.priority);
   const profile = profileFromDraft(goal ? { ...draft, goal } : draft);
   if (!profile) return null;
-  return {
-    ...completeOnboarding(data, profile, matchPlan(catalog, profile), replay),
+  const startingOverall = onboardingStartingOverall(
+    data,
+    draft.answers?.playingLevel ?? draft.answers?.years,
+  );
+  const completed = {
+    ...completeOnboarding(
+      data,
+      startingOverall === undefined ? profile : { ...profile, startingOverall },
+      matchPlan(catalog, profile),
+      replay,
+    ),
     onboardingAnswers: sanitizeOnboardingAnswers(
       replay ? { ...data.onboardingAnswers, ...draft.answers } : draft.answers,
     ),
   };
+  return !replay && canAutoEnrollPositionProgram(data, profile)
+    ? enrollPositionProgram(completed, now)
+    : completed;
 }

@@ -11,6 +11,13 @@ npm start
 
 Open with Expo Go supporting SDK 58. For cellular access, use `npm start -- --tunnel`. Native iOS/Android is the primary target; `npm run web` is a secondary preview.
 
+For the local Shot body tracking preview, after installing the Python engine and
+verified models in [the analysis setup](tools/replay_analysis/README.md), use
+`npm run start:analysis -- --go --lan --port 8087`. This starts the local engine
+and Expo together with body tracking enabled and the current session credential.
+It keeps provider AI disabled. `npm start` starts Expo alone and cannot process
+body tracking videos.
+
 ## Player experience
 
 - Explicit onboarding for age range, position, focus, experience, schedule and setup. Answers start blank; replay onboarding from Settings.

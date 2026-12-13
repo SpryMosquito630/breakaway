@@ -70,9 +70,6 @@ export function coachQuestionSuggestions(data: AppData, catalog: Drill[]) {
     saved.sessionHistory.length
       ? "Help me review my saved practice sessions."
       : "How can I build a consistent practice routine?",
-    saved.selfReportedTests.length
-      ? "What do my self-reported tests show?"
-      : "How should I record a baseline test?",
   ];
 }
 

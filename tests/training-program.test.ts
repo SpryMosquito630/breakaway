@@ -252,7 +252,7 @@ test("all five programs keep distinct eligible sessions across every stage and s
   const { trainingPrograms } = await import("../src/domain/trainingProgram");
   const { allowed } = await import("../src/domain/model");
   const catalog = combinedCatalog(drills, initialData());
-  assert.equal(catalog.length, 100);
+  assert.equal(catalog.length, 101);
   assert.equal(trainingPrograms.length, 5);
   for (const program of trainingPrograms) {
     assert.equal(program.weeks.length, 4);

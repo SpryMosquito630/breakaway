@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowUp } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy } from "../i18n/social";
 import { useTheme } from "../theme/ThemeProvider";
+import { systemTypography } from "../theme/typography";
 
 /** Render only at a boundary supplied by the player's actual weekly league. */
 export function LeagueZoneDivider({
@@ -12,14 +13,29 @@ export function LeagueZoneDivider({
   zone: "promotion" | "demotion";
   description?: string;
 }) {
-  const { C, s } = useTheme();
+  const { C } = useTheme();
   const { locale } = useLocale();
   const title = socialCopy(
     zone === "promotion" ? "promotionZone" : "demotionZone",
     locale,
   );
   const color = zone === "promotion" ? C.green : C.danger;
-  const Arrow = zone === "promotion" ? ArrowUp : ArrowDown;
+  const arrow = () => (
+    <Svg
+      width={18}
+      height={18}
+      viewBox="0 0 20 20"
+      accessible={false}
+      focusable={false}
+      style={styles.arrow}
+    >
+      <Path
+        d="M9 1.7a1.4 1.4 0 0 1 2 0l6.3 6.4a1.35 1.35 0 0 1-.96 2.3H13V17a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 7 17v-6.6H3.66a1.35 1.35 0 0 1-.96-2.3L9 1.7Z"
+        fill={color}
+        transform={zone === "demotion" ? "rotate(180 10 10)" : undefined}
+      />
+    </Svg>
+  );
   return (
     <View
       accessible
@@ -27,13 +43,9 @@ export function LeagueZoneDivider({
       accessibilityLabel={description ? `${title}. ${description}` : title}
       style={styles.divider}
     >
-      <View style={[styles.rule, { backgroundColor: color }]} />
-      <View style={styles.label}>
-        <Arrow size={16} color={color} />
-        <Text style={[s.small, styles.title, { color }]}>{title}</Text>
-        <Arrow size={16} color={color} />
-      </View>
-      <View style={[styles.rule, { backgroundColor: color }]} />
+      {arrow()}
+      <Text style={[styles.title, { color }]}>{title}</Text>
+      {arrow()}
     </View>
   );
 }
@@ -41,23 +53,20 @@ export function LeagueZoneDivider({
 const styles = StyleSheet.create({
   divider: {
     flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    minHeight: 44,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
-  rule: { flex: 1, minWidth: 12, height: 1, opacity: 0.35 },
-  label: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    flexShrink: 1,
-  },
+  arrow: { flexShrink: 0 },
   title: {
+    ...systemTypography.sectionLabel,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "800",
+    letterSpacing: 0.6,
     flexShrink: 1,
     textAlign: "center",
-    textTransform: "uppercase",
-    fontFamily: "Archivo_600SemiBold",
   },
 });

@@ -3,7 +3,7 @@ import { presentLocalNotice } from "../i18n/localNotices";
 import { template } from "../i18n/templates";
 import { useLocale } from "../i18n/LocaleProvider";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Linking, Pressable, Text, View } from "react-native";
+import { AppState, Linking, Platform, Pressable, Text, View } from "react-native";
 import { Pause, Play } from "lucide-react-native";
 import { haptic } from "../utils/haptics";
 import { Image } from "expo-image";
@@ -15,9 +15,15 @@ import { createDirectDemoPlayback } from "../domain/directDemoPlayback";
 import { OnlineDrillDemo } from "./OnlineDrillDemo";
 import { Button, Chip, Disclosure, Link, useTheme } from "./ui";
 
-// Mounted in pre-practice guidance, always paused initially. Keep player events
+// Always paused initially. Keep player events
 // local: video playback never publishes updates to the practice clock/app state.
-const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo }) {
+const DemoPlayer = memo(function DemoPlayer({
+  demo,
+  compact = false,
+}: {
+  demo: DirectDrillDemo;
+  compact?: boolean;
+}) {
   const { text, locale } = useLocale();
   const { C, s } = useTheme();
   const focused = useIsFocused();
@@ -100,7 +106,10 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
       <View style={{ width: "100%", aspectRatio: 16 / 9 }}>
         <VideoView
           player={player}
-          nativeControls={false}
+          surfaceType={
+            compact && Platform.OS === "android" ? "textureView" : "surfaceView"
+          }
+          nativeControls={compact}
           contentFit="contain"
           style={{
             width: "100%",
@@ -162,33 +171,35 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
       ) : loading || (demo.kind === "local" && !ready) ? (
         <Text style={s.small}>{text("Loading demo…")}</Text>
       ) : null}
-      <View
-        style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" }}
-      >
-        <View style={{ flex: 1, minWidth: 140 }}>
-          <Button
-            kind="secondary"
-            label={
-              playing
-                ? text("Pause demo")
-                : error
-                  ? text("Retry demo")
-                  : loading
-                    ? text("Loading demo…")
-                    : text("Play demo")
-            }
-            icon={playing ? Pause : Play}
-            disabled={disabled}
-            onPress={() => (playing ? playback.pause() : void start())}
+      {!compact ? (
+        <View
+          style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" }}
+        >
+          <View style={{ flex: 1, minWidth: 140 }}>
+            <Button
+              kind="secondary"
+              label={
+                playing
+                  ? text("Pause demo")
+                  : error
+                    ? text("Retry demo")
+                    : loading
+                      ? text("Loading demo…")
+                      : text("Play demo")
+              }
+              icon={playing ? Pause : Play}
+              disabled={disabled}
+              onPress={() => (playing ? playback.pause() : void start())}
+            />
+          </View>
+          <Chip
+            label={text("Slow · 0.5×")}
+            selected={slow}
+            onPress={() => setSlow(!slow)}
           />
         </View>
-        <Chip
-          label={text("Slow · 0.5×")}
-          selected={slow}
-          onPress={() => setSlow(!slow)}
-        />
-      </View>
-      {demo.kind === "remote" ? (
+      ) : null}
+      {!compact && demo.kind === "remote" ? (
         <Text style={s.small}>
           {template(
             "media.loadFrom",
@@ -197,7 +208,9 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
           )}
         </Text>
       ) : null}
-      <Text style={s.small}>{presentMediaLimit(demo.limit, locale)}</Text>
+      {!compact ? (
+        <Text style={s.small}>{presentMediaLimit(demo.limit, locale)}</Text>
+      ) : null}
     </View>
   );
 });
@@ -205,18 +218,20 @@ const DemoPlayer = memo(function DemoPlayer({ demo }: { demo: DirectDrillDemo })
 export const DrillDemo = memo(function DrillDemo({
   id,
   expanded = false,
+  compact = false,
 }: {
   id: string;
   expanded?: boolean;
+  compact?: boolean;
 }) {
   const { text, locale } = useLocale();
   const demo = getDrillDemo(id);
   if (!demo) return null;
   const content =
     demo.kind !== "youtube" ? (
-      <DemoPlayer key={id} demo={demo} />
+      <DemoPlayer key={id} demo={demo} compact={compact} />
     ) : (
-      <OnlineDrillDemo key={id} demo={demo} />
+      <OnlineDrillDemo key={id} demo={demo} compact={compact} />
     );
   return (
     <View style={{ gap: 4 }}>

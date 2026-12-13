@@ -1,5 +1,16 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Linking, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
+import { Check } from "lucide-react-native";
+import { guardianCoachCopy } from "../i18n/guardianCoach";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { AgeBand } from "../domain/model";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -13,31 +24,56 @@ export function CoachPermissionPopup({
   visible,
   ageBand,
   onlineReady = false,
+  accountId,
   onDone,
+  onGuardianDecision,
 }: {
   visible: boolean;
   ageBand: AgeBand | undefined;
   onlineReady?: boolean;
+  accountId?: string;
+  onGuardianDecision?: (
+    choice: "allowed" | "declined",
+    includeSavedTraining: boolean,
+  ) => Promise<void>;
   onDone: (result: "allowed" | "declined" | "failed") => void;
 }) {
   const { locale } = useLocale();
   const { C, s } = useTheme();
   const text = (key: Parameters<typeof coachPermissionCopy>[0]) =>
     coachPermissionCopy(key, locale);
+  const guardianText = guardianCoachCopy(locale);
+  const [guardianAttested, setGuardianAttested] = useState(false);
+  const [includeSavedTraining, setIncludeSavedTraining] = useState(false);
   const [busy, setBusy] = useState(false);
   const epoch = useRef(0);
   const finishing = useRef(false);
   const delivered = useRef(false);
+  const operationPermissionRevision = useRef<number | null>(null);
+  function invalidatePending() {
+    if (
+      operationPermissionRevision.current !== coachPermissionStore.getSnapshot().revision
+    )
+      return;
+    if (ageBand === "13to17" && onGuardianDecision && accountId)
+      void coachPermissionStore.save(
+        permissionFor("13to17", "declined", accountId, false)!,
+      );
+    else void coachPermissionStore.clear();
+  }
   useLayoutEffect(() => {
     epoch.current++;
     finishing.current = false;
     delivered.current = false;
+    operationPermissionRevision.current = null;
     setBusy(false);
+    setGuardianAttested(false);
+    setIncludeSavedTraining(false);
     return () => {
       epoch.current++;
-      if (finishing.current && !delivered.current) void coachPermissionStore.clear();
+      if (finishing.current && !delivered.current) invalidatePending();
     };
-  }, [visible, ageBand]);
+  }, [visible, ageBand, accountId]);
   function deliver(result: "allowed" | "declined" | "failed") {
     if (delivered.current) return;
     delivered.current = true;
@@ -45,21 +81,31 @@ export function CoachPermissionPopup({
   }
   const eligible = ageBand === "adult" || ageBand === "13to17";
   async function decide(choice: "allowed" | "declined") {
-    if (finishing.current || !eligible) return;
+    if (
+      finishing.current ||
+      !eligible ||
+      (choice === "allowed" && ageBand === "13to17" && !guardianAttested)
+    )
+      return;
     finishing.current = true;
+    operationPermissionRevision.current = coachPermissionStore.getSnapshot().revision;
     setBusy(true);
     const current = epoch.current;
-    const record = permissionFor(ageBand, choice)!;
+    const record = permissionFor(ageBand, choice, accountId, includeSavedTraining)!;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const saved = await Promise.race([
-      coachPermissionStore.save(record),
+      ageBand === "13to17" && onGuardianDecision
+        ? onGuardianDecision(choice, includeSavedTraining)
+            .then(() => true)
+            .catch(() => false)
+        : coachPermissionStore.save(record),
       new Promise<false>((resolve) => {
         timer = setTimeout(() => resolve(false), 4000);
       }),
     ]);
     if (timer) clearTimeout(timer);
     if (epoch.current !== current) return;
-    if (!saved) void coachPermissionStore.clear();
+    if (!saved) invalidatePending();
     deliver(saved ? choice : "failed");
   }
   function dismiss() {
@@ -69,7 +115,7 @@ export function CoachPermissionPopup({
       return;
     }
     epoch.current++;
-    void coachPermissionStore.clear();
+    invalidatePending();
     deliver("declined");
   }
   return (
@@ -91,33 +137,59 @@ export function CoachPermissionPopup({
             </Text>
             {ageBand === "13to17" ? (
               <>
-                <Text style={s.body}>
-                  {text(
-                    "I'm this player's parent or guardian, and I allow their questions to be sent to OpenAI for Coach replies.",
-                  )}
-                </Text>
+                <Text style={s.body}>{guardianText.handToParent}</Text>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={guardianText.declaration}
+                  accessibilityState={{ checked: guardianAttested, disabled: busy }}
+                  disabled={busy}
+                  onPress={() => setGuardianAttested((value) => !value)}
+                  style={{
+                    minHeight: 48,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderWidth: 1,
+                      borderColor: C.lineStrong,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {guardianAttested ? <Check size={18} color={C.green} /> : null}
+                  </View>
+                  <Text style={[s.body, { flex: 1 }]}>{guardianText.declaration}</Text>
+                </Pressable>
                 <Text style={s.small}>
-                  {text(
-                    "Permission can be saved, but online Coach for teens is not available yet.",
-                  )}
+                  {onGuardianDecision
+                    ? guardianText.accountDeclaration
+                    : guardianText.localOnly}
                 </Text>
               </>
             ) : null}
-            <Text style={s.body}>
-              {text(
-                "Coach sends questions, recent replies, position and training focus to OpenAI. Avoid private details.",
-              )}
-            </Text>
+            <Text style={s.body}>{guardianText.sharing}</Text>
             <Text style={s.small}>
               {text(
                 "OpenAI normally keeps safety logs up to 30 days, or longer for legal or safety reasons.",
               )}
             </Text>
-            <Text style={s.small}>
-              {text(
-                "Saved training needs a separate choice, off by default. Clear permission in Settings. Built-in plans work either way.",
-              )}
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={s.body}>{guardianText.saved}</Text>
+                <Text style={s.small}>{guardianText.savedDetails}</Text>
+              </View>
+              <Switch
+                accessibilityLabel={guardianText.saved}
+                value={includeSavedTraining}
+                disabled={busy}
+                onValueChange={setIncludeSavedTraining}
+              />
+            </View>
             <Text style={s.small}>
               {text(
                 "Breakaway's cached replies expire after 24 hours; deletion can take longer.",
@@ -141,7 +213,7 @@ export function CoachPermissionPopup({
           </ScrollView>
           <View style={styles.actions}>
             <Button
-              disabled={busy}
+              disabled={busy || (ageBand === "13to17" && !guardianAttested)}
               label={text(busy ? "Saving…" : "Allow OpenAI")}
               onPress={() => void decide("allowed")}
             />

@@ -16,11 +16,13 @@ export function createShotTransferGate<T>() {
       disposed = true;
       pending = null;
     },
-    async approve(transfer: (value: T) => Promise<void>): Promise<boolean> {
+    async approve(transfer: (value: T) => Promise<void>, expected?: T): Promise<boolean> {
       const request = pending;
+      // An old disclosure's callback cannot approve a newly offered provider/player.
+      if (disposed || !request || (expected !== undefined && request.value !== expected))
+        return false;
       pending = null;
       // Consume before awaiting: repeated taps cannot dispatch another upload.
-      if (disposed || !request) return false;
       await transfer(request.value);
       return true;
     },

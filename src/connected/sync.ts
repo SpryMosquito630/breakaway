@@ -31,6 +31,7 @@ const shapes: Record<string, Shape> = {
     position: true,
     goal: true,
     experience: true,
+    startingOverall: true,
     days: list,
     minutes: true,
     gear: list,

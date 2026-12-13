@@ -9,6 +9,7 @@ import { type Goal } from "../domain/model";
 import { useLocale } from "../i18n/LocaleProvider";
 import { moveScheduledSession, scheduleForDate } from "../domain/trainingSchedule";
 import { useState } from "react";
+import { useLocalDay } from "../hooks/useLocalDay";
 import { Text, TextInput, View } from "react-native";
 import { AppAlert as Alert } from "../utils/alerts";
 import { useApp } from "../state/AppState";
@@ -79,13 +80,19 @@ function Choices({
     </View>
   );
 }
-export function TrainingPlanner({ navigation }: { navigation: any }) {
+export function TrainingPlanner({
+  navigation,
+  route,
+}: {
+  navigation: any;
+  route?: { params?: { section?: "today" | "week"; customize?: boolean } };
+}) {
   const { data, update, catalog } = useApp();
   const { s, C } = useTheme();
   const { text, locale } = useLocale();
   const [moving, setMoving] = useState<string>();
   const labels = trainingWeekLabels(locale);
-  const now = new Date();
+  const now = useLocalDay();
   const date = localDateKey(now);
   const prefs = data.trainingPreferences ?? {
     weeklyTarget: data.profile.days.length,
@@ -105,9 +112,98 @@ export function TrainingPlanner({ navigation }: { navigation: any }) {
     update((st) => ({ ...st, trainingPreferences: next }));
   const setReady = (next: typeof readiness) =>
     update((st) => (st.active ? st : { ...st, dailyReadiness: next }));
+  if (route?.params?.section === "today") {
+    return (
+      <Page
+        key="today"
+        footer={<Button label={text("Done")} onPress={() => navigation.goBack()} />}
+      >
+        <Title
+          title={labels.adjustToday}
+          body={data.active ? undefined : labels.todayOnly}
+        />
+        <View style={{ gap: 12 }}>
+          {data.active ? (
+            <Note>
+              {text(
+                "Your active session keeps its original drills and timing. Check in after finishing it.",
+              )}
+            </Note>
+          ) : (
+            <>
+              {!route?.params?.customize ? (
+                <>
+                  <Text style={s.body}>{text("Energy")}</Text>
+                  <Choices
+                    values={["Low", "Usual", "High"]}
+                    selected={[readiness.energy]}
+                    onSelect={(energy) =>
+                      setReady({
+                        ...readiness,
+                        energy: energy as typeof readiness.energy,
+                      })
+                    }
+                  />
+                </>
+              ) : null}
+              <Text style={s.body}>{text("Available now · ball always needed")}</Text>
+              <Choices
+                values={["markers", "wall", "partner"]}
+                selected={readiness.gear}
+                onSelect={(g) =>
+                  setReady({
+                    ...readiness,
+                    gear: readiness.gear.includes(g)
+                      ? readiness.gear.filter((x) => x !== g)
+                      : [...readiness.gear, g],
+                  })
+                }
+              />
+              <Text style={s.body}>{text("Space today")}</Text>
+              <Choices
+                values={["Small space", "Open space"]}
+                selected={[readiness.space ?? data.profile.space]}
+                onSelect={(space) =>
+                  setReady({
+                    ...readiness,
+                    space: space as "Small space" | "Open space",
+                  })
+                }
+              />
+              {!route?.params?.customize ? (
+                <Text style={s.small}>
+                  {presentTrainingAdaptation(data, locale, now)}
+                </Text>
+              ) : null}
+              <Text style={s.body}>
+                {text("Time")} · {sessionMinutesToday(data, now)} min
+              </Text>
+              <Choices
+                values={todayMinuteChoices.map((x) => String(x))}
+                selected={[String(sessionMinutesToday(data, now))]}
+                onSelect={(m) =>
+                  update((st) => setTodayMinutes(st, Number(m) as 10 | 15 | 20 | 30))
+                }
+              />
+              <Text style={s.small}>
+                {text(
+                  "Low energy and match days cap extra ball work at 10 minutes. High energy never adds time automatically. Stop if you feel pain or unwell.",
+                )}
+              </Text>
+            </>
+          )}
+        </View>
+      </Page>
+    );
+  }
   return (
-    <Page>
+    <Page key="week">
       <Title title={text("This week")} />
+      <Button
+        kind="secondary"
+        label={labels.adjustToday}
+        onPress={() => navigation.push("TrainingPlanner", { section: "today" })}
+      />
       <View style={{ gap: 16 }}>
         {Array.from({ length: 7 }, (_, i) => {
           const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
@@ -197,69 +293,6 @@ export function TrainingPlanner({ navigation }: { navigation: any }) {
       </View>
       <Disclosure label={labels.settings}>
         <View style={{ gap: 24 }}>
-          <View style={{ gap: 12 }}>
-            <Text style={s.h2}>{text("Today’s check-in")}</Text>
-            {data.active ? (
-              <Note>
-                {text(
-                  "Your active session keeps its original drills and timing. Check in after finishing it.",
-                )}
-              </Note>
-            ) : (
-              <>
-                <Text style={s.body}>{text("Energy")}</Text>
-                <Choices
-                  values={["Low", "Usual", "High"]}
-                  selected={[readiness.energy]}
-                  onSelect={(energy) =>
-                    setReady({ ...readiness, energy: energy as typeof readiness.energy })
-                  }
-                />
-                <Text style={s.body}>{text("Available now · ball always needed")}</Text>
-                <Choices
-                  values={["markers", "wall", "partner"]}
-                  selected={readiness.gear}
-                  onSelect={(g) =>
-                    setReady({
-                      ...readiness,
-                      gear: readiness.gear.includes(g)
-                        ? readiness.gear.filter((x) => x !== g)
-                        : [...readiness.gear, g],
-                    })
-                  }
-                />
-                <Text style={s.body}>{text("Space today")}</Text>
-                <Choices
-                  values={["Small space", "Open space"]}
-                  selected={[readiness.space ?? data.profile.space]}
-                  onSelect={(space) =>
-                    setReady({
-                      ...readiness,
-                      space: space as "Small space" | "Open space",
-                    })
-                  }
-                />
-                <Text style={s.small}>
-                  {presentTrainingAdaptation(data, locale, now)}
-                </Text>
-                <Text style={s.body}>
-                  {text("Time")} · {sessionMinutesToday(data, now)} min
-                </Text>
-                <Choices
-                  values={todayMinuteChoices.map((x) => String(x))}
-                  selected={[String(sessionMinutesToday(data, now))]}
-                  onSelect={(m) =>
-                    update((st) => setTodayMinutes(st, Number(m) as 10 | 15 | 20 | 30))
-                  }
-                />
-                <Text style={s.small}>
-                  {text(
-                    "Low energy and match days cap extra ball work at 10 minutes. High energy never adds time automatically. Stop if you feel pain or unwell.",
-                  )}
-                </Text>
-              </>
-            )}
-          </View>
           <View style={{ gap: 12 }}>
             <Text style={s.h2}>{text("Weekly goal")}</Text>
             <Choices

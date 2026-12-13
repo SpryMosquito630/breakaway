@@ -1,3 +1,10 @@
+import { useApp } from "../state/AppState";
+import { useLocalDay } from "../hooks/useLocalDay";
+import { trainingHeaderDate } from "../i18n/trainingWeekPlan";
+import {
+  adoptLegacyPositionProgram,
+  canAdoptLegacyPositionProgram,
+} from "../domain/trainingWeekPlan";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -26,9 +33,16 @@ import {
 const paneIndex = (pane: TrainingPane) => (pane === "Plan" ? 0 : 1);
 
 export function TrainingHome({ navigation, route }: { navigation: any; route: any }) {
-  const { C, s, isDark } = useTheme();
-  const { text } = useLocale();
+  const { C, isDark } = useTheme();
+  const { text, locale } = useLocale();
+  const now = useLocalDay();
+  const { data, update, loading, recovery, error } = useApp();
+  const mayAdopt = canAdoptLegacyPositionProgram(data);
   const focused = useIsFocused();
+  useEffect(() => {
+    if (focused && !loading && !recovery && !error && mayAdopt)
+      update((current) => adoptLegacyPositionProgram(current, new Date()));
+  }, [focused, loading, recovery, error, mayAdopt, update]);
   const requested = requestedTrainingPane(route.params?.pane);
   const [pane, setPane] = useState<TrainingPane>(requested ?? "Plan");
   const selectedPane = useRef(pane);
@@ -118,6 +132,9 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
 
   return (
     <View style={[styles.home, { backgroundColor: C.bg }]}>
+      <Text style={[styles.currentDate, { color: C.muted }]}>
+        {trainingHeaderDate(now, locale)}
+      </Text>
       <View
         accessibilityRole="tablist"
         accessibilityLabel={text("Training")}
@@ -178,7 +195,7 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
                 }}
                 style={({ pressed }) => [styles.segment, { opacity: pressed ? 0.7 : 1 }]}
               >
-                <Text style={[s.h3, styles.label, { color: selected ? C.ink : C.muted }]}>
+                <Text style={[styles.label, { color: selected ? C.green : C.muted }]}>
                   {text(name)}
                 </Text>
               </Pressable>
@@ -207,8 +224,23 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
   );
 }
 
+const trainFontFamily =
+  Platform.OS === "ios"
+    ? "System"
+    : Platform.OS === "android"
+      ? "sans-serif"
+      : "system-ui";
+
 const styles = StyleSheet.create({
   home: { flex: 1 },
+  currentDate: {
+    fontFamily: trainFontFamily,
+    fontWeight: "400",
+    fontSize: 15,
+    lineHeight: 21,
+    paddingHorizontal: 20,
+    paddingBottom: 4,
+  },
   switchGutter: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 },
   switch: { flexDirection: "row", padding: 4, borderRadius: 16 },
   indicator: { position: "absolute", left: 4, top: 4, bottom: 4, borderRadius: 12 },
@@ -221,7 +253,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  label: { flexShrink: 1, textAlign: "center" },
+  label: {
+    fontFamily: trainFontFamily,
+    fontWeight: "600",
+    fontSize: 16,
+    lineHeight: 22,
+    flexShrink: 1,
+    textAlign: "center",
+  },
   pane: { flex: 1 },
   hidden: { display: "none" },
 });

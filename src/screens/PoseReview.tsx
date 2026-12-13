@@ -1,3 +1,4 @@
+import { randomUUID } from "expo-crypto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
@@ -12,6 +13,7 @@ import {
   clipForm,
   discoverService,
   requestService,
+  restoreCoachPair,
   type Feedback,
   type JointResult,
   type ServiceState,
@@ -58,6 +60,7 @@ export function VideoReview({
   const controller = useRef<AbortController | null>(null);
   const picking = useRef(false);
   const generation = useRef(0);
+  const paidReview = useRef<{ scope: string; id: string; form: FormData } | null>(null);
   const player = useMemo(() => {
     const p = createVideoPlayer(clip?.uri ?? null);
     p.muted = true;
@@ -147,16 +150,25 @@ export function VideoReview({
     player.pause();
     const timeout = setTimeout(() => abort.abort(), 100000);
     try {
-      const form = await clipForm(
-        clip,
-        mode === "coach" ? trainingContext(data, catalog) : undefined,
-      );
+      const activeService = mode === "coach" ? await restoreCoachPair(service) : service;
+      const context = mode === "coach" ? trainingContext(data, catalog) : undefined;
+      const scope = JSON.stringify([clip.uri, activeService.base, context]);
+      const previous =
+        mode === "coach" && paidReview.current?.scope === scope
+          ? paidReview.current
+          : null;
+      const form = previous?.form ?? (await clipForm(clip, context));
+      if (mode === "coach" && !previous)
+        paidReview.current = { scope, id: randomUUID(), form };
       if (mode === "coach") {
         const value = await requestService<Feedback>(
-          service,
+          activeService,
           "coach",
           form,
           abort.signal,
+          false,
+          undefined,
+          paidReview.current!.id,
         );
         if (epoch === generation.current) setFeedback(value);
       } else {
@@ -381,11 +393,6 @@ export function VideoReview({
             <Text style={s.small}>{savedNotice}</Text>
           </>
         ) : null}
-        <Button
-          label="Retest a skill"
-          kind="secondary"
-          onPress={() => navigation.navigate("Assessment")}
-        />
         {mode === "coach" && saved.data.length > 0 ? (
           <>
             <Text style={s.h3}>Saved feedback notes</Text>

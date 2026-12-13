@@ -5,6 +5,8 @@ import {
 import { presentDrill } from "../i18n/presentDrill";
 import { useLocale } from "../i18n/LocaleProvider";
 import { coachPresentation } from "../i18n/coachPresentation";
+import { coachOnlinePresentation } from "../i18n/coachOnlinePresentation";
+import { coachNewChatCopy } from "../i18n/coachNewChat";
 import {
   analysisCoachText,
   analysisCoachStatus,
@@ -14,6 +16,7 @@ import {
 } from "../i18n/analysisCoachCopy";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from "react";
 import {
+  AppState as NativeAppState,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -23,6 +26,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { AppAlert as Alert } from "../utils/alerts";
 import {
   ArrowUp,
   ChevronRight,
@@ -31,15 +35,20 @@ import {
   SquarePen,
   Plus,
   Check,
+  LogIn,
 } from "lucide-react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { useTheme } from "../theme/ThemeProvider";
 import { useApp } from "../state/AppState";
 import { COACH_DEV_ENABLED, COACH_REMOTE_ENABLED } from "../config/coach";
+import { getPlayerAiSession, usePlayerAiAccount } from "../coachAi/playerAccount";
+import { aiAccountCopy } from "../i18n/aiAccount";
+import { socialAgeAllowed } from "../social/networkConfig";
 import { connectedClient } from "../connected/client";
 import {
   discoverCoachService,
   requestService,
+  readServiceUsage,
   restoreCoachPair,
   pairCoachService,
   forgetCoachPair,
@@ -54,21 +63,40 @@ import {
 import { randomUUID } from "expo-crypto";
 import { coachReconnectAvailable } from "../coachAi/hostedCoachFailure";
 import { hostedCoachAccess, hostedCoachBody } from "../coachAi/hostedCoachEligibility";
-import { HOSTED_COACH_REQUESTED, HOSTED_COACH_CONFIG } from "../config/hostedCoach";
+import { HOSTED_COACH_REQUESTED } from "../config/hostedCoach";
 import {
   stableHostedCoachRequest,
   type HostedCoachRequest,
 } from "../coachAi/hostedCoachRequest";
-import {
-  coachContextWithCoverage,
-  offlineCoach,
-  remoteCoachAllowed,
-  validateCoachReply,
-} from "../coachAi/recommendations";
+import { remoteCoachAllowed, validateCoachReply } from "../coachAi/recommendations";
+import { remoteCoachContextWithCoverage } from "../coachAi/remoteCoachContext";
 import { haptic } from "../utils/haptics";
 import { Button } from "../components/ui";
+import {
+  assertOpenAiCoachPermission,
+  openAiCoachBasicAllowed,
+  openAiCoachConsentScope,
+  openAiCoachSavedTrainingIncluded,
+  type OpenAiCoachPermission,
+} from "../coachAi/openAiCoachConsent";
+import { COACH_PERMISSION_POLICY, permissionFor } from "../coachAi/permission";
+import {
+  coachAccountAgeAllowed,
+  guardianCoachAllowed,
+  guardianLocalPermissionAllowed,
+  pendingGuardianDeclaration,
+  pendingAdultDeclaration,
+  type GuardianCoachConsent,
+} from "../coachAi/guardianConsent";
+import {
+  requireGuardianConsentClient,
+  saveDeclaredGuardianConsent,
+} from "../coachAi/guardianConsentClient";
+import { guardianCoachCopy } from "../i18n/guardianCoach";
 import { CoachSendFlow } from "../coachAi/sendFlow";
 import { queueChatTurn, updateChatTurn, type ChatTurn } from "../coachAi/conversation";
+import { AIUsageLine } from "../components/AIUsageLine";
+import { readAIUsage, type AIUsage } from "../coachAi/usage";
 import { CoachTyping } from "../components/CoachTyping";
 import { ScalePressable } from "../components/usePressScale";
 import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
@@ -101,6 +129,17 @@ export function Coach({ navigation }: { navigation: any }) {
   const hostedRequests = useRef(new Map<number, HostedCoachRequest>());
   const { C, s } = useTheme();
   const { locale } = useLocale();
+  const playerAccount = usePlayerAiAccount();
+  const accountText = aiAccountCopy(locale);
+  const currentPlayerAccount = useRef(playerAccount);
+  currentPlayerAccount.current = playerAccount;
+  const lastPlayerAccount = useRef({
+    id: playerAccount.userId,
+    revision: playerAccount.revision,
+  });
+  const onlineText = coachOnlinePresentation(locale);
+  const guardianText = guardianCoachCopy(locale);
+  const guardianConsent = useRef<GuardianCoachConsent | null>(null);
   const format = (key: AnalysisCoachTemplateKey, ...values: Array<string | number>) =>
     analysisCoachFormat(key, locale, ...values);
   const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
@@ -122,7 +161,9 @@ export function Coach({ navigation }: { navigation: any }) {
   const previousPermission = useRef(false);
   const previousPermissionRevision = useRef(permission.revision);
   const hostedAccess = hostedCoachAccess(data.profile.ageBand);
-  const hostedAgeBlocked = HOSTED_COACH_REQUESTED && !hostedAccess.allowed;
+  const ageBlocked =
+    !coachAccountAgeAllowed(data.profile.ageBand) ||
+    (HOSTED_COACH_REQUESTED && !hostedAccess.allowed);
   const currentAgeBand = useRef(data.profile.ageBand);
   currentAgeBand.current = data.profile.ageBand;
   const [planUndo, setPlanUndo] = useState<{ id: string; value: CoachPlanUndo } | null>(
@@ -131,12 +172,18 @@ export function Coach({ navigation }: { navigation: any }) {
   const [planNotice, setPlanNotice] = useState<{ id: string; text: string } | null>(null);
   const [message, setMessage] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [mode, setMode] = useState<"auto" | "offline" | "ai">(
-    COACH_REMOTE_ENABLED && !hostedAgeBlocked ? "auto" : "offline",
-  );
+  const [mode, setMode] = useState<"auto" | "ai">("auto");
   const [service, setService] = useState<CoachService | null>(null);
   const [connection, setConnection] = useState("");
+  const [usage, setUsage] = useState<{ key: string; value: AIUsage } | null>(null);
+  const usageRequest = useRef<AbortController | null>(null);
+  const usageSequence = useRef(0);
+  const paidRequestActive = useRef(false);
   const [reconnectAvailable, setReconnectAvailable] = useState(false);
+  const [signInRequired, setSignInRequired] = useState(false);
+  const signInOpening = useRef(false);
+  const sendEntry = useRef(false);
+  const accountConversation = useRef(false);
   const [busy, setBusy] = useState(false);
   const [awaitingReply, setAwaitingReply] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -155,10 +202,17 @@ export function Coach({ navigation }: { navigation: any }) {
   const activeTurn = useRef<number | null>(null);
   const activeQuestion = useRef("");
   const allowed =
-    remoteCoachAllowed(data.profile.ageBand, COACH_REMOTE_ENABLED) && !hostedAgeBlocked;
+    remoteCoachAllowed(data.profile.ageBand, COACH_REMOTE_ENABLED) && !ageBlocked;
   const remoteAllowed = useRef(allowed);
   remoteAllowed.current = allowed;
   const mounted = useRef(true);
+  useEffect(() => {
+    if (focused) signInOpening.current = false;
+  }, [focused]);
+  const hasChatContent = turns.length > 0 || message.length > 0;
+  function editMessage(text: string) {
+    setMessage(text);
+  }
   const provider = service?.chatProvider === "gemini" ? "Google Gemini" : "OpenAI";
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -173,7 +227,7 @@ export function Coach({ navigation }: { navigation: any }) {
             accessibilityRole="button"
             accessibilityLabel={copy("New chat")}
             accessibilityHint={copy("Clear this conversation and start fresh")}
-            onPress={newChat}
+            onPress={requestNewChat}
             style={styles.headerAction}
           >
             <SquarePen size={18} color={C.ink} strokeWidth={1.5} />
@@ -189,14 +243,105 @@ export function Coach({ navigation }: { navigation: any }) {
         </View>
       ),
     });
-  }, [navigation, C, s, locale]);
+  }, [navigation, C, s, locale, hasChatContent]);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
       request.current?.abort();
+      usageRequest.current?.abort();
     };
   }, []);
+  useEffect(() => {
+    const before = lastPlayerAccount.current;
+    lastPlayerAccount.current = {
+      id: playerAccount.userId,
+      revision: playerAccount.revision,
+    };
+    if (playerAccount.userId) setSignInRequired(false);
+    if (
+      !(service?.accountRequired || accountConversation.current) ||
+      (before.id === playerAccount.userId && before.revision === playerAccount.revision)
+    )
+      return;
+    const pending = busy || checking || awaitingReply;
+    generation.current.reset();
+    previousPermission.current = false;
+    previousPermissionRevision.current = coachPermissionStore.getSnapshot().revision;
+    request.current?.abort();
+    usageRequest.current?.abort();
+    usageSequence.current++;
+    setUsage(null);
+    flow.current.reset();
+    savedConsent.current = null;
+    guardianConsent.current = null;
+    savedChoiceScope.current = null;
+    setShareSaved(false);
+    setBusy(false);
+    setChecking(false);
+    setAwaitingReply(false);
+    setPermissionPopup(false);
+    setDisclosure(false);
+    setPairing(false);
+    paidRequestActive.current = false;
+    setService(null);
+    setSignInRequired(!playerAccount.userId);
+    if (before.id && before.id !== playerAccount.userId) {
+      setTurns([]);
+      setMessage("");
+      activeTurn.current = null;
+      activeQuestion.current = "";
+      hostedRequests.current.clear();
+    } else if (pending) {
+      markTurn("failed", accountText.changed);
+      setMessage(activeQuestion.current);
+    }
+  }, [playerAccount.userId, playerAccount.revision]);
+  async function refreshUsage(active: CoachService) {
+    if (paidRequestActive.current) return;
+    usageRequest.current?.abort();
+    const controller = new AbortController();
+    usageRequest.current = controller;
+    const epoch = generation.current.value;
+    const usageTicket = ++usageSequence.current;
+    try {
+      const value = await readServiceUsage(active, controller.signal, {
+        userId: active.coachIdentity ?? null,
+        ...(active.accountRequired ? { accountRevision: active.accountRevision } : {}),
+        ...(active.hostedCoach
+          ? { currentHostedAgeBand: () => currentAgeBand.current }
+          : {}),
+        ...(COACH_DEV_ENABLED && active.chatPairToken
+          ? { pairRevision: coachPairRevision() }
+          : {}),
+      });
+      if (
+        value &&
+        mounted.current &&
+        !controller.signal.aborted &&
+        generation.current.matches(epoch) &&
+        usageTicket === usageSequence.current
+      )
+        setUsage({ key: consentKey(active), value });
+    } catch {
+      /* Counts cannot block Coach or invent remaining usage. */
+    }
+  }
+  useEffect(() => {
+    setUsage(null);
+    if (!focused || !service) return;
+    void refreshUsage(service);
+    const subscription = NativeAppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        setUsage(null);
+        void refreshUsage(service);
+      } else usageRequest.current?.abort();
+    });
+    return () => {
+      usageRequest.current?.abort();
+      subscription.remove();
+    };
+  }, [focused, service?.base, service?.coachIdentity, service?.chatPairToken]);
   useEffect(() => {
     if (!allowed) {
       generation.current.reset();
@@ -205,9 +350,9 @@ export function Coach({ navigation }: { navigation: any }) {
       savedConsent.current = null;
       request.current?.abort();
       setBusy(false);
-      setChecking(false);
       setAwaitingReply(false);
-      setMode("offline");
+      setChecking(false);
+      setMode("auto");
       setService(null);
       flow.current.reset();
       setDisclosure(false);
@@ -218,8 +363,16 @@ export function Coach({ navigation }: { navigation: any }) {
     }
   }, [allowed]);
   useEffect(() => {
-    if (!HOSTED_COACH_REQUESTED) return;
-    const active = coachPermissionStore.allowed(data.profile.ageBand);
+    if (!HOSTED_COACH_REQUESTED && service?.chatProvider !== "openai") return;
+    if (
+      data.profile.ageBand === "13to17" &&
+      (permission.action === "clear" || permission.action === "declined")
+    )
+      guardianConsent.current = null;
+    const active = coachPermissionStore.allowed(
+      data.profile.ageBand,
+      service?.accountRequired ? service.coachIdentity : undefined,
+    );
     if (
       cancelForPermissionChange(
         previousPermission.current,
@@ -233,13 +386,17 @@ export function Coach({ navigation }: { navigation: any }) {
       newChat();
       setPermissionPopup(false);
       setMessage(draft);
-      setMode("offline");
+      setMode("auto");
     } else if (
       !explicitOnline.current &&
-      permissionMatches(permission.record, data.profile.ageBand) &&
+      permissionMatches(
+        permission.record,
+        data.profile.ageBand,
+        service?.accountRequired ? service.coachIdentity : undefined,
+      ) &&
       permission.record?.decision === "declined"
     )
-      setMode("offline");
+      setMode("auto");
     previousPermission.current = active;
     previousPermissionRevision.current = permission.revision;
   }, [
@@ -248,8 +405,13 @@ export function Coach({ navigation }: { navigation: any }) {
     permission.revision,
     permission.action,
     data.profile.ageBand,
+    service?.chatProvider,
+    service?.coachIdentity,
+    service?.accountRevision,
   ]);
   function newChat() {
+    usageRequest.current?.abort();
+    paidRequestActive.current = false;
     setReconnectAvailable(false);
     setPlanUndo(null);
     setPlanNotice(null);
@@ -274,8 +436,25 @@ export function Coach({ navigation }: { navigation: any }) {
     setChecking(false);
     setBusy(false);
     setAwaitingReply(false);
-    setMode((current) => (current === "offline" ? "offline" : "auto"));
+    setMode("auto");
     haptic("selection");
+  }
+  function requestNewChat() {
+    if (!hasChatContent) {
+      newChat();
+      return;
+    }
+    const confirmation = coachNewChatCopy(locale);
+    Alert.alert(confirmation.title, confirmation.message, [
+      { text: confirmation.cancel, style: "cancel" },
+      {
+        text: confirmation.confirm,
+        style: "destructive",
+        onPress: () => {
+          if (mounted.current) newChat();
+        },
+      },
+    ]);
   }
   function markTurn(status: ChatTurn["status"], note?: string) {
     const id = activeTurn.current;
@@ -315,43 +494,137 @@ export function Coach({ navigation }: { navigation: any }) {
     markTurn("failed", note);
     setMessage(activeQuestion.current);
   }
-  function answerOffline(text: string) {
-    const id = activeTurn.current;
-    setTurns((previous) =>
-      updateChatTurn(previous, id, {
-        status: "complete",
-        note: undefined,
-        answer: offlineCoach(text, data, catalog, locale),
-      }),
-    );
-    setMessage("");
-  }
-  function chooseOffline() {
-    const question = flow.current.question;
+  function cancelQuestion(note = onlineText.permissionNeeded) {
     flow.current.cancel();
-    setMode("offline");
+    setMode("auto");
     setDisclosure(false);
     setPairing(false);
     setPairCode("");
     setConnection("");
-    if (question) answerOffline(question);
+    if (activeTurn.current !== null) failTurn(note);
+  }
+  function basicPermission(active: CoachService) {
+    return (
+      openAiCoachBasicAllowed(
+        active.chatProvider,
+        coachPermissionStore.getSnapshot(),
+        currentAgeBand.current,
+        active.accountRequired ? active.coachIdentity : undefined,
+      ) ||
+      Boolean(
+        active.chatProvider === "openai" &&
+        active.accountRequired &&
+        active.guardianConsentSupported === true &&
+        guardianLocalPermissionAllowed(
+          coachPermissionStore.getSnapshot(),
+          active.coachIdentity,
+        ) &&
+        guardianCoachAllowed(
+          guardianConsent.current,
+          active.coachIdentity,
+          currentAgeBand.current,
+        ),
+      )
+    );
+  }
+  function requestConsentScope(active: CoachService) {
+    const base = openAiCoachConsentScope(
+      active,
+      coachPermissionStore.getSnapshot().revision,
+      currentAgeBand.current,
+    );
+    return currentAgeBand.current === "13to17"
+      ? `${base}|guardian:${guardianConsent.current?.grantId ?? "none"}`
+      : base;
+  }
+  async function guardianDecision(
+    choice: "allowed" | "declined",
+    includeSavedTraining: boolean,
+  ) {
+    if (
+      !service?.accountRequired ||
+      !service.coachIdentity ||
+      currentAgeBand.current !== "13to17"
+    )
+      throw new ServiceError(guardianText.accountOnly, "guardian_required");
+    const accountId = service.coachIdentity;
+    const epoch = generation.current.value;
+    const revision = playerAccount.revision;
+    const current = () =>
+      mounted.current &&
+      generation.current.matches(epoch) &&
+      currentAgeBand.current === "13to17" &&
+      currentPlayerAccount.current.userId === accountId &&
+      currentPlayerAccount.current.revision === revision;
+    const client = requireGuardianConsentClient();
+    if (choice === "allowed") {
+      await client.registerAge("13to17", accountId);
+      guardianConsent.current = await saveDeclaredGuardianConsent({
+        accountId,
+        includeSavedTraining,
+        current,
+      });
+    } else {
+      guardianConsent.current = null;
+      const saved = await coachPermissionStore.save(
+        permissionFor("13to17", "declined", accountId, false)!,
+      );
+      await client.revokeCurrent(accountId);
+      if (!current() || !saved)
+        throw new ServiceError(guardianText.unavailable, "guardian_unavailable");
+    }
+  }
+  function savedTrainingIncluded(active: CoachService) {
+    const scope = requestConsentScope(active);
+    if (active.chatProvider !== "openai") return savedConsent.current === scope;
+    const authorized = basicPermission(active);
+    const teen = currentAgeBand.current === "13to17";
+    const scopeAllowed =
+      !teen ||
+      (guardianConsent.current?.savedTrainingAllowed === true &&
+        coachPermissionStore.getSnapshot().record?.savedTrainingAllowed === true);
+    return (
+      scopeAllowed &&
+      openAiCoachSavedTrainingIncluded(
+        authorized,
+        scope,
+        savedChoiceScope.current,
+        shareSaved,
+        teen
+          ? scopeAllowed
+          : (coachPermissionStore.getSnapshot().record?.savedTrainingAllowed ?? true),
+      )
+    );
   }
   async function continueQuestion(active: CoachService) {
     const epoch = generation.current.value;
     if (!mounted.current || !remoteAllowed.current || !flow.current.question) return;
+    if (!coachAccountAgeAllowed(currentAgeBand.current)) {
+      cancelQuestion(onlineText.ageRestricted);
+      return;
+    }
+    if (
+      currentAgeBand.current === "13to17" &&
+      (!active.accountRequired ||
+        !active.guardianConsentSupported ||
+        active.chatProvider !== "openai")
+    ) {
+      cancelQuestion(guardianText.accountOnly);
+      return;
+    }
     const next = flow.current.next({
       enabled: COACH_REMOTE_ENABLED,
       connected: active.chatAvailable,
-      pairRequired: active.chatPairRequired,
+      pairRequired: !active.accountRequired && active.chatPairRequired,
       paired: Boolean(active.chatPairToken),
-      consentKey: consentKey(active),
+      consentKey: requestConsentScope(active),
     });
     if (next === "pair") {
       markTurn("queued", "Pair phone to send");
       setPairCode("");
       setPairing(true);
     } else if (next === "consent") {
-      if (active.hostedCoach && active.chatProvider === "openai") {
+      if (active.chatProvider === "openai") {
         await coachPermissionStore.load();
         if (
           !generation.current.matches(epoch) ||
@@ -361,20 +634,23 @@ export function Coach({ navigation }: { navigation: any }) {
         )
           return;
         const current = coachPermissionStore.getSnapshot();
-        if (coachPermissionStore.allowed(currentAgeBand.current)) {
-          savedConsent.current =
-            shareSaved && savedChoiceScope.current === active.coachIdentity
-              ? consentKey(active)
-              : null;
-          flow.current.approve(consentKey(active));
-          const question = flow.current.take(consentKey(active));
+        if (basicPermission(active)) {
+          savedConsent.current = savedTrainingIncluded(active)
+            ? requestConsentScope(active)
+            : null;
+          flow.current.approve(requestConsentScope(active));
+          const question = flow.current.take(requestConsentScope(active));
           if (question) await sendAI(question, active);
         } else if (
           !explicitOnline.current &&
-          permissionMatches(current.record, currentAgeBand.current) &&
+          permissionMatches(
+            current.record,
+            currentAgeBand.current,
+            active.accountRequired ? active.coachIdentity : undefined,
+          ) &&
           current.record?.decision === "declined"
         )
-          chooseOffline();
+          cancelQuestion();
         else {
           permissionQuestionEpoch.current = generation.current.value;
           setPermissionPopup(true);
@@ -385,7 +661,7 @@ export function Coach({ navigation }: { navigation: any }) {
       setShareSaved(false);
       setDisclosure(true);
     } else if (next === "send") {
-      const question = flow.current.take(consentKey(active));
+      const question = flow.current.take(requestConsentScope(active));
       if (question) await sendAI(question, active);
     }
   }
@@ -407,22 +683,29 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       )
         return;
       setService(discovered);
+      if (discovered?.accountRequired) accountConversation.current = true;
       if (!discovered?.chatAvailable) {
         flow.current.cancel();
-        failTurn("AI is unavailable. Retry or use the offline guide.");
+        failTurn(onlineText.unavailable);
         return;
       }
       const session = discovered.hostedCoach
         ? undefined
-        : await connectedClient?.auth.getSession();
+        : discovered.accountRequired
+          ? await getPlayerAiSession()
+          : connectedClient
+            ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+            : undefined;
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       )
@@ -430,14 +713,21 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !discovered.hostedCoach &&
         (!session?.data.session || session.error) &&
-        !(COACH_DEV_ENABLED && discovered.chatDevAllowed)
+        !(COACH_DEV_ENABLED && !discovered.accountRequired && discovered.chatDevAllowed)
       ) {
         flow.current.cancel();
-        failTurn("AI is not available in this build yet. You can use the offline guide.");
+        setSignInRequired(true);
+        failTurn(accountText.required);
         return;
       }
       let active: CoachService = {
         ...discovered,
+        ...(discovered.accountRequired && session
+          ? {
+              accountRevision: session.accountRevision,
+              accountUserId: session.data.session?.user.id,
+            }
+          : {}),
         coachIdentity: discovered.hostedCoach
           ? hostedCoachIdentityScope()
           : session?.error
@@ -452,19 +742,96 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       )
         return;
+      if (
+        currentAgeBand.current === "13to17" &&
+        (!active.accountRequired ||
+          !active.guardianConsentSupported ||
+          active.chatProvider !== "openai")
+      ) {
+        flow.current.cancel();
+        failTurn(guardianText.accountOnly);
+        return;
+      }
+      if (active.accountRequired) {
+        const age = currentAgeBand.current;
+        if (!coachAccountAgeAllowed(age)) return;
+        const client = requireGuardianConsentClient();
+        let status = await client.registerAge(age!, active.coachIdentity!);
+        await coachPermissionStore.load();
+        const local = coachPermissionStore.getSnapshot();
+        const currentAccount = () =>
+          currentPlayerAccount.current.userId === active.coachIdentity &&
+          currentPlayerAccount.current.revision === active.accountRevision;
+        if (!currentAccount())
+          throw new ServiceError(accountText.changed, "account_changed");
+        if (age === "adult" && pendingAdultDeclaration(local.record)) {
+          if (
+            controller.signal.aborted ||
+            !generation.current.matches(epoch) ||
+            currentAgeBand.current !== age
+          )
+            return;
+          const saved = await coachPermissionStore.save(
+            permissionFor(
+              "adult",
+              "allowed",
+              active.coachIdentity,
+              local.record!.savedTrainingAllowed,
+            )!,
+          );
+          if (!saved || !currentAccount())
+            throw new ServiceError(accountText.changed, "account_changed");
+        }
+        if (age === "13to17" && pendingGuardianDeclaration(local.record, status)) {
+          const accountId = active.coachIdentity!;
+          const record = local.record!;
+          status = await saveDeclaredGuardianConsent({
+            accountId,
+            includeSavedTraining: record.savedTrainingAllowed === true,
+            current: () =>
+              mounted.current &&
+              generation.current.matches(epoch) &&
+              !controller.signal.aborted &&
+              currentAccount() &&
+              currentAgeBand.current === age,
+          });
+        }
+        if (
+          !mounted.current ||
+          !generation.current.matches(epoch) ||
+          controller.signal.aborted ||
+          currentAgeBand.current !== age
+        )
+          return;
+        if (status.accountId !== active.coachIdentity || status.ageBand !== age)
+          throw new ServiceError(guardianText.unavailable, "guardian_unavailable");
+        guardianConsent.current = status;
+      }
       setService(active);
+      setSignInRequired(false);
       if (active.chatPairPersisted === false) setConnection(pairingStorageNotice);
       clearTimeout(timer);
       await continueQuestion(active);
-    } catch {
+    } catch (error) {
       if (!generation.current.matches(epoch)) return;
       flow.current.cancel();
-      if (mounted.current && remoteAllowed.current && generation.current.matches(epoch))
-        failTurn("Could not reach AI. Retry or use the offline guide.");
+      if (mounted.current && remoteAllowed.current && generation.current.matches(epoch)) {
+        const needsAccount =
+          error instanceof ServiceError && error.code === "auth_required";
+        setSignInRequired(needsAccount);
+        failTurn(
+          needsAccount
+            ? accountText.required
+            : error instanceof ServiceError && error.code === "auth_unavailable"
+              ? accountText.unavailable
+              : onlineText.connectionFailed,
+        );
+      }
     } finally {
       clearTimeout(timer);
       if (mounted.current && generation.current.matches(epoch)) setChecking(false);
@@ -493,6 +860,7 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       ) {
@@ -527,9 +895,75 @@ export function Coach({ navigation }: { navigation: any }) {
       if (mounted.current && generation.current.matches(epoch)) setChecking(false);
     }
   }
+  function openPlayerSignIn() {
+    if (
+      !mounted.current ||
+      !socialAgeAllowed(currentAgeBand.current) ||
+      signInOpening.current
+    )
+      return;
+    signInOpening.current = true;
+    navigation.navigate("SocialAccount");
+  }
   async function send(question = message, retryId?: number) {
     const text = question.trim();
-    if (!text || busy || checking || disclosure || pairing) return;
+    if (busy || checking || disclosure || pairing || permissionPopup) return;
+    // A known account gate is an entry action, not a failed conversation turn.
+    if (
+      allowed &&
+      (signInRequired ||
+        (service?.accountRequired && !currentPlayerAccount.current.userId))
+    ) {
+      openPlayerSignIn();
+      return;
+    }
+    if (!text || sendEntry.current) return;
+    // On cold entry health metadata may be the first evidence that this service
+    // requires an account. Resolve that before consuming the draft or adding a turn.
+    if (
+      allowed &&
+      !HOSTED_COACH_REQUESTED &&
+      !currentPlayerAccount.current.userId &&
+      !service
+    ) {
+      sendEntry.current = true;
+      const epoch = generation.current.value;
+      const account = currentPlayerAccount.current;
+      const age = currentAgeBand.current;
+      const controller = new AbortController();
+      request.current = controller;
+      setChecking(true);
+      setConnection("");
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const discovered = await discoverCoachService(controller.signal, age);
+        if (
+          !mounted.current ||
+          !remoteAllowed.current ||
+          controller.signal.aborted ||
+          !generation.current.matches(epoch) ||
+          currentAgeBand.current !== age ||
+          currentPlayerAccount.current.userId !== account.userId ||
+          currentPlayerAccount.current.revision !== account.revision
+        )
+          return;
+        if (discovered?.accountRequired) {
+          accountConversation.current = true;
+          setService(discovered);
+          setSignInRequired(true);
+          openPlayerSignIn();
+          return;
+        }
+      } catch {
+        if (mounted.current && generation.current.matches(epoch))
+          setConnection(onlineText.connectionFailed);
+        return;
+      } finally {
+        clearTimeout(timer);
+        sendEntry.current = false;
+        if (mounted.current && generation.current.matches(epoch)) setChecking(false);
+      }
+    }
     setReconnectAvailable(false);
     haptic("light");
     setConnection("");
@@ -539,33 +973,81 @@ export function Coach({ navigation }: { navigation: any }) {
     nearBottom.current = true;
     setTurns((previous) => queueChatTurn(previous, id, text));
     setMessage("");
-    if (mode === "offline" || !COACH_REMOTE_ENABLED || hostedAgeBlocked) {
-      answerOffline(text);
+    if (!allowed || !coachAccountAgeAllowed(currentAgeBand.current)) {
+      failTurn(
+        !COACH_REMOTE_ENABLED
+          ? onlineText.notConfigured
+          : currentAgeBand.current === undefined
+            ? onlineText.ageRequired
+            : onlineText.ageRestricted,
+      );
       return;
     }
+    explicitOnline.current = true;
     flow.current.queue(text);
     await checkConnection();
   }
   async function sendAI(text: string, active: CoachService) {
-    if (!allowed || !active.chatAvailable) return;
+    if (
+      !allowed ||
+      !active.chatAvailable ||
+      !coachAccountAgeAllowed(currentAgeBand.current)
+    )
+      return;
+    if (
+      currentAgeBand.current === "13to17" &&
+      (!active.accountRequired ||
+        !active.guardianConsentSupported ||
+        !basicPermission(active))
+    )
+      return;
     const epoch = generation.current.value;
+    const permissionRevision = coachPermissionStore.getSnapshot().revision;
+    const consentAge = currentAgeBand.current;
+    const consentGrantId =
+      consentAge === "13to17" ? guardianConsent.current?.grantId : undefined;
+    const consentScope = requestConsentScope(active);
+    const includeSaved = savedTrainingIncluded(active);
+    const memoryScope = `${consentScope}|saved:${includeSaved}`;
+    const openAiPermission: OpenAiCoachPermission | undefined =
+      active.chatProvider === "openai"
+        ? {
+            expectedRevision: permissionRevision,
+            allowed: () =>
+              currentAgeBand.current === consentAge &&
+              basicPermission(active) &&
+              (consentAge !== "13to17" ||
+                guardianConsent.current?.grantId === consentGrantId),
+            revision: () => coachPermissionStore.getSnapshot().revision,
+          }
+        : undefined;
     const pairRevision =
       COACH_DEV_ENABLED && (active.chatPairRequired || active.chatPairToken)
         ? coachPairRevision()
         : undefined;
     const controller = new AbortController();
     request.current = controller;
+    paidRequestActive.current = true;
+    usageSequence.current++;
+    usageRequest.current?.abort();
+    setUsage(null);
     setMode("ai");
     setBusy(true);
     markTurn("sending", "Sending…");
     const timer = setTimeout(() => controller.abort(), 70000);
     try {
+      if (active.chatProvider === "openai") assertOpenAiCoachPermission(openAiPermission);
       const session = active.hostedCoach
         ? undefined
-        : await connectedClient?.auth.getSession();
+        : active.accountRequired
+          ? await getPlayerAiSession()
+          : connectedClient
+            ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+            : undefined;
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       )
@@ -573,31 +1055,29 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !active.hostedCoach &&
         (!session?.data.session || session.error) &&
-        !(COACH_DEV_ENABLED && active.chatDevAllowed)
+        !(COACH_DEV_ENABLED && !active.accountRequired && active.chatDevAllowed)
       )
-        throw Error(
-          "AI is unavailable for this session. Your question is still here; you can use the offline guide.",
-        );
+        throw Error(onlineText.sessionUnavailable);
       const identity = active.hostedCoach
         ? hostedCoachIdentityScope()
         : session?.error
           ? undefined
           : session?.data.session?.user.id;
-      if (identity !== active.coachIdentity) {
+      if (
+        identity !== active.coachIdentity ||
+        (active.accountRequired && session?.accountRevision !== active.accountRevision)
+      ) {
         flow.current.reset();
         throw Error(
           "Your account changed. Send again to review sharing before using AI.",
         );
       }
-      const sharing = coachContextWithCoverage(
-        data,
-        catalog,
-        savedConsent.current === consentKey(active),
-      );
+      if (active.chatProvider === "openai") assertOpenAiCoachPermission(openAiPermission);
+      const sharing = remoteCoachContextWithCoverage(data, catalog, includeSaved);
       const context = sharing.context;
       const payload = buildCoachRequest({
         turns,
-        scope: consentKey(active),
+        scope: memoryScope,
         provider: active.chatProvider,
         currentId: activeTurn.current,
         message: text,
@@ -617,16 +1097,17 @@ export function Coach({ navigation }: { navigation: any }) {
       setAwaitingReply(true);
       let body = active.hostedCoach
         ? hostedCoachBody(payload, currentAgeBand.current)
-        : JSON.stringify(payload);
+        : JSON.stringify({
+            ...payload,
+            eligibility: { ageBand: currentAgeBand.current },
+            consentPolicyVersion: COACH_PERMISSION_POLICY,
+            includeSavedTraining: includeSaved,
+            ...(consentAge === "13to17" ? { consentGrantId } : {}),
+          });
       let hostedRequestId: string | undefined;
-      if (active.hostedCoach && activeTurn.current !== null) {
+      if (activeTurn.current !== null) {
         const old = hostedRequests.current.get(activeTurn.current);
-        const stable = stableHostedCoachRequest(
-          old,
-          `${consentKey(active)}|saved:${savedConsent.current === consentKey(active)}`,
-          body,
-          randomUUID,
-        );
+        const stable = stableHostedCoachRequest(old, memoryScope, body, randomUUID);
         hostedRequests.current.set(activeTurn.current, stable);
         while (hostedRequests.current.size > 20)
           hostedRequests.current.delete(hostedRequests.current.keys().next().value!);
@@ -642,6 +1123,8 @@ export function Coach({ navigation }: { navigation: any }) {
         {
           userId: active.coachIdentity ?? null,
           pairRevision,
+          ...(active.accountRequired ? { accountRevision: active.accountRevision } : {}),
+          ...(openAiPermission ? { openAiPermission } : {}),
           ...(active.hostedCoach
             ? { currentHostedAgeBand: () => currentAgeBand.current }
             : {}),
@@ -664,10 +1147,17 @@ export function Coach({ navigation }: { navigation: any }) {
       if (
         !mounted.current ||
         !remoteAllowed.current ||
+        !coachAccountAgeAllowed(currentAgeBand.current) ||
         controller.signal.aborted ||
         !generation.current.matches(epoch)
       )
         return;
+      if (active.chatProvider === "openai") assertOpenAiCoachPermission(openAiPermission);
+      const reportedUsage = readAIUsage(value);
+      if (reportedUsage) {
+        usageSequence.current++;
+        setUsage({ key: consentKey(active), value: reportedUsage });
+      }
       const reply = validateCoachReply(
         value,
         context.allowedDrillIds,
@@ -679,7 +1169,7 @@ export function Coach({ navigation }: { navigation: any }) {
           status: "complete",
           note: undefined,
           answer: reply,
-          memoryScope: active.chatMemoryAvailable ? consentKey(active) : undefined,
+          memoryScope: active.chatMemoryAvailable ? memoryScope : undefined,
         }),
       );
       setMessage("");
@@ -687,6 +1177,10 @@ export function Coach({ navigation }: { navigation: any }) {
     } catch (e) {
       if (!generation.current.matches(epoch)) return;
       e = coachRequestFailure(e, pairRevision, coachPairRevision());
+      if (mounted.current && e instanceof ServiceError && e.usage) {
+        usageSequence.current++;
+        setUsage({ key: consentKey(active), value: e.usage });
+      }
       if (mounted.current && remoteAllowed.current)
         setReconnectAvailable(Boolean(active.hostedCoach) && coachReconnectAvailable(e));
       flow.current.cancel();
@@ -701,7 +1195,21 @@ export function Coach({ navigation }: { navigation: any }) {
           setPairing(false);
         }
       }
-      if (e instanceof ServiceError && e.code === "pair_required") {
+      if (
+        e instanceof ServiceError &&
+        e.code === "auth_required" &&
+        active.accountRequired
+      ) {
+        setSignInRequired(true);
+        setUsage(null);
+        setPairing(false);
+        setDisclosure(false);
+      }
+      if (
+        e instanceof ServiceError &&
+        e.code === "pair_required" &&
+        !active.accountRequired
+      ) {
         const cleared = await forgetCoachPair(pairRevision);
         if (
           !mounted.current ||
@@ -748,17 +1256,22 @@ export function Coach({ navigation }: { navigation: any }) {
         }
       }
       if (mounted.current && remoteAllowed.current && generation.current.matches(epoch)) {
-        if (e instanceof ServiceError && e.code === "pair_required")
+        if (
+          e instanceof ServiceError &&
+          e.code === "pair_required" &&
+          !active.accountRequired
+        )
           markTurn("queued", "Pair phone to retry");
         else
           failTurn(
             e instanceof Error && e.name !== "AbortError"
               ? e.message
-              : "AI took too long. Retry or use the offline guide.",
+              : onlineText.timedOut,
           );
       }
     } finally {
       clearTimeout(timer);
+      if (request.current === controller) paidRequestActive.current = false;
       if (mounted.current && generation.current.matches(epoch)) {
         setBusy(false);
         setAwaitingReply(false);
@@ -890,6 +1403,10 @@ export function Coach({ navigation }: { navigation: any }) {
     });
   }
   const paused = busy || checking || disclosure || pairing || permissionPopup;
+  const signInEntry =
+    allowed &&
+    (signInRequired || Boolean(service?.accountRequired && !playerAccount.userId));
+  const sendDisabled = paused || (!signInEntry && !message.trim());
   useEffect(() => {
     if (!focused || paused || !message.trim()) setSendPressed(false);
   }, [focused, paused, message]);
@@ -908,7 +1425,13 @@ export function Coach({ navigation }: { navigation: any }) {
       <CoachPermissionPopup
         visible={permissionPopup}
         ageBand={data.profile.ageBand}
+        accountId={service?.accountRequired ? service.coachIdentity : undefined}
         onlineReady={Boolean(service?.chatAvailable)}
+        onGuardianDecision={
+          data.profile.ageBand === "13to17" && service?.accountRequired
+            ? guardianDecision
+            : undefined
+        }
         onDone={(result) => {
           setPermissionPopup(false);
           if (
@@ -918,26 +1441,14 @@ export function Coach({ navigation }: { navigation: any }) {
             return;
           if (
             result === "allowed" &&
-            service?.hostedCoach &&
-            service.chatProvider === "openai" &&
-            coachPermissionStore.allowed(currentAgeBand.current)
+            service?.chatProvider === "openai" &&
+            basicPermission(service)
           ) {
-            savedConsent.current =
-              shareSaved && savedChoiceScope.current === service.coachIdentity
-                ? consentKey(service)
-                : null;
-            flow.current.approve(consentKey(service));
-            const question = flow.current.take(consentKey(service));
-            if (question) void sendAI(question, service);
+            void continueQuestion(service);
           } else {
             explicitOnline.current = false;
-            chooseOffline();
-            if (result === "failed")
-              setConnection(
-                permissionText(
-                  "Permission could not be saved. Built-in guidance is still available.",
-                ),
-              );
+            cancelQuestion();
+            if (result === "failed") setConnection(onlineText.permissionSaveFailed);
           }
         }}
       />
@@ -959,33 +1470,28 @@ export function Coach({ navigation }: { navigation: any }) {
             scroll.current?.scrollToEnd({ animated: false });
         }}
       >
-        <Text style={s.small}>
-          {mode === "offline"
-            ? copy("Offline guide · no AI")
-            : mode === "ai"
-              ? format("AI assistant · {0}", provider)
-              : copy("AI training assistant")}
+        <Text style={s.sectionLabel}>
+          {mode === "ai"
+            ? format("AI assistant · {0}", provider)
+            : copy("AI training assistant")}
         </Text>
-        {hostedAgeBlocked ? (
+        {ageBlocked ? (
           <Text style={s.body} accessibilityLiveRegion="polite">
             {hostedAccess.reason === "age_unknown"
-              ? copy(
-                  "Choose your actual age range in Settings before using public AI Coach. Built-in plans and guidance are still available.",
-                )
-              : copy(
-                  "Public AI Coach is not available for players under 18 in this version. Built-in plans and guidance are still available.",
-                )}
+              ? onlineText.ageRequired
+              : data.profile.ageBand === "13to17"
+                ? guardianText.accountOnly
+                : onlineText.ageRestricted}
+          </Text>
+        ) : !COACH_REMOTE_ENABLED ? (
+          <Text style={s.body} accessibilityLiveRegion="polite">
+            {onlineText.notConfigured}
           </Text>
         ) : null}
         {!turns.length ? (
           <View style={styles.welcome}>
             <Text style={[s.body, styles.chatText, { color: C.ink }]}>
-              {coachPresentation(
-                COACH_REMOTE_ENABLED
-                  ? "What will you practice today?"
-                  : "AI not connected. Use the built-in guide.",
-                locale,
-              )}
+              {coachPresentation("What will you practice today?", locale)}
             </Text>
             <View style={styles.suggestions}>
               {suggestions.map((question) => (
@@ -998,7 +1504,7 @@ export function Coach({ navigation }: { navigation: any }) {
                     locale,
                   )}
                   onPress={() => {
-                    setMessage(question);
+                    editMessage(question);
                     haptic("selection");
                   }}
                   style={({ pressed }) => [
@@ -1069,7 +1575,7 @@ export function Coach({ navigation }: { navigation: any }) {
                       accessibilityRole="button"
                       disabled={paused}
                       onPress={() => {
-                        setMessage(drillFollowup(turn.answer!.drillIds)!);
+                        editMessage(drillFollowup(turn.answer!.drillIds)!);
                         haptic("selection");
                       }}
                       style={styles.followup}
@@ -1080,12 +1586,10 @@ export function Coach({ navigation }: { navigation: any }) {
                     </ScalePressable>
                   ) : null}
                   <Text style={[s.small, styles.source]}>
-                    {turn.answer.source === "offline"
-                      ? copy("Offline guide · fixed rules")
-                      : format(
-                          "AI · {0}",
-                          turn.answer.source === "gemini" ? "Google Gemini" : "OpenAI",
-                        )}
+                    {format(
+                      "AI · {0}",
+                      turn.answer.source === "gemini" ? "Google Gemini" : "OpenAI",
+                    )}
                   </Text>
                 </View>
               </View>
@@ -1099,37 +1603,28 @@ export function Coach({ navigation }: { navigation: any }) {
             </View>
           </View>
         ) : null}
-        {allowed && mode === "offline" && !paused ? (
-          <ScalePressable
-            accessibilityRole="button"
-            onPress={() => {
-              explicitOnline.current = true;
-              setMode("auto");
-            }}
-            style={styles.modeSwitch}
-          >
-            <Text style={s.small}>{copy("Use AI coach")}</Text>
-          </ScalePressable>
-        ) : null}
-        {HOSTED_COACH_REQUESTED && HOSTED_COACH_CONFIG && allowed ? (
+        {service?.chatProvider === "openai" && allowed && !disclosure ? (
           <View style={styles.sharingRow}>
             <View style={styles.grow}>
-              <Text style={s.body}>
-                {permissionText("Include saved training for this chat")}
-              </Text>
-              <Text style={s.small}>
-                {copy(
-                  "Current plan, last 8 sessions and 12 self-reported tests for this chat.",
-                )}
-              </Text>
+              <Text style={s.body}>{copy("Include saved training")}</Text>
+              {data.profile.ageBand === "13to17" &&
+              guardianConsent.current?.savedTrainingAllowed !== true ? (
+                <Text style={s.small}>{guardianText.savedNotAllowed}</Text>
+              ) : null}
             </View>
             <Switch
               accessibilityLabel={permissionText("Include saved training for this chat")}
-              value={shareSaved}
+              value={savedTrainingIncluded(service)}
+              disabled={
+                paused ||
+                (data.profile.ageBand === "13to17" &&
+                  (guardianConsent.current?.savedTrainingAllowed !== true ||
+                    permission.record?.savedTrainingAllowed !== true))
+              }
               onValueChange={(value) => {
                 setShareSaved(value);
-                savedChoiceScope.current = value ? hostedCoachIdentityScope() : null;
-                savedConsent.current = value && service ? consentKey(service) : null;
+                savedChoiceScope.current = requestConsentScope(service);
+                savedConsent.current = value ? requestConsentScope(service) : null;
               }}
               trackColor={{ true: C.green }}
             />
@@ -1182,8 +1677,8 @@ export function Coach({ navigation }: { navigation: any }) {
               kind="lime"
             />
             <Button
-              label={copy("Keep offline guide")}
-              onPress={chooseOffline}
+              label={onlineText.cancel}
+              onPress={() => cancelQuestion(onlineText.cancelled)}
               kind="secondary"
               disabled={checking || busy}
             />
@@ -1197,15 +1692,30 @@ export function Coach({ navigation }: { navigation: any }) {
         {disclosure && allowed ? (
           <View style={[styles.consent, { backgroundColor: C.soft }]}>
             <Text style={s.h3}>{copy("Before you use AI")}</Text>
-            <Text style={s.body}>
-              {provider} {copy("receives your")}{" "}
-              {service?.chatMemoryAvailable
-                ? copy("messages, recent replies")
-                : "question"}
-              {copy(
-                "and training preferences to generate a reply. Videos and body measurements stay on this device.",
-              )}
-            </Text>
+            {service?.chatProvider === "openai" ? (
+              <Text style={s.body}>
+                {permissionText(
+                  "Coach sends questions, recent replies, position, training focus, your saved plan, recent sessions and self-reported tests to OpenAI. Avoid private details.",
+                )}
+              </Text>
+            ) : (
+              <Text style={s.body}>
+                {provider} {copy("receives your")}{" "}
+                {service?.chatMemoryAvailable
+                  ? copy("messages, recent replies")
+                  : "question"}
+                {copy(
+                  "and training preferences to generate a reply. Videos and body measurements stay on this device.",
+                )}
+              </Text>
+            )}
+            {service?.chatProvider === "openai" ? (
+              <Text style={s.small}>
+                {permissionText(
+                  "Saved training is included after you allow OpenAI. You can turn it off for a chat or clear permission in Settings. Saved context excludes names, body measurements, private notes and videos.",
+                )}
+              </Text>
+            ) : null}
             {service?.hostedCoach ? (
               <>
                 <Text style={s.small}>
@@ -1224,40 +1734,85 @@ export function Coach({ navigation }: { navigation: any }) {
             <View style={styles.sharingRow}>
               <View style={styles.grow}>
                 <Text style={s.body}>{copy("Include saved training")}</Text>
-                <Text style={s.small}>
-                  {copy(
-                    "Current plan, last 8 sessions and 12 self-reported tests for this chat.",
-                  )}
-                </Text>
               </View>
               <Switch
                 accessibilityLabel={copy("Include saved training in this chat")}
-                value={shareSaved}
-                onValueChange={setShareSaved}
+                value={
+                  service?.chatProvider === "openai"
+                    ? savedChoiceScope.current === requestConsentScope(service)
+                      ? shareSaved
+                      : true
+                    : shareSaved
+                }
+                onValueChange={(value) => {
+                  setShareSaved(value);
+                  if (service?.chatProvider === "openai")
+                    savedChoiceScope.current = requestConsentScope(service);
+                }}
                 trackColor={{ true: C.green }}
               />
             </View>
             <Button
-              label={copy("Send question")}
+              label={
+                service?.chatProvider === "openai"
+                  ? permissionText("Use OpenAI for Coach")
+                  : copy("Send question")
+              }
               kind="lime"
               onPress={() => {
-                if (!service || !flow.current.question) return;
-                savedConsent.current = shareSaved ? consentKey(service) : null;
-                flow.current.approve(consentKey(service));
+                if (
+                  !service ||
+                  !flow.current.question ||
+                  !coachAccountAgeAllowed(currentAgeBand.current)
+                )
+                  return;
+                const scope = requestConsentScope(service);
+                if (service.chatProvider === "openai")
+                  savedConsent.current = savedTrainingIncluded(service) ? scope : null;
+                else {
+                  savedChoiceScope.current = shareSaved ? scope : null;
+                  savedConsent.current = shareSaved ? scope : null;
+                }
+                flow.current.approve(scope);
                 setDisclosure(false);
-                const question = flow.current.take(consentKey(service));
+                const question = flow.current.take(scope);
                 if (question) void sendAI(question, service);
               }}
             />
             <Button
-              label={copy("Keep offline guide")}
+              label={onlineText.cancel}
               kind="secondary"
-              onPress={chooseOffline}
+              onPress={() => cancelQuestion(onlineText.cancelled)}
             />
           </View>
         ) : null}
       </ScrollView>
       <View style={[styles.composerArea, { backgroundColor: C.bg }]}>
+        {signInEntry ? (
+          socialAgeAllowed(data.profile.ageBand) ? (
+            <Button
+              label={accountText.signIn}
+              kind="secondary"
+              onPress={openPlayerSignIn}
+            />
+          ) : (
+            <Text style={s.small}>{accountText.restricted}</Text>
+          )
+        ) : null}
+        {allowed ? (
+          <AIUsageLine
+            usage={
+              service &&
+              usage?.key === consentKey(service) &&
+              (!service.accountRequired ||
+                (service.coachIdentity === playerAccount.userId &&
+                  service.accountRevision === playerAccount.revision))
+                ? usage.value
+                : null
+            }
+            feature="coach"
+          />
+        ) : null}
         <View
           style={[
             styles.composer,
@@ -1266,33 +1821,25 @@ export function Coach({ navigation }: { navigation: any }) {
         >
           <ConcentricSendBackground
             fill={C.lime}
-            opacity={!message.trim() || paused ? 0.45 : sendPressed ? 0.8 : 1}
+            opacity={sendDisabled ? 0.45 : sendPressed ? 0.8 : 1}
           />
           <TextInput
-            accessibilityLabel={
-              mode === "offline"
-                ? copy("Question for offline training guide")
-                : copy("Message to coach")
-            }
+            accessibilityLabel={copy("Message to coach")}
             value={message}
-            onChangeText={setMessage}
+            onChangeText={editMessage}
             maxLength={1500}
             multiline
             numberOfLines={1}
-            placeholder={
-              mode === "offline" ? copy("Ask the offline guide…") : copy("Message Coach…")
-            }
+            placeholder={copy("Message Coach…")}
             placeholderTextColor={C.muted}
             editable={!paused}
             style={[s.body, styles.input, { color: C.ink }]}
           />
           <ScalePressable
             accessibilityRole="button"
-            accessibilityLabel={
-              mode === "offline" ? copy("Ask offline guide") : copy("Send question")
-            }
-            accessibilityState={{ disabled: !message.trim() || paused }}
-            disabled={!message.trim() || paused}
+            accessibilityLabel={signInEntry ? accountText.signIn : copy("Send question")}
+            accessibilityState={{ disabled: sendDisabled }}
+            disabled={sendDisabled}
             onPressIn={() => setSendPressed(true)}
             onPressOut={() => setSendPressed(false)}
             onPress={() => void send()}
@@ -1300,11 +1847,15 @@ export function Coach({ navigation }: { navigation: any }) {
               styles.send,
               {
                 backgroundColor: hasNativeConcentricCorners ? "transparent" : C.lime,
-                opacity: !message.trim() || paused ? 0.45 : pressed ? 0.8 : 1,
+                opacity: sendDisabled ? 0.45 : pressed ? 0.8 : 1,
               },
             ]}
           >
-            <ArrowUp size={18} color={C.onLime} strokeWidth={1.5} />
+            {signInEntry ? (
+              <LogIn size={18} color={C.onLime} strokeWidth={1.5} />
+            ) : (
+              <ArrowUp size={18} color={C.onLime} strokeWidth={1.5} />
+            )}
           </ScalePressable>
         </View>
       </View>
@@ -1351,9 +1902,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     maxWidth: 520,
   },
-  // Reserve a few response lines while an actual request is pending.
-  // This is layout space, not a simulated answer or invented work.
-  pendingAnswer: { minHeight: 96, flex: 1 },
+  pendingAnswer: { flex: 1 },
   chatText: { fontSize: 16, lineHeight: 24 },
   grow: { flex: 1, gap: 4 },
   drill: {
@@ -1403,13 +1952,6 @@ const styles = StyleSheet.create({
     gap: 8,
     minHeight: 48,
     paddingHorizontal: 8,
-  },
-  modeSwitch: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    paddingHorizontal: 12,
   },
   consent: { padding: 16, gap: 12, borderRadius: 16 },
   pairInput: { minHeight: 52, padding: 12, borderWidth: 1, borderRadius: 12 },

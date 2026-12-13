@@ -1,5 +1,12 @@
 import { scheduleForDate } from "./trainingSchedule";
-import { allowed, days, type AppData, type Drill, type Profile } from "./model";
+import {
+  allowed,
+  days,
+  matchPlan,
+  type AppData,
+  type Drill,
+  type Profile,
+} from "./model";
 import { localDateKey } from "./planning";
 
 export const PROGRAM_ID = "midfielder-4-week" as const;
@@ -267,7 +274,7 @@ export function discardPausedTrainingProgram(
     revision(data.trainingProgram) !== revision(expected)
   )
     return data;
-  return { ...data, trainingProgram: undefined };
+  return { ...data, trainingProgram: undefined, positionProgramSetupHandled: true };
 }
 export function startTrainingProgram(
   data: AppData,
@@ -354,7 +361,7 @@ export function programWeekSetup(
   const reserved = new Set(
     requested.filter((id) => catalog.some((d) => d.id === id && allowed(d, profile))),
   );
-  const slots: { requestedId: string; id: string }[] = [];
+  const slots: { requestedId: string; id: string; focus?: true }[] = [];
   for (const id of requested) {
     const match = [id, ...(alternatives[id] ?? [])].find(
       (candidate) =>
@@ -364,6 +371,32 @@ export function programWeekSetup(
     );
     if (match) slots.push({ requestedId: id, id: match });
   }
+  const rolePrograms: Partial<Record<NonNullable<Profile["position"]>, ProgramId>> = {
+    Goalkeeper: "goalkeeper-4-week",
+    Defender: "defender-4-week",
+    Midfielder: "midfielder-4-week",
+    Forward: "forward-4-week",
+  };
+  // A position program supports the player's chosen focus alongside its weekly
+  // role work. An explicitly chosen different program keeps its own curriculum.
+  if (
+    !data.planCustomized &&
+    profile.position &&
+    data.trainingProgram?.id === rolePrograms[profile.position] &&
+    !slots.some((slot) => catalog.find((d) => d.id === slot.id)?.skill === profile.goal)
+  ) {
+    const focusId = matchPlan(catalog, profile).find(
+      (id) => catalog.find((d) => d.id === id)?.skill === profile.goal,
+    );
+    if (focusId) {
+      const index = Math.max(0, slots.length - 1);
+      slots[index] = {
+        requestedId: slots[index]?.requestedId ?? focusId,
+        id: focusId,
+        focus: true,
+      };
+    }
+  }
   return slots;
 }
 
@@ -371,7 +404,10 @@ export function programCatalog(data: AppData, catalog: Drill[], now = new Date()
   if (data.trainingProgram?.paused) return catalog;
   const progress = programProgress(data, now);
   if (!progress || progress.complete || data.planCustomized) return catalog;
-  const selectedIds = new Set(programDrillIds(data, catalog, now));
+  const slots = programWeekSetup(data, catalog, progress.week, now);
+  // Added focus work follows its own authored stages. Applying a turn/passing
+  // week's extra movement rule could contradict a finishing preparation drill.
+  const selectedIds = new Set(slots.filter((slot) => !slot.focus).map((slot) => slot.id));
   // Only session-assigned drills receive weekly guidance; keep earned difficulty.
   return catalog.map((d) => {
     if (!selectedIds.has(d.id)) return d;

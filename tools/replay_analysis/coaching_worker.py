@@ -46,7 +46,7 @@ def sample_video(path, target_fps=5):
         return frames, min(30,(index)/fps), size, fps/step
     finally: cap.release()
 
-def feedback(path,context):
+def feedback(path,context,before_dispatch=None):
     frames,duration,_,_=sample_video(path,1)
     selected=[frames[round(i*(len(frames)-1)/min(7,len(frames)-1))] for i in range(min(8,len(frames)))] if len(frames)>1 else frames
     content=[{'type':'input_text','text':f'Clip duration {duration:.3f} seconds. Only {len(selected)} sampled frames follow.'}]
@@ -54,7 +54,7 @@ def feedback(path,context):
         ok,jpeg=cv2.imencode('.jpg',image,[cv2.IMWRITE_JPEG_QUALITY,75])
         if not ok: raise InvalidVideo('A sampled frame could not be encoded.')
         content.extend([{'type':'input_text','text':f'Frame at {t:.4f} seconds'},{'type':'input_image','detail':'low','image_url':'data:image/jpeg;base64,'+base64.b64encode(jpeg).decode()}])
-    return respond(content,context,duration)
+    return respond(content,context,duration,before_dispatch=before_dispatch)
 
 def joints(path,model=POSE_MODEL,selection=None,candidate_observer=None):
     if not pose_available(model): raise CoachingError('joint_view_unavailable','Joint View needs the verified MediaPipe model and dependency on the analysis computer.')
@@ -62,10 +62,13 @@ def joints(path,model=POSE_MODEL,selection=None,candidate_observer=None):
     from mediapipe.tasks import python
     from mediapipe.tasks.python import vision
     frames,duration,size,sample_fps=sample_video(path,5)
-    options=vision.PoseLandmarkerOptions(base_options=python.BaseOptions(model_asset_path=str(model)),running_mode=vision.RunningMode.VIDEO,num_poses=6 if selection else 1,min_pose_detection_confidence=.5,min_pose_presence_confidence=.5,min_tracking_confidence=.5)
+    # Looking for only one pose hides other players and can confidently attach
+    # the overlay to an arbitrary person. Inspect multiple candidates even when
+    # the experimental selected-player contract is disabled.
+    options=vision.PoseLandmarkerOptions(base_options=python.BaseOptions(model_asset_path=str(model)),running_mode=vision.RunningMode.VIDEO,num_poses=6,min_pose_detection_confidence=.5,min_pose_presence_confidence=.5,min_tracking_confidence=.5)
     from target_tracking import validate_selection, source_hash, candidate, associate
     if selection: validate_selection(selection,source_hash(path),duration)
-    result=[]; visible=0; detections=[]; previous_hist=None
+    result=[]; visible=0; detections=[]; previous_hist=None; ambiguous_run=0
     with vision.PoseLandmarker.create_from_options(options) as detector:
         for t,image in frames:
             output=detector.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(image,cv2.COLOR_BGR2RGB)),round(t*1000)+1)
@@ -78,6 +81,16 @@ def joints(path,model=POSE_MODEL,selection=None,candidate_observer=None):
                 body=candidate(points)
                 if body: candidates.append(body)
             points=([{'x':round(p.x,5),'y':round(p.y,5),'visibility':round(p.visibility,4)} if all(math.isfinite(v) for v in (p.x,p.y,p.visibility,p.presence)) and 0<=p.x<=1 and 0<=p.y<=1 and p.visibility>=.7 and p.presence>=.7 else None for p in output.pose_landmarks[0]] if output.pose_landmarks else [None]*33)
+            if not selection:
+                # A single close-up frame can hallucinate an extra body even
+                # at high confidence. Leave that frame blank; require sustained
+                # ambiguity before refusing the whole clip. Tiny background
+                # detections and bodies without a visible head do not qualify.
+                people=[c for c in candidates if c['confidence']>=.8 and c['joints'][0] is not None and c['box']['height']>=.15 and c['torsoScale']>=.035]
+                ambiguous_run=ambiguous_run+1 if len(people)>1 else 0
+                if ambiguous_run>=2:
+                    raise CoachingError('target_ambiguous','More than one person is visible. Choose a clip with one whole person clearly visible.')
+                if len(people)>1: points=[None]*33
             hist=cv2.calcHist([cv2.cvtColor(image,cv2.COLOR_BGR2HSV)],[0,1],None,[24,16],[0,180,0,256])
             cv2.normalize(hist,hist)
             cut=previous_hist is not None and cv2.compareHist(previous_hist,hist,cv2.HISTCMP_BHATTACHARYYA)>.55
@@ -91,23 +104,25 @@ def joints(path,model=POSE_MODEL,selection=None,candidate_observer=None):
         result=[{'timestampSeconds':r['timestampSeconds'],'joints':r.get('joints',[None]*33)} for r in association['frames']]
         visible=sum(all(row['joints'][i] is not None for i in (0,11,12,23,24,25,26,27,28,31,32)) for row in result)
         for row in association['frames']: row.pop('joints',None)
-    return {**({'targetSelection':selection,'targetAssociation':association} if selection else {}),'durationSeconds':duration,'width':size[0],'height':size[1],'sampleFps':sample_fps,'frames':result,'fullBodyVisible':visible/len(result)>=.7,'visibleFrameFraction':round(visible/len(result),3),'limitations':'Experimental estimated 2D joints, sampled up to 5 fps. Visibility is model confidence, not accuracy. No form rating, repetition count, injury assessment or OVR change. Keep one whole person visible; gaps remain blank.'}
+    return {**({'targetSelection':selection,'targetAssociation':association} if selection else {}),'durationSeconds':duration,'width':size[0],'height':size[1],'sampleFps':sample_fps,'frames':result,'fullBodyVisible':visible/len(result)>=.7,'visibleFrameFraction':round(visible/len(result),3),'limitations':'Experimental estimated 2D joints, sampled up to 5 fps. Visibility is model confidence, not accuracy. Player identity is not verified. No form rating, repetition count, injury assessment or OVR change. Keep one whole person visible; uncertain frames remain blank.'}
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['coach','pose','food','shot-review']);p.add_argument('video');p.add_argument('result');p.add_argument('--context');p.add_argument('--include-pose',action='store_true');p.add_argument('--target');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['coach','pose','food','shot-review']);p.add_argument('video');p.add_argument('result');p.add_argument('--context');p.add_argument('--include-pose',action='store_true');p.add_argument('--target');p.add_argument('--dispatch-gate',action='store_true');args=p.parse_args()
+    from dispatch_gate import before_provider
+    dispatch = before_provider if args.dispatch_gate else None
     selection=json.loads(Path(args.target).read_text()) if args.target else None
     try:
         if args.mode=='shot-review':
             from shot_review import review
-            value=review(args.video,selection=selection)
+            value=review(args.video,selection=selection,before_dispatch=dispatch)
             if args.include_pose:
                 try: value['pose']=joints(args.video,selection=selection) if pose_available() else None
                 except Exception: value['pose']=None
         elif args.mode=='food':
             from food_image import estimate
-            value=estimate(Path(args.video),json.loads(Path(args.context).read_text()))
+            value=estimate(Path(args.video),json.loads(Path(args.context).read_text()),before_dispatch=dispatch)
         else:
-            value=feedback(args.video,json.loads(Path(args.context).read_text())) if args.mode=='coach' else joints(args.video,selection=selection)
+            value=feedback(args.video,json.loads(Path(args.context).read_text()),before_dispatch=dispatch) if args.mode=='coach' else joints(args.video,selection=selection)
         output={'ok':True,'analysis':value}
     except (InvalidVideo,CoachingError) as e: output={'ok':False,'error':{'code':getattr(e,'code','invalid_video'),'message':getattr(e,'message',str(e))}}
     except Exception: output={'ok':False,'error':{'code':'analysis_failed','message':'This clip could not be processed. Try another recording.'}}

@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+import uuid
 from unittest.mock import patch
 import cv2
 import numpy as np
@@ -108,34 +109,48 @@ class EndpointTests(unittest.TestCase):
             service = server.Service(('127.0.0.1', 0), 'public-session', Path(tmp)/'model', tmp)
             thread = threading.Thread(target=service.serve_forever, daemon=True); thread.start()
             pair = service.pairing.exchange(service.pairing.code)['pairToken']
-            def request(path='/shot-review', headers=None, body=b'video'):
+            def request(path='/shot-review', headers=None, body=b'video', operation=None):
                 conn = http.client.HTTPConnection('127.0.0.1', service.server_port, timeout=5)
-                conn.request('GET' if path == '/health' else 'POST', path, body=None if path == '/health' else body, headers={'Authorization': 'Bearer public-session', 'Content-Type': 'video/mp4', **(headers or {})})
+                conn.request('GET' if path in ('/health', '/usage') else 'POST', path, body=None if path in ('/health', '/usage') else body, headers={'Authorization': 'Bearer public-session', 'Content-Type': 'video/mp4', 'X-Request-ID': operation or str(uuid.uuid4()), **(headers or {})})
                 response = conn.getresponse(); result = response.status, json.loads(response.read()); conn.close()
                 deadline = time.monotonic()+1
                 while server.GATE.locked() and time.monotonic() < deadline: time.sleep(.005)
                 return result
-            def worker(command, **kwargs):
+            def worker(command, timeout, reserve):
                 self.assertIn('shot-review', command); self.assertIn('--include-pose', command)
+                reserve()
                 Path(command[4]).write_text(json.dumps({'ok': True, 'analysis': {'score': None, 'pose': None}}))
-                return type('Process', (), {'returncode': 0})()
+                return 0
             try:
                 self.assertTrue(request('/health')[1]['shotReviewAvailable'])
-                with patch('server.subprocess.run', side_effect=worker) as process:
+                with patch('server.run_gated_worker', side_effect=worker) as process:
                     self.assertEqual(request()[0], 401)
                     self.assertEqual(coaching.AI_ATTEMPTS, 0); process.assert_not_called()
                     self.assertEqual(request(headers={'Authorization': ''})[0], 401)
                     headers = {'X-Coach-Pair': pair, 'X-Include-Pose': '1'}
                     self.assertEqual(request(headers={**headers, 'Content-Length': str(server.MAX_BYTES+1)}, body=b'')[0], 413)
-                    self.assertEqual(request(headers=headers)[0], 200)
-                    self.assertEqual(coaching.AI_ATTEMPTS, 1)
+                    status, value = request(headers=headers)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(value['usage']['analysis']['used'], 1)
+                    self.assertEqual(coaching.AI_ATTEMPTS, 0)
                     self.assertEqual(list(Path(tmp).glob('request-*')), [])
-                with patch('server.subprocess.run', side_effect=server.subprocess.TimeoutExpired('worker', 90)):
-                    self.assertEqual(request(headers=headers)[0], 504)
+                operation = str(uuid.uuid4())
+                def timeout(command, seconds, reserve):
+                    reserve()
+                    raise server.subprocess.TimeoutExpired('worker', seconds)
+                with patch('server.run_gated_worker', side_effect=timeout) as process:
+                    status, value = request(headers=headers, operation=operation)
+                    self.assertEqual(status, 504)
+                    self.assertEqual(value['usage']['analysis']['used'], 2)
+                    self.assertEqual(request(headers=headers, operation=operation)[0], 409)
+                    self.assertEqual(process.call_count, 1)
                     self.assertEqual(list(Path(tmp).glob('request-*')), [])
-                with patch.object(coaching, 'AI_ATTEMPTS', coaching.MAX_AI_ATTEMPTS), patch('server.subprocess.run') as process:
-                    self.assertFalse(request('/health')[1]['shotReviewAvailable'])
-                    self.assertEqual(request(headers=headers)[0], 503); process.assert_not_called()
+                with patch.object(coaching, 'AI_ATTEMPTS', coaching.MAX_AI_ATTEMPTS), patch('server.run_gated_worker', side_effect=worker):
+                    self.assertTrue(request('/health')[1]['shotReviewAvailable'])
+                    status, value = request(headers=headers)
+                    self.assertEqual(status, 429)
+                    self.assertEqual(value['usage']['analysis'], {'limit': 2, 'used': 2, 'remaining': 0})
+                    self.assertEqual(list(Path(tmp).glob('request-*')), [])
                 server.GATE.acquire()
                 try: self.assertEqual(request(headers=headers)[0], 409)
                 finally: server.GATE.release()

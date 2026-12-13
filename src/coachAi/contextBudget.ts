@@ -1,5 +1,6 @@
 export const COACH_CONTEXT_CHARACTERS = 16000;
 export type CoachTrainingContext = {
+  catalogScope?: "authored-only";
   position: string;
   goal: string;
   plan: { id: string; name: string; cue: string }[];

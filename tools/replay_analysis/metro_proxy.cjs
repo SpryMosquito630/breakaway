@@ -13,6 +13,7 @@ module.exports = function analysisMiddleware(
     const route = req.url?.split("?")[0];
     const routes = {
       "/api/replay/health": "/health",
+      "/api/replay/usage": "/usage",
       "/api/replay/analyze": "/analyze",
       "/api/replay/chat": "/chat",
       "/api/replay/pair": "/pair",
@@ -29,7 +30,7 @@ module.exports = function analysisMiddleware(
         "Cache-Control": "no-store",
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Headers":
-          "Authorization, Content-Type, X-User-Token, X-Coach-Pair, X-Include-Pose",
+          "Authorization, Content-Type, X-User-Token, X-Coach-Pair, X-Request-ID, X-Include-Pose, X-Shot-Target, X-Shot-Review-Provider",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       });
       res.end(JSON.stringify(body));
@@ -38,11 +39,13 @@ module.exports = function analysisMiddleware(
     if (
       (route === "/api/replay/pair" && !coachPairing) ||
       (route === "/api/replay/shot-review" && !shotReview) ||
+      (route === "/api/replay/usage" && !coachChat && !shotReview) ||
       (poseOnly &&
         route !== "/api/replay/health" &&
         route !== "/api/replay/pose" &&
         !(shotReview && route === "/api/replay/shot-review") &&
         !(coachChat && route === "/api/replay/chat") &&
+        !((coachChat || shotReview) && route === "/api/replay/usage") &&
         !(coachPairing && route === "/api/replay/pair"))
     )
       return reply(404, {
@@ -50,8 +53,8 @@ module.exports = function analysisMiddleware(
       });
     if (req.method === "OPTIONS") return reply(200, { ok: true });
     if (
-      (route.endsWith("/health") && req.method !== "GET") ||
-      (!route.endsWith("/health") && req.method !== "POST")
+      ((route.endsWith("/health") || route.endsWith("/usage")) && req.method !== "GET") ||
+      (!route.endsWith("/health") && !route.endsWith("/usage") && req.method !== "POST")
     )
       return reply(405, {
         error: { code: "method_not_allowed", message: "Unsupported request method." },
@@ -92,9 +95,15 @@ module.exports = function analysisMiddleware(
       authorization: req.headers.authorization || "",
       "x-user-token": req.headers["x-user-token"] || "",
       "x-coach-pair": req.headers["x-coach-pair"] || "",
+      ...(req.headers["x-request-id"]
+        ? { "x-request-id": req.headers["x-request-id"] }
+        : {}),
       "x-include-pose": req.headers["x-include-pose"] === "1" ? "1" : "0",
       ...(req.headers["x-shot-target"]
         ? { "x-shot-target": req.headers["x-shot-target"] }
+        : {}),
+      ...(route === "/api/replay/shot-review" && req.headers["x-shot-review-provider"]
+        ? { "x-shot-review-provider": req.headers["x-shot-review-provider"] }
         : {}),
       connection: "close",
     };

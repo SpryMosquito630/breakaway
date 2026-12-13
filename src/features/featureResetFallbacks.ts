@@ -19,6 +19,7 @@ export function featureResetFallbacks(
     "breakaway-local-diagnostics-v1",
     "breakaway-language-v1",
     "breakaway-coach-openai-permission-v1",
+    "breakaway-player-avatar-v1",
   ];
   return new Map([
     ...keys.map((key): [string, Reset] => [key, () => storage.removeItem(key)]),

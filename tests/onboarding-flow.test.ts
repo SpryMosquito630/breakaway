@@ -211,11 +211,15 @@ test("weekly commitments and card styles validate independently without creating
     Tue: { activity: weekActivities[1], time: "18:00" },
     Wed: { activity: weekActivities[2] },
   });
-  const withoutNotes = finishOnboardingDraft(initialData(), draft(), drills)!;
+  const { years: _experience, playingLevel: _level, ...optionalNotes } = privateAnswers();
+  const now = new Date(2026, 10, 16, 12);
+  const withoutNotes = finishOnboardingDraft(initialData(), draft(), drills, false, now)!;
   const withNotes = finishOnboardingDraft(
     initialData(),
-    { ...draft(), answers: privateAnswers() },
+    { ...draft(), answers: optionalNotes },
     drills,
+    false,
+    now,
   )!;
   assert.deepEqual(withNotes.profile, withoutNotes.profile);
   assert.deepEqual(withNotes.plan, withoutNotes.plan);

@@ -1,11 +1,52 @@
 # Coach chat
 
-> Historical private-preview notes: the age-independent pairing behavior below
-> describes the local development connection. Public hosted Coach follows the
-> separate [adult-only preparation policy](hosted-coach-client.md) and remains
-> disabled. These notes do not establish live OpenAI readiness.
+> Current local preview (December 12, 2026): `start:analysis` deliberately leaves AI
+> Coach disconnected. Coach now shows an unavailable state instead of local answers. The separate `start:coach` command
+> supports OpenAI only for Breakaway; it needs a server API key and an explicit
+> Responses API model. A ChatGPT subscription does not configure this service.
+> Gemini notes and test results below are historical developer records, not the
+> current activation path. Public hosted Coach remains disabled.
 
-Coach is the fifth tab beside Train, Drills, Analyze and Progress. With `EXPO_PUBLIC_COACH_REMOTE_ENABLED=true`, it opens with a neutral **Coach Breakaway · AI training assistant** header and a message composer. No network or provider request runs on open. Without remote configuration, it opens in **Offline guide · no AI** mode.
+The current normal Coach screen is online-first. It has no canned offline replies or Apple on-device mode. Missing setup, connection failures, declined/failed permission and sign-in needs preserve the question with an honest status and explicit retry. Train and Drills remain usable without online Coach. An eligible adult still reviews OpenAI sharing permission; the per-chat saved-training switch remains available. An existing refusal never creates a local answer or grants consent.
+
+The account service supports ages 13–17 only after an actual parent or guardian makes the on-device declaration. The single **Before you start** screen combines local safety acknowledgements, optional OpenAI sharing and the conditional teen guardian declaration; saved-training sharing is a separate optional scope. Adults see no guardian prompt. A fresh, unchanged onboarding choice can attach once after explicit player sign-in and Send. Legacy pending teen declarations do not attach, and a grant bound to account A never authorizes B.
+
+The server stores the confirmed account UUID, sticky self-declared age band, exact policy, guardian declaration, saved-training scope and grant/revocation/expiry metadata. Chat checks the current grant before dispatch and before accepting or returning a cached reply. Unknown/under-13 ages stay blocked; private accountless pairing and Firebase hosted Coach remain adult-only. Settings can review or revoke teen Coach permission. A teen needs both the current server grant and an explicit current-account declaration on this device; a fresh device or another account replacing that local record requires guardian review again. This is a declared guardian's approval, not verified parent identity, relationship or age, and not a claim of legal compliance. If remote revocation fails, a successfully saved local refusal blocks this device until explicit review; if storage also fails, blocking cannot be guaranteed after restart. Missing SQL or an older account server fails closed. No real provider or email request was made in implementation tests. Historical all-age, offline, Apple and duplicate-popup descriptions below are superseded by this section.
+
+Activation on December 12, 2026 was explicitly approved in this chat. The reviewed consent transaction was applied to Breakaway project `vrlbvqeockemumnwjsuz`; hosted postflight confirmed both private tables have RLS, all four authenticated RPCs match reviewed definitions, and anonymous RPC/direct client table grants are zero. The local account service was restarted with the exact guardian capability, current policy, OpenAI provider, pairing/invites disabled and existing per-account quotas. This does not deploy the separate public hosted service or create a native/App Store build. Deployment evidence is in `output/qa/coach-consent-sql/review-2026-12-12.json`.
+
+The selected December12 server policy is **10 Coach messages and 2 AI video analyses per signed-in player per UTC day**, independently reserved; saved replay viewing is unlimited. Server-side Supabase Auth verification establishes the same player UUID across devices and token refreshes. Anonymous/unconfirmed accounts and private owner invites cannot substitute for player sign-in. Authenticated usage responses expose remaining counts and UTC reset time; counters persist across restarts. A server running the older private-pairing mode still has a shared `preview_service` allowance and must not claim per-player limits. Activating account mode requires matching player-account project configuration, healthy Auth and the coordinated service restart. This policy supersedes five-attempt/per-run descriptions in the historical records below; unused legacy food AI alone retains its old five-attempt session guard. See [the authoritative quota protocol and verification](../tools/replay_analysis/README.md#daily-coach-and-ai-video-policy-december-12-2026). Preparing this policy does not deploy the public hosted service.
+
+## Start private OpenAI Coach with body tracking
+
+Prepare ignored `work/replay-service/coach.env.local` from
+`tools/replay_analysis/coach.env.example`, keep it mode `600`, and set
+`OPENAI_API_KEY`, `OPENAI_MODEL`, `ALLOW_DEV_AI=1` and `COACH_DEV_PAIRING=1`.
+Keep provider credentials server-side. Preserve existing account-authentication
+settings: they take precedence over private development pairing.
+
+After stopping the owning local launcher, run:
+
+```sh
+npm run start:coach -- --go --lan --port 8087
+```
+
+Preserve the port and LAN/tunnel options for the intended preview. This command
+starts the local body tracker and OpenAI Coach, then starts Expo with the current
+analysis bearer and Coach flags. Only Python reads the provider env file; Metro
+receives no provider credentials. A healthy existing OpenAI paired session can be
+reused. An analysis-only, Gemini, or account-authenticated session is left untouched
+and must be coordinated separately; the launcher never replaces it automatically.
+The eight-digit owner code or valid owner invite, disclosure and one-time explicit
+send remain required. The daily policy above applies. This is a private development session, not production hosting.
+
+Without an OpenAI API key/model, the launcher refuses startup before launching
+Expo. Use `npm run start:analysis -- --go --lan --port 8087` for body tracking and
+the built-in training screens while API setup is pending. No live OpenAI
+request has been verified by the December 12 startup checks.
+
+
+Coach is the fifth tab beside Train, Drills, Analyze and Progress. With `EXPO_PUBLIC_COACH_REMOTE_ENABLED=true`, it opens with a neutral **Coach Breakaway · AI training assistant** header and a message composer. No network or provider request runs on open. Without remote configuration, it explains that online Coach is not configured.
 
 ## Age-independent Coach
 
@@ -29,7 +70,7 @@ The prompt limits replies to general football practice, avoids medical/diet/weig
 
 The offline guide uses fixed rules, not a language model. Supported focus requests return compatible catalog drills; unsupported requests explain its available topics. Drill cards open the real drill detail and practice timer.
 
-## Current private cellular test
+## Historical private cellular test
 
 The local Gemini connection is active for the user's explicitly authorized private development test. The API key remains server-only in ignored `work/replay-service/coach.env.local`, permissions 600; no provider key belongs in `EXPO_PUBLIC_*`, app storage or the public bundle. The adapter uses Google's [generateContent REST API](https://ai.google.dev/api/generate-content), structured JSON and bounded response validation. `GEMINI_MODEL` remains explicit; the configured test model is `gemini-3.8-flash`. Gemini enables text chat only; video/food AI is separately tied to OpenAI and remains unavailable without its own configuration.
 
@@ -43,7 +84,7 @@ The ignored `resume-session.py` helper preserves the existing analysis bearer, m
 
 ## Production authentication remains separate
 
-Normal account-authenticated use needs matching server/client Supabase URL and publishable-key settings, an authenticated session, a deployed protected route and server-side provider credentials. This work adds no sign-in UI or production hosting. Supabase configuration always takes precedence over development pairing: the pairing endpoint is unavailable, and missing/expired account JWTs cannot fall back to a paired phone. Account requests retain five attempts per user and 50 total attempts per service run; development pairing retains its separate five-attempt cap.
+Normal account-authenticated use needs matching server/client Supabase URL and publishable-key settings, an authenticated session, a deployed protected route and server-side provider credentials. This work adds no sign-in UI or production hosting. Supabase configuration always takes precedence over development pairing: the pairing endpoint is unavailable, and missing/expired account JWTs cannot fall back to a paired phone. Configured verified-account mode receives the independent10-message/2-video daily allowances with the existing50-dispatch shared safety ceiling, now durable per UTC day. Paired preview devices share the separate10/2 allowance and12-dispatch overall daily ceiling.
 
 A future account-free production integration would need server-verified installation/anonymous-user identity, durable budgets and appropriate platform/account protections. No anonymous production backend or parental-management system is activated by this change.
 
@@ -100,7 +141,7 @@ The secret travels in the URL fragment, after `/--/coach-connect`, so it is abse
 
 Credentials remain bound to an exact service base. A changing Expo tunnel cannot be trusted merely because it presents a public health ID; only an explicit new private launch link can rebind the saved credential. The same owner capability is reused in newly generated private links while unexpired. Native ordinary relaunch/reload at that base then needs no code. Native Expo Go delivery of URL fragments still requires device verification; local parser tests and browser QA do not establish this behavior on a phone.
 
-Provider consent and the existing five-request development quota are unchanged. A public bundle bearer without a valid private capability still gets `pair_required` before any provider request or quota increment. The eight-digit owner code remains a fallback. A verified account continues to use the existing authenticated path instead of this development mechanism.
+Provider consent and private capability checks remain in force alongside the daily policy above. A public bundle bearer without a valid private capability still gets `pair_required` before any provider request or quota increment. The eight-digit owner code remains a fallback. A verified account continues to use the existing authenticated path instead of this development mechanism.
 
 ## Saved training context (November 16, 2026)
 

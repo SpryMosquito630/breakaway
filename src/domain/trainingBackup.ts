@@ -21,6 +21,7 @@ const keys = [
   "playlists",
   "trainingPreferences",
   "trainingProgram",
+  "positionProgramSetupHandled",
   "practiceNotes",
   "achievementPositionDetail",
 ] as const;
@@ -40,6 +41,7 @@ function portableData(data: AppData): AppData {
       "position",
       "goal",
       "experience",
+      "startingOverall",
       "days",
       "minutes",
       "gear",

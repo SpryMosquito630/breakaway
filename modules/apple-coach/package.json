@@ -1,0 +1,7 @@
+{
+  "name": "breakaway-apple-coach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Breakaway's local Apple Foundation Models Coach bridge",
+  "license": "UNLICENSED"
+}

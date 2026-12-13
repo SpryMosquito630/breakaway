@@ -109,10 +109,10 @@ test("opted-in payload stays inside context and whole-request transport budgets"
   assert.ok(utf8Bytes(JSON.stringify(request)) <= 24000);
 });
 
-test("local prompts reflect actual presence of saved sessions and tests without inventing results", () => {
+test("local prompts reflect saved practice without offering retired skill tests", () => {
   const data = initialData();
   assert.match(coachQuestionSuggestions(data, drills)[1], /routine/);
-  assert.match(coachQuestionSuggestions(data, drills)[2], /baseline/);
+  assert.equal(coachQuestionSuggestions(data, drills).length, 2);
   data.history = [session(1)];
   data.assessments = [
     {
@@ -124,7 +124,8 @@ test("local prompts reflect actual presence of saved sessions and tests without 
     },
   ];
   assert.match(coachQuestionSuggestions(data, drills)[1], /saved practice/);
-  assert.match(coachQuestionSuggestions(data, drills)[2], /self-reported/);
+  assert.equal(coachQuestionSuggestions(data, drills).length, 2);
+  assert.doesNotMatch(coachQuestionSuggestions(data, drills).join(" "), /test/i);
 });
 
 test("follow-up uses a real recommended catalog drill, never a fabricated skill observation", () => {

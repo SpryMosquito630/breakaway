@@ -1,7 +1,6 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   AppState,
   Easing,
@@ -16,6 +15,8 @@ import { drillMovements } from "../data/drill-movements";
 import { createMovementGuide, type GuideFrame } from "../domain/movement-guide";
 import { DrillMovement } from "./DrillMovement";
 import { useTheme } from "../theme/ThemeProvider";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { createGuidePlayback } from "./guidePlayback";
 
 const DURATION = 6500;
 
@@ -98,38 +99,43 @@ export function AnimatedDrillGuide({
     [movement, drillId],
   );
   const progress = useRef(new Animated.Value(0)).current;
-  const position = useRef(0);
-  const running = useRef(false);
   const autoStarted = useRef(false);
   const animation = useRef<Animated.CompositeAnimation | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [complete, setComplete] = useState(false);
-  // Keep the static guide while the system preference is being read.
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const [{ position, playing, complete }, setPlaybackState] = useState({
+    position: 0,
+    playing: false,
+    complete: false,
+  });
+  const [playback] = useState(() =>
+    createGuidePlayback({
+      start: (from, finish) => {
+        animation.current = Animated.timing(progress, {
+          toValue: 1,
+          duration: DURATION * (1 - from),
+          easing: Easing.linear,
+          useNativeDriver: Platform.OS !== "web",
+          isInteraction: false,
+        });
+        animation.current.start(({ finished }) => finish(finished));
+      },
+      stop: (acknowledge) => {
+        animation.current?.stop();
+        animation.current = null;
+        progress.stopAnimation(acknowledge);
+      },
+      reset: () => progress.setValue(0),
+      onChange: setPlaybackState,
+    }),
+  );
+  const reduceMotion = useReducedMotion();
   const [foreground, setForeground] = useState(
     AppState.currentState !== "background" && AppState.currentState !== "inactive",
   );
   const [width, setWidth] = useState(0);
-  const pause = useCallback(() => {
-    running.current = false;
-    animation.current?.stop();
-    progress.stopAnimation((value) => {
-      position.current = value;
-    });
-    setPlaying(false);
-  }, [progress]);
+  const pause = useCallback(() => playback.pause(), [playback]);
 
   useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((value) => {
-        if (mounted) setReduceMotion(value);
-      })
-      .catch(() => {});
-    const preference = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduceMotion,
-    );
+    playback.activate();
     const appState = AppState.addEventListener("change", (state) =>
       setForeground(state === "active"),
     );
@@ -137,55 +143,28 @@ export function AnimatedDrillGuide({
     const appBlur =
       Platform.OS === "android" ? AppState.addEventListener("blur", pause) : undefined;
     return () => {
-      mounted = false;
-      preference.remove();
       appState.remove();
       appBlur?.remove();
-      running.current = false;
-      animation.current?.stop();
-      progress.stopAnimation();
+      playback.dispose();
     };
-  }, [progress, pause]);
+  }, [playback, pause]);
 
   useEffect(() => {
-    pause();
-    progress.setValue(0);
-    position.current = 0;
-    setComplete(false);
+    playback.reset();
     autoStarted.current = false;
-  }, [drillId, pause, progress]);
+  }, [drillId, playback]);
 
   useEffect(() => {
     if (!active || !foreground || reduceMotion) pause();
   }, [active, foreground, reduceMotion, pause]);
 
   const play = () => {
-    if (running.current) {
+    if (playback.playing) {
       pause();
       return;
     }
     if (!active || !foreground || reduceMotion || !width) return;
-    if (position.current >= 0.999) {
-      progress.setValue(0);
-      position.current = 0;
-    }
-    running.current = true;
-    setPlaying(true);
-    setComplete(false);
-    animation.current = Animated.timing(progress, {
-      toValue: 1,
-      duration: DURATION * (1 - position.current),
-      easing: Easing.linear,
-      useNativeDriver: Platform.OS !== "web",
-      isInteraction: false,
-    });
-    animation.current.start(({ finished }) => {
-      if (!finished || !running.current) return;
-      position.current = 1;
-      running.current = false;
-      setPlaying(false);
-      setComplete(true);
-    });
+    playback.play();
   };
   useEffect(() => {
     if (
@@ -259,7 +238,7 @@ export function AnimatedDrillGuide({
               ? text("Pause guide")
               : complete
                 ? text("Replay guide")
-                : position.current > 0
+                : position > 0
                   ? text("Resume guide")
                   : text("Play movement guide")}
           </Text>

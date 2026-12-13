@@ -32,6 +32,7 @@ type Definition = Omit<Drill, "variants" | "version" | "difficulty"> & {
   work: number;
   rest: number;
   source: keyof typeof sources;
+  reviewedOn?: string;
   watch: string;
   mistake: string;
 };
@@ -492,10 +493,79 @@ const definitions: Definition[] = [
       "Acelerar para completar otra vuelta. Acorta el carril y usa el descanso previsto.",
     ),
   },
+  {
+    id: "finish-setup-rehearsal",
+    name: copy("Finishing setup rehearsal", "Ensayo de preparación del remate"),
+    skill: "Finishing",
+    gear: [],
+    space: "Small space",
+    level: "New to training",
+    cue: copy(
+      "Set beside the ball. Rehearse without shooting.",
+      "Colócate junto al balón. Ensaya sin tirar.",
+    ),
+    steps: [
+      copy(
+        "Clear a level, non-slip area for one small step around a stationary ball, away from people and fragile objects. No wall, markers, partner or goal is needed.",
+        "Despeja una zona plana y antideslizante para dar un paso corto alrededor de un balón parado, lejos de personas y objetos frágiles. No necesitas pared, marcas, compañero ni portería.",
+      ),
+      copy(
+        "Choose an imaginary finishing direction. Place your standing foot beside the ball, soften your knee and turn your hips so you could place an inside-foot finish in that direction.",
+        "Elige una dirección imaginaria de remate. Coloca el pie de apoyo junto al balón, flexiona ligeramente la rodilla y gira la cadera como si fueras a colocar un remate con el interior en esa dirección.",
+      ),
+      copy(
+        "Make a short, slow shooting shape with your other foot, stopping before contact. Keep the ball still, regain balance with both feet on the ground and reset. Do not kick or shoot in this drill.",
+        "Haz un gesto corto y lento de remate con el otro pie y detente antes de tocar el balón. Déjalo quieto, recupera el equilibrio con ambos pies en el suelo y reinicia. No golpees ni tires en este ejercicio.",
+      ),
+    ],
+    tip: copy(
+      "This rehearses the setup for finishing; it does not train shot power or measure shooting accuracy. Keep every movement within one step and save actual shots for a suitable open shooting area.",
+      "Ensayas la preparación del remate; no entrenas la potencia ni mides la precisión del tiro. Mantén cada movimiento dentro de un paso y reserva los tiros para una zona amplia y adecuada.",
+    ),
+    tasks: [
+      copy(
+        "Use your comfortable side. Pause beside the still ball before each short rehearsal and put both feet down to reset.",
+        "Usa tu lado más cómodo. Haz una pausa junto al balón parado antes de cada ensayo corto y apoya ambos pies para reiniciar.",
+      ),
+      copy(
+        "Alternate the standing and finishing foot after each reset, keeping the same slow, short swing without contact.",
+        "Alterna el pie de apoyo y el de remate tras cada reinicio, manteniendo el mismo gesto lento y corto sin contacto.",
+      ),
+      copy(
+        "Give the ball one gentle sideways setup touch of less than a foot length, stop it, then place your standing foot and rehearse without contact. Alternate sides; keep the same slow pace.",
+        "Da un toque lateral suave de preparación de menos de la longitud de un pie, para el balón, coloca el apoyo y ensaya sin contacto. Alterna los lados y mantén el mismo ritmo lento.",
+      ),
+    ],
+    counts: [2, 3, 4],
+    unit: ["finishing setup rehearsals", "ensayos de preparación del remate"],
+    work: 20,
+    rest: 20,
+    source: "finishing",
+    reviewedOn: "2026-12-12",
+    watch: copy(
+      "Your standing foot settles beside the ball and the short shooting shape stops before contact, with your body balanced.",
+      "El pie de apoyo queda junto al balón y el gesto corto de remate se detiene antes del contacto, con el cuerpo en equilibrio.",
+    ),
+    mistake: copy(
+      "Swinging harder or kicking the ball. Shorten the movement, reset beside the still ball and rehearse slowly without contact.",
+      "Aumentar el gesto o golpear el balón. Acorta el movimiento, vuelve a colocarte junto al balón parado y ensaya despacio sin contacto.",
+    ),
+  },
 ];
 
 export const focusDrills: Drill[] = definitions.map(
-  ({ tasks, counts, unit, work, rest, source, watch, mistake, ...drill }) => ({
+  ({
+    tasks,
+    counts,
+    unit,
+    work,
+    rest,
+    source,
+    reviewedOn,
+    watch,
+    mistake,
+    ...drill
+  }) => ({
     ...drill,
     version: 4,
     difficulty: 1,
@@ -538,9 +608,11 @@ export const focusDrillReferences = Object.fromEntries(
     d.id,
     {
       ...sources[d.source],
-      reviewedOn: "2026-11-22",
+      reviewedOn: d.reviewedOn ?? "2026-11-22",
       adaptation:
-        "Original solo adaptation; work/rest, counts and progression authored by the app.",
+        d.id === "finish-setup-rehearsal"
+          ? "Original solo adaptation of finishing preparation only; no shot is taken. Setup, work/rest, counts and progression authored by the app."
+          : "Original solo adaptation; work/rest, counts and progression authored by the app.",
       video: "unavailable" as const,
       photograph: "unavailable" as const,
     },

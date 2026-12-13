@@ -59,13 +59,17 @@ export async function requestHostedCoach<T>(options: {
         : {}),
     },
   });
-  const result = await readServiceResponse<T>(response);
-  permission();
-  assertHostedCoachAge(options.currentAgeBand());
-  if (options.currentScope() !== options.expectedScope)
-    throw new ServiceError(
-      "Your Coach connection changed. Send again to review sharing.",
-      "account_changed",
-    );
-  return result;
+  try {
+    return await readServiceResponse<T>(response);
+  } finally {
+    if (options.signal.aborted)
+      throw Object.assign(new Error("Request stopped."), { name: "AbortError" });
+    permission();
+    assertHostedCoachAge(options.currentAgeBand());
+    if (options.currentScope() !== options.expectedScope)
+      throw new ServiceError(
+        "Your Coach connection changed. Send again to review sharing.",
+        "account_changed",
+      );
+  }
 }

@@ -209,6 +209,7 @@ export function combinedCatalog(
   ];
 }
 export function sanitizeTrainingFields(raw: Record<string, any>, catalog: Drill[]) {
+  if (raw.positionProgramSetupHandled !== true) delete raw.positionProgramSetupHandled;
   const program = sanitizeTrainingProgram(raw.trainingProgram);
   if (program) raw.trainingProgram = program;
   else delete raw.trainingProgram;

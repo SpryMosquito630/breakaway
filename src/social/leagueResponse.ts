@@ -26,9 +26,9 @@ export function parseSharedLeague(value: unknown): SharedLeague {
     !["active", "unranked"].includes(String(value.status)) ||
     !tier(value.tier) ||
     !bounds(value) ||
-    value.capacity !== 18 ||
-    !whole(value.participantCount, 0, 18) ||
-    !whole(value.promotionCount, 0, 6) ||
+    (value.capacity !== 15 && value.capacity !== 18) ||
+    !whole(value.participantCount, 0, value.capacity === 18 ? 18 : 15) ||
+    !whole(value.promotionCount, 0, value.capacity === 18 ? 6 : 14) ||
     !whole(value.demotionCount, 0, 4) ||
     !whole(value.personalXp) ||
     !whole(value.podiumCount) ||
@@ -45,6 +45,15 @@ export function parseSharedLeague(value: unknown): SharedLeague {
   } = league;
   if (
     promotes + demotes > count ||
+    promotes >
+      (league.tier === 10
+        ? 0
+        : league.capacity === 18
+          ? Math.min(6, count < 2 ? 0 : Math.ceil(count / 3))
+          : count === 15
+            ? 11
+            : count) ||
+    demotes !== (league.tier > 1 && count === league.capacity ? 4 : 0) ||
     league.items.length > count ||
     league.history.length > 20 ||
     league.promotionRankEnd !== (promotes ? promotes : null) ||

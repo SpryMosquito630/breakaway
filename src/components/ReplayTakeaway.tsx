@@ -11,8 +11,21 @@ import {
 } from "../social/lifetimeStores";
 import { hasAchievementAction } from "../social/achievementTrackLedger";
 
+export type ReplayTakeawayDraft = {
+  id: string;
+  isDirty: () => boolean;
+  save: () => Promise<boolean>;
+  discard: () => void;
+};
+
 /** Mounted only in the detail of a durably saved replay. */
-export function ReplayTakeaway({ id }: { id: string }) {
+export function ReplayTakeaway({
+  id,
+  draftRef,
+}: {
+  id: string;
+  draftRef?: { current: ReplayTakeawayDraft | null };
+}) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
   const ledger = achievementTrackStore.useStore();
@@ -24,13 +37,21 @@ export function ReplayTakeaway({ id }: { id: string }) {
   const [saved, setSaved] = useState(false);
   const mounted = useRef(true);
   const generation = useRef(0);
-  const pending = useRef(false);
+  const pending = useRef<Promise<boolean> | null>(null);
+  // Leave guards may run before React commits the last keystroke.
+  const draft = useRef({ value: "", savedValue: "", ready: false });
+  const saveRef = useRef<() => Promise<boolean>>(async () => false);
   async function load(request = generation.current) {
     setError(false);
     try {
       const record = (await replays.list()).find((row) => row.id === id);
       if (!record) throw Error("Replay unavailable");
       if (mounted.current && request === generation.current) {
+        draft.current = {
+          value: record.takeaway ?? "",
+          savedValue: record.takeaway ?? "",
+          ready: true,
+        };
         setValue(record.takeaway ?? "");
         setSavedValue(record.takeaway ?? "");
         setReady(true);
@@ -42,7 +63,8 @@ export function ReplayTakeaway({ id }: { id: string }) {
   useEffect(() => {
     mounted.current = true;
     const request = ++generation.current;
-    pending.current = false;
+    pending.current = null;
+    draft.current = { value: "", savedValue: "", ready: false };
     setReady(false);
     setValue("");
     setSavedValue("");
@@ -55,40 +77,77 @@ export function ReplayTakeaway({ id }: { id: string }) {
       generation.current++;
     };
   }, [id]);
-  async function save() {
-    if (pending.current || !value.trim()) return;
-    pending.current = true;
+  useEffect(() => {
+    if (!draftRef) return;
+    const request = generation.current;
+    const active = () => mounted.current && request === generation.current;
+    const handle: ReplayTakeawayDraft = {
+      id,
+      isDirty: () =>
+        active() &&
+        draft.current.ready &&
+        draft.current.value.trim() !== draft.current.savedValue,
+      save: () => (active() ? saveRef.current() : Promise.resolve(false)),
+      discard: () => {
+        if (!active()) return;
+        draft.current.value = draft.current.savedValue;
+        setValue(draft.current.savedValue);
+        setSaved(false);
+      },
+    };
+    draftRef.current = handle;
+    return () => {
+      if (draftRef.current === handle) draftRef.current = null;
+    };
+  }, [id, draftRef]);
+  async function save(): Promise<boolean> {
+    if (pending.current) return pending.current;
+    if (!mounted.current || !draft.current.ready || !ledger.ready) return false;
     setBusy(true);
     setError(false);
     setSaved(false);
-    const takeaway = value.trim();
+    const takeaway = draft.current.value.trim();
     const request = generation.current;
     const actionToken = achievementActionToken();
-    try {
-      await replays.edit(id, { takeaway });
-      // The takeaway and original clip are durable before this distinct review counts.
-      const ok = await recordAchievementAction(
-        { type: "review", id, takeaway },
-        actionToken,
-      );
-      if (!ok) throw Error("Achievement save failed");
-      if (mounted.current && request === generation.current) {
+    const task = (async () => {
+      try {
+        await replays.edit(id, { takeaway });
+        if (!mounted.current || request !== generation.current) return false;
+        // Only an explicit save of nonempty text records the existing review action.
+        if (takeaway) {
+          const ok = await recordAchievementAction(
+            { type: "review", id, takeaway },
+            actionToken,
+          );
+          if (!ok) throw Error("Achievement save failed");
+        }
+        if (!mounted.current || request !== generation.current) return false;
+        draft.current.savedValue = takeaway;
         setSavedValue(takeaway);
-        setValue(takeaway);
-        setSaved(true);
+        if (draft.current.value.trim() === takeaway) {
+          draft.current.value = takeaway;
+          setValue(takeaway);
+          setSaved(true);
+          return true;
+        }
+        return false;
+      } catch {
+        if (mounted.current && request === generation.current) setError(true);
+        return false;
+      } finally {
+        if (request === generation.current) {
+          pending.current = null;
+          if (mounted.current) setBusy(false);
+        }
       }
-    } catch {
-      if (mounted.current && request === generation.current) setError(true);
-    } finally {
-      if (request === generation.current) {
-        pending.current = false;
-        if (mounted.current) setBusy(false);
-      }
-    }
+    })();
+    pending.current = task;
+    return task;
   }
+  saveRef.current = save;
   return (
     <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={s.h2}>
+      <Text accessibilityRole="header" style={s.sectionLabel}>
         {trackCopy("takeaway", locale)}
       </Text>
       <Text style={s.small}>{trackCopy("takeawayBody", locale)}</Text>
@@ -98,6 +157,7 @@ export function ReplayTakeaway({ id }: { id: string }) {
             accessibilityLabel={trackCopy("takeawayLabel", locale)}
             value={value}
             onChangeText={(next) => {
+              draft.current.value = next;
               setValue(next);
               setSaved(false);
             }}

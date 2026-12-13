@@ -1,4 +1,5 @@
 import { validCoachPair, type CoachPair } from "./pairing";
+import { shotReviewProvider } from "../domain/shotDisclosure";
 
 export type ShotReviewPreparation<Service> =
   | { status: "ready"; service: Service }
@@ -34,6 +35,7 @@ export async function prepareShotReviewConnection<
   Service extends {
     base: string;
     shotReviewAvailable?: boolean;
+    shotReviewProvider?: string | null;
   },
 >(
   service: Service,
@@ -47,7 +49,7 @@ export async function prepareShotReviewConnection<
   signal: AbortSignal,
 ): Promise<ShotReviewPreparation<Service>> {
   if (signal.aborted) throw stopped();
-  if (!service.shotReviewAvailable) return { status: "service_unavailable" };
+  if (!shotReviewProvider(service)) return { status: "service_unavailable" };
   try {
     return await waitForShotTask(signal, async () => {
       if (dependencies.pairingEnabled) {

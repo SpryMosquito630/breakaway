@@ -28,9 +28,9 @@ function verifyCopy(en: string, es: string, context: string) {
   );
 }
 
-test("all 100 authored drills and 300 stages have complete Spanish presentation", () => {
-  assert.equal(catalog.length, 100);
-  assert.equal(new Set(catalog.map((d) => d.id)).size, 100);
+test("all 101 authored drills and 303 stages have complete Spanish presentation", () => {
+  assert.equal(catalog.length, 101);
+  assert.equal(new Set(catalog.map((d) => d.id)).size, 101);
   let stages = 0;
   for (const original of catalog) {
     const frozen = JSON.stringify(original);
@@ -78,7 +78,7 @@ test("all 100 authored drills and 300 stages have complete Spanish presentation"
     }
     assert.equal(JSON.stringify(original), frozen, `${original.id} source is immutable`);
   }
-  assert.equal(stages, 300);
+  assert.equal(stages, 303);
 });
 
 test("dictionary tracks exact authored drill text without missing or stale entries", () => {
@@ -134,7 +134,7 @@ test("custom, renamed, stale revisions and edited snapshot content remain verbat
 });
 
 test("every authored self-check translates without changing supplied custom prompts", () => {
-  assert.equal(Object.keys(drillInstructions).length, 100);
+  assert.equal(Object.keys(drillInstructions).length, 101);
   for (const [id, prompt] of Object.entries(drillInstructions)) {
     const before = JSON.stringify(prompt);
     const translated = presentDrillInstruction(id, prompt, "es")!;

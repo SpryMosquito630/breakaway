@@ -1,25 +1,22 @@
 import type { Locale } from "./catalog";
 const spanish = {
+  "Coach sends questions, recent replies, position, training focus, your saved plan, recent sessions and self-reported tests to OpenAI. Avoid private details.":
+    "El entrenador envía a OpenAI preguntas, respuestas recientes, posición, enfoque de entrenamiento, tu plan guardado, sesiones recientes y pruebas autodeclaradas. Evita los datos privados.",
+  "Saved training is included after you allow OpenAI. You can turn it off for a chat or clear permission in Settings. Saved context excludes names, body measurements, private notes and videos.":
+    "El entrenamiento guardado se incluye cuando permites OpenAI. Puedes desactivarlo para un chat o borrar el permiso en Ajustes. El contexto guardado excluye nombres, medidas corporales, notas privadas y vídeos.",
+  "I'm this player's parent or guardian, and I allow their questions and saved training to be sent to OpenAI for Coach replies.":
+    "Soy la madre, el padre o tutor de este jugador y permito que sus preguntas y entrenamiento guardado se envíen a OpenAI para recibir respuestas del entrenador.",
+  "Use OpenAI for Coach": "Usar OpenAI para el entrenador",
   "Allow OpenAI for Coach?": "¿Permitir OpenAI para el entrenador?",
-  "Coach sends questions, recent replies, position and training focus to OpenAI. Avoid private details.":
-    "El entrenador envía preguntas, respuestas recientes, posición y enfoque de entrenamiento a OpenAI. Evita los datos privados.",
   "OpenAI normally keeps safety logs up to 30 days, or longer for legal or safety reasons.":
     "OpenAI suele conservar registros de seguridad hasta 30 días, o más por motivos legales o de seguridad.",
-  "Saved training needs a separate choice, off by default. Clear permission in Settings. Built-in plans work either way.":
-    "Compartir entrenamiento guardado es una opción aparte, desactivada por defecto. Borra el permiso en Ajustes. Los planes de la aplicación funcionan en ambos casos.",
   "Breakaway's cached replies expire after 24 hours; deletion can take longer.":
     "Las respuestas en caché de Breakaway caducan a las 24 horas; la eliminación puede tardar más.",
   "Permission can be saved, but online Coach for teens is not available yet.":
     "El permiso puede guardarse, pero el entrenador en línea para adolescentes aún no está disponible.",
   "For a parent or guardian": "Para una madre, un padre o tutor",
-  "Coach sends questions, recent chat replies, position and training focus to OpenAI for football guidance. Do not include names or other private details.":
-    "El entrenador envía preguntas, respuestas recientes, posición y enfoque de entrenamiento a OpenAI para ofrecer orientación de fútbol. No incluyas nombres ni otros datos privados.",
   "OpenAI may retain content in safety logs for up to 30 days by default, or longer for legal or safety reasons. Breakaway's cached replies expire after 24 hours; scheduled deletion can take longer.":
     "OpenAI puede conservar contenido en registros de seguridad hasta 30 días por defecto, o más por motivos legales o de seguridad. Las respuestas en caché de Breakaway caducan a las 24 horas; la eliminación programada puede tardar más.",
-  "Saved plans, sessions and tests are a separate choice, off by default. You can clear this permission in Settings. Built-in plans work either way.":
-    "Compartir planes, sesiones y pruebas guardados es una opción aparte, desactivada por defecto. Puedes borrar este permiso en Ajustes. Los planes de la aplicación funcionan en ambos casos.",
-  "I'm this player's parent or guardian, and I allow their questions to be sent to OpenAI for Coach replies.":
-    "Soy la madre, el padre o tutor de este jugador y permito que sus preguntas se envíen a OpenAI para recibir respuestas del entrenador.",
   "This records a declaration only; it does not verify who tapped. Online Coach for teens is not available yet. Built-in guidance remains available.":
     "Esto registra solo una declaración; no verifica quién ha pulsado. El entrenador en línea para adolescentes aún no está disponible. La guía de la aplicación sigue disponible.",
   "Allow OpenAI": "Permitir OpenAI",

@@ -13,7 +13,7 @@ STYLES = ('instep', 'inside_foot', 'outside_foot', 'toe', 'chip', 'volley', 'hal
 EVIDENCE = ('bodyVisible', 'shotIdentifiable', 'preparationVisible', 'strikeVisible', 'followThroughVisible')
 
 def available():
-    return chat_provider() == 'gemini' and chat_configured()
+    return chat_provider() in ('openai', 'gemini') and chat_configured()
 
 def obj(properties):
     return {'type': 'object', 'properties': properties, 'required': list(properties), 'additionalProperties': False}
@@ -30,7 +30,8 @@ Never estimate speed, injury risk, medical status, OVR, professional accuracy, s
 def invalid():
     return CoachingError('invalid_provider_output', 'The AI review could not be validated. Try a clearer clip.')
 
-def validate(value, duration, timestamps, target=None):
+def validate(value, duration, timestamps, target=None, *, source='gemini'):
+    if source not in ('openai', 'gemini'): raise invalid()
     regions=None; target_confirmed=None
     if target is not None:
         if not isinstance(value,dict): raise invalid()
@@ -78,12 +79,50 @@ def validate(value, duration, timestamps, target=None):
         style='unknown'
         for row in categories:
             row.update(reason='Selected player could not be confirmed in these frames.',timestampSeconds=None)
-    return {**({'target':target,'targetConfirmed':target_confirmed,'bodyRegions':regions} if target is not None else {}),'source': 'gemini', 'subjective': True, 'label': 'AI coaching estimate', 'score': round(sum(row['score'] for row in categories)/3) if adequate else None, 'confidence': confidence if adequate else 'low', 'shotStyle': style, 'summary': bounded_text(value['summary'], 1200), 'limitations': 'Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. ' + bounded_text(value['limitations'], 1000), 'categories': categories, 'improvement': improvement if adequate else None, 'durationSeconds': duration, 'sampledFrames': len(timestamps)}
+    return {**({'target':target,'targetConfirmed':target_confirmed,'bodyRegions':regions} if target is not None else {}),'source': source, 'subjective': True, 'label': 'AI coaching estimate', 'score': round(sum(row['score'] for row in categories)/3) if adequate else None, 'confidence': confidence if adequate else 'low', 'shotStyle': style, 'summary': bounded_text(value['summary'], 1200), 'limitations': 'Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. ' + bounded_text(value['limitations'], 1000), 'categories': categories, 'improvement': improvement if adequate else None, 'durationSeconds': duration, 'sampledFrames': len(timestamps)}
 
-def review(path, transport=None, *, authorized=False, selection=None):
+
+def openai_request(parts, prompt, schema):
+    """Only locally reduced JPEGs and timestamps; no video, audio or player profile."""
+    content = []
+    for part in parts:
+        if 'text' in part:
+            content.append({'type': 'input_text', 'text': part['text']})
+        else:
+            content.append({'type': 'input_image', 'detail': 'low', 'image_url': 'data:image/jpeg;base64,' + part['inlineData']['data']})
+    payload = {
+        'model': os.environ['OPENAI_MODEL'], 'store': False, 'max_output_tokens': 3500,
+        'instructions': prompt, 'input': [{'role': 'user', 'content': content}],
+        'text': {'format': {'type': 'json_schema', 'name': 'shot_technique_review', 'strict': True, 'schema': schema}},
+    }
+    if os.environ['OPENAI_MODEL'] == 'gpt-6-luna':
+        # Match the configured Coach model's supported setting and preserve its JSON budget.
+        payload['reasoning'] = {'effort': 'none'}
+    return urllib.request.Request('https://api.openai.com/v1/responses', data=json.dumps(payload).encode(), headers={'Authorization': 'Bearer ' + os.environ['OPENAI_API_KEY'], 'Content-Type': 'application/json'}, method='POST')
+
+
+def openai_value(data):
+    if not isinstance(data, dict): raise invalid()
+    if data.get('status') != 'completed':
+        raise CoachingError('provider_incomplete', 'OpenAI did not complete this review. Try a shorter clip.')
+    output = data.get('output')
+    if not isinstance(output, list) or any(not isinstance(item, dict) for item in output): raise invalid()
+    parts = []
+    for item in output:
+        if item.get('type') != 'message': continue
+        if item.get('status') != 'completed' or not isinstance(item.get('content'), list): raise invalid()
+        parts.extend(item['content'])
+    if any(not isinstance(part, dict) for part in parts): raise invalid()
+    if any(part.get('type') == 'refusal' for part in parts):
+        raise CoachingError('provider_refusal', 'OpenAI could not review this clip.')
+    return json.loads(''.join(part['text'] for part in parts if part.get('type') == 'output_text'))
+
+def review(path, transport=None, *, authorized=False, selection=None, provider=None, before_dispatch=None):
     # The parent reserves quota first; do not recheck remaining quota in this worker.
-    if chat_provider() != 'gemini' or not (authorized or auth_config() or os.environ.get('ALLOW_DEV_AI') == '1'):
-        raise CoachingError('ai_unconfigured', 'Shot review needs Gemini server credentials and account configuration.')
+    configured_provider = chat_provider()
+    provider = configured_provider if provider is None else provider
+    if provider not in ('openai', 'gemini') or provider != configured_provider or not (authorized or auth_config() or os.environ.get('ALLOW_DEV_AI') == '1'):
+        raise CoachingError('ai_unconfigured', 'Shot review needs server credentials, an explicit model and account configuration or paired development mode.')
     import cv2
     from coaching_worker import sample_video
     from worker import InvalidVideo
@@ -114,21 +153,28 @@ def review(path, transport=None, *, authorized=False, selection=None):
         ok, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
         if not ok: raise InvalidVideo('A sampled frame could not be encoded.')
         parts.extend([{'text': f'Frame timestampSeconds={t:.4f}'}, {'inlineData': {'mimeType': 'image/jpeg', 'data': base64.b64encode(jpeg).decode()}}])
-    payload = {'systemInstruction': {'parts': [{'text': prompt}]}, 'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'maxOutputTokens': 3500, 'responseMimeType': 'application/json', 'responseJsonSchema': schema}}
-    request = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+os.environ['GEMINI_MODEL']+':generateContent', data=json.dumps(payload).encode(), headers={'x-goog-api-key': os.environ['GEMINI_API_KEY'], 'Content-Type': 'application/json'}, method='POST')
+    if provider == 'openai':
+        request = openai_request(parts, prompt, schema)
+    else:
+        payload = {'systemInstruction': {'parts': [{'text': prompt}]}, 'contents': [{'role': 'user', 'parts': parts}], 'generationConfig': {'maxOutputTokens': 3500, 'responseMimeType': 'application/json', 'responseJsonSchema': schema}}
+        request = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+os.environ['GEMINI_MODEL']+':generateContent', data=json.dumps(payload).encode(), headers={'x-goog-api-key': os.environ['GEMINI_API_KEY'], 'Content-Type': 'application/json'}, method='POST')
+    if before_dispatch: before_dispatch()
     try:
         with (transport or urllib.request.urlopen)(request, timeout=55) as response: raw = response.read(256*1024+1)
         if len(raw) > 256*1024: raise invalid()
         data = json.loads(raw)
-        candidates = data.get('candidates', [])
-        if data.get('promptFeedback', {}).get('blockReason') or not candidates: raise CoachingError('provider_refusal', 'Gemini could not review this clip.')
-        candidate = candidates[0]
-        if candidate.get('finishReason') != 'STOP': raise CoachingError('provider_incomplete', 'Gemini did not complete this review. Try a shorter clip.')
-        parts = candidate.get('content', {}).get('parts', [])
-        value = json.loads(''.join(part.get('text', '') for part in parts if not part.get('thought')))
-        result=validate(value, duration, timestamps,target)
+        if provider == 'openai':
+            value = openai_value(data)
+        else:
+            candidates = data.get('candidates', [])
+            if data.get('promptFeedback', {}).get('blockReason') or not candidates: raise CoachingError('provider_refusal', 'Gemini could not review this clip.')
+            candidate = candidates[0]
+            if candidate.get('finishReason') != 'STOP': raise CoachingError('provider_incomplete', 'Gemini did not complete this review. Try a shorter clip.')
+            parts = candidate.get('content', {}).get('parts', [])
+            value = json.loads(''.join(part.get('text', '') for part in parts if not part.get('thought')))
+        result=validate(value, duration, timestamps,target,source=provider)
         if target: result.update(targetSelection=selection,targetAssociation=association)
         return result
     except CoachingError: raise
-    except (urllib.error.URLError, TimeoutError, OSError): raise CoachingError('provider_unavailable', 'Gemini is unavailable. Try again later.') from None
+    except (urllib.error.URLError, TimeoutError, OSError): raise CoachingError('provider_unavailable', 'The technique feedback provider is unavailable. Try again later.') from None
     except (ValueError, TypeError, AttributeError, IndexError, KeyError): raise invalid() from None

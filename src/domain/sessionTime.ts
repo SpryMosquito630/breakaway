@@ -1,3 +1,4 @@
+import { practiceSetWork, SET_REST_SECONDS } from "./practiceSets";
 import { programCatalog, programTagForToday } from "./trainingProgram";
 import { trainingPlanToday } from "./training";
 import { makeSession, type AppData, type Drill, type TodaySession } from "./model";
@@ -86,13 +87,9 @@ export function sessionTimingPreview(ids: string[], minutes: number, catalog: Dr
       unstructured += duration;
       continue;
     }
-    const working = Number(round[1]),
-      resting = Number(round[2]);
-    const cycles = Math.floor(duration / (working + resting));
-    const plannedWork =
-      cycles * working + Math.min(working, duration % (working + resting));
-    work += plannedWork;
-    rest += duration - plannedWork;
+    const sets = practiceSetWork(duration, target);
+    work += sets.reduce((sum, seconds) => sum + seconds, 0);
+    rest += SET_REST_SECONDS * (sets.length - 1);
   }
   return {
     duration,

@@ -445,7 +445,7 @@ test("hosted discovery makes no request for unknown/minor ages and requires revi
     chatMemoryAvailable: true,
     chatEligibility: "adult-self-declared",
     chatMinimumAge: 18,
-    chatLimits: { userDaily: 5 },
+    chatLimits: { userDaily: 10 },
   };
   const send: typeof fetch = async () => {
     requests++;
@@ -464,7 +464,7 @@ test("hosted discovery makes no request for unknown/minor ages and requires revi
     send,
   );
   assert.equal(discovered?.chatProvider, "openai");
-  assert.equal(discovered?.chatUserDailyLimit, 5);
+  assert.equal(discovered?.chatUserDailyLimit, 10);
   assert.equal(discovered?.chatPairRequired, false);
   for (const patch of [
     { chatAvailable: false },

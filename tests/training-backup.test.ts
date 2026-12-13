@@ -86,3 +86,21 @@ test("restore refuses active sessions and unreadable stores", async () => {
   await store.load();
   await assert.rejects(store.restoreTrainingBackup(trainingBackup(saved())), /Finish/);
 });
+
+test("ordinary-session opt-out survives portable backup and blocks re-adoption", async () => {
+  const { adoptLegacyPositionProgram } = await import("../src/domain/trainingWeekPlan");
+  const data = {
+    ...saved(),
+    profile: { ...saved().profile, position: "Defender" as const },
+    positionProgramSetupHandled: true,
+  };
+  const restored = readTrainingBackup(trainingBackup(data), drills, saved());
+  assert.equal(restored.positionProgramSetupHandled, true);
+  assert.equal(adoptLegacyPositionProgram(restored), restored);
+  const malformed = JSON.parse(trainingBackup(data));
+  malformed.training.positionProgramSetupHandled = "true";
+  assert.equal(
+    readTrainingBackup(JSON.stringify(malformed), drills).positionProgramSetupHandled,
+    undefined,
+  );
+});

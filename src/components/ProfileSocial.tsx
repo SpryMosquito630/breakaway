@@ -11,11 +11,11 @@ import {
   LockKeyhole,
   Medal,
   Shield,
-  Trophy,
   Zap,
 } from "lucide-react-native";
 import { useApp } from "../state/AppState";
 import { useTheme } from "../theme/ThemeProvider";
+import { systemFontFamily } from "../theme/typography";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy, leagueTierName } from "../i18n/social";
 import { leagueTierForId } from "../social/practiceLeague";
@@ -30,7 +30,7 @@ export function AchievementIcon({
   item,
   size = 64,
 }: {
-  item: AchievementTrack;
+  item: Pick<AchievementTrack, "id" | "level" | "oneTime">;
   size?: number;
 }) {
   const { C, s } = useTheme();
@@ -71,7 +71,10 @@ export function AchievementIcon({
           }}
         >
           <Text
-            style={[s.small, { color: C.onPrimary, fontFamily: "Archivo_600SemiBold" }]}
+            style={[
+              s.small,
+              { color: C.onPrimary, fontFamily: systemFontFamily, fontWeight: "600" },
+            ]}
           >
             {item.level}
           </Text>
@@ -181,7 +184,7 @@ export function TrophyCase({
   const earnedCount = awards.tracks.filter((item) => item.level > 0).length;
   const artworkSize = previewWidth ? Math.min(72, (previewWidth - 24) / 4) : 56;
   return (
-    <View style={[trophyStyles.case, { backgroundColor: C.white, borderColor: C.line }]}>
+    <View style={trophyStyles.case}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${trackCopy("viewAll", locale)}, ${earnedCount}/${awards.tracks.length} ${trackCopy("unlockedCount", locale)}`}
@@ -190,20 +193,14 @@ export function TrophyCase({
         style={({ pressed }) => [trophyStyles.header, pressed && trophyStyles.pressed]}
       >
         <View style={trophyStyles.headerCopy}>
-          <Text style={s.small}>
-            {trackCopy("achievementsEyebrow", locale).toLocaleUpperCase(locale)}
-          </Text>
-          <Text style={[s.h2, trophyStyles.title]}>
+          <Text accessibilityRole="header" style={s.h2}>
             {trackCopy("trophyCase", locale)}
           </Text>
         </View>
         <View style={trophyStyles.headerActions}>
-          <View style={[trophyStyles.count, { backgroundColor: C.soft }]}>
-            <Trophy size={15} color={C.muted} />
-            <Text style={[s.small, trophyStyles.countText, { color: C.ink }]}>
-              {earnedCount}/{awards.tracks.length}
-            </Text>
-          </View>
+          <Text style={[s.small, trophyStyles.countText]}>
+            {earnedCount}/{awards.tracks.length}
+          </Text>
           <ChevronRight size={20} color={C.muted} />
         </View>
       </Pressable>
@@ -287,13 +284,10 @@ export function AchievementCollection({ onOpen }: { onOpen: (id: string) => void
 const trophyStyles = StyleSheet.create({
   case: {
     width: "100%",
-    paddingVertical: 16,
-    borderWidth: 1,
-    borderRadius: 16,
-    gap: 16,
+    gap: 8,
   },
   header: {
-    paddingHorizontal: 16,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -301,18 +295,13 @@ const trophyStyles = StyleSheet.create({
     gap: 12,
   },
   headerCopy: { flex: 1, minWidth: 144, gap: 4 },
-  title: { fontSize: 22, lineHeight: 28 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  count: {
-    minHeight: 32,
-    paddingHorizontal: 8,
-    borderRadius: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
+  countText: {
+    fontFamily: systemFontFamily,
+    fontWeight: "600",
+    fontVariant: ["tabular-nums"],
   },
-  countText: { fontFamily: "Archivo_600SemiBold", fontVariant: ["tabular-nums"] },
-  preview: { marginHorizontal: 16, flexDirection: "row", gap: 8 },
+  preview: { flexDirection: "row", gap: 8 },
   previewBadge: {
     flex: 1,
     minWidth: 0,
@@ -420,9 +409,6 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
         ))}
       </View>
       <View style={overviewStyles.section}>
-        <Text accessibilityRole="header" style={s.h2}>
-          {socialCopy("overview", locale)}
-        </Text>
         <View style={overviewStyles.grid}>
           {overview.map(({ key, Icon, value, label, onPress }) => (
             <Pressable
@@ -432,7 +418,7 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
               onPress={onPress}
               style={({ pressed }) => [
                 overviewStyles.stat,
-                { backgroundColor: C.white, borderColor: C.line },
+                { borderColor: C.line },
                 fontScale > 1.3 && overviewStyles.expandedStat,
                 width <= 340 && overviewStyles.compactStat,
                 pressed && trophyStyles.pressed,
@@ -441,12 +427,23 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
               {key === "league" && league ? (
                 <LeagueEmblem tier={leagueTierForId(league.tier) ?? "Bronze"} size={36} />
               ) : (
-                <Icon size={24} color={C.green} />
+                <Icon
+                  size={24}
+                  color={key === "streak" && streak.current === 0 ? C.muted : C.green}
+                />
               )}
               <View
                 style={[overviewStyles.copy, width <= 340 && overviewStyles.compactCopy]}
               >
-                <Text style={[s.h2, overviewStyles.value]}>{value}</Text>
+                <Text
+                  style={[
+                    s.h2,
+                    overviewStyles.value,
+                    { color: key === "streak" && streak.current === 0 ? C.muted : C.ink },
+                  ]}
+                >
+                  {value}
+                </Text>
                 <Text style={s.small}>{label}</Text>
               </View>
             </Pressable>
@@ -461,17 +458,16 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
   );
 }
 
-const overviewStyles = StyleSheet.create({
-  section: { gap: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+export const overviewStyles = StyleSheet.create({
+  section: { gap: 0 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   stat: {
     flexBasis: "45%",
     flexGrow: 1,
     minWidth: 0,
-    minHeight: 96,
-    padding: 12,
-    borderWidth: 1,
-    borderRadius: 16,
+    minHeight: 80,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -481,7 +477,8 @@ const overviewStyles = StyleSheet.create({
   compactCopy: { alignSelf: "stretch" },
   copy: { flex: 1, minWidth: 0, gap: 4 },
   value: {
-    fontFamily: "Archivo_600SemiBold",
+    fontFamily: systemFontFamily,
+    fontWeight: "700",
     fontSize: 22,
     lineHeight: 28,
     fontVariant: ["tabular-nums"],

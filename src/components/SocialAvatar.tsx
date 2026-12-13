@@ -1,7 +1,19 @@
 import { Text, View } from "react-native";
 import { useTheme } from "../theme/ThemeProvider";
-export function SocialAvatar({ name, size = 48 }: { name: string; size?: number }) {
+import { systemFontFamily } from "../theme/typography";
+import { parseAvatarSeed } from "../avatar/preset";
+import { PlayerAvatar } from "./PlayerAvatar";
+export function SocialAvatar({
+  name,
+  avatarSeed,
+  size = 48,
+}: {
+  name: string;
+  avatarSeed?: string;
+  size?: number;
+}) {
   const { C } = useTheme();
+  const preset = parseAvatarSeed(avatarSeed);
   return (
     <View
       accessible={false}
@@ -14,17 +26,28 @@ export function SocialAvatar({ name, size = 48 }: { name: string; size?: number 
         borderColor: C.lineStrong,
         alignItems: "center",
         justifyContent: "center",
+        overflow: "hidden",
       }}
     >
-      <Text
-        style={{ color: C.ink, fontSize: size * 0.3, fontFamily: "Archivo_500Medium" }}
-      >
-        {name
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join("")}
-      </Text>
+      {preset ? (
+        <PlayerAvatar preset={preset} size={size} />
+      ) : (
+        <Text
+          style={{
+            color: C.ink,
+            fontSize: size * 0.3,
+            fontFamily: systemFontFamily,
+            fontWeight: "400",
+          }}
+        >
+          {name
+            .trim()
+            .split(/\s+/u)
+            .slice(0, 2)
+            .map((part) => Array.from(part)[0])
+            .join("")}
+        </Text>
+      )}
     </View>
   );
 }

@@ -86,6 +86,16 @@ export function createLocalStoreCore<T>(options: LocalStoreOptions<T>, storage: 
     get: () => snapshot.data,
     getGeneration: () => epoch,
     getSnapshot: () => snapshot,
+    /** A publication may use only data whose queued local writes have succeeded. */
+    async readPersisted(): Promise<T | null> {
+      const generation = epoch;
+      await load();
+      return queue(async () =>
+        generation === epoch && snapshot.ready && !snapshot.resetting && !snapshot.error
+          ? snapshot.data
+          : null,
+      );
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Button, Page } from "../components/ui";
-import { SocialAvatar } from "../components/SocialAvatar";
+import { PublicPlayerIdentity } from "../components/PublicPlayerIdentity";
+import { PublicPlayerProgress } from "../components/PublicPlayerProgress";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy } from "../i18n/social";
 import { useSocial } from "../social/SocialProvider";
-import type { PublicPlayer } from "../social/networkTypes";
+import type { PublicPlayer, SharedPlayerProgress } from "../social/networkTypes";
 import {
   achievementActionToken,
   recordAchievementAction,
@@ -29,8 +30,22 @@ export function PublicPlayerProfile({
     player: PublicPlayer | null;
     loading: boolean;
     error: boolean;
-  }>({ id: "", viewer: undefined, player: null, loading: true, error: false });
+  }>({
+    id: "",
+    viewer: undefined,
+    player: null,
+    loading: true,
+    error: false,
+  });
+  const [sharedState, setSharedState] = useState<{
+    id: string;
+    viewer: string | undefined;
+    progress: SharedPlayerProgress | null;
+    loading: boolean;
+    error: boolean;
+  }>({ id: "", viewer: undefined, progress: null, loading: true, error: false });
   const [version, setVersion] = useState(0);
+  const [progressVersion, setProgressVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [awardRetry, setAwardRetry] = useState<{ id: string; token: number } | null>(
@@ -46,20 +61,60 @@ export function PublicPlayerProfile({
     let live = true;
     setBlocked(false);
     setAwardRetry(null);
-    setState({ id, viewer, player: null, loading: true, error: false });
+    setState({
+      id,
+      viewer,
+      player: null,
+      loading: true,
+      error: false,
+    });
     void social.network
       .getPlayer(id)
       .then((player) => {
-        if (live) setState({ id, viewer, player, loading: false, error: false });
+        if (live)
+          setState({
+            id,
+            viewer,
+            player,
+            loading: false,
+            error: false,
+          });
       })
       .catch(() => {
-        if (live) setState({ id, viewer, player: null, loading: false, error: true });
+        if (live)
+          setState({
+            id,
+            viewer,
+            player: null,
+            loading: false,
+            error: true,
+          });
       });
     return () => {
       live = false;
     };
   }, [id, viewer, allowed, version]);
+  useEffect(() => {
+    if (!allowed || !id) return;
+    let live = true;
+    setSharedState({ id, viewer, progress: null, loading: true, error: false });
+    void social.network
+      .getPlayerProgress(id)
+      .then((progress) => {
+        if (live) setSharedState({ id, viewer, progress, loading: false, error: false });
+      })
+      .catch(() => {
+        if (live)
+          setSharedState({ id, viewer, progress: null, loading: false, error: true });
+      });
+    return () => {
+      live = false;
+    };
+  }, [id, viewer, allowed, version, progressVersion]);
   const player = state.id === id && state.viewer === viewer ? state.player : null;
+  const sharedCurrent = sharedState.id === id && sharedState.viewer === viewer;
+  const progress = player && sharedCurrent ? sharedState.progress : null;
+  const progressLoading = !!player && (!sharedCurrent || sharedState.loading);
   useEffect(() => {
     navigation.setOptions({ title: player?.name ?? socialCopy("playerProfile", locale) });
   }, [navigation, player?.name, locale]);
@@ -152,13 +207,15 @@ export function PublicPlayerProfile({
       ) : null}
       {player ? (
         <>
-          <View style={{ alignItems: "center", gap: 12, paddingTop: 8 }}>
-            <SocialAvatar name={player.name} size={160} />
-            <Text accessibilityRole="header" style={s.h1}>
-              {player.name}
-            </Text>
-            <Text style={s.body}>@{player.handle}</Text>
-          </View>
+          <PublicPlayerIdentity
+            name={player.name}
+            handle={player.handle}
+            position={player.position}
+            avatarSeed={player.avatarSeed}
+            card={progress?.playerCard ?? null}
+            totalXp={progress?.totalXp ?? null}
+            loading={progressLoading}
+          />
           {player.id !== viewer ? (
             <Button
               label={socialCopy(player.isFollowing ? "following" : "follow", locale)}
@@ -215,15 +272,24 @@ export function PublicPlayerProfile({
               );
             })}
           </View>
-          <View style={{ gap: 12 }}>
-            <Text accessibilityRole="header" style={s.h2}>
-              {socialCopy("weeklyProgress", locale)}
-            </Text>
-            <View style={s.row}>
-              <Text style={s.body}>{socialCopy("weeklyXP", locale)}</Text>
-              <Text style={s.h2}>{player.weeklyXp} XP</Text>
-            </View>
-          </View>
+          {sharedCurrent && sharedState.error ? (
+            <>
+              <Text style={s.small}>{socialCopy("publicProgressError", locale)}</Text>
+              <Button
+                label={socialCopy("retry", locale)}
+                kind="secondary"
+                onPress={() => setProgressVersion((value) => value + 1)}
+              />
+            </>
+          ) : null}
+          {progressLoading ? (
+            <ActivityIndicator
+              accessibilityLabel={socialCopy("loading", locale)}
+              color={C.green}
+            />
+          ) : (
+            <PublicPlayerProgress progress={progress} />
+          )}
           {player.id !== viewer ? (
             <Button
               label={socialCopy("block", locale)}

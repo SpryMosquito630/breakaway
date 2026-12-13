@@ -10,7 +10,7 @@ const unranked: SharedLeague = {
   end: "2026-12-14T00:00:00Z",
   cohortId: null,
   participantCount: 0,
-  capacity: 18,
+  capacity: 15,
   promotionCount: 0,
   demotionCount: 0,
   promotionRankEnd: null,
@@ -98,7 +98,7 @@ test("account, visibility and eligibility retain distinct actions", () => {
   );
   assert.equal(
     leagueScreenState({ ...ready, connection: { ...ready.connection, eligible: false } }),
-    "training",
+    "profileUnavailable",
   );
 });
 
@@ -112,11 +112,27 @@ test("a real admitted cohort keeps its authoritative standings", () => {
         cohortId: "real-cohort",
         personalRank: 8,
         personalXp: 110,
-        participantCount: 18,
+        participantCount: 15,
       },
     }),
     "active",
   );
+});
+
+test("profile access cannot ask a player to repeat completed or saved practice", () => {
+  const restricted = {
+    ...ready,
+    connection: { ...ready.connection, eligible: false },
+  };
+  for (const evidence of [
+    {},
+    { hasWeeklyPractice: true },
+    { hasUnsubmittedPractice: true },
+    { hasWeeklyPractice: true, syncing: true },
+  ])
+    assert.equal(leagueScreenState({ ...restricted, ...evidence }), "profileUnavailable");
+  assert.equal(leagueScreenState({ ...ready, hasWeeklyPractice: true }), "error");
+  assert.equal(leagueScreenState({ ...ready, hasUnsubmittedPractice: true }), "resume");
 });
 
 test("refresh keeps a known same-owner active cohort mounted, while unranked waits", () => {
@@ -125,7 +141,7 @@ test("refresh keeps a known same-owner active cohort mounted, while unranked wai
     status: "active" as const,
     cohortId: "cohort",
     personalRank: 8,
-    participantCount: 18,
+    participantCount: 15,
     personalXp: 110,
   };
   assert.equal(leagueScreenState({ ...ready, loading: true, league: active }), "active");

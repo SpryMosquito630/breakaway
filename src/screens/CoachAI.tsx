@@ -139,11 +139,6 @@ export function CoachAI({ navigation }: { navigation: any }) {
           kind="secondary"
           onPress={() => navigation.navigate("VideoFeedback")}
         />
-        <Button
-          label="Retest a skill"
-          kind="secondary"
-          onPress={() => navigation.navigate("Assessment")}
-        />
       </View>
     </Page>
   );

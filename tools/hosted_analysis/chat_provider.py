@@ -27,6 +27,7 @@ INSTRUCTIONS = (
     'currentPlan is the actual effective plan; plan contains eligible catalog choices, not completed activities. sessionHistory records activity, not skill improvement. '
     'selfReportedTests are manual protocol results, not video measurements. Missing saved fields were not shared: never imply access to them, videos or private notes. '
     'Ask at most one useful follow-up grounded in supplied facts when needed; do not invent weaknesses, scores or observations.'
+    ' If context.catalogScope is authored-only, custom and edited drill details were withheld. Do not infer or claim access to those details; ask the player to describe a drill when needed.'
 )
 
 
@@ -88,7 +89,7 @@ def reserved_cost(tokens):
     return (tenths + 9) // 10
 
 
-def respond(payload, transport=None):
+def respond(payload, transport=None, before_dispatch=None):
     model_request = request_value(payload)
     input_token_bound(payload)  # Defense in depth before opening any provider connection.
     key = os.environ.get('CHAT_OPENAI_API_KEY', '').strip()
@@ -98,6 +99,7 @@ def respond(payload, transport=None):
     request = urllib.request.Request('https://api.openai.com/v1/responses',
         data=json.dumps(model_request, allow_nan=False).encode(),
         headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, method='POST')
+    if before_dispatch: before_dispatch()
     try:
         with (transport or urllib.request.urlopen)(request, timeout=55) as response:
             raw = response.read(256 * 1024 + 1)

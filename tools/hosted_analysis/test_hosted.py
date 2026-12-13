@@ -139,7 +139,8 @@ class EndpointTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {'HOSTED_AUTH_READY': 'true', 'FIREBASE_ALLOWED_APP_IDS': 'synthetic-app', 'GEMINI_API_KEY': 'synthetic-key', 'GEMINI_MODEL': 'synthetic-model'}, clear=True)
         self.env.start()
         self.addCleanup(self.env.stop)
-        def worker(mode, path, pose, timeout):
+        def worker(mode, path, pose, timeout, before_dispatch=None):
+            if before_dispatch: before_dispatch()
             self.calls.append((mode, path.read_bytes(), pose, timeout))
             self.paths.append(path)
             return {'score': None, 'pose': None}
@@ -166,6 +167,7 @@ class EndpointTests(unittest.TestCase):
             health = self.client.get('/health').json
             self.assertFalse(health['available'])
             self.assertFalse(health['shotReviewAvailable'])
+            self.assertIsNone(health['shotReviewProvider'])
             self.assertEqual(self.send().status_code, 503)
         self.assertEqual(self.calls, [])
 
@@ -180,6 +182,8 @@ class EndpointTests(unittest.TestCase):
         health = self.client.get('/health').json
         self.assertTrue(health['hosted'])
         self.assertEqual(health['authentication'], 'firebase')
+        self.assertTrue(health['shotReviewAvailable'])
+        self.assertEqual(health['shotReviewProvider'], 'gemini')
         operation = str(uuid.uuid4())
         self.assertEqual(self.send(operation).status_code, 200)
         self.assertEqual(self.send(operation).status_code, 200)
@@ -188,6 +192,12 @@ class EndpointTests(unittest.TestCase):
         self.assertFalse(self.paths[0].exists())
         self.assertEqual(self.send(operation, body=b'other video').status_code, 409)
         self.assertEqual(len(self.calls), 1)
+
+    def test_wrong_disclosed_provider_never_reserves_or_dispatches(self):
+        response = self.send(headers={'X-Shot-Review-Provider': 'openai'})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json['error']['code'], 'provider_changed')
+        self.assertEqual(self.calls, []); self.assertEqual(self.store.data, {})
 
     def test_bad_id_size_and_web_origin_never_dispatch(self):
         self.assertEqual(self.send('not-a-uuid').status_code, 400)

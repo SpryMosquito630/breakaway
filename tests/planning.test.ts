@@ -30,9 +30,9 @@ const done = (
   ],
   ...overrides,
 });
-test("catalog keeps original IDs and offers 98 base drills plus separately merged keeper drills with three targeted variants", () => {
-  assert.equal(drills.length, 98);
-  assert.equal(new Set(drills.map((d) => d.id)).size, 98);
+test("catalog keeps original IDs and offers 99 base drills plus separately merged keeper drills with three targeted variants", () => {
+  assert.equal(drills.length, 99);
+  assert.equal(new Set(drills.map((d) => d.id)).size, 99);
   for (const id of ["sole", "inside", "gates", "turn", "wall", "partner", "weak", "push"])
     assert.ok(drills.some((d) => d.id === id));
   assert.ok(

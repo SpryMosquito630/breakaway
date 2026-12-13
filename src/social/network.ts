@@ -5,6 +5,12 @@ import { socialConfig } from "./networkConfig";
 import { createSocialConnection } from "./networkCore";
 import { syncSharedPractice } from "./networkSync";
 import { parseSharedLeague } from "./leagueResponse";
+import { parseSharedPlayerProgress } from "./playerProgressResponse";
+import { publishSharedPlayerProgress } from "./playerProgressPublication";
+import { parseAvatarSeed } from "../avatar/preset";
+import { bindUnboundAvatar } from "../avatar/preset";
+import { playerAvatarStore } from "../avatar/store";
+import type { PublicPlayer } from "./networkTypes";
 import type { SocialNetwork } from "./networkTypes";
 export type {
   PublicPlayer,
@@ -14,6 +20,10 @@ export type {
   SharedWeek,
   SharedLeague,
   SharedAchievement,
+  SharedEarnedAchievement,
+  SharedPlayerProgress,
+  PlayerProgressPublication,
+  SharedPlayerCard,
 } from "./networkTypes";
 const key = "breakaway-social-account-v1";
 export const socialConnection = socialConfig
@@ -46,6 +56,9 @@ function call<T>(action: string, body: unknown) {
   return connection().call<T>(action, body);
 }
 export const socialNetwork: SocialNetwork = {
+  requestEmailCode: (email) => connection().requestEmailCode(email),
+  verifyEmailCode: (email, code) => connection().verifyEmailCode(email, code),
+  cancelEmailCode: () => socialConnection?.cancelEmailCode() ?? "idle",
   signIn: (email, password) => connection().signIn(email, password),
   signUp: (email, password) => connection().signUp(email, password),
   signOut: async () => {
@@ -56,8 +69,29 @@ export const socialNetwork: SocialNetwork = {
   verifyEmail: (email, code) => connection().verifyEmail(email, code),
   recoverPassword: (email, code, password) =>
     connection().recoverPassword(email, code, password),
-  savePublicProfile: (profile) => call("savePublicProfile", profile),
+  savePublicProfile: async (profile) => {
+    const active = connection();
+    const scope = active.getRevision();
+    const player = await active.call<PublicPlayer>("savePublicProfile", profile, scope);
+    active.assertAccess(scope);
+    if (profile.listed && player.listed) {
+      await playerAvatarStore.update((identity) => {
+        active.assertAccess(scope);
+        return bindUnboundAvatar(identity, player.id);
+      });
+      active.assertAccess(scope);
+    }
+    return player;
+  },
+  setPlayerAvatar: (avatarSeed) => {
+    if (avatarSeed !== null && !parseAvatarSeed(avatarSeed))
+      return Promise.reject(Error("Choose a valid avatar."));
+    return call("setPlayerAvatar", { avatarSeed });
+  },
   getPlayer: (id) => call("getPlayer", { id }),
+  getPlayerProgress: async (id) =>
+    parseSharedPlayerProgress(await call<unknown>("getPlayerProgress", { id })),
+  publishPlayerProgress: (summary) => publishSharedPlayerProgress(connection(), summary),
   searchPlayers: (query, cursor, limit) =>
     call("searchPlayers", { query, cursor, limit: limit ?? 20 }),
   getFollowing: (id, cursor, limit) =>

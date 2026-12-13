@@ -2,9 +2,13 @@
 import io
 import json
 import os
+from pathlib import Path
+import tempfile
 import unittest
+import uuid
 from unittest.mock import patch
 import coaching
+from ai_quota import DailyQuota, QuotaError
 
 ENV = {'GEMINI_API_KEY': 'test-key', 'GEMINI_MODEL': 'gemini-test', 'ALLOW_DEV_AI': '1'}
 
@@ -30,15 +34,24 @@ class GeminiTests(unittest.TestCase):
             result = coaching.respond([{'type': 'input_text', 'text': 'practice?'}], {'allowedDrillIds': ['sole']}, transport=transport)
             self.assertEqual(result['source'], 'gemini')
 
-    def test_fifth_reserved_attempt_succeeds_then_sixth_rejects(self):
-        with patch.dict(os.environ, ENV, clear=True), patch.object(coaching, 'AI_ATTEMPTS', 0):
-            for _ in range(5):
-                coaching.authorize_attempt('', chat=True)
-                result = coaching.respond([], {'allowedDrillIds': ['sole']}, transport=lambda *a, **k: self.response())
+    def test_tenth_daily_attempt_succeeds_eleventh_rejects_without_hiding_capability(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, ENV, clear=True), patch.object(coaching, 'AI_ATTEMPTS', coaching.MAX_AI_ATTEMPTS):
+            quota = DailyQuota(Path(directory) / 'usage.sqlite3')
+            calls = []
+            def transport(*args, **kwargs):
+                calls.append(1)
+                return self.response()
+            def reserve():
+                quota.reserve('preview-service', 'coach', str(uuid.uuid4()), 'synthetic-message')
+            for _ in range(10):
+                result = coaching.respond([], {'allowedDrillIds': ['sole']}, transport=transport, before_dispatch=reserve)
                 self.assertEqual(result['source'], 'gemini')
-            with self.assertRaises(coaching.CoachingError) as error:
-                coaching.authorize_attempt('', chat=True)
-            self.assertFalse(coaching.chat_configured())
+            with self.assertRaises(QuotaError) as error:
+                coaching.respond([], {'allowedDrillIds': ['sole']}, transport=transport, before_dispatch=reserve)
+            self.assertEqual(error.exception.status, 429)
+            self.assertEqual(len(calls), 10)
+            self.assertEqual(quota.usage('preview-service', 'preview_service')['coach']['remaining'], 0)
+            self.assertTrue(coaching.chat_configured())
 
     def test_auth_precedence_and_missing_config_never_call_provider(self):
         env = {**ENV, 'SUPABASE_URL': 'https://example.supabase.co', 'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_test'}

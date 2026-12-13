@@ -4,6 +4,12 @@ import { type Active, pause, tick } from "./model";
 export function restorePracticeClock(active: Active, now = Date.now()): Active {
   if (!active.backgroundClock) return { ...active, running: false };
   const next = tick(active, Math.max(active.last, now));
+  if (
+    active.setClock &&
+    (next.setClock?.index !== active.setClock.index ||
+      next.setClock?.phase !== active.setClock.phase)
+  )
+    return { ...next, running: false };
   return next.remaining <= 0 ? { ...next, finishSent: true } : next;
 }
 export function practiceLifecycle(
@@ -21,6 +27,6 @@ export function practiceDeadline(active: Active | null): number | null {
     active.running &&
     active.phase === "timer" &&
     active.remaining > 0
-    ? Math.round(active.last + active.remaining * 1000)
+    ? Math.round(active.last + (active.setClock?.remaining ?? active.remaining) * 1000)
     : null;
 }

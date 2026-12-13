@@ -1,3 +1,5 @@
+import { isStartingOverall } from "./playerCardRatings";
+import { validPracticeSetClock } from "./practiceSets";
 import { sanitizeOnboardingAnswers } from "./onboardingFlow";
 import { pitchPositions } from "./playerStyles";
 import { restoreAchievementTrackLedger } from "../social/achievementTrackLedger";
@@ -96,6 +98,7 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
       p.onboarded = false;
     }
   }
+  if (!isStartingOverall(profile.startingOverall)) delete profile.startingOverall;
   p.profile = profile;
   const onboardingAnswers = sanitizeOnboardingAnswers(p.onboardingAnswers);
   if (p.practiceNotes !== undefined)
@@ -163,7 +166,8 @@ export function restoreAppData(raw: string, catalog: Drill[], now = Date.now()):
         (k) => Number.isFinite(a[k]) && a[k] >= 0,
       ) ||
       a.duration < 1 ||
-      a.remaining > a.duration
+      a.remaining > a.duration ||
+      !validPracticeSetClock(a)
     )
       p.active = null;
     else

@@ -13,8 +13,6 @@ const fixedQuestions = [
   "How should I approach my current plan?",
   "Help me review my saved practice sessions.",
   "How can I build a consistent practice routine?",
-  "What do my self-reported tests show?",
-  "How should I record a baseline test?",
 ] as const satisfies ReadonlyArray<AnalysisCoachKey>;
 
 /** Authored suggestion presentation only; unrelated questions remain verbatim. */

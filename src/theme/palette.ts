@@ -10,6 +10,19 @@ function token(name: string, theme: ThemeName): string {
   if (!found) throw Error(`Missing color token ${name}`);
   return found.value[theme];
 }
+/** A softer Train date accent, derived only from the existing brand and text colors. */
+function trainingDateColor(pitch: string, muted: string): string {
+  return `#${[1, 3, 5]
+    .map((offset) =>
+      Math.round(
+        parseInt(pitch.slice(offset, offset + 2), 16) * 0.4 +
+          parseInt(muted.slice(offset, offset + 2), 16) * 0.6,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
 export function getPalette(theme: ThemeName) {
   const t = (name: string) => token(name, theme);
   return {
@@ -18,6 +31,7 @@ export function getPalette(theme: ThemeName) {
     ink: t("ink"),
     muted: t("ink-muted"),
     green: t("pitch"),
+    trainingDate: trainingDateColor(t("pitch"), t("ink-muted")),
     deep: t("pitch-deep"),
     lime: t("volt"),
     soft: t("surface-sunken"),

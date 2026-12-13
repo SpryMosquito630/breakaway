@@ -52,7 +52,7 @@ export const practiceNotifications = createPracticeNotifier(
       if (supported)
         await (await native()).cancelScheduledNotificationAsync(PRACTICE_NOTIFICATION_ID);
     },
-    async schedule(deadline, locale = "en") {
+    async schedule(deadline, locale = "en", interval = false) {
       if (!supported) return;
       const n = await native();
       if (!permitted(await n.getPermissionsAsync(), n))
@@ -61,8 +61,12 @@ export const practiceNotifications = createPracticeNotifier(
       await n.scheduleNotificationAsync({
         identifier: PRACTICE_NOTIFICATION_ID,
         content: {
-          title: practiceNotificationCopy[locale].title,
-          body: practiceNotificationCopy[locale].body,
+          title: interval
+            ? practiceNotificationCopy[locale].intervalTitle
+            : practiceNotificationCopy[locale].title,
+          body: interval
+            ? practiceNotificationCopy[locale].intervalBody
+            : practiceNotificationCopy[locale].body,
           sound: "default",
         },
         trigger: {

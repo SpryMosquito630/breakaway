@@ -2,11 +2,15 @@ import type { Locale } from "./catalog";
 export const practiceNotificationCopy = {
   en: {
     channel: "Practice block complete",
+    intervalTitle: "Practice timer",
+    intervalBody: "This interval has ended. Open Breakaway to continue your session.",
     title: "Drill complete",
     body: "Your practice block is complete. Open Breakaway when you’re ready for the next drill.",
   },
   es: {
     channel: "Bloque de práctica terminado",
+    intervalTitle: "Temporizador de práctica",
+    intervalBody: "Este intervalo ha terminado. Abre Breakaway para continuar la sesión.",
     title: "Ejercicio terminado",
     body: "Tu bloque de práctica ha terminado. Abre Breakaway cuando quieras pasar al siguiente ejercicio.",
   },

@@ -35,7 +35,8 @@ class ChatTests(unittest.TestCase):
             if token != 'valid': raise ValueError()
             return self.claims
         self.verify = verify
-        def worker(payload, timeout):
+        def worker(payload, timeout, before_dispatch=None):
+            if before_dispatch: before_dispatch()
             self.calls.append((copy.deepcopy(payload), timeout))
             return {'reply': 'Practice a controlled first touch.', 'drillIds': ['wall-pass'], 'source': 'openai'}
         self.worker = worker
@@ -45,8 +46,11 @@ class ChatTests(unittest.TestCase):
                      'history': [{'role': 'user', 'text': 'I play midfield.'}, {'role': 'assistant', 'text': 'What is your goal?'}]}
 
     def make_app(self, worker=None):
+        def dispatching_worker(payload, timeout, before_dispatch=None):
+            if before_dispatch: before_dispatch()
+            return worker(payload, timeout)
         return create_app(verify_user=self.verify, verify_app=lambda token: {'app_id': token},
-            ledger=self.media, worker=lambda *args: {}, chat_ledger=self.ledger, chat_worker=worker or self.worker, chat_limits=self.limits)
+            ledger=self.media, worker=lambda *args: {}, chat_ledger=self.ledger, chat_worker=dispatching_worker if worker else self.worker, chat_limits=self.limits)
 
     def send(self, operation=None, body=None, headers=None, **kwargs):
         return self.client.post('/chat', json=self.body if body is None else body,
@@ -264,9 +268,11 @@ class ChatTests(unittest.TestCase):
         self.assertTrue(any('2027-01-01-user-' in key for key in self.store.data))
         self.assertTrue(any('2027-01-month-' in key for key in self.store.data))
 
-    def test_bad_chat_config_disables_only_chat_and_legacy_uid_limit_clamps_five(self):
+    def test_bad_chat_config_disables_only_chat_and_explicit_uid_limit_is_bounded_ten(self):
         with patch.dict(os.environ, {'CHAT_USER_DAILY': '8'}):
-            self.assertEqual(ChatLimits.environment().user_daily, 5)
+            self.assertEqual(ChatLimits.environment().user_daily, 8)
+        with patch.dict(os.environ, {'CHAT_USER_DAILY': '11'}):
+            with self.assertRaises(ValueError): ChatLimits.environment()
         with patch.dict(os.environ, {'CHAT_DAILY_MICROUSD': 'not-an-integer'}):
             client = create_app(verify_user=self.verify, verify_app=lambda _: {}, ledger=self.media,
                 worker=lambda *_: {}, chat_ledger=self.ledger).test_client()

@@ -67,7 +67,7 @@ test("approval is consumed before dispatch and failure requires a fresh disclosu
   assert.deepEqual(sent, [1, 2]);
 });
 
-test("screen discovery and upload share the approved boundary with no mount-time analysis", () => {
+test("automatic preflight discovers metadata; media uploads remain inside the approved boundary", () => {
   const source = ts.createSourceFile(
     "ShotAnalysis.tsx",
     readFileSync("src/screens/ShotAnalysis.tsx", "utf8"),
@@ -97,15 +97,24 @@ test("screen discovery and upload share the approved boundary with no mount-time
     (node) => node.expression.getText(source) === "analyzeBody",
   );
   assert.equal(analysisCalls.length, 1);
-  const approved = analysisCalls[0].parent.parent;
-  assert.ok(ts.isCallExpression(approved));
+  let approved: ts.Node | undefined = analysisCalls[0].parent;
+  while (
+    approved &&
+    !(
+      ts.isCallExpression(approved) &&
+      approved.expression.getText(source) === "transferGate.approve"
+    )
+  )
+    approved = approved.parent;
+  assert.ok(approved && ts.isCallExpression(approved));
   assert.equal(approved.expression.getText(source), "transferGate.approve");
-  for (const name of [
-    "discoverService",
-    "prepareShotReview",
-    "requestService",
-    "clipForm",
-  ])
+  for (const call of calls.filter(
+    (node) => node.expression.getText(source) === "discoverService",
+  ))
+    assert.ok(
+      insideFunction(call, "requestAnalysis") || insideFunction(call, "analyzeBody"),
+    );
+  for (const name of ["prepareShotReview", "requestService", "clipForm"])
     for (const call of calls.filter((node) => node.expression.getText(source) === name))
       assert.ok(insideFunction(call, "analyzeBody"), `${name} must wait for approval`);
   assert.ok(targetBranch && ts.isBlock(targetBranch.thenStatement));
@@ -116,8 +125,34 @@ test("screen discovery and upload share the approved boundary with no mount-time
         call.pos > targetBranch.end,
         `${name} must wait for the local player choice`,
       );
+  const automatic = calls.filter(
+    (node) => node.expression.getText(source) === "analysisStart.automatic",
+  );
+  assert.equal(automatic.length, 1);
+  const autoBranch = automatic[0].parent;
+  assert.ok(ts.isIfStatement(autoBranch));
+  assert.equal(autoBranch.thenStatement.getText(source), "requestAnalysis();");
+});
+
+test("a stale disclosure cannot approve or consume a new provider/player offer", async () => {
+  const gate = createShotTransferGate<object>();
+  const old = { provider: "gemini" },
+    current = { provider: "openai" };
+  let sent = 0;
+  gate.request(old);
+  gate.request(current);
   assert.equal(
-    calls.some((node) => node.expression.getText(source).endsWith(".automatic")),
+    await gate.approve(async () => {
+      sent++;
+    }, old),
     false,
   );
+  assert.equal(sent, 0);
+  assert.equal(
+    await gate.approve(async () => {
+      sent++;
+    }, current),
+    true,
+  );
+  assert.equal(sent, 1);
 });

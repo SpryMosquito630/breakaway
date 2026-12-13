@@ -229,9 +229,7 @@ export function ShotReplayLibrary({
           <Text style={s.body}>
             {records.length
               ? copy("No matching replays. Change your search or choose All.")
-              : copy(
-                  "Your saved videos will appear here. Upload or record a short clip to begin.",
-                )}
+              : copy("No saved reports yet.")}
           </Text>
         ) : null}
         {visible.map((record) => (
@@ -309,7 +307,12 @@ export function ShotReplayLibrary({
                   })}
                 >
                   <Text style={s.h3}>{record.title}</Text>
-                  <Text style={[s.small, { fontVariant: ["tabular-nums"] }]}>
+                  <Text
+                    style={[
+                      s.small,
+                      { color: C.trainingDate, fontVariant: ["tabular-nums"] },
+                    ]}
+                  >
                     {new Date(record.createdAt).toLocaleDateString(
                       locale === "es" ? "es" : undefined,
                     )}{" "}
@@ -459,7 +462,12 @@ export function ShotReplayLibrary({
                 <Text style={s.h3} numberOfLines={2}>
                   {record.title}
                 </Text>
-                <Text style={[s.small, { fontVariant: ["tabular-nums"] }]}>
+                <Text
+                  style={[
+                    s.small,
+                    { color: C.trainingDate, fontVariant: ["tabular-nums"] },
+                  ]}
+                >
                   {new Date(record.createdAt).toLocaleDateString(
                     locale === "es" ? "es" : undefined,
                     { month: "short", day: "numeric" },
@@ -475,11 +483,7 @@ export function ShotReplayLibrary({
             </ScalePressable>
           ))
         ) : (
-          <Text style={s.body}>
-            {copy(
-              "Your saved videos will appear here. Upload or record a short clip to begin.",
-            )}
-          </Text>
+          <Text style={s.body}>{copy("No saved reports yet.")}</Text>
         )
       ) : null}
     </View>

@@ -2,6 +2,104 @@
 
 ### Player shot Joint View
 
+For a ready local Python environment and verified models, run both the engine and
+Expo with one command (preserve the port and LAN/tunnel mode of your preview):
+
+```sh
+npm run start:analysis -- --go --lan --port 8087
+```
+
+This launcher verifies the engine's live JSON health and pose capability, then
+injects its current session token into Expo without printing it. It enables only
+the local pose proxy and disables hosted analysis, hosted Coach, remote Coach and
+developer routes. Server provider credentials are removed from the child process
+environment; no coaching env file is read. A custom Python can be selected with
+`BREAKAWAY_ANALYSIS_PYTHON=/absolute/path/to/python`. Otherwise it checks
+`work/replay-service/.venv/bin/python` and the existing
+`work/analysis-prototype/.venv313/bin/python` environment. Install both
+`requirements.txt` and `requirements-joints.txt`, run `bootstrap.py` and
+`bootstrap_pose.py` before first use. Dependencies/models are never installed or
+downloaded automatically by the launcher.
+
+Ctrl+C stops its Expo and any engine it started. An already healthy local engine
+is reused and left running. Other Expo ports and services are untouched. If the
+Mac changes Wi-Fi, reopen the fresh Expo address; the analysis URL follows the
+current Metro host. An old runtime file alone is insufficient: a live ready
+engine is required. Restart this command after restarting a reused engine, because
+the session token rotates.
+
+This mode returns estimated body joints only. Technique AI remains unavailable
+and shot speed requires manual measurement. Saving and replaying a video do not
+depend on the engine. `npm start` starts Expo without this analysis setup.
+
+Verify launcher readiness and the restricted proxy with
+`node --test tools/replay_analysis/test_start_analysis.cjs tools/replay_analysis/test_proxy.cjs`.
+
+For a private **OpenAI Coach + technique feedback + body tracking** session, use
+`npm run start:coach -- --go --lan --port 8087` after configuring the ignored
+server-only OpenAI key/model and explicit paired-development flags. See
+[Coach setup](../../docs/coach-chat.md#start-private-openai-coach-with-body-tracking).
+The command does not replace an active analysis-only session. It requires a
+coordinated stop of that session first, and keeps provider credentials out of
+Expo. Gemini is excluded from this combined Breakaway launch path.
+
+Technique feedback uses the same server-only `OPENAI_API_KEY` and `OPENAI_MODEL`
+as Coach. The configured model must support image inputs and strict structured
+outputs; the setup helper's `gpt-6-luna` supports both. The launcher requires live
+OpenAI technique and pose capabilities before starting Expo. Missing credentials,
+account verification, or explicit paired-development opt-ins leave AI unavailable;
+the launcher never enables the legacy Gemini settings as a fallback.
+
+`POST /shot-review` samples up to 40 JPEG frames locally at up to 5 fps, downsizes
+them to at most 640 pixels on the longest edge, and sends only those still images
+and timestamps to OpenAI's Responses API. It sends no audio, complete source
+video, player profile, or Coach conversation. The request uses `store:false`, a
+strict JSON schema, 3,500 output tokens, a 55-second HTTP timeout and the existing
+90-second isolated media-worker deadline. There are no automatic provider retries
+or provider fallbacks. Client cancellation stops waiting/uploading; a dispatched
+bounded worker may finish before temporary-file cleanup. `store:false` is not a
+claim of zero provider retention.
+
+The same subjective rubric and server validation apply to OpenAI and legacy
+Gemini results: visible body control, striking action and follow-through require
+actual sampled timestamps. Missing phases or uncertain evidence withhold all
+scores and the improvement rather than fabricating corrections. Results identify
+their actual `source`. Health publishes `shotReviewProvider:"openai"|"gemini"|null`
+alongside `shotReviewAvailable`; unavailable review always has a null provider.
+New clients send the disclosed provider in `X-Shot-Review-Provider`; a mismatch
+returns 409 `provider_changed` before reading the upload or reserving AI quota.
+OpenAI requires the explicit `openai` header value, so older clients that disclosed
+Gemini cannot silently upload to OpenAI. Legacy Gemini clients may omit the header.
+The public session bearer alone never grants
+paid AI access: verified account authentication or a separately paired private
+phone is still required.
+
+The OpenAI adapter follows the official [image-input guide](https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses),
+[structured-output guide](https://developers.openai.com/api/docs/guides/structured-outputs)
+and [Responses reference](https://developers.openai.com/api/reference/resources/responses/methods/create).
+Verify without live API requests using
+`python -m unittest test_openai_shot_review test_shot_review test_target_tracking`
+from this directory with the configured analysis interpreter. These are synthetic
+media and mocked-provider contracts; they do not establish live model access or
+coaching accuracy.
+
+To enter an OpenAI key locally without putting it in a chat or shell history, run
+`python3 tools/replay_analysis/setup-openai-coach.py` and open its printed
+`http://127.0.0.1:…/setup` address **on this Mac**. The password form has no
+external resources or provider requests. It updates only `OPENAI_API_KEY` and
+`OPENAI_MODEL` in the ignored `work/replay-service/coach.env.local`, with file mode
+`600`, preserving other provider and account-verification settings. It selects
+[`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna),
+which supports Responses and structured output. The one-use setup server closes
+after saving or 20 minutes. It does not start or restart Coach or Expo.
+API usage is billed separately from ChatGPT; check the key's organization and
+available credits in the [OpenAI quickstart](https://developers.openai.com/api/docs/quickstart).
+The combined launcher accepts verified account authentication when configured;
+otherwise its explicit development mode requires phone pairing.
+
+The separate-process instructions below are useful when managing the engine
+manually.
+
 The player-facing shot screen can enable **only** local body-joint estimation with
 `EXPO_PUBLIC_SHOT_POSE_ANALYSIS=true` while keeping
 `EXPO_PUBLIC_DEVELOPER_FEATURES=false`. In this mode Metro exposes only
@@ -107,9 +205,29 @@ The suite exercises a real model+multipart upload, timed gap schema, invalid byt
 
 `CoachAI` first offers **Local guide**, a deterministic device-only summary of the actual plan, saved practice and self-reported tests. It is not an AI response. **Send to AI** explicitly shares bounded message/context. `VideoFeedback` explicitly asks **Get AI feedback** before sending frames. Neither operation runs automatically after ball tracking or selection. AI text never changes OVR or test scores. Saved feedback stores text only on the device (20 notes max), not a permanent video copy. Timestamp buttons seek only observations from the currently selected clip; old notes are labeled as unlinked text.
 
-AI is **unavailable by default**. Server-only environment variables `OPENAI_API_KEY` and `OPENAI_MODEL` are required; choose a model supporting Responses vision and strict structured outputs. There is no guessed/default model. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or corresponding `EXPO_PUBLIC_` values on the server) for authenticated use. The client sends its signed-in session JWT in `X-User-Token` only for an explicit AI request; the server verifies it with Supabase `/auth/v1/user` before any provider request. Missing/expired JWTs are rejected. Auth configuration always takes precedence over development opt-in. Verified users receive at most five attempts/user and50 total attempts per running service. Failed attempts consume quota. These in-memory quotas reset on restart and do not replace durable production budgets. Without auth configuration, `ALLOW_DEV_AI=1` enables an explicit development-only path with five total attempts per running service shared across all bundle holders. Do not expose unpaired development access on a public/shared deployment. Accountless text chat additionally requires `COACH_DEV_PAIRING=1` and a separately paired phone credential; see [private cellular pairing](../../docs/coach-chat.md#private-cellular-debug-pairing). The bundled session bearer alone cannot authorize accountless chat. No key belongs in any `EXPO_PUBLIC_*` variable. The session bearer is only development friction.
+AI is **unavailable by default**. Server-only environment variables `OPENAI_API_KEY` and `OPENAI_MODEL` are required; choose a model supporting Responses vision and strict structured outputs. There is no guessed/default model. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or corresponding `EXPO_PUBLIC_` values on the server) for authenticated use. The client sends its signed-in session JWT in `X-User-Token` only for an explicit AI request; the server verifies it with Supabase `/auth/v1/user` before any provider request. Missing/expired JWTs are rejected. Auth configuration always takes precedence over development opt-in. The daily policy below enforces independent durable Coach/video allowances, with a shared safety guard. Without auth configuration, `ALLOW_DEV_AI=1` enables the private paired development path; all paired devices share its service quota. Do not expose unpaired development access on a public/shared deployment. Accountless text chat additionally requires `COACH_DEV_PAIRING=1` and a separately paired phone credential; see [private cellular pairing](../../docs/coach-chat.md#private-cellular-debug-pairing). The bundled session bearer alone cannot authorize accountless chat. No key belongs in any `EXPO_PUBLIC_*` variable. The session bearer is only development friction.
 
-`GET /health` adds `aiAvailable` (provider/auth configuration, or remaining opt-in development quota) and `jointViewAvailable` (installed dependency + verified model). No secret is returned.
+`GET /health` adds `aiAvailable` (provider/auth configuration) and `jointViewAvailable` (installed dependency + verified model). No secret is returned. Capability discovery stays available when an allowance is exhausted; only the server's authenticated usage response determines remaining allowance.
+
+### Daily Coach and AI video policy (December 12, 2026)
+
+**Selected per-player mode:** Coach and AI review use the same verified player account as Breakaway's social account connection. Set server `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to that player-account project's public configuration, with `ALLOW_DEV_AI=0`, `COACH_DEV_PAIRING=0`, and `COACH_PREVIEW_INVITE_ENABLED=0`. This does not require or create a separate AI login. Confirm account authentication is healthy before activation; project startup or TLS/Auth outages must remain unavailable rather than switching to private pairing. Omit `AI_GLOBAL_DAILY_LIMIT` to retain account mode's existing50/day shared ceiling, or explicitly retain a lower approved ceiling.
+
+Every paid request and usage lookup sends the player's access token in `X-User-Token`. The server performs an authoritative HTTPS `GET /auth/v1/user`; the returned user must have a valid canonical UUID, `is_anonymous:false` and a nonempty `email_confirmed_at`. It ignores caller-supplied user IDs and user-editable metadata. Phone, tablet, refreshed sessions and relaunches for the same account share the UUID's10 Coach/2 AI-review UTC-day counters; different verified accounts have separate counters. Existing preview-service usage is retained, not assigned to an arbitrary player. The shared safety counter also remains intact. Account mode never accepts an owner invite or phone-pair credential as a replacement for a missing/expired player token. Invalid/expired credentials return401; Auth outages return503 `auth_unavailable` before any AI debit or provider dispatch.
+
+This uses the remote verification recommended by [Supabase getUser](https://supabase.com/docs/reference/javascript/auth-getuser), rather than treating locally stored session contents as authorization. The [Supabase changelog](https://supabase.com/changelog.md) and current session documentation were checked for this implementation; modern HTTPS verification remains enabled. Offline account tests use a synthetic Auth endpoint transport, mocked inference and temporary ledgers: `PYTHONDONTWRITEBYTECODE=1 work/analysis-prototype/.venv313/bin/python -m unittest discover -s tools/replay_analysis -p test_account_quota.py`.
+
+The current policy supersedes the earlier shared five-attempt preview limit described above: **10 Coach messages and 2 AI video analyses per UTC day**, reserved independently immediately before a provider connection. Saved replay viewing and local pose tracking use no AI allowance. A video review with bundled pose or a pose fallback consumes one AI analysis. Legacy `/coach` video requests share the analysis allowance; unused legacy `/food` retains its five-attempt session guard and also consumes the shared overall safety guard.
+
+Paired/invited private-preview devices share one `preview_service` subject, **not a verified player account**. When account authentication is configured, the server verifies the JWT and keys usage to its account UID (`verified_account`); missing or expired tokens never fall back to preview mode. No client-supplied user ID authorizes usage. Preview has a 12-dispatch shared daily safety cap; verified-account mode retains a 50-dispatch shared cap. Configure `COACH_USER_DAILY_LIMIT` (1–10), `ANALYSIS_USER_DAILY_LIMIT` (1–2), and optionally a lower `AI_GLOBAL_DAILY_LIMIT`; no setting may exceed the identity mode's reviewed overall ceiling.
+
+The main server stores counts and request tombstones in ignored `work/replay-service/ai-usage.sqlite3`, mode0600 with rollback journals. Counters survive restarts; the first activation of this new ledger is a policy cutover and does not rewrite legacy process counters. UTC calendar dates determine reset, independently of process startup. SQLite transactions serialize concurrent reservations. Do not delete/reset the owner ledger for testing: offline tests use temporary directories exclusively.
+
+Paid routes require a UUIDv4 `X-Request-ID`. Retries reuse that ID and the original payload. A completed matching request returns its cached result for24hours without redispatch/debit; changed payloads conflict. Unknown/disconnected/failed work after reservation keeps its slot and can never dispatch again under the same ID. Auth, malformed context, decode, and target-association failures before provider readiness consume no AI slot. Parent/worker readiness and permission are bounded by the existing worker timeout. Cache bodies are cleared after expiration during bounded startup/reservation cleanup; request tombstones and old daily counters are kept for7days, covering the48-hour retry window. Cleanup is opportunistic, not a promise of immediate timed deletion.
+
+Authenticated successes and errors add `usage: {scope,resetAt,coach:{limit,used,remaining},analysis:{limit,used,remaining},sharedSafety:{limit,used,remaining}}`; `GET /usage` returns the same metadata using the existing bearer plus pair/account headers. Unauthenticated or storage-unavailable responses do not invent remaining counts. Public health exposes only policy `aiLimits`, never usage for an unverified caller. The Metro proxy forwards these routes and `X-Request-ID` only when Coach or review features are enabled. Optional `context.catalogScope` accepts only `authored-only`, explicitly telling Coach that custom/edited drill details were withheld.
+
+Offline verification: `PYTHONDONTWRITEBYTECODE=1 work/analysis-prototype/.venv313/bin/python -m unittest discover -s tools/replay_analysis -p test_ai_quota.py`; existing coaching, pairing, startup, and proxy suites also cover their integration boundaries. These tests make zero paid provider requests.
 
 - `POST /chat`: JSON `{message,context}` where message is 1–1500 characters, context ≤16000 serialized characters, allowedDrillIds ≤100 strings. Returns `{reply,drillIds,source:"openai"}`. No conversation memory is sent automatically.
 - `POST /coach`: multipart `video` plus `context` JSON. Worker decodes upright footage with the same source limits, samples up to eight JPEG frames ≤640px on the longest side, and calls Responses with timestamped `input_image` content. Returns `{summary,limitations,observations:[{timestampSeconds,observation,uncertainty,drillId}],source:"openai"}`. At most six observations; timestamps and drill IDs are validated. This is sparse visual feedback, not continuous action recognition. Instructions require uncertainty and no technical correction when evidence is insufficient. Audio is not sent.
@@ -131,3 +249,13 @@ Returns `{name,calories,protein,carbs,fat,notes,source:"openai",approximate:true
 Eleven coaching contract tests now also verify image rotation/640px reduction/EXIF removal, null/invalid nutrient handling, a mocked strict image-provider response, authenticated quotas and missing credentials; no live provider requests are made.
 
 Private paired-phone Coach testing uses the bounded `/pair` exchange described in [Coach setup](../../docs/coach-chat.md#private-cellular-debug-pairing). It does not enable video/food AI or other developer routes. Pairing is disabled by default and unavailable when account authentication is configured.
+
+### Online Coach declared guardian gate (prepared database dependency)
+
+`/chat` now requires `eligibility: {ageBand}`, `consentPolicyVersion: "openai-coach-saved-training-2026-12-v2"`, and an explicit boolean `includeSavedTraining`. Confirmed account users must first register the same sticky age band through the prepared consent RPCs. Teens additionally need an exact current `consentGrantId` from an explicit on-device parent/guardian declaration; the service never creates permission from `/chat` fields, local storage or editable Auth metadata. This is a declared guardian flow, not independent parent identity/relationship verification. Missing consent RPCs or status outages fail closed. Adult account users also need the prepared schema and age registration; old callers without these fields must update before using online Coach.
+
+The server reads fresh account-bound status with the user's bearer and publishable key before cache lookup, immediately before quota reservation/provider dispatch, after the provider returns, and again before returning a cached reply. Redirects from the consent endpoint are rejected. Policy, actual saved context and requested sharing scope must agree; questions-only requests cannot contain `currentPlan`, `sessionHistory`, or `selfReportedTests`. Grant ID is part of the cache digest, preventing a new declaration from retrieving a response authorized under an old grant. Revoked in-flight replies are discarded and never completed into cache; a provider request already dispatched still consumes its quota. Revocation cannot retract bytes already dispatched to a provider, and the last permission check and network send are separate operations.
+
+Private paired development and preview invites require an explicit adult age band and the same policy/sharing fields. They cannot authorize teens using a local declaration or an account grant without account authentication. Under-13 and unknown ages are denied. The existing daily limits remain ten Coach messages and two analyses per account/preview subject.
+
+Offline checks use synthetic Auth/consent/provider transports, temporary quota stores and local HTTP servers only: `PYTHONDONTWRITEBYTECODE=1 work/analysis-prototype/.venv313/bin/python -m unittest discover -s tools/replay_analysis -p test_guardian_consent.py`. Tests cover scope denial, metadata/age-policy bypass attempts, missing deployment/outages, stale grant IDs, revocation before dispatch/after results/during cached return, and redirect rejection. Database preparation and deployment inventory are described in `supabase/README.md`.

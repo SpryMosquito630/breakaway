@@ -1,3 +1,4 @@
+import { randomUUID } from "expo-crypto";
 import { BarcodeScanner } from "../athlete/BarcodeScanner";
 import { parseFoodEstimate } from "../athlete/aiFood";
 import { discoverService, estimateFoodPhoto } from "../coachAi/service";
@@ -550,6 +551,7 @@ export function AthleteFuelScreen({ onBack }: Back) {
     [aiGrams, setAiGrams] = useState(""),
     [aiEstimated, setAiEstimated] = useState(false),
     [estimateNotes, setEstimateNotes] = useState<string[]>([]);
+  const foodRequestIds = useRef(new Map<string, string>());
   const selectedAsset = useRef<ImagePicker.ImagePickerAsset | null>(null),
     mounted = useRef(true);
   const abort = useRef<AbortController | null>(null);
@@ -675,8 +677,17 @@ export function AthleteFuelScreen({ onBack }: Back) {
       const portion = number(aiGrams, 5000, true);
       if (portion !== undefined && (!Number.isFinite(portion) || portion <= 0))
         throw new Error("Enter a portion between 1 and 5000 grams, or leave it blank.");
+      const requestScope = JSON.stringify([
+        editing?.id ?? "new",
+        editing?.photo ?? asset.uri,
+        portion,
+      ]);
+      const requestId = foodRequestIds.current.get(requestScope) ?? randomUUID();
+      foodRequestIds.current.set(requestScope, requestId);
+      while (foodRequestIds.current.size > 20)
+        foodRequestIds.current.delete(foodRequestIds.current.keys().next().value!);
       const result = parseFoodEstimate(
-        await estimateFoodPhoto(asset, portion, controller.signal),
+        await estimateFoodPhoto(asset, portion, controller.signal, requestId),
       );
       if (!current(epoch) || controller.signal.aborted) return;
       const value = (n?: number) => (n === undefined ? "" : String(n));

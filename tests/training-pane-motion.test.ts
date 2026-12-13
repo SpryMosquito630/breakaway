@@ -1,3 +1,9 @@
+import { initialData, makeSession, type AppData } from "../src/domain/model";
+import {
+  adoptLegacyPositionProgram,
+  canAdoptLegacyPositionProgram,
+} from "../src/domain/trainingWeekPlan";
+import { trainingHeaderDate } from "../src/i18n/trainingWeekPlan";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -23,7 +29,16 @@ type Effect = { deps: unknown[]; cleanup?: () => void };
 
 // The project uses node:test, with no RNTL/native renderer installed. Exercise
 // the actual component's state/effects; real DOM retention is checked in QA.
-function harness(initialPane?: string) {
+function harness(initialPane?: string, initial = initialData()) {
+  let data: AppData = initial;
+  let loading = false,
+    recovery = false,
+    error: string | null = null;
+  const update = (change: (current: AppData) => AppData) => {
+    const next = change(data);
+    if (next !== data) dirty = true;
+    data = next;
+  };
   const slots: any[] = [];
   let cursor = 0;
   let dirty = false;
@@ -141,7 +156,14 @@ function harness(initialPane?: string) {
         };
       if (name === "@react-navigation/native") return { useIsFocused: () => focused };
       if (name.includes("LocaleProvider"))
-        return { useLocale: () => ({ text: (value: string) => value }) };
+        return { useLocale: () => ({ text: (value: string) => value, locale: "en" }) };
+      if (name.includes("AppState"))
+        return { useApp: () => ({ data, update, loading, recovery, error }) };
+      if (name.includes("useLocalDay"))
+        return { useLocalDay: () => new Date(2026, 11, 12, 12) };
+      if (name.includes("i18n/trainingWeekPlan")) return { trainingHeaderDate };
+      if (name.includes("domain/trainingWeekPlan"))
+        return { adoptLegacyPositionProgram, canAdoptLegacyPositionProgram };
       if (name.includes("ThemeProvider"))
         return { useTheme: () => ({ C: {}, s: {}, isDark: true }) };
       if (name === "../components/TrainingStreak")
@@ -174,6 +196,18 @@ function harness(initialPane?: string) {
   ];
   return {
     render,
+    get data() {
+      return data;
+    },
+    readiness: (next: {
+      loading?: boolean;
+      recovery?: boolean;
+      error?: string | null;
+    }) => {
+      if (next.loading !== undefined) loading = next.loading;
+      if (next.recovery !== undefined) recovery = next.recovery;
+      if (next.error !== undefined) error = next.error;
+    },
     timings,
     consumed,
     listeners,
@@ -314,5 +348,55 @@ test("route destinations are consumed repeatedly and blur/background settle with
   view.render();
   assertSelected(view, "Drills");
   assert.equal(view.consumed.length, 5);
+  view.unmount();
+});
+
+test("legacy program adoption waits for ready focused Train and preserves the active block", () => {
+  const active = {
+    ...makeSession(["inside", "weak"], 15),
+    warmed: true,
+    phase: "timer" as const,
+    elapsed: 15,
+    blockElapsed: 15,
+    remaining: 375,
+  };
+  const initial = {
+    ...initialData(),
+    onboarded: true,
+    profile: { ...initialData().profile, position: "Defender" as const },
+    active,
+  };
+  const view = harness(undefined, initial);
+  view.readiness({ loading: true });
+  view.render();
+  assert.equal(view.data, initial);
+  view.readiness({ loading: false, recovery: true });
+  view.render();
+  assert.equal(view.data, initial);
+  view.readiness({ recovery: false, error: "Save failed" });
+  view.render();
+  assert.equal(view.data, initial);
+  view.focus(false);
+  view.readiness({ error: null });
+  view.render();
+  assert.equal(view.data, initial);
+  const before = Date.now();
+  view.focus(true);
+  view.render();
+  assert.equal(view.data.active, active);
+  assert.equal(view.data.trainingProgram?.id, "defender-4-week");
+  assert.ok(Date.parse(view.data.trainingProgram!.startedAt) >= before);
+  const enrolled = view.data;
+  view.render();
+  view.focus(false);
+  view.render();
+  view.focus(true);
+  view.render();
+  assert.equal(view.data, enrolled, "Focus never resets the program clock");
+  assert.equal(
+    trainingHeaderDate(new Date(2026, 11, 12, 12), "en"),
+    "Saturday, December 12",
+  );
+  assert.match(trainingHeaderDate(new Date(2026, 11, 12, 12), "es"), /diciembre/);
   view.unmount();
 });

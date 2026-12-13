@@ -73,7 +73,7 @@ export function ShotPracticeOptions({
   }
   return (
     <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={s.h3}>
+      <Text accessibilityRole="header" style={s.sectionLabel}>
         {copy("Choose a practice option")}
       </Text>
       <Text style={s.small}>

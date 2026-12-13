@@ -1,6 +1,7 @@
 import { validTargetSelection, type ShotTargetSelection } from "../domain/shotTarget";
 import { ServiceError, readServiceResponse } from "./serviceResponse";
 import type { HostedIdentity } from "./hostedIdentityCore";
+import type { ShotReviewProvider } from "../domain/shotDisclosure";
 
 export async function requestHostedAnalysis<T>(options: {
   base: string;
@@ -9,6 +10,7 @@ export async function requestHostedAnalysis<T>(options: {
   signal: AbortSignal;
   requestId: string;
   target?: ShotTargetSelection;
+  shotReviewProvider?: ShotReviewProvider | null;
   onDispatched?: () => void;
   identity: () => Promise<HostedIdentity>;
   send: typeof fetch;
@@ -36,7 +38,20 @@ export async function requestHostedAnalysis<T>(options: {
       "X-Request-ID": options.requestId,
       ...(options.target ? { "X-Shot-Target": JSON.stringify(options.target) } : {}),
       ...(options.path === "shot-review" ? { "X-Include-Pose": "1" } : {}),
+      ...(options.path === "shot-review" && options.shotReviewProvider
+        ? { "X-Shot-Review-Provider": options.shotReviewProvider }
+        : {}),
     },
   });
-  return readServiceResponse<T>(response);
+  try {
+    return await readServiceResponse<T>(response);
+  } finally {
+    if (options.signal.aborted)
+      throw Object.assign(new Error("Request stopped."), { name: "AbortError" });
+    if ((await options.identity()).userId !== identity.userId)
+      throw new ServiceError(
+        "Your analysis connection changed. Retry your video.",
+        "account_changed",
+      );
+  }
 }

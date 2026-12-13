@@ -23,7 +23,7 @@ def token_reservation(payload):
 
 @dataclass(frozen=True)
 class ChatLimits:
-    user_daily: int = 5
+    user_daily: int = 10
     ip_daily: int = 60
     global_daily: int = 60
     global_tokens: int = 2000000
@@ -32,7 +32,7 @@ class ChatLimits:
     worker_seconds: int = 60
 
     def __post_init__(self):
-        if not (1 <= self.user_daily <= 5 and 1 <= self.ip_daily <= 100
+        if not (1 <= self.user_daily <= 10 and 1 <= self.ip_daily <= 100
                 and 1 <= self.global_daily <= 200 and TOKEN_RESERVATION <= self.global_tokens <= 10000000
                 and 1 <= self.daily_microusd <= 1000000 and 1 <= self.monthly_microusd <= 20000000
                 and 1 <= self.worker_seconds <= 60):
@@ -41,11 +41,9 @@ class ChatLimits:
     @classmethod
     def environment(cls):
         values = {name: int(os.environ.get('CHAT_' + name.upper(), default))
-                      for name, default in [('user_daily', 5), ('ip_daily', 60), ('global_daily', 60),
+                      for name, default in [('user_daily', 10), ('ip_daily', 60), ('global_daily', 60),
                                             ('global_tokens', 2000000), ('daily_microusd', 1000000), ('monthly_microusd', 20000000)]}
-        # The legacy paused revision stored eight. Enforce the new five ceiling
-        # without making that preserved environment break unrelated media startup.
-        values['user_daily'] = min(values['user_daily'], 5)
+        # Explicit deployment overrides remain authoritative within reviewed bounds.
         return cls(**values)
 
 
@@ -119,17 +117,20 @@ def checked_result(value, payload):
         raise Rejected(502, 'invalid_provider_output', 'Coach could not finish this reply. Try a shorter question.') from None
 
 
-def run_chat_worker(payload, timeout):
+def run_chat_worker(payload, timeout, before_dispatch=None):
     with tempfile.TemporaryDirectory(prefix='coach-') as directory:
         incoming, outgoing = Path(directory) / 'request.json', Path(directory) / 'result.json'
         incoming.write_text(json.dumps(payload, allow_nan=False))
         try:
-            process = subprocess.run([sys.executable, str(Path(__file__).with_name('chat_worker.py')),
-                                      str(incoming), str(outgoing)], timeout=timeout,
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            command = [sys.executable, str(Path(__file__).with_name('chat_worker.py')), str(incoming), str(outgoing)]
+            if before_dispatch:
+                from dispatch_gate import run_worker
+                returncode = run_worker(command, timeout, before_dispatch)
+            else:
+                returncode = subprocess.run(command, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
         except subprocess.TimeoutExpired:
             raise Rejected(504, 'chat_timeout', 'Coach took too long to reply. Try again shortly.') from None
-        if process.returncode or not outgoing.exists() or outgoing.stat().st_size > 20000:
+        if returncode or not outgoing.exists() or outgoing.stat().st_size > 20000:
             raise Rejected(502, 'provider_error', 'Coach could not finish this reply. Try again shortly.')
         try:
             value = json.loads(outgoing.read_text())

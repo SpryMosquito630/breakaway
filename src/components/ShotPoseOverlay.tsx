@@ -1,3 +1,4 @@
+import { systemFontFamily } from "../theme/typography";
 import { useLocale } from "../i18n/LocaleProvider";
 import { analysisCoachStatus } from "../i18n/analysisCoachCopy";
 import { useState } from "react";
@@ -203,7 +204,7 @@ function SvgTextCallout({
         textAnchor="middle"
         fill="#14231C"
         fontSize={font}
-        fontFamily="Archivo_600SemiBold"
+        fontFamily={systemFontFamily}
         fontWeight="600"
       >
         {label}

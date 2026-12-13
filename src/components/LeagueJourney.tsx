@@ -1,5 +1,15 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from "react";
+import {
+  Animated,
+  Easing,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../theme/ThemeProvider";
@@ -7,6 +17,8 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { leagueTierName, socialCopy } from "../i18n/social";
 import { leagueTiers } from "../social/practiceLeague";
 import type { LeagueLedger } from "../social/practiceLeague";
+import { createSheetPresence } from "../domain/sheetPresence";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { LeagueEmblem } from "./LeagueEmblem";
 type League = {
   tier: (typeof leagueTiers)[number];
@@ -90,26 +102,65 @@ export function LeagueJourney({
   const { C, s } = useTheme();
   const { locale } = useLocale();
   const insets = useSafeAreaInsets();
+  const [retainedSelected, setRetainedSelected] = useState(selected);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const visibility = useRef(new Animated.Value(0)).current;
+  const presence = useRef(createSheetPresence()).current;
+  const open = !!selected;
+  const sheetSelected = selected ?? retainedSelected;
+  useLayoutEffect(() => {
+    if (selected) setRetainedSelected(selected);
+  }, [selected]);
+  useLayoutEffect(() => {
+    const finish = presence.begin(open);
+    if (open && !sheetHeight) return () => presence.cancel();
+    const animation = Animated.timing(visibility, {
+      toValue: open ? 1 : 0,
+      duration: reducedMotion ? 160 : open ? 260 : 200,
+      easing: Easing.bezier(0.32, 0.72, 0, 1),
+      useNativeDriver: Platform.OS !== "web",
+    });
+    animation.start(({ finished }) => {
+      if (finish(finished)) setRetainedSelected(null);
+    });
+    return () => {
+      presence.cancel();
+      animation.stop();
+    };
+  }, [open, sheetHeight, reducedMotion, presence, visibility]);
+  if (!sheetSelected) return null;
   const current = leagueTiers.indexOf(league.tier),
-    index = leagueTiers.indexOf(selected as typeof league.tier);
+    index = leagueTiers.indexOf(sheetSelected as typeof league.tier);
   const reached =
     index <= current || league.ledger.weeks.some((week) => week.tier === index);
   return (
-    <Modal visible={!!selected} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <View
+        pointerEvents={open ? "auto" : "none"}
+        accessibilityElementsHidden={!open}
+        importantForAccessibility={open ? "auto" : "no-hide-descendants"}
         style={{
           flex: 1,
           justifyContent: "flex-end",
-          backgroundColor: "rgba(0,0,0,0.55)",
         }}
       >
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(0,0,0,0.55)", opacity: visibility },
+          ]}
+        />
         <Pressable
           accessible={false}
           onPress={onClose}
           style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }}
         />
-        <View
+        <Animated.View
           accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+          onLayout={(event) => setSheetHeight(event.nativeEvent.layout.height)}
           style={{
             maxHeight: "90%",
             width: "100%",
@@ -119,6 +170,17 @@ export function LeagueJourney({
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             paddingBottom: Math.max(20, insets.bottom),
+            opacity: visibility,
+            transform: [
+              {
+                translateY: reducedMotion
+                  ? 0
+                  : visibility.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [sheetHeight, 0],
+                    }),
+              },
+            ],
           }}
         >
           <View style={[s.row, { paddingLeft: 20, paddingRight: 8, paddingTop: 12 }]}>
@@ -144,7 +206,7 @@ export function LeagueJourney({
               paddingHorizontal: 20,
               paddingTop: 20,
               paddingBottom: 24,
-              gap: 24,
+              gap: 20,
             }}
           >
             <View style={{ alignItems: "center", gap: 16 }}>
@@ -153,8 +215,13 @@ export function LeagueJourney({
                 size={192}
                 locked={!reached}
               />
-              <Text style={s.h1}>{leagueTierName(selected ?? "", locale)}</Text>
-              <Text style={[s.body, { textAlign: "center" }]}>
+              <Text style={s.h1}>{leagueTierName(sheetSelected, locale)}</Text>
+              <Text
+                style={[
+                  s.body,
+                  { textAlign: "center", color: index === current ? C.green : C.muted },
+                ]}
+              >
                 {socialCopy(
                   index === current
                     ? league.joined
@@ -170,17 +237,11 @@ export function LeagueJourney({
             <Text style={s.small}>{socialCopy("sharedLeagueJourney", locale)}</Text>
             <View style={{ gap: 12 }}>
               <View style={s.row}>
-                <Text accessibilityRole="header" style={s.h2}>
+                <Text accessibilityRole="header" style={s.sectionLabel}>
                   {socialCopy("cabinet", locale)}
                 </Text>
                 <Text style={s.h3}>{league.topThree}</Text>
               </View>
-              {league.topThree === 0 ? (
-                <>
-                  <Text style={s.h3}>{socialCopy("firstPodium", locale)}</Text>
-                  <Text style={s.body}>{socialCopy("podiumBody", locale)}</Text>
-                </>
-              ) : null}
               {league.ledger.weeks
                 .filter((week) => week.rank <= 3 && week.xp > 0)
                 .slice(-5)
@@ -203,7 +264,7 @@ export function LeagueJourney({
             </View>
             {league.ledger.weeks.length ? (
               <View style={{ gap: 12 }}>
-                <Text accessibilityRole="header" style={s.h2}>
+                <Text accessibilityRole="header" style={s.sectionLabel}>
                   {socialCopy("recentWeeks", locale)}
                 </Text>
                 {league.ledger.weeks
@@ -211,7 +272,7 @@ export function LeagueJourney({
                   .reverse()
                   .map((week) => (
                     <View key={week.start} style={s.row}>
-                      <Text style={s.body}>
+                      <Text style={[s.body, { color: C.trainingDate }]}>
                         {new Date(week.start).toLocaleDateString(locale, {
                           month: "short",
                           day: "numeric",
@@ -226,7 +287,7 @@ export function LeagueJourney({
               </View>
             ) : null}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

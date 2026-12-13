@@ -31,12 +31,15 @@ Supabase supplies the recipients and authentication message body to the configur
 
 ## Templates saved in Supabase
 
-After custom SMTP was saved, both subjects and HTML bodies below were saved in Supabase. Previews showed only the Breakaway content and token field, with no old confirmation-link content. The app uses email codes entered inside Breakaway, so the literal `{{ .Token }}` field is required.
+After custom SMTP was saved, the signup and recovery subjects and HTML bodies below were saved in Supabase. On December 12, 2026, the Magic link or OTP template was also changed from a sign-in link to an in-app code for the email-first flow. The app uses email codes entered inside Breakaway, so the literal `{{ .Token }}` field is required.
 
 | Supabase email template | Subject | HTML file |
 | --- | --- | --- |
 | Confirm signup | Your Breakaway verification code | `supabase/templates/confirm-signup.html` |
+| Magic link or OTP | Your Breakaway sign-in code | `supabase/templates/signin-code.html` |
 | Reset password | Reset your Breakaway password | `supabase/templates/reset-password.html` |
+
+Email-first sign-in starts with `/otp` and permits account creation, then verifies with `type: email`. Resending a signup confirmation through `/resend` does not start that sign-in flow. Both new-user and returning-user templates must contain the code. The December 12 template change was previewed and saved; no test emails or accounts were created by that configuration step. Inbox delivery through the new flow still needs a player-initiated check.
 
 Keep email confirmation enabled. Do not weaken signup verification to bypass the SMTP setup. Do not replace the templates of another application's project.
 

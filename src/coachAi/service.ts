@@ -1,9 +1,16 @@
+import { guardianServiceSupported } from "./guardianConsent";
+import { getPlayerAiSession } from "./playerAccount";
+import { readHostedServiceUsage } from "./usageTransport";
+import { assertHostedCoachAge } from "./hostedCoachEligibility";
+import { readAIUsage, validPaidRequestId, type AIUsage } from "./usage";
+import { assertOpenAiCoachPermission } from "./openAiCoachConsent";
 import { runAnalysisRequest } from "./analysisRequestLifecycle";
 import { recordDiagnostic } from "../diagnostics/state";
 import { validShotPose } from "../domain/shotPose";
 import { validShotTechnique } from "../domain/shotTechnique";
+import { shotReviewProvider, type ShotReviewProvider } from "../domain/shotDisclosure";
 import { assertTargetUploadSource, checkedTargetResponse } from "./shotTargetRequest";
-import { digest, CryptoDigestAlgorithm } from "expo-crypto";
+import { digest, CryptoDigestAlgorithm, randomUUID } from "expo-crypto";
 import {
   targetSelectionAvailable,
   targetSelectionBytes,
@@ -45,8 +52,9 @@ export { coachPairRevision } from "./pairStore";
 import { connectedClient } from "../connected/client";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { prepareShotReviewConnection } from "./shotReviewPreparation";
-import { ClipValidationError } from "./clipValidation";
+import { clipLimits, ClipValidationError } from "./clipValidation";
 export { ClipValidationError } from "./clipValidation";
+export const CLIP_LIMITS = clipLimits(Boolean(HOSTED_ANALYSIS_CONFIG));
 export type ServiceState = {
   base: string;
   token: string;
@@ -54,6 +62,10 @@ export type ServiceState = {
   hostedCoach?: boolean;
   hostedAgeBand?: AgeBand;
   chatUserDailyLimit?: number;
+  accountRequired?: boolean;
+  guardianConsentSupported?: boolean;
+  accountUserId?: string;
+  accountRevision?: number;
   aiAvailable: boolean;
   chatAvailable?: boolean;
   chatProvider?: "openai" | "gemini";
@@ -66,6 +78,7 @@ export type ServiceState = {
   chatPairStoreRevision?: number;
   jointViewAvailable: boolean;
   shotReviewAvailable?: boolean;
+  shotReviewProvider?: ShotReviewProvider | null;
   targetSelectionAvailable?: boolean;
   targetSelectionContractVersion?: number;
   bodyRegionFeedbackAvailable?: boolean;
@@ -131,11 +144,16 @@ export async function discoverService(
         aiAvailable: body.aiAvailable === true,
         chatAvailable: body.chatAvailable === true,
         chatProvider: body.chatProvider === "gemini" ? "gemini" : "openai",
+        accountRequired:
+          body.chatAuthentication === "account" ||
+          body.aiLimits?.scope === "verified_account",
+        guardianConsentSupported: guardianServiceSupported(body),
         chatDevAllowed: body.chatDevAllowed === true,
         chatPairRequired: body.chatPairRequired === true,
         chatMemoryAvailable: body.chatMemoryAvailable === true,
         jointViewAvailable: body.jointViewAvailable === true,
         shotReviewAvailable: body.shotReviewAvailable === true,
+        shotReviewProvider: shotReviewProvider(body),
         targetSelectionAvailable: body.targetSelectionAvailable === true,
         targetSelectionContractVersion: body.targetSelectionContractVersion,
         bodyRegionFeedbackAvailable: body.bodyRegionFeedbackAvailable === true,
@@ -152,6 +170,11 @@ export async function requestService<T>(
   hostedRequestId?: string,
   target?: ShotTargetSelection,
 ): Promise<T> {
+  if (path === "shot-review" && !shotReviewProvider(service))
+    throw new ServiceError(
+      "Technique review is unavailable on this connection. Body tracking can still finish.",
+      "service_unavailable",
+    );
   return runAnalysisRequest<T>({
     signal,
     enabled: path === "pose" || path === "shot-review",
@@ -182,6 +205,15 @@ export async function requestService<T>(
           "This analysis result could not be validated. Retry your video.",
           "invalid_analysis_result",
         );
+      if (
+        path === "shot-review" &&
+        (!shotReviewProvider(service) ||
+          (value as { source?: unknown }).source !== shotReviewProvider(service))
+      )
+        throw new ServiceError(
+          "The feedback provider changed. Review sharing and try again.",
+          "provider_changed",
+        );
       return value;
     },
   });
@@ -197,6 +229,16 @@ async function performServiceRequest<T>(
   target?: ShotTargetSelection,
   onDispatch: () => void = () => {},
 ): Promise<T> {
+  if (
+    ["chat", "shot-review", "coach", "food"].includes(path) &&
+    !validPaidRequestId(hostedRequestId)
+  )
+    throw new ServiceError(
+      "Retry this request with its original request ID.",
+      "request_id_required",
+    );
+  const needsOpenAiPermission = path === "chat" && service.chatProvider === "openai";
+  if (needsOpenAiPermission) assertOpenAiCoachPermission(identity?.openAiPermission);
   if (service.hostedCoach) {
     if (
       path !== "chat" ||
@@ -252,25 +294,44 @@ async function performServiceRequest<T>(
         signal,
         requestId: hostedRequestId,
         target,
+        shotReviewProvider: shotReviewProvider(service),
         onDispatched: onDispatch,
         identity: () => hostedIdentity(signal),
         send: (Platform.OS === "web" ? fetch : expoFetch) as typeof fetch,
       }),
     );
   }
+  const guardedLocal = ["chat", "shot-review", "coach", "food", "usage"].includes(path);
+  const expectedPairRevision = service.accountRequired
+    ? undefined
+    : (identity?.pairRevision ??
+      (COACH_DEV_ENABLED && service.chatPairToken
+        ? (service.chatPairStoreRevision ?? coachPairRevision())
+        : undefined));
   const pair =
-    path === "chat" && identity?.pairRevision !== undefined
-      ? await readCoachPair()
-      : null;
-  const session =
-    ["chat", "coach", "food", "shot-review"].includes(path) && connectedClient
-      ? await connectedClient.auth.getSession()
-      : null;
+    guardedLocal && expectedPairRevision !== undefined ? await readCoachPair() : null;
+  const session = guardedLocal
+    ? service.accountRequired
+      ? await getPlayerAiSession()
+      : connectedClient
+        ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+        : null
+    : null;
   const user = session?.error ? null : session?.data.session;
   const userToken = user?.access_token;
-  if (path === "chat" && identity)
-    assertCoachRequestIdentity(identity, {
+  const dispatchIdentity = identity ?? {
+    userId: service.accountRequired
+      ? (service.accountUserId ?? user?.user.id ?? null)
+      : (user?.user.id ?? null),
+    ...(service.accountRequired
+      ? { accountRevision: service.accountRevision ?? session?.accountRevision }
+      : {}),
+    ...(expectedPairRevision === undefined ? {} : { pairRevision: expectedPairRevision }),
+  };
+  if (guardedLocal)
+    assertCoachRequestIdentity(dispatchIdentity, {
       userId: user?.user.id ?? null,
+      ...(service.accountRequired ? { accountRevision: session?.accountRevision } : {}),
       pairRevision: coachPairRevision(),
       pair,
       base: service.base,
@@ -282,16 +343,22 @@ async function performServiceRequest<T>(
     throw error;
   }
   const send = Platform.OS === "web" ? fetch : expoFetch;
+  if (needsOpenAiPermission) assertOpenAiCoachPermission(identity?.openAiPermission);
   onDispatch();
   const response = await send(`${service.base}/${path}`, {
-    method: "POST",
-    body,
+    method: path === "usage" ? "GET" : "POST",
+    ...(path === "usage" ? {} : { body }),
     signal,
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${service.token}`,
+      ...(["chat", "shot-review", "coach", "food"].includes(path) && hostedRequestId
+        ? { "X-Request-ID": hostedRequestId }
+        : {}),
       ...(userToken ? { "X-User-Token": userToken } : {}),
-      ...((path === "chat" || path === "shot-review") &&
+      ...(["chat", "shot-review", "coach", "food", "usage"].includes(path) &&
       COACH_DEV_ENABLED &&
+      !service.accountRequired &&
       service.chatPairToken &&
       (service.chatPairExpiresAt ?? 0) > Date.now()
         ? { "X-Coach-Pair": service.chatPairToken }
@@ -299,9 +366,123 @@ async function performServiceRequest<T>(
       ...(target ? { "X-Shot-Target": JSON.stringify(target) } : {}),
       ...(json ? { "Content-Type": "application/json" } : {}),
       ...(path === "shot-review" ? { "X-Include-Pose": "1" } : {}),
+      ...(path === "shot-review" && shotReviewProvider(service)
+        ? { "X-Shot-Review-Provider": shotReviewProvider(service)! }
+        : {}),
     },
   });
-  return checked(await readServiceResponse<T>(response));
+  async function acceptCurrentIdentity() {
+    if (needsOpenAiPermission) assertOpenAiCoachPermission(identity?.openAiPermission);
+    if (guardedLocal) {
+      const latestSession = service.accountRequired
+        ? await getPlayerAiSession()
+        : connectedClient
+          ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+          : null;
+      const latestPair =
+        dispatchIdentity.pairRevision === undefined ? null : await readCoachPair();
+      assertCoachRequestIdentity(dispatchIdentity, {
+        userId: latestSession?.error
+          ? null
+          : (latestSession?.data.session?.user.id ?? null),
+        ...(service.accountRequired
+          ? { accountRevision: latestSession?.accountRevision }
+          : {}),
+        pairRevision: coachPairRevision(),
+        pair: latestPair,
+        base: service.base,
+        pairToken: service.chatPairToken,
+      });
+    }
+    if (needsOpenAiPermission) assertOpenAiCoachPermission(identity?.openAiPermission);
+    if (signal.aborted)
+      throw Object.assign(new Error("Request stopped."), { name: "AbortError" });
+  }
+  await acceptCurrentIdentity();
+  try {
+    return checked(await readServiceResponse<T>(response));
+  } finally {
+    await acceptCurrentIdentity();
+  }
+}
+
+/** Counts require the existing authenticated connection; no chat or media is uploaded. */
+export async function readServiceUsage(
+  service: ServiceState,
+  signal: AbortSignal,
+  identity?: CoachRequestIdentity,
+): Promise<AIUsage | null> {
+  const send = (Platform.OS === "web" ? fetch : expoFetch) as typeof fetch;
+  if (service.hostedCoach) {
+    const scope = identity?.userId;
+    if (!scope)
+      throw new ServiceError("Coach connection is required.", "account_changed");
+    return readHostedServiceUsage({
+      base: service.base,
+      feature: "coach",
+      signal,
+      send,
+      identity: () => hostedCoachIdentity(scope, signal),
+      assertCurrent: () => {
+        assertHostedCoachAge(identity?.currentHostedAgeBand?.());
+        if (hostedCoachIdentityScope() !== scope)
+          throw new ServiceError("Coach connection changed.", "account_changed");
+      },
+    });
+  }
+  if (service.hosted)
+    return readHostedServiceUsage({
+      base: service.base,
+      feature: "analysis",
+      signal,
+      send,
+      identity: () => hostedIdentity(signal),
+      revalidateIdentity: true,
+    });
+  const pairRevision = coachPairRevision();
+  const before = service.accountRequired
+    ? await getPlayerAiSession()
+    : connectedClient
+      ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+      : null;
+  if (before?.error)
+    throw new ServiceError("Usage could not verify this connection.", "auth_required");
+  const expected = identity ?? {
+    userId: service.accountRequired
+      ? (service.accountUserId ?? before?.data.session?.user.id ?? null)
+      : (before?.data.session?.user.id ?? null),
+    ...(service.accountRequired
+      ? { accountRevision: service.accountRevision ?? before?.accountRevision }
+      : {}),
+    ...(COACH_DEV_ENABLED && service.chatPairToken ? { pairRevision } : {}),
+  };
+  const value = await performServiceRequest<unknown>(
+    service,
+    "usage",
+    "",
+    signal,
+    false,
+    expected,
+  );
+  const after = service.accountRequired
+    ? await getPlayerAiSession()
+    : connectedClient
+      ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+      : null;
+  if (after?.error)
+    throw new ServiceError("Usage could not verify this connection.", "auth_required");
+  const pair = expected.pairRevision === undefined ? null : await readCoachPair();
+  if (signal.aborted)
+    throw Object.assign(new Error("Usage refresh stopped."), { name: "AbortError" });
+  assertCoachRequestIdentity(expected, {
+    userId: after?.data.session?.user.id ?? null,
+    ...(service.accountRequired ? { accountRevision: after?.accountRevision } : {}),
+    pairRevision: coachPairRevision(),
+    pair,
+    base: service.base,
+    pairToken: service.chatPairToken,
+  });
+  return readAIUsage(value);
 }
 
 export const forgetCoachPair = forgetStoredCoachPair;
@@ -315,9 +496,33 @@ export async function prepareShotReview(service: ServiceState, signal: AbortSign
     chatPairStoreRevision: undefined,
   };
   if (service.hosted) {
-    if (!service.shotReviewAvailable) return { status: "service_unavailable" } as const;
+    if (!shotReviewProvider(service)) return { status: "service_unavailable" } as const;
     await hostedIdentity(signal);
     return { status: "ready", service: clean } as const;
+  }
+  if (service.accountRequired) {
+    if (!shotReviewProvider(service)) return { status: "service_unavailable" } as const;
+    try {
+      const player = await getPlayerAiSession();
+      if (signal.aborted)
+        throw Object.assign(new Error("Stopped"), { name: "AbortError" });
+      return {
+        status: "ready",
+        service: {
+          ...clean,
+          accountUserId: player.data.session.user.id,
+          accountRevision: player.accountRevision,
+        },
+      } as const;
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return {
+        status:
+          error instanceof ServiceError && error.code === "auth_required"
+            ? "account_required"
+            : "restore_failed",
+      } as const;
+    }
   }
   return prepareShotReviewConnection(
     clean,
@@ -332,7 +537,9 @@ export async function prepareShotReview(service: ServiceState, signal: AbortSign
         chatPairStoreRevision: coachPairRevision(),
       }),
       async signedIn() {
-        const session = connectedClient ? await connectedClient.auth.getSession() : null;
+        const session = connectedClient
+          ? { ...(await connectedClient.auth.getSession()), accountRevision: undefined }
+          : null;
         if (session?.error) throw session.error;
         return Boolean(session?.data.session);
       },
@@ -401,14 +608,14 @@ export async function pairCoachService(
 }
 /** Inspect the exported file before analysis, account restoration, or upload. */
 export async function validateClipAsset(asset: ImagePickerAsset) {
-  const maxMegabytes = HOSTED_ANALYSIS_CONFIG ? 25 : 50;
-  const maxBytes = maxMegabytes * 1024 * 1024;
+  const { maxMegabytes, maxBytes, maxDurationSeconds, maxDurationMilliseconds } =
+    CLIP_LIMITS;
   const sizeMessage = `Choose a video smaller than ${maxMegabytes} MB. This clip is too large to analyze. Trim it in Photos, then choose it again, or record a shorter clip here.`;
   if (asset.fileSize && asset.fileSize > maxBytes)
     throw new ClipValidationError(sizeMessage);
-  if (asset.duration && asset.duration > 30050)
+  if (asset.duration && asset.duration > maxDurationMilliseconds)
     throw new ClipValidationError(
-      "Choose a video up to 30 seconds. Trim it in Photos, then choose it again.",
+      `Choose a video up to ${maxDurationSeconds} seconds. Trim it in Photos, then choose it again.`,
     );
   // Metadata may omit fileSize. Inspect the same bytes used by SDK 58 upload.
   const file =
@@ -455,6 +662,7 @@ export async function estimateFoodPhoto(
   asset: ImagePickerAsset,
   portionGrams?: number,
   signal?: AbortSignal,
+  requestId = randomUUID(),
 ): Promise<FoodPhotoEstimate> {
   if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024)
     throw new Error("Choose a photo smaller than 5 MB.");
@@ -463,11 +671,14 @@ export async function estimateFoodPhoto(
     (!Number.isFinite(portionGrams) || portionGrams < 1 || portionGrams > 5000)
   )
     throw new Error("Portion grams must be between 1 and 5000.");
-  const service = await discoverService(signal);
-  if (!service?.aiAvailable)
+  const discovered = await discoverService(signal);
+  if (!discovered?.aiAvailable)
     throw new Error(
       "AI photo estimates are not connected. You can enter the meal manually.",
     );
+  const service = discovered.chatPairRequired
+    ? await restoreCoachPair(discovered)
+    : discovered;
   const form = new FormData();
   if (Platform.OS === "web") {
     const blob = asset.file ?? (await (await fetch(asset.uri, { signal })).blob());
@@ -490,6 +701,9 @@ export async function estimateFoodPhoto(
       "food",
       form,
       signal ?? abort!.signal,
+      false,
+      undefined,
+      requestId,
     );
   } finally {
     if (timer) clearTimeout(timer);

@@ -5,12 +5,14 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
+import uuid
 from unittest.mock import patch
 import coaching
 from pairing import PreviewInvite, prepare_preview_invite
 from preview_invite import private_link
-from server import Service
+from server import Service, GATE
 
 ENV = {'GEMINI_API_KEY': 'test', 'GEMINI_MODEL': 'test-model', 'ALLOW_DEV_AI': '1', 'COACH_DEV_PAIRING': '1', 'COACH_PREVIEW_INVITE_ENABLED': '1'}
 
@@ -56,16 +58,24 @@ class PreviewInviteTests(unittest.TestCase):
             def run(action):
                 service = Service(('127.0.0.1', 0), 'bundle-session', Path(tmp)/'model', tmp)
                 thread = threading.Thread(target=service.serve_forever, daemon=True); thread.start()
-                def request(path, value=None, credential=None):
+                def request(path, value=None, credential=None, operation=None):
+                    if path == '/chat' and isinstance(value, dict): value = {'eligibility': {'ageBand': 'adult'}, 'consentPolicyVersion': 'openai-coach-saved-training-2026-12-v2', 'includeSavedTraining': False, **value}
                     connection = http.client.HTTPConnection('127.0.0.1', service.server_port, timeout=5)
-                    headers = {'Authorization': 'Bearer bundle-session', 'Content-Type': 'application/json'}
+                    headers = {'Authorization': 'Bearer bundle-session', 'Content-Type': 'application/json', 'X-Request-ID': operation or str(uuid.uuid4())}
                     if credential is not None: headers['X-Coach-Pair'] = credential
                     connection.request('GET' if value is None else 'POST', path, None if value is None else json.dumps(value), headers)
-                    response = connection.getresponse(); result = response.status, json.loads(response.read()); connection.close(); return result
+                    response = connection.getresponse(); result = response.status, json.loads(response.read()); connection.close()
+                    deadline = time.monotonic() + 2
+                    while GATE.locked() and time.monotonic() < deadline: time.sleep(.005)
+                    return result
                 try: action(service, request)
                 finally: service.shutdown(); service.server_close(); thread.join()
             question = {'message': 'Synthetic first touch?', 'context': {'allowedDrillIds': []}}
-            with patch('server.coach_respond', return_value={'reply': 'Synthetic answer.', 'drillIds': [], 'source': 'gemini'}) as provider:
+            operation, dispatched = str(uuid.uuid4()), []
+            def reply(*args, before_dispatch=None, **kwargs):
+                before_dispatch(); dispatched.append(True)
+                return {'reply': 'Synthetic answer.', 'drillIds': [], 'source': 'gemini'}
+            with patch('server.coach_respond', side_effect=reply) as provider:
                 def first(service, request):
                     health = request('/health')[1]
                     self.assertTrue(health['chatInviteAvailable'])
@@ -74,18 +84,27 @@ class PreviewInviteTests(unittest.TestCase):
                         status, value = request('/chat', question, credential)
                         self.assertEqual(status, 401); self.assertEqual(value['error']['code'], 'pair_required')
                     provider.assert_not_called(); self.assertEqual(coaching.AI_ATTEMPTS, 0)
-                    self.assertEqual(request('/chat', question, invite['token'])[0], 200)
+                    status, value = request('/chat', question, invite['token'], operation)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(value['usage']['coach']['used'], 1)
                 run(first)
                 def restarted(service, request):
-                    self.assertEqual(request('/chat', question, invite['token'])[0], 200)
+                    status, value = request('/chat', question, invite['token'], operation)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(value['usage']['coach']['used'], 1)
+                    self.assertEqual(len(dispatched), 1)
+                    status, value = request('/chat', question, invite['token'])
+                    self.assertEqual(status, 200)
+                    self.assertEqual(value['usage']['coach']['used'], 2)
                     service.preview_invite.grant['expiresAt'] = 0
                     self.assertEqual(request('/chat', question, invite['token'])[0], 401)
-                    self.assertEqual(coaching.AI_ATTEMPTS, 2)
+                    self.assertEqual(coaching.AI_ATTEMPTS, 0)
                 run(restarted)
                 def capped(service, request):
-                    for _ in range(3): self.assertEqual(request('/chat', question, invite['token'])[0], 200)
+                    for _ in range(8): self.assertEqual(request('/chat', question, invite['token'])[0], 200)
                     self.assertEqual(request('/chat', question, invite['token'])[0], 429)
-                    self.assertEqual(provider.call_count, 5)
+                    self.assertEqual(len(dispatched), 10)
+                    self.assertEqual(provider.call_count, 11)
                 run(capped)
 
     def test_invite_feature_is_disabled_without_explicit_owner_dev_opt_in(self):

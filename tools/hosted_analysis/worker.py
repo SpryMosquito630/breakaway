@@ -17,6 +17,7 @@ def main():
     parser.add_argument('result')
     parser.add_argument('--include-pose', action='store_true')
     parser.add_argument('--target')
+    parser.add_argument('--dispatch-gate', action='store_true')
     args = parser.parse_args()
     selection=json.loads(Path(args.target).read_text()) if args.target else None
     try:
@@ -24,7 +25,9 @@ def main():
             value = joints(args.video,selection=selection)
         else:
             from shot_review import review
-            value = review(args.video, authorized=True, selection=selection)
+            # The existing hosted video disclosure and deployment remain Gemini-only.
+            from dispatch_gate import before_provider
+            value = review(args.video, authorized=True, selection=selection, provider='gemini', before_dispatch=before_provider if args.dispatch_gate else None)
             if args.include_pose:
                 try:
                     value['pose'] = joints(args.video,selection=selection)

@@ -18,9 +18,10 @@ class Limits:
     global_daily: int = 10
     max_bytes: int = 25 * 1024 * 1024
     worker_seconds: int = 90
+    pose_daily: int = 2
 
     def __post_init__(self):
-        if not 1 <= self.user_daily <= 20 or not 1 <= self.global_daily <= 100:
+        if not 1 <= self.user_daily <= 2 or not 1 <= self.global_daily <= 100 or not 1 <= self.pose_daily <= 20:
             raise ValueError("Daily analysis limits exceed reviewed bounds.")
         if not 1 <= self.max_bytes <= 25 * 1024 * 1024 or not 1 <= self.worker_seconds <= 90:
             raise ValueError("Worker limits exceed reviewed bounds.")

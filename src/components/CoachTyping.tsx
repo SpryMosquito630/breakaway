@@ -1,14 +1,9 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import { analysisCoachText } from "../i18n/analysisCoachCopy";
-import { useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { systemTypography } from "../theme/typography";
 
 /** Mount only while an actual AI request is waiting for its response. */
 export function CoachTyping({ color }: { color: string }) {
@@ -18,23 +13,7 @@ export function CoachTyping({ color }: { color: string }) {
     new Animated.Value(0.55),
     new Animated.Value(0.55),
   ]).current;
-  const [reduced, setReduced] = useState(true);
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled()
-      .then((value) => {
-        if (mounted) setReduced(value);
-      })
-      .catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
+  const reduced = useReducedMotion();
   useEffect(() => {
     dots.forEach((dot) => dot.setValue(0.55));
     if (reduced) return;
@@ -89,9 +68,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: "row", gap: 4, paddingVertical: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   label: {
-    fontFamily: "Archivo_400Regular",
-    fontSize: 13,
-    lineHeight: 20,
+    ...systemTypography.metadata,
     flexShrink: 1,
   },
 });

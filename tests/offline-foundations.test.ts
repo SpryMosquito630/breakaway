@@ -11,8 +11,8 @@ test("offline ledger matches actual owned files and active video registry, count
   const review = JSON.parse(
     read("assets/drill-demos/coverage-review-2026-11-16.json").toString(),
   );
-  assert.equal(offlineSummary.drills, 100);
-  assert.equal(offlineSummary.instructions, 100);
+  assert.equal(offlineSummary.drills, 101);
+  assert.equal(offlineSummary.instructions, 101);
   assert.equal(offlineSummary.photos, 30);
   assert.equal(offlineSummary.videos, 19);
   assert.equal(offlineSummary.videoBytes, review.activeVideoBytes);

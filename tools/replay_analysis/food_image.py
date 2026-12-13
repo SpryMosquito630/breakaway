@@ -27,6 +27,6 @@ def food_context(value):
         raise CoachingError('invalid_context','Portion grams must be between 1 and 5000.')
     return {'portionGrams':grams} if grams is not None else {}
 
-def estimate(path,context):
+def estimate(path,context,before_dispatch=None):
     jpeg=normalized_photo(path.read_bytes())
-    return respond([{'type':'input_text','text':'Estimate this explicitly submitted meal photo.'},{'type':'input_image','detail':'low','image_url':'data:image/jpeg;base64,'+base64.b64encode(jpeg).decode()}],food_context(context),food=True)
+    return respond([{'type':'input_text','text':'Estimate this explicitly submitted meal photo.'},{'type':'input_image','detail':'low','image_url':'data:image/jpeg;base64,'+base64.b64encode(jpeg).decode()}],food_context(context),food=True,before_dispatch=before_dispatch)

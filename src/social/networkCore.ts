@@ -22,17 +22,211 @@ export function createSocialConnection(options: Options) {
     revision = 0,
     loading = false,
     error = "";
-  let snapshot = { user: null as SocialUser | null, loading, error };
+  let sessionPersistenceIssue = false;
+  let snapshot = {
+    user: null as SocialUser | null,
+    loading,
+    error,
+    sessionPersistenceIssue,
+  };
   const listeners = new Set<() => void>();
   const now = options.now ?? Date.now;
   let storageQueue: Promise<unknown> = Promise.resolve();
+  let hydrating: { revision: number; task: Promise<void> } | null = null;
+  let refreshing: {
+    revision: number;
+    refreshToken: string;
+    task: Promise<string>;
+  } | null = null;
+  let emailChallenge: { email: string; revision: number } | null = null;
+  let acceptingEmailCode: number | null = null;
+  const emailCodes = new Map<string, { nextAt: number; issued: boolean }>();
+  function rememberEmailCode(email: string, issued: boolean) {
+    emailCodes.delete(email);
+    emailCodes.set(email, { nextAt: now() + 60000, issued });
+    if (emailCodes.size > 8) emailCodes.delete(emailCodes.keys().next().value!);
+  }
+  let requestingCode: { email: string; revision: number; task: Promise<void> } | null =
+    null;
+  let verifyingCode: {
+    email: string;
+    code: string;
+    revision: number;
+    task: Promise<SocialUser>;
+  } | null = null;
+  function codeError(message: string, code: string, retryAfterSeconds?: number) {
+    return Object.assign(new Error(message), {
+      code,
+      ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+    });
+  }
+  function codeEmail(value: string) {
+    const email = value.trim().toLowerCase();
+    if (
+      email.length > 254 ||
+      !/^[^\s@\x00-\x1f]+@[^\s@\x00-\x1f]+\.[^\s@\x00-\x1f]+$/.test(email)
+    )
+      throw codeError("Enter a valid email address.", "email_address_invalid");
+    return email;
+  }
+  function cancelEmailCode(): "cancelled" | "accepted" | "idle" {
+    if (acceptingEmailCode === revision) return "accepted";
+    if (
+      emailChallenge?.revision === revision ||
+      requestingCode?.revision === revision ||
+      verifyingCode?.revision === revision
+    ) {
+      revision++;
+      emailChallenge = null;
+      loading = false;
+      emit();
+      return "cancelled";
+    }
+    return "idle";
+  }
+  async function requestEmailCode(value: string) {
+    assertAccess();
+    const email = codeEmail(value);
+    if (requestingCode?.email === email && requestingCode.revision === revision)
+      return requestingCode.task;
+    const previous = emailCodes.get(email);
+    const remaining = Math.ceil(((previous?.nextAt ?? 0) - now()) / 1000);
+    if (remaining > 0 && !previous?.issued)
+      throw codeError(
+        "Too many email requests. Try again later.",
+        "over_email_send_rate_limit",
+        remaining,
+      );
+    const captured = ++revision;
+    emailChallenge = previous?.issued ? { email, revision: captured } : null;
+    // Back -> Continue can reopen an already-issued code without sending again.
+    if (remaining > 0) {
+      loading = false;
+      error = "";
+      emit();
+      return;
+    }
+    loading = true;
+    error = "";
+    emit();
+    const task = (async () => {
+      try {
+        await request("/auth/v1/otp", { email, create_user: true }, captured);
+        assertAccess(captured);
+        emailChallenge = { email, revision: captured };
+        rememberEmailCode(email, true);
+      } catch (failure) {
+        if (
+          captured === revision &&
+          (failure as { code?: string })?.code === "over_email_send_rate_limit"
+        )
+          rememberEmailCode(email, previous?.issued ?? false);
+        throw failure;
+      } finally {
+        if (captured === revision) {
+          loading = false;
+          emit();
+        }
+      }
+    })();
+    const flight = { email, revision: captured, task };
+    requestingCode = flight;
+    try {
+      await task;
+    } finally {
+      if (requestingCode === flight) requestingCode = null;
+    }
+  }
+  async function verifyEmailCode(value: string, valueCode: string) {
+    assertAccess();
+    const email = codeEmail(value);
+    const code = valueCode.trim();
+    if (!/^\d{6,10}$/.test(code))
+      throw codeError("Enter the code from your email.", "otp_expired");
+    const captured = revision;
+    if (emailChallenge?.email !== email || emailChallenge.revision !== captured)
+      throw codeError("Request a new code to continue.", "otp_expired");
+    if (requestingCode?.revision === captured)
+      throw codeError(
+        "Wait for the current account action to finish.",
+        "request_in_progress",
+      );
+    if (verifyingCode?.revision === captured) {
+      if (verifyingCode.email === email && verifyingCode.code === code)
+        return verifyingCode.task;
+      throw codeError(
+        "Wait for the current account action to finish.",
+        "request_in_progress",
+      );
+    }
+    loading = true;
+    emit();
+    const task = (async () => {
+      try {
+        const result = await request(
+          "/auth/v1/verify",
+          { type: "email", email, token: code },
+          captured,
+        );
+        if (
+          typeof result?.user?.id !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            result.user.id,
+          ) ||
+          typeof result.access_token !== "string" ||
+          !result.access_token ||
+          typeof result.refresh_token !== "string" ||
+          !result.refresh_token ||
+          !Number.isFinite(Number(result.expires_in)) ||
+          Number(result.expires_in) <= 0
+        )
+          throw Error("Could not restore your account. Sign in again.");
+        const user = await request(
+          "/auth/v1/user",
+          undefined,
+          captured,
+          result.access_token,
+          "GET",
+        );
+        if (
+          user?.id !== result.user.id ||
+          typeof user.email !== "string" ||
+          user.email.trim().toLowerCase() !== email ||
+          typeof user.email_confirmed_at !== "string" ||
+          !user.email_confirmed_at.trim() ||
+          user.is_anonymous !== false
+        )
+          throw Error("Could not verify your account. Request a new code.");
+        const verified = await save({ ...result, user }, captured, undefined, true);
+        emailCodes.delete(email);
+        return verified;
+      } finally {
+        if (captured === revision) {
+          loading = false;
+          emit();
+        }
+      }
+    })();
+    const flight = { email, code, revision: captured, task };
+    verifyingCode = flight;
+    try {
+      return await task;
+    } finally {
+      if (verifyingCode === flight) verifyingCode = null;
+    }
+  }
   function storage<T>(work: () => Promise<T>) {
     const next = storageQueue.then(work, work);
     storageQueue = next.catch(() => {});
     return next;
   }
   function emit() {
-    snapshot = { user: allowed ? (session?.user ?? pending) : null, loading, error };
+    snapshot = {
+      user: allowed ? (session?.user ?? pending) : null,
+      loading,
+      error,
+      sessionPersistenceIssue,
+    };
     for (const listener of listeners) listener();
   }
   function assertAccess(captured = revision) {
@@ -57,7 +251,13 @@ export function createSocialConnection(options: Options) {
       ...(method === "GET" ? {} : { body: JSON.stringify(body) }),
     });
     assertAccess(captured);
-    const result = await response.json();
+    let result: any;
+    try {
+      result = await response.json();
+    } catch {
+      assertAccess(captured);
+      throw Error("Player accounts are temporarily unavailable. Try again later.");
+    }
     assertAccess(captured);
     if (!response.ok) {
       const code =
@@ -72,11 +272,12 @@ export function createSocialConnection(options: Options) {
         email_address_not_authorized:
           "Account email delivery is not ready. Try again later.",
         over_email_send_rate_limit: "Too many email requests. Try again later.",
+        over_request_rate_limit: "Too many account requests. Try again later.",
         user_banned: "This account is unavailable.",
         otp_expired: "That code expired. Request a new code.",
         weak_password: "Use a stronger password.",
       };
-      throw Error(
+      const failure = new Error(
         messages[code] ??
           (typeof result?.message === "string"
             ? result.message
@@ -84,6 +285,8 @@ export function createSocialConnection(options: Options) {
               ? result.msg
               : "Shared players are temporarily unavailable. Try again."),
       );
+      if (/^[a-z_]{1,80}$/.test(code)) Object.assign(failure, { code });
+      throw failure;
     }
     return result;
   }
@@ -96,30 +299,57 @@ export function createSocialConnection(options: Options) {
   }
   async function load(captured: number) {
     if (hydrated) return;
-    const raw = await options.read();
-    assertAccess(captured);
-    if (raw) {
-      try {
-        const value = JSON.parse(raw) as Session;
-        if (
-          value?.user?.id &&
-          typeof value.user.email === "string" &&
-          typeof value.idToken === "string" &&
-          typeof value.refreshToken === "string" &&
-          Number.isFinite(value.expiresAt)
-        )
-          session = value;
-        else throw Error();
-      } catch {
-        throw Error(
-          "The saved player account could not be read. Sign out, then sign in again.",
-        );
+    if (hydrating?.revision === captured) return hydrating.task;
+    const task = (async () => {
+      const raw = await options.read();
+      assertAccess(captured);
+      if (raw) {
+        try {
+          const stored = JSON.parse(raw);
+          // An interrupted pre-acceptance code write can only restore prior auth.
+          const value = (
+            stored?.pendingEmailCode === true ? stored.previous : stored
+          ) as Session | null;
+          if (value === null) {
+            hydrated = true;
+            emit();
+            return;
+          }
+          if (
+            value?.user?.id &&
+            typeof value.user.email === "string" &&
+            typeof value.idToken === "string" &&
+            typeof value.refreshToken === "string" &&
+            Number.isFinite(value.expiresAt)
+          )
+            session = value;
+          else throw Error();
+        } catch {
+          throw Error(
+            "The saved player account could not be read. Sign out, then sign in again.",
+          );
+        }
       }
+      hydrated = true;
+      emit();
+    })();
+    const flight = { revision: captured, task };
+    hydrating = flight;
+    try {
+      await task;
+    } finally {
+      if (hydrating === flight) hydrating = null;
     }
-    hydrated = true;
-    emit();
   }
-  async function save(result: Record<string, any>, captured: number) {
+  async function save(
+    result: Record<string, any>,
+    captured: number,
+    expectedRefreshToken?: string,
+    emailCode = false,
+  ) {
+    // A code challenge may start before the screen's initial account load finishes.
+    // Preserve real stored prior auth before replacing anything with a staged write.
+    if (emailCode) await load(captured);
     assertAccess(captured);
     if (
       !result.user?.id ||
@@ -136,12 +366,49 @@ export function createSocialConnection(options: Options) {
     };
     await storage(async () => {
       assertAccess(captured);
+      if (expectedRefreshToken && session?.refreshToken !== expectedRefreshToken) return;
+      if (emailCode) {
+        // No new credentials enter storage until the challenge has been accepted.
+        await options.write(
+          JSON.stringify({ pendingEmailCode: true, previous: session }),
+        );
+        try {
+          assertAccess(captured);
+        } catch (failure) {
+          // Cleanup is best effort: the envelope remains safe to hydrate if it fails.
+          try {
+            if (session) await options.write(JSON.stringify(session));
+            else await options.remove();
+          } catch {}
+          throw failure;
+        }
+        // Acceptance boundary: Back can no longer cancel this verified auth.
+        emailChallenge = null;
+        acceptingEmailCode = captured;
+        session = next;
+        pending = null;
+        hydrated = true;
+        sessionPersistenceIssue = false;
+        emit();
+        try {
+          await options.write(JSON.stringify(next));
+        } catch {
+          // Auth is already accepted and the OTP consumed; keep this live session.
+          if (captured === revision) sessionPersistenceIssue = true;
+        } finally {
+          if (acceptingEmailCode === captured) acceptingEmailCode = null;
+        }
+        assertAccess(captured);
+        return;
+      }
       await options.write(JSON.stringify(next));
+      assertAccess(captured);
+      session = next;
+      pending = null;
+      hydrated = true;
+      sessionPersistenceIssue = false;
     });
     assertAccess(captured);
-    session = next;
-    pending = null;
-    hydrated = true;
     emit();
     return next.user;
   }
@@ -150,14 +417,34 @@ export function createSocialConnection(options: Options) {
     assertAccess(captured);
     if (!session) throw Error("Sign in to use shared players.");
     if (force || session.expiresAt <= now() + 60000) {
-      const previous = session.user.id;
-      const result = await request(
-        "/auth/v1/token?grant_type=refresh_token",
-        { refresh_token: session.refreshToken },
-        captured,
-      );
-      if (result.user?.id !== previous) throw Error("Sign in again to continue.");
-      await save(result, captured);
+      const current = session;
+      if (
+        refreshing?.revision === captured &&
+        refreshing.refreshToken === current.refreshToken
+      )
+        return refreshing.task;
+      const task = (async () => {
+        const result = await request(
+          "/auth/v1/token?grant_type=refresh_token",
+          { refresh_token: current.refreshToken },
+          captured,
+        );
+        assertAccess(captured);
+        if (result.user?.id !== current.user.id)
+          throw Error("Sign in again to continue.");
+        await save(result, captured, current.refreshToken);
+        assertAccess(captured);
+        if (!session || session.user.id !== current.user.id)
+          throw Error("Sign in again to continue.");
+        return session.idToken;
+      })();
+      const flight = { revision: captured, refreshToken: current.refreshToken, task };
+      refreshing = flight;
+      try {
+        return await task;
+      } finally {
+        if (refreshing === flight) refreshing = null;
+      }
     }
     return session.idToken;
   }
@@ -173,15 +460,19 @@ export function createSocialConnection(options: Options) {
       const idToken = await token(captured);
       const user = await request("/auth/v1/user", undefined, captured, idToken, "GET");
       if (user.id !== session.user.id) throw Error("Sign in again to continue.");
-      const next = { ...session, user: userOf(user) };
       await storage(async () => {
         assertAccess(captured);
+        if (!session || session.user.id !== user.id)
+          throw Error("Your account changed. Try again.");
+        const next = { ...session, user: userOf(user) };
         await options.write(JSON.stringify(next));
+        assertAccess(captured);
+        session = next;
+        sessionPersistenceIssue = false;
       });
       assertAccess(captured);
-      session = next;
       emit();
-      return next.user;
+      return session.user;
     } catch (failure) {
       if (captured === revision) {
         error =
@@ -257,6 +548,36 @@ export function createSocialConnection(options: Options) {
     },
     getSnapshot: () => snapshot,
     getRevision: () => revision,
+    isAllowed: () => allowed,
+    async getAiCredential() {
+      const captured = revision;
+      try {
+        assertAccess(captured);
+        await load(captured);
+        assertAccess(captured);
+        if (!session?.user.verified)
+          throw Object.assign(new Error("Sign in and verify your player account."), {
+            code: "auth_required",
+          });
+        const accessToken = await token(captured);
+        assertAccess(captured);
+        if (!session?.user.verified)
+          throw Object.assign(new Error("Verify your player account."), {
+            code: "auth_required",
+          });
+        return { userId: session.user.id, accessToken, revision: captured };
+      } catch (failure) {
+        if (captured !== revision)
+          throw Object.assign(new Error("Your account changed."), {
+            code: "account_changed",
+          });
+        if (!allowed)
+          throw Object.assign(new Error("Sign in and verify your player account."), {
+            code: "auth_required",
+          });
+        throw failure;
+      }
+    },
     assertAccess,
     setAllowed(next: boolean) {
       if (allowed !== next) {
@@ -270,6 +591,9 @@ export function createSocialConnection(options: Options) {
     call,
     signIn: (email: string, password: string) => signIn(email, password),
     signUp: (email: string, password: string) => signIn(email, password, true),
+    requestEmailCode,
+    verifyEmailCode,
+    cancelEmailCode,
     async signOut() {
       revision++;
       session = null;
@@ -277,6 +601,7 @@ export function createSocialConnection(options: Options) {
       hydrated = true;
       loading = false;
       error = "";
+      sessionPersistenceIssue = false;
       emit();
       await storage(() => options.remove());
     },

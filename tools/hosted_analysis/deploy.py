@@ -10,7 +10,7 @@ import tempfile
 from core import safe_project
 
 ROOT = Path(__file__).resolve().parents[2]
-REPLAY_FILES = ('coaching.py', 'coaching_worker.py', 'detector.py', 'worker.py', 'shot_review.py', 'food_image.py', 'target_tracking.py', 'bootstrap_pose.py', 'requirements.txt', 'requirements-joints.txt')
+REPLAY_FILES = ('coaching.py', 'coaching_worker.py', 'detector.py', 'worker.py', 'shot_review.py', 'food_image.py', 'target_tracking.py', 'dispatch_gate.py', 'bootstrap_pose.py', 'requirements.txt', 'requirements-joints.txt')
 HOSTED_FILES = ('app.py', 'core.py', 'ledger.py', 'worker.py', 'chat.py', 'chat_provider.py', 'chat_worker.py', 'requirements.txt')
 
 
@@ -133,7 +133,7 @@ def main():
         if json.loads(description).get('name') != 'Breakaway Analysis':
             raise SystemExit('Refusing deployment outside the explicitly named Breakaway Analysis project.')
         subprocess.run(build + [context], check=True)
-        collections = [] if args.chat_ready and not args.auth_ready else ['analysis_jobs', 'analysis_results', 'analysis_usage']
+        collections = [] if args.chat_ready and not args.auth_ready else ['analysis_jobs', 'analysis_results', 'analysis_usage', 'analysis_pose_usage']
         if args.chat_ready:
             collections += ['chat_jobs', 'chat_results', 'chat_usage']
         for collection in collections:

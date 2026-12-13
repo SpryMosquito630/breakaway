@@ -81,3 +81,10 @@ test("malformed ratings and out of clip evidence are rejected", () => {
   );
   assert.equal(validShotTechnique(null, 1), false);
 });
+
+test("saved OpenAI and Gemini reviews preserve their actual source; other sources are rejected", () => {
+  for (const source of ["openai", "gemini"])
+    assert.equal(validShotTechnique({ ...result(), source }, 1), true);
+  for (const source of ["unknown", undefined, null])
+    assert.equal(validShotTechnique({ ...result(), source }, 1), false);
+});

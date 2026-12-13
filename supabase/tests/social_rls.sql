@@ -18,7 +18,7 @@ do $$ declare r jsonb; c text; begin
  -- Storage is not client-readable or writable, including private event evidence.
  begin perform * from app_breakaway_social.practice_events; raise exception 'Private evidence leaked';exception when insufficient_privilege then null;end;
  begin update app_breakaway_social.daily_xp set xp=999;raise exception 'Direct score write permitted';exception when insufficient_privilege then null;end;
- begin insert into app_breakaway_social.profiles values(auth.uid(),'Fake','fake','',true);raise exception 'Direct profile write permitted';exception when insufficient_privilege then null;end;
+ begin insert into app_breakaway_social.profiles(user_id,name,handle,position,listed) values(auth.uid(),'Fake','fake','',true);raise exception 'Direct profile write permitted';exception when insufficient_privilege then null;end;
  if public.breakaway_social_call('getPlayer','{"id":"33333333-3333-3333-3333-333333333333"}') is not null then raise exception 'Private alias exposed';end if;
  r:=public.breakaway_social_call('searchPlayers','{}');
  if jsonb_array_length(r->'items')<>2 or r::text like '%Carol%' then raise exception 'Private directory leak';end if;

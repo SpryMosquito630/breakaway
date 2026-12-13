@@ -1,0 +1,2022 @@
+{
+  "version": 2,
+  "createdAt": "2026-12-04",
+  "assetCount": 39,
+  "tool": "image_gen.imagegen",
+  "mode": "built-in ChatGPT generation with style reference",
+  "backendModelIdentifier": null,
+  "backendModelNote": "The built-in image tool does not expose a selectable backend model identifier. No exact original Sereno model or historic prompt was recovered.",
+  "transparentBackground": true,
+  "styleAnchor": "originals/showing-up.png",
+  "sourceWorkflowEvidence": {
+    "project": "/Users/chris_tian/src/SAT app",
+    "earnedArtwork": "/Users/chris_tian/src/SAT app/apps/mobile/assets/achievements/earned/sereno_scholar.png",
+    "generatedOriginal": "/Users/chris_tian/.codex/generated_images/019f8dcb-b217-79f1-9d55-6c4ac8b4b003/exec-2a20046c-78d1-45cd-831f-4c566b1d5c09.png",
+    "renderingCode": "/Users/chris_tian/src/SAT app/apps/mobile/components/achievements/AchievementArtwork.js"
+  },
+  "packaging": {
+    "tool": "@expo/image-utils.generateImageAsync",
+    "width": 512,
+    "height": 512,
+    "resizeMode": "contain",
+    "backgroundColor": "transparent",
+    "removeTransparency": false
+  },
+  "lockedRendering": "The caller uses expo-image tintColor on the same image source; no per-level or duplicate locked rasters.",
+  "assets": {
+    "showing-up": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-4d985932-d4e0-4e42-8ab7-0ec4e55b3ba3.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/src/SAT app/apps/mobile/assets/achievements/earned/practice_olympian.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 879562,
+        "visibleBoundsAtHalfAlpha": [
+          165,
+          80,
+          1002,
+          1183
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "c00751d03399ac758262bed6e1db06074772f867b346f7ec11a057f3328b4628",
+        "fileSha256": "b4bafd7769edb8e0be5450c70f578f0a8543b2222826c2868f1a8b028c0d62a7",
+        "fileBytes": 1139672,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "showing-up.png",
+      "concept": "A planted forest-green football boot over a single ivory training-day calendar tile, with a small golden sunrise behind the heel.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training; \"Showing Up\" track.\nInput image role: the referenced Sereno achievement is a STYLE REFERENCE for sculpted game-badge illustration, crisp dimensional edges and confident color hierarchy. Do not copy its exact composition or educational subject matter.\nPrimary request: create an original football-training achievement symbol for showing up to practice on distinct days: one upright ivory calendar page with two rounded gold binding rings and a deep-forest header, a small gold rising sun emerging behind its upper-left corner, and one sculpted forest-green football boot planted decisively across the calendar's lower foreground. The boot has a cream sole, clearly recognizable football studs and a tiny volt-green lace accent. The calendar face contains one broad gold check only, no dates. Two short forest-green leaf shapes at the lower edge unify the composition without an enclosing wreath. Distinct bold boot/calendar/sun silhouette.\nStyle/medium: match the reference's premium original illustrated game-achievement artwork: clean 2.5D sculpted forms, rich controlled enamel-like color, soft bevels, precise highlight facets, gentle internal shadows, confident broad silhouettes. Restrained detail and small number of large shapes so it reads at 64 pixels. Not photorealism, flat line icon, stock emoji, clay toy or generic shield.\nComposition/framing: one isolated front-facing emblem on a genuinely transparent square canvas. Entire silhouette fits inside central 80% of canvas, even generous transparent margins on all sides. No cropping and no background plate. Keep all important elements visually connected.\nColor palette: forest and emerald greens #112719 #31551C #1E704B, warm ivory #F6EED5, rich warm gold #EAB735 with pale-gold highlights. Volt #B6FF3B only as a tiny boot lace accent.\nLighting: upper-left soft light, sculpted depth inside the object only.\nConstraints: actual alpha transparency around and through gaps; no black/white/checkerboard background; no text, letters, numerals, tier borders, level numbers, generic round badge, frame, floating particles, glowing aura or cast shadow outside the object; no watermark. Original art, not a copy of Sereno.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 146222,
+        "visibleBoundsAtHalfAlpha": [
+          68,
+          33,
+          409,
+          483
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "730a1cd613355af1ed5506af5d93c86269e3592b3197a4cd69a8f84477505bf6",
+        "fileSha256": "13c30b467cf4e922a7e15f76d5c6e9dde721c0d1057e69aa9bdaaa0f7a3f0698",
+        "fileBytes": 201753,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/showing-up.png"
+    },
+    "on-a-roll": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-5eb449bd-2b40-4592-b8c0-e3760a27dc02.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1082029,
+        "visibleBoundsAtHalfAlpha": [
+          132,
+          33,
+          1105,
+          1228
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "6c07273f41cd04df83852c3127708b5bca6c61f68993c3e8a5337fc957359a83",
+        "fileSha256": "ebef86e372416770eeb57df44adb9b1ffe8cdb618227b2f313067fb829956449",
+        "fileBytes": 860568,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "on-a-roll.png",
+      "concept": "A curling gold-and-forest ribbon path carrying three small footballs in rising sequence, with one stylized warm gold flame integrated at the end.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A curling gold-and-forest ribbon path carrying three small footballs in rising sequence, with one stylized warm gold flame integrated at the end.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 179826,
+        "visibleBoundsAtHalfAlpha": [
+          54,
+          14,
+          451,
+          501
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "54ac6f8150d8471f00900b257644ab77bf9f1c2b8c5e8d514ec6c14e9c945a4d",
+        "fileSha256": "d791d3d6f10375cee76cb58c4b3cf73ca90bb4c110eed5888ca883355bf99049",
+        "fileBytes": 160850,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/on-a-roll.png"
+    },
+    "plan-keeper": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-22bf36a9-1466-4fb6-8f8f-690a167a1f97.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 795891,
+        "visibleBoundsAtHalfAlpha": [
+          175,
+          52,
+          1067,
+          1216
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "696ede590297653f9db43e6cf9c1b5ecfb13f43bd55a272173205a657e27cdf7",
+        "fileSha256": "9f90b64ae2ac8955591b69b36b4f68318178c6d2b1b6f85d6497dfc850169ea6",
+        "fileBytes": 1172956,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "plan-keeper.png",
+      "concept": "A rolled ivory training-plan scroll, three broad forest-green checkboxes, a gold clip and a small football tucked at its base.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A rolled ivory training-plan scroll, three broad forest-green checkboxes, a gold clip and a small football tucked at its base.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 132412,
+        "visibleBoundsAtHalfAlpha": [
+          71,
+          21,
+          436,
+          497
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "dca05ba228e903fa094636f77fdeceebfdd3fb4dadf6767eb29392751d27fcab",
+        "fileSha256": "927f02bf774dda893a991ca1cdd83cb1b8f58b69f779e39bed71856c83acb075",
+        "fileBytes": 200286,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/plan-keeper.png"
+    },
+    "long-game": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-5a76aec8-5fb4-452c-a261-f7703b80c20d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 889101,
+        "visibleBoundsAtHalfAlpha": [
+          144,
+          80,
+          1102,
+          1178
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "fabf35d074488bb2e3283bfa20f5711eb52b85f107ddfb8ba8a717b79367ac70",
+        "fileSha256": "84691424fc574db0e21cdc4e98372fe90a859bdbc4c80abc328c518ed808b31e",
+        "fileBytes": 1090111,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "long-game.png",
+      "concept": "A winding ivory practice trail ascending through three sculpted forest-green stepping stones to a distant gold flag, compact circular composition.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A winding ivory practice trail ascending through three sculpted forest-green stepping stones to a distant gold flag, compact circular composition.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 147836,
+        "visibleBoundsAtHalfAlpha": [
+          59,
+          33,
+          450,
+          481
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "066059475fe806270c97f7703c50a2cc0d62fe8cf1ec2826f9ad2a0a6800ebab",
+        "fileSha256": "c7f5c9dcab56c69e3763d9bc04909a91a438dabe021d77eb474919a79e460bf0",
+        "fileBytes": 186731,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/long-game.png"
+    },
+    "drill-finisher": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-0bd96f18-23b9-48b5-ae3b-7823851168f0.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 863503,
+        "visibleBoundsAtHalfAlpha": [
+          58,
+          125,
+          1159,
+          1218
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "1b0ca0661afe8af754ee2bbde670cf2e4522a54317be75468cb9c715d659a271",
+        "fileSha256": "adcfc724edcd32ae0ebad86674ea36b629a0682740d2940d7a2c0539d8e57976",
+        "fileBytes": 1191282,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "drill-finisher.png",
+      "concept": "A forest-and-ivory football crossing a bold gold completion check, with two small stacked training cones behind it.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-and-ivory football crossing a bold gold completion check, with two small stacked training cones behind it.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 143701,
+        "visibleBoundsAtHalfAlpha": [
+          24,
+          51,
+          473,
+          497
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "6179897baa162c31dc95456b711b899a5e15e5962e2f8b3ecd1abb3e27509129",
+        "fileSha256": "2b61fccd6e2ec4466812bba1412e71869a6ec189e541d081e419d6153a643d28",
+        "fileBytes": 204424,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/drill-finisher.png"
+    },
+    "session-finisher": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-9186d63d-b86c-4df6-8559-7159e4a00270.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 737938,
+        "visibleBoundsAtHalfAlpha": [
+          197,
+          92,
+          1045,
+          1162
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "082eec243775a2c536d258c9fac91bb14326adfd055ded69e3e4ade8af03f339",
+        "fileSha256": "129e23269d5afd683e5dadb81f805605ab008b661042ad44c3cb7806d0c46969",
+        "fileBytes": 1289832,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "session-finisher.png",
+      "concept": "A forest-green training notebook bound with a wide gold completion band, ivory check-shaped bookmark and small football on its cover.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green training notebook bound with a wide gold completion band, ivory check-shaped bookmark and small football on its cover.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 122660,
+        "visibleBoundsAtHalfAlpha": [
+          80,
+          38,
+          427,
+          475
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "17e862ee547d2c6f09a02a4c2b9aeb409feafa385cbb279ec1d9730d0ec18741",
+        "fileSha256": "8eeb0c82d24019ee15d1ee3b243e6f19ef71cc26f4275f1ef60205fb3f631862",
+        "fileBytes": 208373,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/session-finisher.png"
+    },
+    "time-on-ball": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-225f0e25-1ea5-4c0a-920a-d93761abf902.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 843077,
+        "visibleBoundsAtHalfAlpha": [
+          185,
+          44,
+          1046,
+          1209
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "d233ca8725bf2028d709f2afb846bfc1b6953ab7677ecf41ad2a9c259b06209c",
+        "fileSha256": "1cea98ee503956083a2d33e05ad4555f158f3139f87b0fd6720cee03052f9523",
+        "fileBytes": 1173534,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "time-on-ball.png",
+      "concept": "A sculpted gold stopwatch with ivory face, a single forest-green hand and a small football replacing its central pivot.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A sculpted gold stopwatch with ivory face, a single forest-green hand and a small football replacing its central pivot.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 140163,
+        "visibleBoundsAtHalfAlpha": [
+          76,
+          18,
+          427,
+          494
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "16f5e585199faf1aa6b53e573fb3de16837591b4ac01f693f09984a630856bd6",
+        "fileSha256": "c1ceb6032c720f04ca121cf0ba911cd0be8adc05d5d61b91f0dbf64c3a2e7cd3",
+        "fileBytes": 200316,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/time-on-ball.png"
+    },
+    "explorer": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-f479bc95-377c-43e5-9b6f-bc40f89efa94.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 637883,
+        "visibleBoundsAtHalfAlpha": [
+          21,
+          105,
+          1234,
+          1166
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "734624133af3f728b8b0932f2c3a2d581a8583622382ce2c93766282586c2212",
+        "fileSha256": "159e1c306517971fde4abf8195eaf1132161cb7b073f4e3053358a794196a7a0",
+        "fileBytes": 1485467,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "explorer.png",
+      "concept": "An open folded ivory football-pitch map with two green route branches and one gold compass pin shaped around a football.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An open folded ivory football-pitch map with two green route branches and one gold compass pin shaped around a football.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 105926,
+        "visibleBoundsAtHalfAlpha": [
+          9,
+          43,
+          504,
+          476
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "085c0d330de75cd1c2203f7d537b0235259270f664f2f4ba1883f9dc89eec9eb",
+        "fileSha256": "15ee4ee36e82ef4bc126fe4bfc3ecf6cc5c1b097b19d8ffa15583c23489bce6a",
+        "fileBytes": 257337,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/explorer.png"
+    },
+    "both-feet": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-c7846fb0-07d9-4bea-a6b2-681097250368.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 921991,
+        "visibleBoundsAtHalfAlpha": [
+          57,
+          259,
+          1198,
+          1030
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "24057b263cf34227cab720b9674a7589e780963575f31e7e5e5e3622681054eb",
+        "fileSha256": "c2a32c84db597c9880389d0817a53c2af0615661db3ade4dacde2b50792efa01",
+        "fileBytes": 1080843,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "both-feet.png",
+      "concept": "A clearly paired left and right forest-green football boot with gold soles, symmetrically angled around a small ivory football.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A clearly paired left and right forest-green football boot with gold soles, symmetrically angled around a small ivory football.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 153331,
+        "visibleBoundsAtHalfAlpha": [
+          23,
+          106,
+          489,
+          420
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "8b4ae0bb6afbfcf6d4428a04d390be468ee8994b779c7eb86de8398859c517e7",
+        "fileSha256": "caf3ffdf87105dc323f60eda18807f7e2600cc1e7dc87ba37e0e7ac14b3efd46",
+        "fileBytes": 204029,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/both-feet.png"
+    },
+    "focused": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-1ad8fb4d-6255-4907-b155-851212b63aac.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 680638,
+        "visibleBoundsAtHalfAlpha": [
+          68,
+          115,
+          1133,
+          1182
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "f103128fbeef218d48d60eb3479c876002e8428497763eabc4da39200a47c99d",
+        "fileSha256": "ba980aa69f0e7c5fe129fd367047825c12db0966aa94e3449ad76151035980ad",
+        "fileBytes": 1425922,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "focused.png",
+      "concept": "A football nested precisely inside a forest-green and gold three-ring practice target, with a broad gold arrow entering the center.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A football nested precisely inside a forest-green and gold three-ring practice target, with a broad gold arrow entering the center.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 112930,
+        "visibleBoundsAtHalfAlpha": [
+          28,
+          47,
+          463,
+          482
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "82852b8ff8bac68a2e59b24a5777d96142551f92e11af94e0fd741896a28e0c4",
+        "fileSha256": "c41961ce7bc1e2ee5f0a682257d1feb2ef982062f2e3e4ef666ebbfb7c30bbaa",
+        "fileBytes": 251623,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/focused.png"
+    },
+    "benchmark": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-003c66a9-3b37-4545-90a6-26c662c44faa.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 777585,
+        "visibleBoundsAtHalfAlpha": [
+          176,
+          34,
+          1154,
+          1196
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "33ff6d2e806618e869960f5866e437c494432b59a4d7b7d4b4c5306d181d8e1a",
+        "fileSha256": "fd0967f6cc7dd7c99288205e9109c2274dbe4a3d8f6ca58c510f59d9824fbea5",
+        "fileBytes": 1263965,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "benchmark.png",
+      "concept": "A gold measuring caliper framing an ivory football over a compact forest-green assessment clipboard with one clear check.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A gold measuring caliper framing an ivory football over a compact forest-green assessment clipboard with one clear check.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 129233,
+        "visibleBoundsAtHalfAlpha": [
+          72,
+          14,
+          471,
+          488
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "498726e3692eaf2d06f4937552d0dfec3606653800ec529e9bc19527d6a492bb",
+        "fileSha256": "78683e8ecaf57b87bc7fd10f508c0fb123739fd5eb9d0a2736184964f406f0ef",
+        "fileBytes": 211572,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/benchmark.png"
+    },
+    "personal-best": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-6d59a895-1f65-4d52-898a-470b05c8aa1d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 974510,
+        "visibleBoundsAtHalfAlpha": [
+          194,
+          62,
+          1068,
+          1209
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "15893300841ee424a77c4ac7be1baaec3970d9f5ec2a0ca899cab62b9acdef81",
+        "fileSha256": "dc66448b81bb812e9939116553595f63b2b0f09a2d76d16cdcd6b21620979fa0",
+        "fileBytes": 987893,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "personal-best.png",
+      "concept": "A rising golden bar crest passing the previous forest-green marker, topped with one ivory football and a sculpted gold star.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A rising golden bar crest passing the previous forest-green marker, topped with one ivory football and a sculpted gold star.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 162088,
+        "visibleBoundsAtHalfAlpha": [
+          79,
+          25,
+          436,
+          494
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "e4aff6f1dfd8f3db309629041c791b15750c019c41c6da3219713e39fbf4af47",
+        "fileSha256": "9d5b2d1244b4b048748357347482fbbbdc7e7e6d4e950465f7ca8f45182c08cf",
+        "fileBytes": 167469,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/personal-best.png"
+    },
+    "film-student": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-0ef15802-6363-453b-8f16-506fefbe0c15.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 783333,
+        "visibleBoundsAtHalfAlpha": [
+          140,
+          126,
+          1074,
+          1130
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "e2db6a92809a0e1035aea278852a2188c31745241c98e68344f9d1ea0e7b58bd",
+        "fileSha256": "358ce856d194723bc7b42cc44e556be0a92a1d051067d5b334134e99c1e0e1b0",
+        "fileBytes": 1172702,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "film-student.png",
+      "concept": "A forest-green film clapperboard with ivory diagonal stripes, a gold play triangle and a small folded ivory note attached.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green film clapperboard with ivory diagonal stripes, a gold play triangle and a small folded ivory note attached.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 130476,
+        "visibleBoundsAtHalfAlpha": [
+          57,
+          51,
+          438,
+          461
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "b423cc584786510b740e7ea533eee727196b729cdad16f29fc321308abe3ceee",
+        "fileSha256": "eb453270e5e64115f38ff0e172c3dd59b39d72d578abfaabe6bb2d70f0b7b0c3",
+        "fileBytes": 181957,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/film-student.png"
+    },
+    "reflective-player": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-21f82758-2c6d-4439-bd57-4bd952195e7a.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 590266,
+        "visibleBoundsAtHalfAlpha": [
+          52,
+          114,
+          1204,
+          1107
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "781f07c72eda1ad6d5ce280bcf11fc312a663ff275cfe82b776f7d43838c03ef",
+        "fileSha256": "e0312a3896649be5ae5fdeb8d476625fc0576ec2e1958c71a32fd1e986c6ebd2",
+        "fileBytes": 1423355,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "reflective-player.png",
+      "concept": "An open ivory training journal with a broad forest-green pencil, one gold folded page corner and a small football impression.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An open ivory training journal with a broad forest-green pencil, one gold folded page corner and a small football impression.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 98232,
+        "visibleBoundsAtHalfAlpha": [
+          21,
+          46,
+          491,
+          452
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "63c58b4352d85c8923d1c204872842a6391a0ad8e41e95d8d34654125e6d626d",
+        "fileSha256": "beb31a6a1fccadf4c2ce6d7cdeb52bd60c0d5db96bb3e75e07b097593863eb3d",
+        "fileBytes": 237336,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/reflective-player.png"
+    },
+    "first-connection": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-7d6aaf92-22e4-4ca7-89d1-d912e8c5dd1f.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 938299,
+        "visibleBoundsAtHalfAlpha": [
+          23,
+          339,
+          1217,
+          982
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "1f740c68aeb786a1667b93f3436eae059043c32752fa0af2cfd6a5bac397e61c",
+        "fileSha256": "3dc63ce74444f5fe8413979bc5745f65dc57ad0eeac5a7ceff19ff99aa24abe2",
+        "fileBytes": 1055897,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "first-connection.png",
+      "concept": "Two distinct forest-green player profile medallions connected by a single broad gold chain link; ivory facial silhouettes without detail.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two distinct forest-green player profile medallions connected by a single broad gold chain link; ivory facial silhouettes without detail.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 156107,
+        "visibleBoundsAtHalfAlpha": [
+          9,
+          138,
+          497,
+          401
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "f56181d09c42d29aacd1abf720bf224e9f9cc5bcc1fd460c152836c65f5ea766",
+        "fileSha256": "8003f1439a8113b3f0c5c9d6543a642f35ac7692f374432f6391c49470dced01",
+        "fileBytes": 175834,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/first-connection.png"
+    },
+    "training-partner": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-cb08f089-8ab0-43f5-ad8c-1900d791d4c8.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 908813,
+        "visibleBoundsAtHalfAlpha": [
+          16,
+          107,
+          1238,
+          1091
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "718a016a69ebcf1d659939d9f14acc2d904ec033746c6589f3584d46bcb1b7de",
+        "fileSha256": "11800d9e7d89be6d4bc2cdd151c8689012e354f01fec1127af2941a182fe0b29",
+        "fileBytes": 1141971,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "training-partner.png",
+      "concept": "Two forearms meeting in a friendly fist bump above a small ivory-and-forest football, one green cuff and one gold cuff.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two forearms meeting in a friendly fist bump above a small ivory-and-forest football, one green cuff and one gold cuff.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 150746,
+        "visibleBoundsAtHalfAlpha": [
+          6,
+          44,
+          505,
+          446
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "f1b2bce1b54bd2c1de396ebf65f0394cde8798bc93801612abb3a00370fcded4",
+        "fileSha256": "10a62c582ed058471803b9220449abbc0ec6917af52848b57bc3dd5b97ad1e17",
+        "fileBytes": 203843,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/training-partner.png"
+    },
+    "role-safe-hands": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-3bf2bac9-d872-4f0f-8afb-4b7eef430df6.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 759934,
+        "visibleBoundsAtHalfAlpha": [
+          126,
+          150,
+          1126,
+          1149
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "69f0c8fb7ae6f5211c2b63b2130ef252adeebbc91b7e912338e70aac4e6985f5",
+        "fileSha256": "07b2e7d9d0f32be0843354de1c76ff4bfc256b128dbedadf888baa22eada0d07",
+        "fileBytes": 1364313,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-safe-hands.png",
+      "concept": "A pair of forest-green goalkeeper gloves with ivory palms securely cradling a small football, gold wrist straps.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A pair of forest-green goalkeeper gloves with ivory palms securely cradling a small football, gold wrist straps.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 126445,
+        "visibleBoundsAtHalfAlpha": [
+          51,
+          61,
+          460,
+          469
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "7dd07ee890b20e395e86e50111695d5ab277a4fb046c7570cac38ed9dc25c8b2",
+        "fileSha256": "ae27b0a3e9299f2ff1807da3f4634f80eca800b45bb0052e161850f7e1fd076b",
+        "fileBytes": 248787,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-safe-hands.png"
+    },
+    "role-keeper-footwork": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-a1e5c0e4-b831-426e-8254-1c10aa781a5b.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1035198,
+        "visibleBoundsAtHalfAlpha": [
+          50,
+          195,
+          1201,
+          1065
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "ca156e995c2525980855bfb785eb731d612761a22f25f6308d10bd6c8c3e4b88",
+        "fileSha256": "83a146d0972d24991615df756829083388a61d00c1d796758a088eb85a83e5c9",
+        "fileBytes": 912368,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-keeper-footwork.png",
+      "concept": "Two goalkeeper bootprints in forest and ivory moving laterally between two broad gold training markers, compact staggered arrangement.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two goalkeeper bootprints in forest and ivory moving laterally between two broad gold training markers, compact staggered arrangement.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 172399,
+        "visibleBoundsAtHalfAlpha": [
+          21,
+          80,
+          490,
+          435
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "b3fcab915db4ffc790c1fb7159dcea721ff733f50cb4c37560ddd5748b1b6b3d",
+        "fileSha256": "b0a271f6e045ade30b6aad38a4292548a21c5450e0b80d812380d1846aacc591",
+        "fileBytes": 168041,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-keeper-footwork.png"
+    },
+    "role-distribution": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-3bf36ddd-f56d-41c8-bcb6-d5b84af0fc5d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1093262,
+        "visibleBoundsAtHalfAlpha": [
+          100,
+          127,
+          1164,
+          1141
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "2b77736eca2c441bca524078a32b86ed8d7e2a2d4e26e5aa19fcaa65f72ed51e",
+        "fileSha256": "e21ed14e01b532758f365db0a15461bc4e2cece767e28ad7615124b80ee82c7e",
+        "fileBytes": 892955,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-distribution.png",
+      "concept": "A forest-green goalkeeper glove releasing an ivory football into a single long gold curved outgoing route.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green goalkeeper glove releasing an ivory football into a single long gold curved outgoing route.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 181759,
+        "visibleBoundsAtHalfAlpha": [
+          41,
+          52,
+          475,
+          466
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "bd8c7833a2c0164e15c4e68cc7b9924ec6c90fe3a584caea24063c9f4543a0a2",
+        "fileSha256": "e689a1b64141ce5fd4fbf62a859f468190143a27693f6eaec50a95e06752f764",
+        "fileBytes": 168235,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-distribution.png"
+    },
+    "role-shot-stopping": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-bbdaa1a3-c502-4bc8-817a-124030246160.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 726298,
+        "visibleBoundsAtHalfAlpha": [
+          112,
+          101,
+          1137,
+          1182
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "f64cf96a22384ee627c0a804d02ddb6608b0383c143ce28bb1f8c5ab6ba46be9",
+        "fileSha256": "3b97fae51f4306d11f7e83cb685f8ebf16b134a3c8a398585b31d993c69cae03",
+        "fileBytes": 1486308,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-shot-stopping.png",
+      "concept": "One broad forest-green goalkeeper glove firmly blocking an ivory football beside a compact gold goalpost corner.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: One broad forest-green goalkeeper glove firmly blocking an ivory football beside a compact gold goalpost corner.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 120415,
+        "visibleBoundsAtHalfAlpha": [
+          46,
+          41,
+          464,
+          483
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "35f072a16b46a9ca946e64aa2fe8fe0fc832ba1b3c4f5bc3a8f92a0d9a21b4bf",
+        "fileSha256": "11718975b174b11bd2604da8f4ebfaad30cb7400c6137cb19bd2d1ce0adf1570",
+        "fileBytes": 260820,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-shot-stopping.png"
+    },
+    "role-one-on-one-defending": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-b8d9bda3-baba-441f-acda-21e97ff348f7.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 761220,
+        "visibleBoundsAtHalfAlpha": [
+          129,
+          67,
+          1120,
+          1223
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "6717ad26ad64e312be427dd6dd4b95784c7d92157a287b6e5f8edc16a0ffe900",
+        "fileSha256": "463508a40bc2cb624b530965374e85faf5f88659173752240ecb8478153bb620",
+        "fileBytes": 1315545,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-one-on-one-defending.png",
+      "concept": "A forest-green shield confronting a single ivory football with a gold boot planted protectively in front.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green shield confronting a single ivory football with a gold boot planted protectively in front.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 126418,
+        "visibleBoundsAtHalfAlpha": [
+          53,
+          27,
+          457,
+          499
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "d38b2c393d677e475a5b084514b8a71815b9a05044fbfda379f5048eef98412f",
+        "fileSha256": "6b30c2259a9f3c17fcf6b70b7954182c17b50104c26ac9222ae3e82303751391",
+        "fileBytes": 227266,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-one-on-one-defending.png"
+    },
+    "role-reading-play": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-b10c7617-ba80-477a-9702-27253b1290e4.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 443469,
+        "visibleBoundsAtHalfAlpha": [
+          58,
+          95,
+          1189,
+          1189
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "fcff0a83a8590bc534921a68da41a0692dd6b8797c8d3163605e6b30786cb5e7",
+        "fileSha256": "40ad3996c6e9f3be1489cb2cf38a548074e129a47d17713c807550e3dd2ee057",
+        "fileBytes": 1706957,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-reading-play.png",
+      "concept": "An ivory football-pitch tactics tile with one gold interception arc crossing a forest-green passing line at a small football.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football-pitch tactics tile with one gold interception arc crossing a forest-green passing line at a small football.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 73065,
+        "visibleBoundsAtHalfAlpha": [
+          24,
+          39,
+          485,
+          485
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "7652b85232f51a84d0892ac8304aa16e4b47ec00bfb9342801fa07a14c16d45a",
+        "fileSha256": "fb8de85e63dfd31105740783f97560567e2a41109438c31f35f04ff0882000f6",
+        "fileBytes": 279930,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-reading-play.png"
+    },
+    "role-defensive-footwork": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-1a1122de-a868-47a9-911c-5f00a52e716d.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1033388,
+        "visibleBoundsAtHalfAlpha": [
+          52,
+          229,
+          1201,
+          1094
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "dc1d9970a6766a41382391e559d738154d10748d93ad3dd4efbd8abc64f6d64c",
+        "fileSha256": "561581fa49c1b13d3672298488a6b0c0b367af3cac9b0f4e0c6ea7f33e855200",
+        "fileBytes": 957070,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-defensive-footwork.png",
+      "concept": "A pair of forest-green boots set in a wide balanced defensive stance over a short gold lateral movement rail.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A pair of forest-green boots set in a wide balanced defensive stance over a short gold lateral movement rail.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 171853,
+        "visibleBoundsAtHalfAlpha": [
+          21,
+          93,
+          490,
+          447
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "917c0a33c70f3e86d3459219c8efe5afee799596de7e8a7b390d233aeff90ec7",
+        "fileSha256": "69dbced6a53f54a61b97d3470f83942e8cf5410f0c72534ace7bd1e5b54849e9",
+        "fileBytes": 177125,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-defensive-footwork.png"
+    },
+    "role-playing-out": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-95c78ec2-8fe7-4145-bf05-a18312089912.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 804812,
+        "visibleBoundsAtHalfAlpha": [
+          79,
+          86,
+          1175,
+          1189
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "86e25cda6c423e3f2d2d09159a995912e376644d3a10d2c7db67a5eb10356f01",
+        "fileSha256": "0486b65f30b7b16e5a3d02fcb3d5abc801101495028daab27cf64dea6f5a6509",
+        "fileBytes": 1242222,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-playing-out.png",
+      "concept": "An ivory football emerging through an opening in a forest-green defensive gate, following a broad ascending gold route.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football emerging through an opening in a forest-green defensive gate, following a broad ascending gold route.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 133108,
+        "visibleBoundsAtHalfAlpha": [
+          32,
+          35,
+          480,
+          486
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "0cfe18a285677ec5efa6f9845c53dd87855d6d2a51c647c71e00b5e194270ae8",
+        "fileSha256": "9320c5ed9bb40c60f7b4838b15f8cd905aa099cdc88ae962ac9f1aacb807f013",
+        "fileBytes": 216543,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-playing-out.png"
+    },
+    "role-recovery-movement": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-2bd433d5-61ad-4dcc-a7e7-96302bf39965.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 887058,
+        "visibleBoundsAtHalfAlpha": [
+          76,
+          130,
+          1108,
+          1147
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "973b6492b9e2b27a49625cb642f9d92b74a52c2e1062bdea1d65b8bc33516c5d",
+        "fileSha256": "b3c289158f014b0ffc8f33b7202d7f5420d745b10d44da6ffaef20159b712486",
+        "fileBytes": 1153701,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-recovery-movement.png",
+      "concept": "A forest-green football boot rounding a bold gold return curve toward an ivory football, one compact speed fin.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green football boot rounding a bold gold return curve toward an ivory football, one compact speed fin.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 147270,
+        "visibleBoundsAtHalfAlpha": [
+          31,
+          53,
+          452,
+          468
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "27ef50d34aea94e2022b1c888473a493de7a02b0da0fcbeb0d798e8241a7f1c7",
+        "fileSha256": "d5c6848db0f3b9b5ac52337176ff632dec07b578139868b44e9ccd047b2ed232",
+        "fileBytes": 209953,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-recovery-movement.png"
+    },
+    "role-delivery": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-2766710a-9138-4fc1-a260-5b4699eda040.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1055239,
+        "visibleBoundsAtHalfAlpha": [
+          71,
+          200,
+          1186,
+          1097
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "cfab50c39e97070fa5be04ca74efb6e1c7513430fec092eba9d9dd6ad9c1ae31",
+        "fileSha256": "2b436e412a295bb0a3df7f93a58a58639380bbe1b244eddcb3cdb9c80d7104fd",
+        "fileBytes": 904936,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-delivery.png",
+      "concept": "An ivory football following a high gold crossing arc over two low forest-green pitch markers toward a small gold goal corner.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football following a high gold crossing arc over two low forest-green pitch markers toward a small gold goal corner.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 175710,
+        "visibleBoundsAtHalfAlpha": [
+          29,
+          82,
+          484,
+          448
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "df10652560ad83d76c49a1c7c8a9f146fa0c3fea008749e42430f63c13fe55a2",
+        "fileSha256": "805df73febed4546bd0ed32d55bb4460734dd1f8ad65595fca5083e33a78a906",
+        "fileBytes": 159246,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-delivery.png"
+    },
+    "role-winning-it-back": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-f2fc022a-e5fb-4d99-822d-3066adfdef5e.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 850065,
+        "visibleBoundsAtHalfAlpha": [
+          13,
+          142,
+          1241,
+          1127
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "6f16bf28a4901d6a89ae97720147209d821e254f90162e6bc5731ddca7fa8885",
+        "fileSha256": "b856364162ae40f5cdd728910100861007be92c754b3ced0aeee7f0ec5125d40",
+        "fileBytes": 1229430,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-winning-it-back.png",
+      "concept": "Two opposing forest-and-ivory boot toes converging on a football with a gold circular reclaim arrow behind.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two opposing forest-and-ivory boot toes converging on a football with a gold circular reclaim arrow behind.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 141250,
+        "visibleBoundsAtHalfAlpha": [
+          5,
+          58,
+          507,
+          460
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "1a97a23bf01955c7e4ebe28382ff6e89ad2a50f79b833d3986bd0b55adeadf80",
+        "fileSha256": "ecba4c444b47648fda8f19fa97a7f66e62f67541e8b3c9d01232b738a08e1fbd",
+        "fileBytes": 225691,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-winning-it-back.png"
+    },
+    "role-first-touch": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-e59759a5-bbd3-44bf-98f2-16221f574a2c.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 869383,
+        "visibleBoundsAtHalfAlpha": [
+          165,
+          60,
+          1070,
+          1213
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "10b18e4fe644edbff33691fcb5b139b45969487d7c7e6de9e389b689c058c11f",
+        "fileSha256": "2b1432a313f2bcc2bce30a7544d4625facb0df78f0a40bb4aee358bc34e85a8c",
+        "fileBytes": 1181727,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-first-touch.png",
+      "concept": "A forest-green football boot gently cushioning an ivory football in a gold concave touch arc, balanced close-control composition.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green football boot gently cushioning an ivory football in a gold concave touch arc, balanced close-control composition.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 144514,
+        "visibleBoundsAtHalfAlpha": [
+          67,
+          25,
+          437,
+          495
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "9cabdb3a281cf03085fb8eb3c1b240e6a87c2ee08b3bab897103ba89318aaa87",
+        "fileSha256": "a2be5f208f4d9a20e37e199eca3274661ab9acc71cd123ba38d9f01daef2dc7e",
+        "fileBytes": 211021,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-first-touch.png"
+    },
+    "role-passing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-ce07a66d-f8b2-44fe-aa28-669b31a7492a.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 1150243,
+        "visibleBoundsAtHalfAlpha": [
+          78,
+          99,
+          1172,
+          1128
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "e3c2110445786aa3c10d045efcfc6ed8821646e4ce8313af38675d3d4f3bef47",
+        "fileSha256": "c062745af351ab304920de0e2926dc15c457f10850106eab2fa793249e78dcb8",
+        "fileBytes": 744719,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-passing.png",
+      "concept": "Two ivory footballs linked by one straight broad gold passing route, with one forest-green boot at the origin.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two ivory footballs linked by one straight broad gold passing route, with one forest-green boot at the origin.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 191229,
+        "visibleBoundsAtHalfAlpha": [
+          32,
+          41,
+          478,
+          461
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "64abccd3e158ddd13797621dc133f281afe08997096004401759495657c4eac0",
+        "fileSha256": "57ef0c253812d07a8a67f3fecdcef43918ed207fb806470817c8064b8729e26b",
+        "fileBytes": 139511,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-passing.png"
+    },
+    "role-turning-away": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-3c54b266-4c5a-4068-b41b-d50e85d9ea43.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 975443,
+        "visibleBoundsAtHalfAlpha": [
+          89,
+          117,
+          1186,
+          1137
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "45bcc99e01dd5405e2db452e0ffbd602f434e9611ed7599ff481dd1f4c9265a2",
+        "fileSha256": "2af953adb37b548ba8f9b7dfb929c6939144c92bd0e1299f9395e48fc233a2ea",
+        "fileBytes": 1077007,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-turning-away.png",
+      "concept": "A forest-green boot drawing an ivory football around a gold half-turn curve away from a single forest obstacle.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green boot drawing an ivory football around a gold half-turn curve away from a single forest obstacle.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 162097,
+        "visibleBoundsAtHalfAlpha": [
+          37,
+          48,
+          484,
+          464
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "de1f51687203612b292b5d83fc146aee34c5146bdb6a7cc5790a841b0c212464",
+        "fileSha256": "2cfb84331aab8c67ccde0980f09d771db532d57bf1a58a2031d58236ec4effe3",
+        "fileBytes": 195727,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-turning-away.png"
+    },
+    "role-turning": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-f33338ee-faab-4e81-bab3-fd298c050e58.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 780135,
+        "visibleBoundsAtHalfAlpha": [
+          105,
+          80,
+          1125,
+          1190
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "a1203f5013512a5299ef4444026c25cae836b7fbdfd83c44027ef2ee876e2928",
+        "fileSha256": "955209b9baa8371310efb97b6d5656ec40bd7ff403a112eba1a59aae43603e42",
+        "fileBytes": 1355175,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-turning.png",
+      "concept": "An ivory football cupped by a forest-green boot inside a compact gold circular pivot arrow, rotational silhouette.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football cupped by a forest-green boot inside a compact gold circular pivot arrow, rotational silhouette.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 129216,
+        "visibleBoundsAtHalfAlpha": [
+          43,
+          33,
+          459,
+          486
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "43643aeb7c1b4e251e66bb5e91ef8427fe4983ccd9699b10ae46108612794b58",
+        "fileSha256": "376e7cd9cfb6ade8c19cb652db8df7b6878c6eb06567159840b6a1b5d2c09a4e",
+        "fileBytes": 241927,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-turning.png"
+    },
+    "role-ball-carrying": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-dec94d00-0712-47ae-9bce-9d77566b2452.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 858356,
+        "visibleBoundsAtHalfAlpha": [
+          98,
+          273,
+          1156,
+          1064
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "40dfc5fbffbb9bae8c88ac53a87ea0d79bf3ee9e50f02cbb936c544accd19244",
+        "fileSha256": "8c29fcdc90019f0d99c95c740ea45fd2dfe1451ea76792796e4eff11b8b974df",
+        "fileBytes": 1068856,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-ball-carrying.png",
+      "concept": "A forest-green football boot advancing beside an ivory ball along three broad ascending gold ground steps.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green football boot advancing beside an ivory ball along three broad ascending gold ground steps.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 142721,
+        "visibleBoundsAtHalfAlpha": [
+          40,
+          111,
+          472,
+          434
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "7c4dc9425fa93ccc58a5d3e7f4ca0ddf95e1cbd23a292ada8245c23c0f37c8da",
+        "fileSha256": "7ea78ccb588b4a566a189e0d6b4707908070f477770b8aa350ca54feb1dd32d4",
+        "fileBytes": 175037,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-ball-carrying.png"
+    },
+    "role-creating-chances": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-6e74696e-5f22-45ae-8a88-aa8e8bc74dfd.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 653857,
+        "visibleBoundsAtHalfAlpha": [
+          157,
+          51,
+          1096,
+          1199
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "fed055537cdd141f07b2cde2bd73ce071064e8ec7fd635aa11153845331567ae",
+        "fileSha256": "c09cf6cee603afe54c696bf7722f95f2dfadca76d3c22487031abeb4e19aa441",
+        "fileBytes": 1445072,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-creating-chances.png",
+      "concept": "A forest-green tactics board with two ivory diverging lanes and a gold key-shaped final passing route unlocking a goal corner.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green tactics board with two ivory diverging lanes and a gold key-shaped final passing route unlocking a goal corner.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 108886,
+        "visibleBoundsAtHalfAlpha": [
+          64,
+          21,
+          448,
+          490
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "126b3498edebb7ba1adeb538b19539585ad5ffacafc2481446d32e983dd9ec2e",
+        "fileSha256": "4b8d2619469070c632cd53b07752e9c114dcabf55a4f9730c15c3f9093344784",
+        "fileBytes": 241457,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-creating-chances.png"
+    },
+    "role-beating-player": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a23ebb-91c5-7bf0-b669-ba3a43c19900/exec-9d93712c-eec5-487a-a4ae-ff67ef9e3b64.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 885616,
+        "visibleBoundsAtHalfAlpha": [
+          159,
+          45,
+          1103,
+          1212
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "1cf07534c7dac0359651eb7886aca711880364a6a51dc5cbc16918b9e128b7bf",
+        "fileSha256": "18e75db86a7aa722989bbbbd96df32ef13d2f8bde04acc0959dc67a065333f19",
+        "fileBytes": 1179989,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-beating-player.png",
+      "concept": "An ivory football and forest-green boot sweeping around a single gold defender cone with a wide S-shaped green-and-gold path.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football and forest-green boot sweeping around a single gold defender cone with a wide S-shaped green-and-gold path.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 147232,
+        "visibleBoundsAtHalfAlpha": [
+          65,
+          18,
+          450,
+          495
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "13d9a7a8c541d2b604d05dc83afd4573d4b0fdb065a75213f2f7475d5dfbde4c",
+        "fileSha256": "d59e56e5ff5a4b710fbbce0b6b1db840faec5377c366c1da1410d15d4b694e96",
+        "fileBytes": 212050,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-beating-player.png"
+    },
+    "role-finishing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-aa054cc8-afae-43a5-8e86-d7f118a2ffb4.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 735566,
+        "visibleBoundsAtHalfAlpha": [
+          118,
+          115,
+          1141,
+          1155
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "9fe03dbfac001f053f50d2bb00b134cf31d9531e2cee459f92e5fb897788c786",
+        "fileSha256": "83ead72dfc7377d7a16a1c36aa57205a9c6609de98a1f1647ecc211b76e94154",
+        "fileBytes": 1310722,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-finishing.png",
+      "concept": "An ivory football striking the inside of a forest-green goal corner with one broad gold impact star behind the ball.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: An ivory football striking the inside of a forest-green goal corner with one broad gold impact star behind the ball.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 121714,
+        "visibleBoundsAtHalfAlpha": [
+          48,
+          47,
+          466,
+          471
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "72e58588e426776be1e5a85bd8a44d27f31ffdd2976b9f2823d1bca0cd72cd43",
+        "fileSha256": "779da93c308852df0ccad0bd4f38597e2571775d03bda46f10f2318c613aa70d",
+        "fileBytes": 225748,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-finishing.png"
+    },
+    "role-close-control": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-b10bfa42-c823-45ca-a8ce-104ff1d049ff.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 870517,
+        "visibleBoundsAtHalfAlpha": [
+          208,
+          102,
+          1023,
+          1186
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "60ad9104eaecbcdd70865980a39bb71759565510cb4e3590afed14c91f14e668",
+        "fileSha256": "40ff789ce0b50f2754f7d8283ab72eca2143cdefd63c8b96ecd515bbaa94d6de",
+        "fileBytes": 1178083,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-close-control.png",
+      "concept": "A forest-green boot above an ivory football encircled closely by three broad gold control arcs, compact centered silhouette.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green boot above an ivory football encircled closely by three broad gold control arcs, compact centered silhouette.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 144963,
+        "visibleBoundsAtHalfAlpha": [
+          85,
+          42,
+          418,
+          484
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "95835abe765b4e489f860f5096e89c1a2442af3aa599e3223d5075002661f748",
+        "fileSha256": "ffec220a5b6a9049e5aafca28b04867d419a94176e42a7807512128304ae3692",
+        "fileBytes": 209523,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-close-control.png"
+    },
+    "role-one-on-one-moves": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-316f9261-7bd2-4f5d-9467-5ecdbe56518f.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 874577,
+        "visibleBoundsAtHalfAlpha": [
+          119,
+          92,
+          1132,
+          1168
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "8ad95cdd13ac50b9c3a73b7031db62d5275a6e82d7508af7a28c2f0deee1eabf",
+        "fileSha256": "4aa444294c2f0b8c0424cbdebe6bcea730f6f0f95a92d6571aff50447d6c850d",
+        "fileBytes": 1211532,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-one-on-one-moves.png",
+      "concept": "Two forest-green football boots feinting around an ivory football, one bold gold zigzag movement route behind.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: Two forest-green football boots feinting around an ivory football, one bold gold zigzag movement route behind.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 145400,
+        "visibleBoundsAtHalfAlpha": [
+          49,
+          38,
+          462,
+          477
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "bb7bc319191fd148f2c5965644cccf276a2ff01c725c87fc6d717db90c0f0b2e",
+        "fileSha256": "7f58091fdbf2b38b6afd52ed79a9c6df75ff5e8b5a8465c676f14b78409f5126",
+        "fileBytes": 223439,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-one-on-one-moves.png"
+    },
+    "role-attacking-movement": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-6cd2e584-ab63-4a35-9926-73ebdf148a74.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 877908,
+        "visibleBoundsAtHalfAlpha": [
+          126,
+          65,
+          1182,
+          1200
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "8afbdcd08a183b7b6e39e800c7255cf585c6821053f79b739fbe9af7b9d78fe5",
+        "fileSha256": "33421d6596839db0adb9dbb2d3f54f81f9f851332c7ec5aff50aa47d054c04a2",
+        "fileBytes": 1146585,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-attacking-movement.png",
+      "concept": "A forest-green boot cutting diagonally through an open ivory pitch lane toward a gold flag, one broad curved gold run arrow.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A forest-green boot cutting diagonally through an open ivory pitch lane toward a gold flag, one broad curved gold run arrow.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 146337,
+        "visibleBoundsAtHalfAlpha": [
+          51,
+          27,
+          482,
+          490
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "d69ff9f9befd267653b2ab37d5f27daf23537fa64f0604a0e7d15e7d815a401b",
+        "fileSha256": "3c69a6c7f17d6d809b0fac7faaa1fe7503f2dc0a535c369bee3770a645a32374",
+        "fileBytes": 200512,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-attacking-movement.png"
+    },
+    "role-two-foot-finishing": {
+      "generatedPath": "/Users/chris_tian/.codex/generated_images/01a241f0-e137-7bd0-ac82-663180b5acdd/exec-2cb6dfcf-49f6-4959-b518-c2ae952e47c0.png",
+      "tool": "image_gen.imagegen",
+      "reference": "/Users/chris_tian/Documents/ChatGPT/PlayerAccelerator/assets/achievements/v2/originals/showing-up.png",
+      "original": {
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          255
+        ],
+        "transparentPixels": 862810,
+        "visibleBoundsAtHalfAlpha": [
+          17,
+          171,
+          1236,
+          1102
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "4f98978a868ad1badb7a51958e1e97bdbca9a24d2f461a82369dc88f41dcc718",
+        "fileSha256": "2c019837105a2c25328e9d3cb2ef4a10ada6aa80d7cd20ece14fedf74f1bff48",
+        "fileBytes": 1220228,
+        "metadataPixelCheck": "unchanged"
+      },
+      "file": "role-two-foot-finishing.png",
+      "concept": "A paired left and right forest-green boot striking toward one ivory football framed by a broad gold goal corner.",
+      "prompt": "Use case: stylized-concept\nAsset type: one bespoke earned achievement illustration for Breakaway football training.\nInput image role: referenced Showing Up artwork is the approved STYLE ANCHOR only. Match its sculpted illustration style and material family, not its calendar, boot, sun, or overall arrangement unless specifically requested by the subject.\nPrimary request: A paired left and right forest-green boot striking toward one ivory football framed by a broad gold goal corner.\nStyle/medium: original premium illustrated game achievement, clean 2.5D sculpted forms, soft bevels, precise highlight facets, rich forest-green enamel, warm ivory and controlled gold. Same craftsmanship as the anchor and the Sereno achievement family. This is a custom semantic illustration, not a stock icon or flat line graphic.\nComposition/framing: single isolated emblem on a genuinely transparent square canvas. Strong distinctive silhouette, all components visually connected. Large simple shapes and restrained secondary detail readable at 64px. Object occupies central 80% of square with generous even transparent margins. Front-facing, slightly dimensional; no cropping. Favor the specific subject's natural outline and arrangement; no repeated universal shield, circle, wreath or base shared across awards.\nColor palette: forest #112719 #31551C, emerald #1E704B, warm ivory #F6EED5, warm gold #EAB735 with pale gold highlights. Tiny volt #B6FF3B accent only where appropriate, under 3% area.\nLighting: upper-left soft light, sculpted depth and gentle shadows within the object only.\nConstraints: actual alpha transparency around silhouette and through gaps; no black, white or checkerboard background. No text, letters, numerals, level numbers, tier borders, floating particles, glowing aura, cast shadow outside object, watermark, brand logo or recognizable commercial shoe stripes. No stock emoji, photorealism, tiny intricate filigree, or universal generic badge plate.",
+      "packed": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "alphaRange": [
+          0,
+          254
+        ],
+        "transparentPixels": 143247,
+        "visibleBoundsAtHalfAlpha": [
+          7,
+          70,
+          505,
+          450
+        ],
+        "opaqueEdgePixels": 0,
+        "pixelSha256": "651d63595bc20bf394efb4697b6b72983801390ea8f12ccf2b616d20a905bd6e",
+        "fileSha256": "e286f5bba1f4086db368549ec5bfefa697bd5f7b9317c4670ca4999ee46b7f9b",
+        "fileBytes": 230446,
+        "metadataPixelCheck": "unchanged"
+      },
+      "originalFile": "originals/role-two-foot-finishing.png"
+    }
+  },
+  "proof": {
+    "file": "contact-sheet-final.png",
+    "origin": "Deterministic AppKit contact sheet of all 39 original PNGs at 144px and 64px, plus proof-only gray alpha silhouettes.",
+    "fileSha256": "f52479e1b2d9157e983771016dfeacb84b8303807b591d25281d90406196bdb7"
+  }
+}
