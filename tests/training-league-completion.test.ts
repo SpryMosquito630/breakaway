@@ -490,6 +490,7 @@ function practiceControls(store: ReturnType<typeof createAppStoreCore>) {
     navigation: { replace: (route: string) => routes.push(route) },
     exitBypass: { current: false },
     exitPrompt: { current: false },
+    skipPrompt: { current: null },
   };
   const controls = new Function(...Object.keys(scope), `${script}; return { next };`)(
     ...Object.values(scope),

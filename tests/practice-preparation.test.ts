@@ -83,12 +83,17 @@ function harness(
     title: string;
     message: string;
     buttons: { text: string; onPress?: () => void }[];
+    options?: { onDismiss?: () => void };
   }[] = [];
   const dispatches: unknown[] = [];
   let prevent: ((event: { data: { action: object } }) => void) | undefined;
   const refs: { current: any }[] = [];
   let cursor = 0;
   let handoff: (() => void) | undefined;
+  let focused = true;
+  let now = active.last;
+  let pauseDelay = 0;
+  const appState = { currentState: "active" };
   const route = { params: { autoStartSessionId: requestedStart } };
   const navigation = {
     setParams: (params: object) => Object.assign(route.params, params),
@@ -150,7 +155,9 @@ function harness(
     },
     samePreparedPractice,
     canAutoStartPractice,
-    useIsFocused: () => true,
+    useIsFocused: () => focused,
+    AppState: appState,
+    Date: { now: () => now },
     useFinalPracticeCompletion: (options: {
       blocked: boolean;
       current: () => Active | null;
@@ -167,7 +174,8 @@ function harness(
     finalPracticeResult,
     finishPracticeData,
     currentDrillResult,
-    skipPracticeSegment,
+    skipPracticeSegment: (live: Active | null, visible: Active) =>
+      skipPracticeSegment(live, visible, now),
     useRef: (value: unknown) => {
       const index = cursor++;
       return (refs[index] ??= { current: value });
@@ -180,13 +188,15 @@ function harness(
         title: string,
         message: string,
         buttons: (typeof alerts)[number]["buttons"],
-      ) => alerts.push({ title, message, buttons }),
+        options?: (typeof alerts)[number]["options"],
+      ) => alerts.push({ title, message, buttons, options }),
     },
     haptic: () => {},
     practiceFlowCopy,
     practiceSetWork,
     startPracticeSets,
-    keepPracticeTraining,
+    keepPracticeTraining: (live: Active | null, paused: Active, wasRunning: boolean) =>
+      keepPracticeTraining(live, paused, wasRunning, now),
     discardPracticeSession,
     samePracticeBlock,
     advancePractice,
@@ -196,9 +206,11 @@ function harness(
     },
     usePracticeClock: () => ({
       active,
-      current: () => active,
+      current: () => (active ? tick(active, Math.max(active.last, now)) : null),
       pauseCurrent: () => {
-        active = pause(active, active.last);
+        now += pauseDelay;
+        pauseDelay = 0;
+        active = pause(active, Math.max(active.last, now));
         data = { ...data, active };
         return active;
       },
@@ -258,6 +270,18 @@ function harness(
     dispatches,
     timers,
     pulses,
+    appState,
+    delayPause: (milliseconds: number) => {
+      pauseDelay = milliseconds;
+    },
+    setFocused: (value: boolean) => {
+      focused = value;
+    },
+    advanceTime: (milliseconds: number) => {
+      now += milliseconds;
+      active = tick(active, Math.max(active.last, now));
+      data = { ...data, active };
+    },
     back: () => prevent?.({ data: { action: { type: "GO_BACK" } } }),
     handoff: () => handoff?.(),
     setLiveActive: (next: Active) => {
@@ -676,6 +700,8 @@ test("Skip changes its label with the live segment and an ended skipped set stay
   assert.equal(skip.props.label, "Skip set");
   assert.equal(skip.props.feedback, "light");
   skip.props.onPress();
+  assert.equal(app.active.setClock?.phase, "work");
+  app.alerts.at(-1)!.buttons[1].onPress!();
   assert.equal(app.active.running, false);
   assert.equal(app.active.setClock?.phase, "rest");
   tree = app.render();
@@ -699,6 +725,7 @@ test("Skip changes its label with the live segment and an ended skipped set stay
   footer = elements(pageFooter(tree));
   skip = footer.find((node) => node.type === "Link")!;
   skip.props.onPress();
+  app.alerts.at(-1)!.buttons[1].onPress!();
   assert.equal(app.active.remaining, 0);
   assert.equal(currentDrillResult(app.active)?.status, "skipped");
   tree = app.render();
@@ -713,6 +740,165 @@ test("Skip changes its label with the live segment and an ended skipped set stay
     elements(pageFooter(tree)).some((node) => node.type === "Link"),
     false,
   );
+});
+
+function skipConfirmationSession(running = true): Active {
+  const prepared = {
+    ...makeSession(["inside"], 5, 1000, drills),
+    duration: 70,
+    remaining: 70,
+  };
+  return {
+    ...startPracticeSets(prepared, "Work for up to 30 seconds, then rest"),
+    phase: "timer",
+    warmed: true,
+    running,
+  };
+}
+
+test("Skip set pauses before its localized prompt; cancel, dismiss and confirm exclude dialog time and resolve once", () => {
+  for (const locale of ["en", "es"] as const) {
+    for (const running of [true, false]) {
+      for (const choice of ["cancel", "dismiss", "confirm"] as const) {
+        const app = harness(locale, skipConfirmationSession(running));
+        const tree = app.render();
+        const skip = elements(pageFooter(tree)).find((node) => node.type === "Link")!;
+        app.advanceTime(5000);
+        skip.props.onPress();
+        const paused = app.active;
+        assert.equal(paused.running, false);
+        assert.equal(paused.elapsed, running ? 5 : 0);
+        assert.equal(paused.setClock?.phase, "work");
+        assert.equal(paused.setClock?.remaining, running ? 25 : 30);
+        assert.equal(paused.skippedWork, undefined);
+        const copy = practiceFlowCopy(locale);
+        const prompt = app.alerts[0];
+        assert.equal(prompt.title, copy.skipSetTitle);
+        assert.equal(prompt.message, copy.skipSetMessage);
+        assert.deepEqual(
+          prompt.buttons.map((button) => button.text),
+          [copy.keep, copy.skipSet],
+        );
+        skip.props.onPress();
+        app.back();
+        assert.equal(app.alerts.length, 1, "Skip and Back cannot stack prompts");
+        app.advanceTime(120000);
+        assert.equal(app.active.remaining, paused.remaining);
+        assert.equal(app.active.elapsed, paused.elapsed);
+        if (choice === "dismiss") prompt.options!.onDismiss!();
+        else prompt.buttons[choice === "confirm" ? 1 : 0].onPress!();
+        assert.equal(app.active.running, running);
+        assert.equal(app.active.elapsed, paused.elapsed);
+        assert.equal(app.active.setClock?.phase, choice === "confirm" ? "rest" : "work");
+        assert.equal(
+          app.active.setClock?.remaining,
+          choice === "confirm" ? 10 : paused.setClock?.remaining,
+        );
+        assert.deepEqual(
+          app.active.skippedWork,
+          choice === "confirm" ? [paused.setClock!.remaining, 0] : undefined,
+        );
+        const resolved = app.active;
+        const commits = app.commits;
+        prompt.options!.onDismiss!();
+        prompt.buttons[0].onPress!();
+        prompt.buttons[1].onPress!();
+        assert.equal(app.active, resolved);
+        assert.equal(app.commits, commits);
+        app.advanceTime(2000);
+        assert.equal(
+          app.active.elapsed,
+          paused.elapsed + (running && choice !== "confirm" ? 2 : 0),
+        );
+        assert.equal(
+          app.active.setClock?.remaining,
+          resolved.setClock!.remaining - (running ? 2 : 0),
+        );
+      }
+    }
+  }
+});
+
+test("skip callbacks cannot act on replacements or resume in background or on another screen", () => {
+  for (const choice of [0, 1]) {
+    for (const state of ["replaced", "background", "unfocused"] as const) {
+      const app = harness("en", skipConfirmationSession());
+      const skip = elements(pageFooter(app.render())).find(
+        (node) => node.type === "Link",
+      )!;
+      skip.props.onPress();
+      if (state === "replaced") app.setLiveActive({ ...app.active, id: "replacement" });
+      if (state === "background") app.appState.currentState = "background";
+      if (state === "unfocused") {
+        app.setFocused(false);
+        app.render();
+      }
+      const before = app.active;
+      app.alerts[0].buttons[choice].onPress!();
+      assert.equal(app.active.running, false);
+      assert.equal(app.active.elapsed, 0);
+      if (state === "replaced") assert.equal(app.active, before);
+      else assert.equal(app.active.setClock?.phase, choice === 1 ? "rest" : "work");
+    }
+  }
+});
+
+test("a work boundary reached before or while pausing never prompts for or skips the following rest", () => {
+  for (const duringPause of [false, true]) {
+    const app = harness("en", skipConfirmationSession());
+    const skip = elements(pageFooter(app.render())).find((node) => node.type === "Link")!;
+    if (duringPause) app.delayPause(30000);
+    else app.advanceTime(30000);
+    skip.props.onPress();
+    assert.equal(app.alerts.length, 0);
+    assert.equal(app.active.running, true);
+    assert.equal(app.active.elapsed, 30);
+    assert.equal(app.active.setClock?.phase, "rest");
+    assert.equal(app.active.setClock?.remaining, 10);
+    assert.equal(app.active.skippedWork, undefined);
+  }
+});
+
+test("cancelled skip restores normal Back behavior; exit prompts block stale skip controls", () => {
+  const app = harness("en", skipConfirmationSession());
+  const skip = elements(pageFooter(app.render())).find((node) => node.type === "Link")!;
+  skip.props.onPress();
+  app.alerts[0].buttons[0].onPress!();
+  app.back();
+  assert.equal(app.alerts[1].title, practiceFlowCopy("en").leaveTitle);
+  skip.props.onPress();
+  assert.equal(app.alerts.length, 2);
+  assert.equal(app.active.running, false);
+  app.alerts[1].buttons[1].onPress!();
+  app.alerts[0].buttons[1].onPress!();
+  assert.equal(app.active.running, false);
+  assert.equal(app.active.skippedWork, undefined);
+  assert.deepEqual(app.dispatches, [{ type: "GO_BACK" }]);
+});
+
+test("confirmed last and legacy sets finish once with only pre-prompt work credited", () => {
+  const multi = skipConfirmationSession();
+  const rest = tick(multi, multi.last + 30000);
+  const last = tick(rest, rest.last + 10000);
+  const legacy = { ...multi, setClock: undefined };
+  for (const initial of [last, legacy]) {
+    const app = harness("en", initial);
+    const skip = elements(pageFooter(app.render())).find((node) => node.type === "Link")!;
+    app.advanceTime(5000);
+    skip.props.onPress();
+    app.advanceTime(120000);
+    app.alerts[0].buttons[1].onPress!();
+    assert.equal(app.active.remaining, 0);
+    assert.equal(app.active.running, false);
+    assert.equal(app.active.elapsed, (initial.elapsed ?? 0) + 5);
+    const ended = app.active;
+    app.alerts[0].buttons[1].onPress!();
+    assert.equal(app.active, ended);
+    app.render();
+    assert.equal(app.data.history.length, 1);
+    assert.equal(app.data.history[0].seconds, (initial.elapsed ?? 0) + 5);
+    assert.equal(app.dispatches.length, 1);
+  }
 });
 
 test("explicit catalog Start hands off to one countdown and consumes its navigation request", () => {

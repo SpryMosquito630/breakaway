@@ -506,9 +506,6 @@ export function Today({ navigation }: { navigation: any }) {
           ) : null}
         </View>
       ) : null}
-      {isToday && checklist.history && day.planned ? (
-        <Button kind="secondary" label={copy.trainAgain} onPress={start} />
-      ) : null}
       {isToday && canEnrollPositionProgram(data) ? (
         <SettingRow
           label={labels.startProgram}

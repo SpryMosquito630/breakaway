@@ -186,6 +186,16 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
   const consumedStart = useRef<string | null>(null);
   const exitBypass = useRef(false);
   const exitPrompt = useRef(false);
+  const skipPrompt = useRef<object | null>(null);
+  const focusedRef = useRef(focused);
+  focusedRef.current = focused;
+  useEffect(
+    () => () => {
+      focusedRef.current = false;
+      skipPrompt.current = null;
+    },
+    [],
+  );
   const d = a ? resolvePracticeDrill(a, a.index, drills) : null;
   const blurTarget = useRef<import("react").ComponentRef<typeof View> | null>(null);
   const startCountdown = usePracticeStartCountdown({
@@ -240,7 +250,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
       navigation.dispatch(removal.action);
       return;
     }
-    if (exitPrompt.current) return;
+    if (exitPrompt.current || skipPrompt.current) return;
     const live = clock.current();
     if (!live) {
       navigation.dispatch(removal.action);
@@ -296,6 +306,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
   const finish = (active: Active, expected = active) => {
     if (
       exitPrompt.current ||
+      skipPrompt.current ||
       exitBypass.current ||
       !samePracticeBlock(clock.current(), expected)
     )
@@ -314,7 +325,11 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
   useFinalPracticeCompletion({
     active: a,
     focused,
-    blocked: exitPrompt.current || backgroundClockBusy || startCountdown.busy,
+    blocked:
+      exitPrompt.current ||
+      Boolean(skipPrompt.current) ||
+      backgroundClockBusy ||
+      startCountdown.busy,
     current: clock.current,
     finish: (active) => {
       const result = finalPracticeResult(active);
@@ -362,9 +377,57 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
   };
   const toggle = () => {
     const live = clock.current();
-    if (!samePracticeBlock(live, a) || live.remaining <= 0) return;
+    if (
+      exitPrompt.current ||
+      skipPrompt.current ||
+      !samePracticeBlock(live, a) ||
+      live.remaining <= 0
+    )
+      return;
     if (live.running) clock.pauseCurrent();
     else clock.commit({ ...live, running: true, last: Date.now() });
+  };
+  const skipSegment = () => {
+    if (exitPrompt.current || exitBypass.current || skipPrompt.current) return;
+    const live = clock.current();
+    if (!samePracticeBlock(live, a) || live.remaining <= 0) return;
+    if (live.setClock?.phase === "rest") {
+      const next = skipPracticeSegment(live, a);
+      if (next) clock.commit(next);
+      return;
+    }
+    const wasRunning = live.running;
+    const paused = clock.pauseCurrent();
+    if (!paused) return;
+    const canResume = () => focusedRef.current && AppState.currentState === "active";
+    // Pausing may reach a natural boundary; never ask to skip the next segment.
+    if (!samePracticeBlock(paused, a) || paused.remaining <= 0) {
+      const resumed = keepPracticeTraining(paused, paused, wasRunning && canResume());
+      if (resumed) clock.commit(resumed);
+      return;
+    }
+    const prompt = {};
+    skipPrompt.current = prompt;
+    const resolve = (confirm: boolean) => {
+      // Web cancellation also invokes onDismiss; either callback resolves once.
+      if (skipPrompt.current !== prompt) return;
+      skipPrompt.current = null;
+      const current = clock.current();
+      if (!samePracticeBlock(current, paused)) return;
+      const next = confirm ? skipPracticeSegment(current, paused) : current;
+      if (!next) return;
+      const resumed = keepPracticeTraining(next, next, wasRunning && canResume());
+      if (resumed) clock.commit(resumed);
+    };
+    Alert.alert(
+      flow.skipSetTitle,
+      flow.skipSetMessage,
+      [
+        { text: flow.keep, style: "cancel", onPress: () => resolve(false) },
+        { text: flow.skipSet, onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
   };
   const footer = (
     <View style={{ gap: 4 }}>
@@ -407,10 +470,7 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
           <Link
             label={a.setClock?.phase === "rest" ? flow.skipRest : flow.skipSet}
             feedback="light"
-            onPress={() => {
-              const next = skipPracticeSegment(clock.current(), a);
-              if (next) clock.commit(next);
-            }}
+            onPress={skipSegment}
           />
         </View>
       ) : null}

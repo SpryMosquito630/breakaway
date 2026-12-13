@@ -4,6 +4,9 @@ export function practiceFlowCopy(locale: Locale) {
     ? {
         videoUnavailable: "Vídeo no disponible.",
         skipSet: "Saltar serie",
+        skipSetTitle: "¿Saltar esta serie?",
+        skipSetMessage:
+          "El temporizador está en pausa. Se saltará el tiempo restante de esta serie.",
         skipRest: "Saltar descanso",
         drillFinished: "Ejercicio finalizado",
         cancelCountdown: "Cancelar cuenta atrás",
@@ -24,6 +27,9 @@ export function practiceFlowCopy(locale: Locale) {
     : {
         videoUnavailable: "Video unavailable.",
         skipSet: "Skip set",
+        skipSetTitle: "Skip this set?",
+        skipSetMessage:
+          "The timer is paused. The remaining time in this set will be skipped.",
         skipRest: "Skip rest",
         drillFinished: "Drill finished",
         cancelCountdown: "Cancel countdown",
