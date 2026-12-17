@@ -10,6 +10,29 @@ import {
   presentCoachQuestion,
   presentCoachDrillQuestion,
 } from "../src/coachAi/authoredQuestions";
+import { coachPresentation } from "../src/i18n/coachPresentation";
+
+test("Coach starter prompts retain their intent across English and Spanish", () => {
+  const data = initialData();
+  for (const question of [
+    "Improve my first touch",
+    "Help with today’s training",
+    "Prepare for match day",
+  ] as const) {
+    const spanish = coachPresentation(question, "es");
+    assert.equal(coachPresentation(question, "en"), question);
+    assert.notEqual(spanish, question);
+    assert.equal(canonicalOfflineQuestion(spanish, drills), question);
+    assert.deepEqual(
+      offlineCoach(spanish, data, drills),
+      offlineCoach(question, data, drills),
+    );
+    assert.equal(
+      canonicalOfflineQuestion(`${spanish} ${data.profile.goal}`, drills),
+      `${spanish} ${data.profile.goal}`,
+    );
+  }
+});
 
 test("Spanish authored suggestion chips dispatch the same plan and practice answers", () => {
   const data = { ...initialData(), plan: ["sole", "inside"] };

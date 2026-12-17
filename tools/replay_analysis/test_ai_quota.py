@@ -89,6 +89,37 @@ class DailyQuotaTests(unittest.TestCase):
             with self.assertRaises(ValueError): DailyLimits.environment()
         self.assertEqual(self.quota.usage('preview', 'preview_service')['sharedSafety']['used'], 0)
 
+    def test_owner_analysis_exemption_preserves_coach_other_accounts_and_shared_cap(self):
+        owner = 'a1234567-1234-4234-9234-123456789abc'
+        self.quota = DailyQuota(self.path, DailyLimits(global_daily=50, analysis_unlimited_user_id=owner), clock=lambda: self.now[0])
+        for _ in range(3): self.reserve('analysis', 'account:' + owner)
+        usage = self.quota.usage('account:' + owner, 'verified_account')
+        self.assertEqual(usage['analysis'], {'limit': None, 'used': 3, 'remaining': None, 'unlimited': True})
+        for subject in ('preview-service', 'account:b1234567-1234-4234-9234-123456789abc', owner):
+            for _ in range(2): self.reserve('analysis', subject)
+            with self.assertRaises(QuotaError) as denied: self.reserve('analysis', subject)
+            self.assertEqual(denied.exception.code, 'ai_quota')
+            self.assertEqual(self.quota.usage(subject, 'verified_account')['analysis']['limit'], 2)
+        for _ in range(10): self.reserve('coach', 'account:' + owner)
+        with self.assertRaises(QuotaError) as denied: self.reserve('coach', 'account:' + owner)
+        self.assertEqual(denied.exception.code, 'ai_quota')
+        for _ in range(31): self.reserve('analysis', 'account:' + owner)
+        with self.assertRaises(QuotaError) as denied: self.reserve('analysis', 'account:' + owner)
+        self.assertEqual(denied.exception.code, 'ai_global_quota')
+        self.assertEqual(self.quota.usage('account:' + owner, 'verified_account')['sharedSafety']['remaining'], 0)
+        # Removing an exemption restores the ordinary limit without resetting usage.
+        self.quota = DailyQuota(self.path, DailyLimits(global_daily=50), clock=lambda: self.now[0])
+        with self.assertRaises(QuotaError) as denied: self.reserve('analysis', 'account:' + owner)
+        self.assertEqual(denied.exception.code, 'ai_quota')
+
+    def test_owner_configuration_requires_one_canonical_uuid(self):
+        owner = 'a1234567-1234-4234-9234-123456789abc'
+        with patch.dict(os.environ, {'ANALYSIS_UNLIMITED_USER_ID': owner}, clear=True):
+            self.assertEqual(DailyLimits.environment().analysis_unlimited_user_id, owner)
+        for invalid in ('all', '*', owner.upper(), owner + ',other', 'owner@example.invalid', 123):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                DailyLimits(analysis_unlimited_user_id=invalid)
+
 
 class DispatchGateTests(unittest.TestCase):
     def command(self, script): return [sys.executable, '-c', script]

@@ -39,13 +39,42 @@ export function AnalysisLoadingSkeleton() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.intro}>
-            <View style={[styles.title, bone]} />
-            <View style={[styles.body, bone]} />
+          <View style={[styles.card, { backgroundColor: C.white, borderColor: C.line }]}>
+            <View style={[styles.artwork, { backgroundColor: C.soft }]} />
+            <View style={styles.cardContent}>
+              <View style={styles.intro}>
+                <View style={[styles.title, { height: 32 * fontScale }, bone]} />
+                <View style={[styles.body, { height: 24 * fontScale }, bone]} />
+              </View>
+              <View style={styles.actions}>
+                <View
+                  style={[
+                    styles.action,
+                    {
+                      minHeight: Math.max(52, 24 * fontScale + 26),
+                      backgroundColor: C.pitchSoft,
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.action,
+                    {
+                      minHeight: Math.max(52, 24 * fontScale + 26),
+                      borderColor: C.lineStrong,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
           </View>
-          <View style={[styles.actions, fontScale > 1.25 && styles.stackedActions]}>
-            <View style={[styles.action, { backgroundColor: C.pitchSoft }]} />
-            <View style={[styles.action, { backgroundColor: C.soft }]} />
+          <View style={styles.tips}>
+            {[0, 1, 2].map((tip) => (
+              <View key={tip} style={styles.tip}>
+                <View style={[styles.tipImage, bone]} />
+                <View style={[styles.tipLabel, { height: 20 * fontScale }, bone]} />
+              </View>
+            ))}
           </View>
         </ScrollView>
       </View>
@@ -59,11 +88,17 @@ const styles = StyleSheet.create({
   rail: { flexDirection: "row", padding: 4, borderRadius: 16 },
   segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center" },
   segmentLabel: { width: "48%", height: 14, borderRadius: 4 },
-  content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 20 },
-  intro: { paddingTop: 12, gap: 12 },
-  title: { width: "64%", maxWidth: 264, height: 24, borderRadius: 5 },
-  body: { width: "88%", maxWidth: 320, height: 14, borderRadius: 4 },
-  actions: { flexDirection: "row", gap: 12 },
-  stackedActions: { flexDirection: "column" },
-  action: { flex: 1, minHeight: 52, borderRadius: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 20 },
+  card: { borderWidth: 1, borderRadius: 20, overflow: "hidden" },
+  artwork: { width: "100%", aspectRatio: 1.6 },
+  cardContent: { padding: 16, gap: 20 },
+  intro: { gap: 6 },
+  title: { width: "94%", borderRadius: 5 },
+  body: { width: "84%", borderRadius: 4 },
+  actions: { gap: 12 },
+  action: { minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: "transparent" },
+  tips: { flexDirection: "row", gap: 12, paddingVertical: 4 },
+  tip: { flex: 1, minWidth: 0, alignItems: "center", gap: 8 },
+  tipImage: { width: 56, height: 56, borderRadius: 12 },
+  tipLabel: { width: "80%", borderRadius: 4 },
 });

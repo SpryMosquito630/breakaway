@@ -71,47 +71,64 @@ const draft: FlowDraft = {
 
 /** Actual onboarding handlers, isolated from owner storage, sign-in and native modules. */
 function harness({
+  accountReady = true,
+  loseAccountDuringSave = false,
   acknowledgement = checked,
   choice = noSharing,
   age = "adult",
   step = "beforeStart",
   saveSuccess = true,
   changeAgeDuringSave = false,
+  permissionNotice = null,
+  interruptDuringSave,
 }: {
+  accountReady?: boolean;
+  loseAccountDuringSave?: boolean;
   acknowledgement?: OnboardingAcknowledgement;
   choice?: OnboardingCoachChoice;
   age?: FlowDraft["ageBand"];
   step?: FlowStep;
   saveSuccess?: boolean;
   changeAgeDuringSave?: boolean;
+  permissionNotice?: string | null;
+  interruptDuringSave?: "blur" | "background" | "unmount" | "back";
 } = {}) {
   const activeDraft: FlowDraft = { ...draft, ageBand: age };
   const events: unknown[] = [];
   const liveDraft = { current: activeDraft };
   const index = flowSteps.indexOf(step);
   const scope = {
+    currentAccountReady: () => accountReady,
     acknowledgement,
     onboardingAcknowledged,
     onboardingCoachAllowed,
     coachChoice: choice,
     finishingOnboarding: { current: false },
     mounted: { current: true },
+    focus: { current: true },
+    foreground: { current: true },
     currentIndex: { current: index },
     index,
     step,
     profile: activeDraft,
-    permissionDraftAge: { current: step === "plan" ? age : undefined },
+    permissionDraftAge: { current: undefined as FlowDraft["ageBand"] },
     liveDraft,
     checkingCoachPermission: { current: false },
     completionAttempt: { current: 0 },
     draft: activeDraft,
     permissionFor,
     consentCopy: onboardingAcknowledgementCopy.en,
+    coachPermissionNotice: permissionNotice,
     coachPermissionStore: {
       async save(record: ReturnType<typeof permissionFor>) {
         events.push({ permission: record });
+        if (loseAccountDuringSave) accountReady = false;
         if (changeAgeDuringSave)
           liveDraft.current = { ...activeDraft, ageBand: "13to17" };
+        if (interruptDuringSave === "blur") scope.focus.current = false;
+        if (interruptDuringSave === "background") scope.foreground.current = false;
+        if (interruptDuringSave === "unmount") scope.mounted.current = false;
+        if (interruptDuringSave === "back") scope.currentIndex.current -= 1;
         return saveSuccess;
       },
       async clear() {
@@ -120,34 +137,46 @@ function harness({
       },
     },
     setSavingCoachChoice: () => {},
+    setCoachChoice: () => {},
     setCoachPermissionNotice: (notice: string | null) => {
       if (notice) events.push({ notice });
     },
     adjacentFlowStepIndex,
     goTo: (next: number) => events.push({ screen: flowSteps[next] }),
     continueAfterCoachChoice: () => {},
+    commitOnboarding: () => {},
+    finishWithCoachChoice: async (_allow?: boolean) => {},
     haptic: () => {},
     update: (updater: (value: ReturnType<typeof initialData>) => unknown) =>
       events.push({ saved: updater(initialData()) }),
     finishOnboardingDraft,
+    isFlowStepReady,
     drills,
     replay: false,
     remindersRequested: false,
     reminders: { setEnabled: async () => {} },
     onComplete: () => events.push("complete"),
   };
-  scope.continueAfterCoachChoice = evaluate("continueAfterCoachChoice", scope);
   const commit = evaluate<() => void>("commitOnboarding", scope);
+  scope.commitOnboarding = commit;
+  scope.continueAfterCoachChoice = evaluate("continueAfterCoachChoice", scope);
+  const review = evaluate<(allow?: boolean) => Promise<void>>(
+    "finishWithCoachChoice",
+    scope,
+  );
+  scope.finishWithCoachChoice = review;
   return {
     scope,
     events,
-    review: evaluate<(allow?: boolean) => Promise<void>>("finishWithCoachChoice", scope),
+    review,
     commit,
     advance: evaluate<() => void>("advance", {
       ...scope,
       transitionBusy: { current: false },
       pendingAdvance: { cancel() {} },
       commitOnboarding: commit,
+      feedbackAfterContinue: () => null,
+      setFeedback: () => {},
     }),
   };
 }
@@ -158,9 +187,10 @@ function savedPermission(events: unknown[]) {
   )?.permission;
 }
 
-test("required acknowledgements gate the single slide directly before the session preview", async () => {
-  assert.equal(flowSteps[flowSteps.indexOf("beforeStart") + 1], "plan");
-  assert.equal(flowSteps.at(-1), "plan");
+test("required acknowledgements gate completion after the actual plan preview", async () => {
+  assert.equal(flowSteps[flowSteps.indexOf("plan") + 1], "account");
+  assert.equal(flowSteps[flowSteps.indexOf("account") + 1], "beforeStart");
+  assert.equal(flowSteps.at(-1), "beforeStart");
   assert.equal((flowSteps as readonly string[]).includes("playerCard"), false);
   assert.doesNotMatch(sourceText, /CoachPermissionPopup/);
   for (const trainingSafety of [false, true])
@@ -176,6 +206,7 @@ test("required acknowledgements gate the single slide directly before the sessio
           acknowledgement,
           onboardingAcknowledged,
           savingCoachChoice: false,
+          accountReady: true,
         }),
         trainingSafety && aiLimitations,
       );
@@ -183,7 +214,7 @@ test("required acknowledgements gate the single slide directly before the sessio
         const run = harness({ acknowledgement });
         await run.review();
         assert.deepEqual(run.events, []);
-        const final = harness({ acknowledgement, step: "plan" });
+        const final = harness({ acknowledgement });
         final.advance();
         assert.deepEqual(final.events, []);
       }
@@ -205,7 +236,7 @@ test("unchecked sharing and Not now decline without a guardian declaration or bl
       assert.equal(grant.guardianDeclarationVersion, undefined);
       assert.equal(grant.savedTrainingAllowed, false);
       assert.equal(grant.accountId, undefined);
-      assert.deepEqual(run.events.at(-1), { screen: "plan" });
+      assert.equal(run.events.at(-1), "complete");
     }
   }
 });
@@ -227,7 +258,7 @@ test("fresh adult and guardian grants preserve the exact optional scope without 
         grant.guardianDeclarationVersion,
         age === "13to17" ? "on-device-parent-2026-12-v1" : undefined,
       );
-      assert.deepEqual(run.events.at(-1), { screen: "plan" });
+      assert.equal(run.events.at(-1), "complete");
     }
 });
 
@@ -249,14 +280,28 @@ test("under-13 and unknown ages cannot create an OpenAI grant even with forged s
   }
 });
 
-test("failed saves fail closed and finish training; an age change cancels the old handoff", async () => {
+test("failed saves stay visible and an explicit no-Coach action finishes even if storage keeps failing", async () => {
   const failed = harness({
     choice: { allowOpenAi: true, savedTrainingAllowed: false },
     saveSuccess: false,
   });
   await failed.review();
   assert.equal(failed.events.includes("clear-provider-permission"), true);
-  assert.deepEqual(failed.events.at(-1), { screen: "plan" });
+  assert.equal(failed.events.includes("complete"), false);
+  assert.deepEqual(failed.events.at(-1), {
+    notice: onboardingAcknowledgementCopy.en.saveFailed,
+  });
+  const explicit = harness({
+    permissionNotice: onboardingAcknowledgementCopy.en.saveFailed,
+    saveSuccess: false,
+  });
+  await explicit.review();
+  assert.equal(explicit.events.includes("clear-provider-permission"), true);
+  assert.equal(savedPermission(explicit.events), undefined);
+  assert.equal(explicit.events.at(-1), "complete");
+});
+
+test("an age change or interruption during permission saving cancels the old completion", async () => {
   const changed = harness({
     choice: { allowOpenAi: true, savedTrainingAllowed: false },
     changeAgeDuringSave: true,
@@ -269,16 +314,49 @@ test("failed saves fail closed and finish training; an age change cancels the ol
     ),
     false,
   );
-  const final = harness({ step: "plan" });
+  const final = harness();
   final.scope.liveDraft.current = { ...draft, ageBand: "13to17" };
-  final.advance();
+  final.commit();
   assert.deepEqual(final.events, []);
+  for (const interruptDuringSave of ["blur", "background", "unmount", "back"] as const) {
+    const interrupted = harness({
+      interruptDuringSave,
+      choice: { allowOpenAi: true, savedTrainingAllowed: true },
+    });
+    await interrupted.review();
+    assert.equal(
+      interrupted.events.includes("clear-provider-permission"),
+      true,
+      interruptDuringSave,
+    );
+    assert.equal(interrupted.events.includes("complete"), false, interruptDuringSave);
+    assert.equal(
+      interrupted.events.some(
+        (event) => !!event && typeof event === "object" && "saved" in event,
+      ),
+      false,
+      interruptDuringSave,
+    );
+  }
 });
 
-test("the session preview primary action commits once without reopening permission or adding acknowledgements to training data", () => {
-  const run = harness({ step: "plan" });
+test("the plan preview only navigates to final acknowledgements without saving setup or permissions", () => {
+  const run = harness({
+    step: "plan",
+    acknowledgement: { trainingSafety: false, aiLimitations: false },
+  });
   run.advance();
-  run.advance();
+  assert.deepEqual(run.events, [{ screen: "account" }]);
+  run.commit();
+  assert.deepEqual(run.events, [{ screen: "account" }]);
+});
+
+test("the final explicit choice commits once and never adds acknowledgements to training data", async () => {
+  const run = harness();
+  run.commit();
+  assert.equal(run.events.length, 0);
+  await run.review();
+  await run.review();
   assert.equal(run.events.filter((event) => event === "complete").length, 1);
   const saved = run.events.find(
     (event): event is { saved: ReturnType<typeof initialData> } =>
@@ -388,4 +466,14 @@ test("actual EN/ES slide shows guardian instructions only for teens and no shari
         onboardingAcknowledgementCopy.en.savedTraining,
   )!;
   assert.equal(saved.props.accessibilityState.checked, false);
+});
+
+test("both final actions require a currently verified account and signout during consent save cannot finish", async () => {
+  const denied = harness({ accountReady: false });
+  denied.commit();
+  await denied.review();
+  assert.equal(denied.events.length, 0);
+  const lost = harness({ loseAccountDuringSave: true });
+  await lost.review();
+  assert.equal(lost.events.includes("complete"), false);
 });

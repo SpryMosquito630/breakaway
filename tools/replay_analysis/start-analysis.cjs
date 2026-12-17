@@ -11,7 +11,12 @@ function localEnvironment(env, { coach = false } = {}) {
   for (const key of Object.keys(clean))
     if (
       /^(OPENAI_|GEMINI_|SUPABASE_|COACH_)/.test(key) ||
-      ["GOOGLE_API_KEY", "ALLOW_DEV_AI", "EXPO_PUBLIC_ANALYSIS_URL"].includes(key)
+      [
+        "GOOGLE_API_KEY",
+        "ALLOW_DEV_AI",
+        "EXPO_PUBLIC_ANALYSIS_URL",
+        "ANALYSIS_UNLIMITED_USER_ID",
+      ].includes(key)
     )
       delete clean[key];
   return {
@@ -33,7 +38,11 @@ function engineEnvironment(env, options) {
   // Account verification remains authoritative even in a requested private launch.
   // These settings go to Python only, never to Metro.
   if (options?.coach)
-    for (const key of ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"])
+    for (const key of [
+      "SUPABASE_URL",
+      "SUPABASE_PUBLISHABLE_KEY",
+      "ANALYSIS_UNLIMITED_USER_ID",
+    ])
       if (env[key]) clean[key] = env[key];
   return clean;
 }

@@ -11,12 +11,18 @@ npm start
 
 Open with Expo Go supporting SDK 58. For cellular access, use `npm start -- --tunnel`. Native iOS/Android is the primary target; `npm run web` is a secondary preview.
 
+The standard Expo commands load the public `account-validation` configuration
+from `eas.json` and the shared player-account Supabase configuration. This connects
+Coach and AI analysis to the hosted service; the existing player sign-in, age,
+guardian permission, OpenAI consent and account limits still apply. No local
+analysis server or provider key is needed. Restart Expo after configuration changes.
+
 For the local Shot body tracking preview, after installing the Python engine and
 verified models in [the analysis setup](tools/replay_analysis/README.md), use
 `npm run start:analysis -- --go --lan --port 8087`. This starts the local engine
 and Expo together with body tracking enabled and the current session credential.
-It keeps provider AI disabled. `npm start` starts Expo alone and cannot process
-body tracking videos.
+It keeps provider AI disabled. This explicit local preview is separate from the
+hosted account service used by `npm start`.
 
 ## Player experience
 

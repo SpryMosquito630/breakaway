@@ -5,14 +5,12 @@ import {
   Easing,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
-import { ArrowRight } from "lucide-react-native";
 import Svg, {
   Circle,
   Defs,
@@ -23,7 +21,7 @@ import Svg, {
 } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  TECHNIQUE_REVEAL_DURATION_MS,
+  techniqueScoreRevealSchedule,
   TECHNIQUE_REVEAL_TIMING,
 } from "../domain/techniqueScoreReveal";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -52,10 +50,13 @@ export function TechniqueScoreReveal({
   score,
   onComplete,
   reducedMotion,
+  embedded = false,
 }: {
   score: number;
   onComplete: () => void;
   reducedMotion: boolean;
+  /** Share an existing full-screen modal without a native modal handoff. */
+  embedded?: boolean;
 }) {
   const { locale } = useLocale();
   const copy = techniqueScoreRevealCopy(locale);
@@ -94,17 +95,26 @@ export function TechniqueScoreReveal({
     complete.current();
   };
 
-  // A fixed deadline does not depend on animation callbacks or rerender frequency.
+  // Unmount and manual navigation fence every later timer/listener callback.
   useEffect(() => {
     finished.current = false;
-    const timer = setTimeout(finish, TECHNIQUE_REVEAL_DURATION_MS);
     return () => {
-      clearTimeout(timer);
       finished.current = true;
     };
   }, []);
+  // The deadline follows this mode's nominal build+hold+exit even if animation
+  // callbacks never arrive. Only a motion-preference change replaces it.
+  useEffect(() => {
+    if (finished.current) return;
+    const timer = setTimeout(
+      finish,
+      techniqueScoreRevealSchedule(reducedMotion).durationMs,
+    );
+    return () => clearTimeout(timer);
+  }, [reducedMotion]);
 
   useEffect(() => {
+    if (finished.current) return;
     const timing = (
       value: Animated.Value,
       toValue: number,
@@ -165,7 +175,9 @@ export function TechniqueScoreReveal({
       timing(
         landing,
         1,
-        reducedMotion ? 160 : TECHNIQUE_REVEAL_TIMING.scoreDurationMs,
+        reducedMotion
+          ? TECHNIQUE_REVEAL_TIMING.reducedScoreDurationMs
+          : TECHNIQUE_REVEAL_TIMING.scoreDurationMs,
         reducedMotion ? 0 : TECHNIQUE_REVEAL_TIMING.scoreDelayMs,
       ),
       ...(!reducedMotion
@@ -182,7 +194,7 @@ export function TechniqueScoreReveal({
         exit,
         0,
         TECHNIQUE_REVEAL_TIMING.exitDurationMs,
-        TECHNIQUE_REVEAL_DURATION_MS - TECHNIQUE_REVEAL_TIMING.exitDurationMs,
+        techniqueScoreRevealSchedule(reducedMotion).exitStartMs,
       ),
     ]);
     animation.start();
@@ -193,6 +205,348 @@ export function TechniqueScoreReveal({
     };
   }, [score, reducedMotion, enter, ring, sweep, landing, accents, exit]);
 
+  useEffect(() => {
+    if (embedded) AccessibilityInfo.announceForAccessibility(copy.score(score));
+  }, [embedded, score, locale]);
+  const content = (
+    <Animated.View
+      accessibilityViewIsModal
+      onAccessibilityEscape={finish}
+      style={[
+        styles.screen,
+        {
+          opacity: exit,
+          paddingTop: Math.max(insets.top, 20),
+          paddingBottom: Math.max(insets.bottom, 20),
+          paddingLeft: Math.max(insets.left, 24),
+          paddingRight: Math.max(insets.right, 24),
+        },
+      ]}
+    >
+      <View
+        testID="technique-score-effects"
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.effects}
+      >
+        <Animated.View
+          testID="technique-score-ambient"
+          style={{
+            position: "absolute",
+            top: height * 0.47 - diameter * 0.75,
+            left: width / 2 - diameter * 0.75,
+            width: diameter * 1.5,
+            height: diameter * 1.5,
+            opacity: reducedMotion
+              ? 0.45
+              : ring.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.15, 0.65],
+                  extrapolate: "clamp",
+                }),
+            transform: [
+              {
+                scale: reducedMotion
+                  ? 1
+                  : ring.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0.88, 1],
+                      extrapolate: "clamp",
+                    }),
+              },
+            ],
+          }}
+        >
+          <Animated.View
+            testID="technique-score-ambient-pulse"
+            style={{
+              opacity: reducedMotion
+                ? 1
+                : sweep.interpolate({
+                    inputRange: [0, 0.5, 1],
+                    outputRange: [0.75, 1, 0.8],
+                    extrapolate: "clamp",
+                  }),
+              transform: [
+                {
+                  scale: reducedMotion
+                    ? 1
+                    : sweep.interpolate({
+                        inputRange: [0, 0.5, 1],
+                        outputRange: [1, 1.06, 1],
+                        extrapolate: "clamp",
+                      }),
+                },
+              ],
+            }}
+          >
+            <Svg width={diameter * 1.5} height={diameter * 1.5} viewBox="0 0 320 320">
+              <Defs>
+                <RadialGradient id="technique-ambient" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0" stopColor={C.lime} stopOpacity="0.28" />
+                  <Stop offset="0.5" stopColor={C.lime} stopOpacity="0.2" />
+                  <Stop offset="1" stopColor={C.lime} stopOpacity="0" />
+                </RadialGradient>
+              </Defs>
+              <Circle cx="160" cy="160" r="160" fill="url(#technique-ambient)" />
+            </Svg>
+          </Animated.View>
+        </Animated.View>
+        {!reducedMotion
+          ? SPARKS.map((spark, index) => (
+              <Animated.View
+                key={index}
+                testID={`technique-score-spark-${index}`}
+                style={{
+                  position: "absolute",
+                  left: width / 2,
+                  top: height * 0.47,
+                  width: spark.size,
+                  height: spark.size * 2.2,
+                  borderRadius: spark.size,
+                  backgroundColor: C.lime,
+                  opacity: accents.interpolate({
+                    inputRange: [0, 0.15, 0.6, 1],
+                    outputRange: [0, 0.8, 0.65, 0],
+                    extrapolate: "clamp",
+                  }),
+                  transform: [
+                    {
+                      translateX: accents.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [diameter * spark.x, diameter * spark.x + spark.dx],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                    {
+                      translateY: accents.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [diameter * spark.y, diameter * spark.y + spark.dy],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                    {
+                      scale: accents.interpolate({
+                        inputRange: [0, 0.4, 1],
+                        outputRange: [0.5, 1, 0.4],
+                        extrapolate: "clamp",
+                      }),
+                    },
+                    { rotate: spark.rotate },
+                  ],
+                }}
+              />
+            ))
+          : null}
+      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.center, compact && styles.centerCompact]}
+      >
+        <Animated.View
+          style={[styles.heading, compact && styles.headingCompact, { opacity: enter }]}
+        >
+          <Text accessibilityRole="header" style={styles.title}>
+            {copy.title}
+          </Text>
+        </Animated.View>
+        <View
+          accessible
+          accessibilityLabel={copy.score(score)}
+          style={{ width: diameter, height: diameter }}
+        >
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={StyleSheet.absoluteFill}
+          >
+            <Svg width={diameter} height={diameter} viewBox="0 0 320 320">
+              <Defs>
+                <RadialGradient id="technique-medallion" cx="47%" cy="24%" r="78%">
+                  <Stop offset="0" stopColor="#243027" />
+                  <Stop offset="0.46" stopColor="#111D14" />
+                  <Stop offset="0.85" stopColor={FOREST} />
+                  <Stop offset="1" stopColor="#152515" />
+                </RadialGradient>
+                <LinearGradient id="technique-rim" x1="0" y1="0" x2="0.6" y2="1">
+                  <Stop offset="0" stopColor="#586054" />
+                  <Stop offset="0.35" stopColor="#243326" />
+                  <Stop offset="1" stopColor="#263B1B" />
+                </LinearGradient>
+                <LinearGradient id="technique-panel" x1="0" y1="0" x2="0.7" y2="1">
+                  <Stop offset="0" stopColor="#5F6E58" stopOpacity="0.6" />
+                  <Stop offset="0.45" stopColor="#101B12" />
+                  <Stop offset="1" stopColor={C.lime} stopOpacity="0.3" />
+                </LinearGradient>
+              </Defs>
+              <Circle cx="160" cy="160" r="145" fill="url(#technique-medallion)" />
+              <Path
+                d={PANEL}
+                fill="none"
+                stroke="#020A05"
+                strokeWidth="4"
+                opacity="0.8"
+              />
+              <Path
+                d={PANEL}
+                fill="none"
+                stroke="url(#technique-panel)"
+                strokeWidth="1"
+              />
+              <Circle
+                cx="160"
+                cy="160"
+                r="145"
+                fill="none"
+                stroke="url(#technique-rim)"
+                strokeWidth="11"
+              />
+              <Circle
+                cx="160"
+                cy="160"
+                r="150.5"
+                fill="none"
+                stroke="#687161"
+                strokeWidth="0.65"
+                opacity="0.5"
+              />
+              {score > 0
+                ? [
+                    {
+                      id: "glow-wide",
+                      width: 30,
+                      opacity: reducedMotion ? 0.025 : 0.01,
+                    },
+                    {
+                      id: "glow-near",
+                      width: 19,
+                      opacity: reducedMotion ? 0.065 : 0.03,
+                    },
+                    { id: "progress", width: 11, opacity: reducedMotion ? 1 : 0.45 },
+                  ].map((stroke) => (
+                    <AnimatedCircle
+                      key={stroke.id}
+                      testID={`technique-score-${stroke.id}`}
+                      cx="160"
+                      cy="160"
+                      r="145"
+                      fill="none"
+                      stroke={C.lime}
+                      strokeWidth={stroke.width}
+                      strokeLinecap="round"
+                      strokeDasharray={`${circumference} ${circumference}`}
+                      strokeDashoffset={arcOffset}
+                      opacity={stroke.opacity}
+                      transform="rotate(-90 160 160)"
+                    />
+                  ))
+                : null}
+              {score > 0 && !reducedMotion
+                ? [
+                    { id: "sweep-glow", width: 29, opacity: 0.08 },
+                    { id: "sweep-near", width: 17, opacity: 0.35 },
+                    { id: "sweep", width: 11, opacity: 1 },
+                    { id: "sweep-core", width: 3, opacity: 0.95 },
+                  ].map((stroke) => (
+                    <AnimatedCircle
+                      key={stroke.id}
+                      testID={`technique-score-${stroke.id}`}
+                      cx="160"
+                      cy="160"
+                      r="145"
+                      fill="none"
+                      stroke={stroke.id === "sweep-core" ? "#F4FFD9" : C.lime}
+                      strokeWidth={stroke.width}
+                      strokeLinecap="round"
+                      strokeDasharray={`${circumference} ${circumference}`}
+                      strokeDashoffset={sweepOffset}
+                      opacity={sweep.interpolate({
+                        inputRange: [0, 0.001, 1],
+                        outputRange: [0, stroke.opacity, stroke.opacity],
+                        extrapolate: "clamp",
+                      })}
+                      transform="rotate(-90 160 160)"
+                    />
+                  ))
+                : null}
+            </Svg>
+            {!reducedMotion ? (
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    opacity: accents.interpolate({
+                      inputRange: [0, 0.5, 1],
+                      outputRange: [0, 0.7, 0.35],
+                    }),
+                    transform: [
+                      {
+                        rotate: accents.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ["-7deg", "0deg"],
+                        }),
+                      },
+                    ],
+                  },
+                ]}
+              >
+                <Svg width={diameter} height={diameter} viewBox="0 0 320 320">
+                  <Path
+                    d="M 245 7 Q 278 21 297 48 Q 277 25 245 7 Z"
+                    fill={C.lime}
+                    opacity="0.75"
+                  />
+                  <Path
+                    d="M 12 258 Q 27 289 61 308 Q 29 285 12 258 Z"
+                    fill={C.lime}
+                    opacity="0.65"
+                  />
+                </Svg>
+              </Animated.View>
+            ) : null}
+          </View>
+          <Animated.View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.reading,
+              {
+                opacity: landing,
+                transform: [
+                  {
+                    scale: reducedMotion
+                      ? 1
+                      : landing.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0.92, 1],
+                        }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <Text
+              testID="technique-score-number"
+              allowFontScaling={false}
+              style={[
+                styles.score,
+                {
+                  fontSize: diameter * 0.45,
+                  lineHeight: diameter * 0.49,
+                  letterSpacing: -diameter * 0.025,
+                },
+              ]}
+            >
+              {reducedMotion ? score : displayedScore}
+            </Text>
+          </Animated.View>
+        </View>
+      </ScrollView>
+    </Animated.View>
+  );
+  if (embedded) return content;
   return (
     <Modal
       visible
@@ -203,368 +557,7 @@ export function TechniqueScoreReveal({
       onRequestClose={finish}
       onShow={() => AccessibilityInfo.announceForAccessibility(copy.score(score))}
     >
-      <Animated.View
-        accessibilityViewIsModal
-        onAccessibilityEscape={finish}
-        style={[
-          styles.screen,
-          {
-            opacity: exit,
-            paddingTop: Math.max(insets.top, 20),
-            paddingBottom: Math.max(insets.bottom, 20),
-            paddingLeft: Math.max(insets.left, 24),
-            paddingRight: Math.max(insets.right, 24),
-          },
-        ]}
-      >
-        <View
-          testID="technique-score-effects"
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={styles.effects}
-        >
-          <Animated.View
-            testID="technique-score-ambient"
-            style={{
-              position: "absolute",
-              top: height * 0.47 - diameter * 0.75,
-              left: width / 2 - diameter * 0.75,
-              width: diameter * 1.5,
-              height: diameter * 1.5,
-              opacity: reducedMotion
-                ? 0.45
-                : ring.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.15, 0.65],
-                    extrapolate: "clamp",
-                  }),
-              transform: [
-                {
-                  scale: reducedMotion
-                    ? 1
-                    : ring.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0.88, 1],
-                        extrapolate: "clamp",
-                      }),
-                },
-              ],
-            }}
-          >
-            <Animated.View
-              testID="technique-score-ambient-pulse"
-              style={{
-                opacity: reducedMotion
-                  ? 1
-                  : sweep.interpolate({
-                      inputRange: [0, 0.5, 1],
-                      outputRange: [0.75, 1, 0.8],
-                      extrapolate: "clamp",
-                    }),
-                transform: [
-                  {
-                    scale: reducedMotion
-                      ? 1
-                      : sweep.interpolate({
-                          inputRange: [0, 0.5, 1],
-                          outputRange: [1, 1.06, 1],
-                          extrapolate: "clamp",
-                        }),
-                  },
-                ],
-              }}
-            >
-              <Svg width={diameter * 1.5} height={diameter * 1.5} viewBox="0 0 320 320">
-                <Defs>
-                  <RadialGradient id="technique-ambient" cx="50%" cy="50%" r="50%">
-                    <Stop offset="0" stopColor={C.lime} stopOpacity="0.28" />
-                    <Stop offset="0.5" stopColor={C.lime} stopOpacity="0.2" />
-                    <Stop offset="1" stopColor={C.lime} stopOpacity="0" />
-                  </RadialGradient>
-                </Defs>
-                <Circle cx="160" cy="160" r="160" fill="url(#technique-ambient)" />
-              </Svg>
-            </Animated.View>
-          </Animated.View>
-          {!reducedMotion
-            ? SPARKS.map((spark, index) => (
-                <Animated.View
-                  key={index}
-                  testID={`technique-score-spark-${index}`}
-                  style={{
-                    position: "absolute",
-                    left: width / 2,
-                    top: height * 0.47,
-                    width: spark.size,
-                    height: spark.size * 2.2,
-                    borderRadius: spark.size,
-                    backgroundColor: C.lime,
-                    opacity: accents.interpolate({
-                      inputRange: [0, 0.15, 0.6, 1],
-                      outputRange: [0, 0.8, 0.65, 0],
-                      extrapolate: "clamp",
-                    }),
-                    transform: [
-                      {
-                        translateX: accents.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            diameter * spark.x,
-                            diameter * spark.x + spark.dx,
-                          ],
-                          extrapolate: "clamp",
-                        }),
-                      },
-                      {
-                        translateY: accents.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            diameter * spark.y,
-                            diameter * spark.y + spark.dy,
-                          ],
-                          extrapolate: "clamp",
-                        }),
-                      },
-                      {
-                        scale: accents.interpolate({
-                          inputRange: [0, 0.4, 1],
-                          outputRange: [0.5, 1, 0.4],
-                          extrapolate: "clamp",
-                        }),
-                      },
-                      { rotate: spark.rotate },
-                    ],
-                  }}
-                />
-              ))
-            : null}
-        </View>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={[styles.center, compact && styles.centerCompact]}
-        >
-          <Animated.View
-            style={[styles.heading, compact && styles.headingCompact, { opacity: enter }]}
-          >
-            <Text accessibilityRole="header" style={styles.title}>
-              {copy.title}
-            </Text>
-          </Animated.View>
-          <View
-            accessible
-            accessibilityLabel={copy.score(score)}
-            style={{ width: diameter, height: diameter }}
-          >
-            <View
-              pointerEvents="none"
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={StyleSheet.absoluteFill}
-            >
-              <Svg width={diameter} height={diameter} viewBox="0 0 320 320">
-                <Defs>
-                  <RadialGradient id="technique-medallion" cx="47%" cy="24%" r="78%">
-                    <Stop offset="0" stopColor="#243027" />
-                    <Stop offset="0.46" stopColor="#111D14" />
-                    <Stop offset="0.85" stopColor={FOREST} />
-                    <Stop offset="1" stopColor="#152515" />
-                  </RadialGradient>
-                  <LinearGradient id="technique-rim" x1="0" y1="0" x2="0.6" y2="1">
-                    <Stop offset="0" stopColor="#586054" />
-                    <Stop offset="0.35" stopColor="#243326" />
-                    <Stop offset="1" stopColor="#263B1B" />
-                  </LinearGradient>
-                  <LinearGradient id="technique-panel" x1="0" y1="0" x2="0.7" y2="1">
-                    <Stop offset="0" stopColor="#5F6E58" stopOpacity="0.6" />
-                    <Stop offset="0.45" stopColor="#101B12" />
-                    <Stop offset="1" stopColor={C.lime} stopOpacity="0.3" />
-                  </LinearGradient>
-                </Defs>
-                <Circle cx="160" cy="160" r="145" fill="url(#technique-medallion)" />
-                <Path
-                  d={PANEL}
-                  fill="none"
-                  stroke="#020A05"
-                  strokeWidth="4"
-                  opacity="0.8"
-                />
-                <Path
-                  d={PANEL}
-                  fill="none"
-                  stroke="url(#technique-panel)"
-                  strokeWidth="1"
-                />
-                <Circle
-                  cx="160"
-                  cy="160"
-                  r="145"
-                  fill="none"
-                  stroke="url(#technique-rim)"
-                  strokeWidth="11"
-                />
-                <Circle
-                  cx="160"
-                  cy="160"
-                  r="150.5"
-                  fill="none"
-                  stroke="#687161"
-                  strokeWidth="0.65"
-                  opacity="0.5"
-                />
-                {score > 0
-                  ? [
-                      {
-                        id: "glow-wide",
-                        width: 30,
-                        opacity: reducedMotion ? 0.025 : 0.01,
-                      },
-                      {
-                        id: "glow-near",
-                        width: 19,
-                        opacity: reducedMotion ? 0.065 : 0.03,
-                      },
-                      { id: "progress", width: 11, opacity: reducedMotion ? 1 : 0.45 },
-                    ].map((stroke) => (
-                      <AnimatedCircle
-                        key={stroke.id}
-                        testID={`technique-score-${stroke.id}`}
-                        cx="160"
-                        cy="160"
-                        r="145"
-                        fill="none"
-                        stroke={C.lime}
-                        strokeWidth={stroke.width}
-                        strokeLinecap="round"
-                        strokeDasharray={`${circumference} ${circumference}`}
-                        strokeDashoffset={arcOffset}
-                        opacity={stroke.opacity}
-                        transform="rotate(-90 160 160)"
-                      />
-                    ))
-                  : null}
-                {score > 0 && !reducedMotion
-                  ? [
-                      { id: "sweep-glow", width: 29, opacity: 0.08 },
-                      { id: "sweep-near", width: 17, opacity: 0.35 },
-                      { id: "sweep", width: 11, opacity: 1 },
-                      { id: "sweep-core", width: 3, opacity: 0.95 },
-                    ].map((stroke) => (
-                      <AnimatedCircle
-                        key={stroke.id}
-                        testID={`technique-score-${stroke.id}`}
-                        cx="160"
-                        cy="160"
-                        r="145"
-                        fill="none"
-                        stroke={stroke.id === "sweep-core" ? "#F4FFD9" : C.lime}
-                        strokeWidth={stroke.width}
-                        strokeLinecap="round"
-                        strokeDasharray={`${circumference} ${circumference}`}
-                        strokeDashoffset={sweepOffset}
-                        opacity={sweep.interpolate({
-                          inputRange: [0, 0.001, 1],
-                          outputRange: [0, stroke.opacity, stroke.opacity],
-                          extrapolate: "clamp",
-                        })}
-                        transform="rotate(-90 160 160)"
-                      />
-                    ))
-                  : null}
-              </Svg>
-              {!reducedMotion ? (
-                <Animated.View
-                  style={[
-                    StyleSheet.absoluteFill,
-                    {
-                      opacity: accents.interpolate({
-                        inputRange: [0, 0.5, 1],
-                        outputRange: [0, 0.7, 0.35],
-                      }),
-                      transform: [
-                        {
-                          rotate: accents.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: ["-7deg", "0deg"],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                >
-                  <Svg width={diameter} height={diameter} viewBox="0 0 320 320">
-                    <Path
-                      d="M 245 7 Q 278 21 297 48 Q 277 25 245 7 Z"
-                      fill={C.lime}
-                      opacity="0.75"
-                    />
-                    <Path
-                      d="M 12 258 Q 27 289 61 308 Q 29 285 12 258 Z"
-                      fill={C.lime}
-                      opacity="0.65"
-                    />
-                  </Svg>
-                </Animated.View>
-              ) : null}
-            </View>
-            <Animated.View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={[
-                styles.reading,
-                {
-                  opacity: landing,
-                  transform: [
-                    {
-                      scale: reducedMotion
-                        ? 1
-                        : landing.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [0.92, 1],
-                          }),
-                    },
-                  ],
-                },
-              ]}
-            >
-              <Text
-                testID="technique-score-number"
-                allowFontScaling={false}
-                style={[
-                  styles.score,
-                  {
-                    fontSize: diameter * 0.45,
-                    lineHeight: diameter * 0.49,
-                    letterSpacing: -diameter * 0.025,
-                  },
-                ]}
-              >
-                {reducedMotion ? score : displayedScore}
-              </Text>
-            </Animated.View>
-          </View>
-          <Animated.View
-            style={[
-              styles.estimateWrap,
-              compact && styles.estimateCompact,
-              { opacity: landing },
-            ]}
-          >
-            <Text style={styles.estimate}>{copy.estimate}</Text>
-          </Animated.View>
-        </ScrollView>
-        <View style={styles.footer}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={copy.continue}
-            onPress={finish}
-            style={({ pressed }) => [styles.continue, { opacity: pressed ? 0.75 : 1 }]}
-          >
-            <Text style={styles.continueText}>{copy.continue}</Text>
-            <ArrowRight size={18} color={C.ink} aria-hidden />
-          </Pressable>
-        </View>
-      </Animated.View>
+      {content}
     </Modal>
   );
 }
@@ -613,44 +606,6 @@ const styles = StyleSheet.create({
     fontFamily: systemFontFamily,
     fontWeight: "800",
     fontVariant: ["tabular-nums"],
-    color: C.ink,
-  },
-  estimateWrap: { marginTop: 30 },
-  estimateCompact: { marginTop: 20 },
-  estimate: {
-    fontFamily: systemFontFamily,
-    fontWeight: "500",
-    fontSize: 16,
-    lineHeight: 24,
-    color: C.muted,
-  },
-  footer: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    paddingTop: 12,
-    paddingBottom: 24,
-  },
-  continue: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-    minHeight: 56,
-    width: "100%",
-    maxWidth: "100%",
-    paddingHorizontal: 22,
-    paddingVertical: 14,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: C.lineStrong,
-  },
-  continueText: {
-    flexShrink: 1,
-    minWidth: 0,
-    fontFamily: systemFontFamily,
-    fontWeight: "600",
-    fontSize: 18,
-    lineHeight: 26,
     color: C.ink,
   },
 });

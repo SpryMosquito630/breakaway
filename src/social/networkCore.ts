@@ -1,4 +1,11 @@
+import { assertAppleProof, type NativeAppleRuntime } from "./nativeAppleCore";
 import type { SocialUser } from "./networkTypes";
+import {
+  oauthCodeFromCallback,
+  oauthIssue,
+  type AccountOAuthProvider,
+  type OAuthRuntime,
+} from "./oauthCore";
 type Session = {
   user: SocialUser;
   idToken: string;
@@ -17,6 +24,8 @@ type Options = {
 export function createSocialConnection(options: Options) {
   let session: Session | null = null,
     pending: SocialUser | null = null;
+  let baseAllowed = false;
+  let onboardingAccess: object | null = null;
   let hydrated = false,
     allowed = false,
     revision = 0,
@@ -215,6 +224,180 @@ export function createSocialConnection(options: Options) {
       if (verifyingCode === flight) verifyingCode = null;
     }
   }
+  let oauthAttempt: { revision: number; runtime: Pick<OAuthRuntime, "dismiss"> } | null =
+    null;
+  function cancelOAuth(): "cancelled" | "accepted" | "idle" {
+    if (acceptingEmailCode === revision) return "accepted";
+    if (!oauthAttempt || oauthAttempt.revision !== revision) return "idle";
+    const attempt = oauthAttempt;
+    oauthAttempt = null;
+    revision++;
+    loading = false;
+    try {
+      attempt.runtime.dismiss();
+    } catch {}
+    emit();
+    return "cancelled";
+  }
+  async function signInWithOAuth(provider: AccountOAuthProvider, runtime: OAuthRuntime) {
+    assertAccess();
+    if (oauthAttempt?.revision === revision) throw oauthIssue("request_in_progress");
+    const captured = ++revision;
+    emailChallenge = null;
+    const attempt = { revision: captured, runtime };
+    oauthAttempt = attempt;
+    loading = true;
+    error = "";
+    emit();
+    try {
+      const settings = await request(
+        "/auth/v1/settings",
+        undefined,
+        captured,
+        undefined,
+        "GET",
+      );
+      if (settings?.external?.[provider] !== true)
+        throw oauthIssue("oauth_provider_unavailable");
+      const proof = await runtime.createProof();
+      assertAccess(captured);
+      if (
+        !/^[A-Za-z0-9_-]{43,128}$/.test(proof.verifier) ||
+        !/^[A-Za-z0-9_-]{43}$/.test(proof.challenge) ||
+        !/^[A-Za-z0-9_-]{32,128}$/.test(proof.state)
+      )
+        throw oauthIssue("oauth_callback_invalid");
+      const callback = new URL(runtime.redirectUri);
+      if (
+        callback.hash ||
+        callback.search ||
+        callback.username ||
+        callback.password ||
+        !["https:", "http:", "breakaway:"].includes(callback.protocol) ||
+        (callback.protocol === "http:" &&
+          !["localhost", "127.0.0.1"].includes(callback.hostname))
+      )
+        throw oauthIssue("oauth_callback_invalid");
+      callback.searchParams.set("breakaway_state", proof.state);
+      const authorize = new URL(options.endpoint + "/auth/v1/authorize");
+      authorize.searchParams.set("provider", provider);
+      authorize.searchParams.set("redirect_to", callback.toString());
+      authorize.searchParams.set("code_challenge", proof.challenge);
+      authorize.searchParams.set("code_challenge_method", "s256");
+      const result = await runtime.open(authorize.toString(), runtime.redirectUri);
+      assertAccess(captured);
+      if (result.type !== "success" || !result.url) throw oauthIssue("oauth_cancelled");
+      const code = oauthCodeFromCallback(result.url, runtime.redirectUri, proof.state);
+      const credentials = await request(
+        "/auth/v1/token?grant_type=pkce",
+        {
+          auth_code: code,
+          code_verifier: proof.verifier,
+        },
+        captured,
+      );
+      return await acceptProviderSession(credentials, captured);
+    } finally {
+      if (oauthAttempt === attempt) oauthAttempt = null;
+      if (captured === revision) {
+        loading = false;
+        emit();
+      }
+    }
+  }
+  async function acceptProviderSession(
+    credentials: Record<string, any>,
+    captured: number,
+  ) {
+    if (
+      typeof credentials?.user?.id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        credentials.user.id,
+      ) ||
+      typeof credentials.access_token !== "string" ||
+      !credentials.access_token ||
+      typeof credentials.refresh_token !== "string" ||
+      !credentials.refresh_token ||
+      !Number.isFinite(Number(credentials.expires_in)) ||
+      Number(credentials.expires_in) <= 0
+    )
+      throw oauthIssue("oauth_session_invalid");
+    const user = await request(
+      "/auth/v1/user",
+      undefined,
+      captured,
+      credentials.access_token,
+      "GET",
+    );
+    if (
+      user?.id !== credentials.user.id ||
+      typeof user.email !== "string" ||
+      !user.email.trim() ||
+      typeof user.email_confirmed_at !== "string" ||
+      !user.email_confirmed_at.trim() ||
+      user.is_anonymous !== false
+    )
+      throw oauthIssue("oauth_session_invalid");
+    return await save({ ...credentials, user }, captured, undefined, true);
+  }
+  async function signInWithApple(runtime: NativeAppleRuntime) {
+    assertAccess();
+    if (oauthAttempt?.revision === revision) throw oauthIssue("request_in_progress");
+    const captured = ++revision;
+    emailChallenge = null;
+    const attempt = { revision: captured, runtime };
+    oauthAttempt = attempt;
+    loading = true;
+    error = "";
+    emit();
+    try {
+      const settings = await request(
+        "/auth/v1/settings",
+        undefined,
+        captured,
+        undefined,
+        "GET",
+      );
+      if (settings?.external?.apple !== true)
+        throw oauthIssue("oauth_provider_unavailable");
+      const proof = await runtime.createProof();
+      assertAccess(captured);
+      assertAppleProof(proof);
+      const credential = await runtime.authenticate(
+        {
+          hashedNonce: proof.hashedNonce,
+          state: proof.state,
+        },
+        () => assertAccess(captured),
+      );
+      assertAccess(captured);
+      if (
+        credential.state !== proof.state ||
+        typeof credential.identityToken !== "string" ||
+        !credential.identityToken ||
+        credential.identityToken.length > 16384
+      )
+        throw oauthIssue("oauth_callback_invalid");
+      // Supabase validates Apple's signature, issuer, configured bundle audience,
+      // expiry and SHA256(raw nonce). The raw Apple token never becomes a session.
+      const credentials = await request(
+        "/auth/v1/token?grant_type=id_token",
+        {
+          provider: "apple",
+          id_token: credential.identityToken,
+          nonce: proof.rawNonce,
+        },
+        captured,
+      );
+      return await acceptProviderSession(credentials, captured);
+    } finally {
+      if (oauthAttempt === attempt) oauthAttempt = null;
+      if (captured === revision) {
+        loading = false;
+        emit();
+      }
+    }
+  }
   function storage<T>(work: () => Promise<T>) {
     const next = storageQueue.then(work, work);
     storageQueue = next.catch(() => {});
@@ -385,6 +568,7 @@ export function createSocialConnection(options: Options) {
         // Acceptance boundary: Back can no longer cancel this verified auth.
         emailChallenge = null;
         acceptingEmailCode = captured;
+        if (passwordFlight === captured) acceptedPasswordFlight = captured;
         session = next;
         pending = null;
         hydrated = true;
@@ -487,9 +671,21 @@ export function createSocialConnection(options: Options) {
       }
     }
   }
+  let passwordFlight: number | null = null;
+  let acceptedPasswordFlight: number | null = null;
+  function cancelPasswordSignIn(): "cancelled" | "accepted" | "idle" {
+    if (passwordFlight !== revision) return "idle";
+    if (acceptedPasswordFlight === revision) return "accepted";
+    revision++;
+    passwordFlight = null;
+    loading = false;
+    emit();
+    return "cancelled";
+  }
   async function signIn(email: string, password: string, signup = false) {
     assertAccess();
     const captured = ++revision;
+    if (!signup) passwordFlight = captured;
     session = null;
     pending = null;
     hydrated = true;
@@ -519,9 +715,11 @@ export function createSocialConnection(options: Options) {
         emit();
         return pending;
       }
-      await save(result, captured);
+      await save(result, captured, undefined, !signup);
       return (await refresh())!;
     } finally {
+      if (passwordFlight === captured) passwordFlight = null;
+      if (acceptedPasswordFlight === captured) acceptedPasswordFlight = null;
       if (captured === revision) {
         loading = false;
         emit();
@@ -538,6 +736,16 @@ export function createSocialConnection(options: Options) {
       captured,
       idToken,
     )) as T;
+  }
+  function updateAllowed() {
+    const next = baseAllowed || onboardingAccess !== null;
+    if (allowed !== next) {
+      if (!next) cancelOAuth();
+      allowed = next;
+      revision++;
+      loading = false;
+      emit();
+    }
   }
   return {
     subscribe(listener: () => void) {
@@ -579,22 +787,37 @@ export function createSocialConnection(options: Options) {
       }
     },
     assertAccess,
+    grantOnboardingAccess(ageBand: string | undefined) {
+      if (ageBand !== "adult" && ageBand !== "13to17")
+        throw Error("Player accounts require an age answer of 13 or older.");
+      const lease = {};
+      onboardingAccess = lease;
+      updateAllowed();
+      return () => {
+        if (onboardingAccess !== lease) return;
+        onboardingAccess = null;
+        cancelEmailCode();
+        cancelOAuth();
+        updateAllowed();
+      };
+    },
     setAllowed(next: boolean) {
-      if (allowed !== next) {
-        allowed = next;
-        revision++;
-        loading = false;
-        emit();
-      }
+      baseAllowed = next;
+      updateAllowed();
     },
     refresh,
     call,
     signIn: (email: string, password: string) => signIn(email, password),
     signUp: (email: string, password: string) => signIn(email, password, true),
+    signInWithOAuth,
+    signInWithApple,
+    cancelOAuth,
     requestEmailCode,
     verifyEmailCode,
     cancelEmailCode,
+    cancelPasswordSignIn,
     async signOut() {
+      cancelOAuth();
       revision++;
       session = null;
       pending = null;

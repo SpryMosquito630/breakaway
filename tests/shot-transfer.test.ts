@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { createShotTransferGate } from "../src/domain/shotTransfer";
+import { automaticShotUploadAllowed } from "../src/domain/shotDisclosure";
 
 test("selecting a clip and requesting analysis never calls the network before approval", async () => {
   const gate = createShotTransferGate<string>();
@@ -67,7 +68,7 @@ test("approval is consumed before dispatch and failure requires a fresh disclosu
   assert.deepEqual(sent, [1, 2]);
 });
 
-test("automatic preflight discovers metadata; media uploads remain inside the approved boundary", () => {
+test("capture consent or explicit sharing approval fences every media upload", () => {
   const source = ts.createSourceFile(
     "ShotAnalysis.tsx",
     readFileSync("src/screens/ShotAnalysis.tsx", "utf8"),
@@ -96,8 +97,26 @@ test("automatic preflight discovers metadata; media uploads remain inside the ap
   const analysisCalls = calls.filter(
     (node) => node.expression.getText(source) === "analyzeBody",
   );
-  assert.equal(analysisCalls.length, 1);
-  let approved: ts.Node | undefined = analysisCalls[0].parent;
+  assert.equal(analysisCalls.length, 3);
+  const immediate = analysisCalls.find((call) =>
+    insideFunction(call, "approveTransfer"),
+  )!;
+  const dismissed = analysisCalls.find((call) =>
+    insideFunction(call, "sharingDismissed"),
+  )!;
+  assert.ok(
+    immediate && dismissed,
+    "explicit approval and its native completion retain the exact-offer guards",
+  );
+  const captured = analysisCalls.find((call) => insideFunction(call, "requestAnalysis"))!;
+  assert.ok(captured, "the disclosed capture action can start its own upload");
+  let captureGuard: ts.Node = captured;
+  while (!ts.isIfStatement(captureGuard)) captureGuard = captureGuard.parent!;
+  assert.equal(
+    captureGuard.expression.getText(source),
+    "automaticShotUploadAllowed(service, clip.uploadConsent)",
+  );
+  let approved: ts.Node | undefined = immediate.parent;
   while (
     approved &&
     !(
@@ -108,6 +127,18 @@ test("automatic preflight discovers metadata; media uploads remain inside the ap
     approved = approved.parent;
   assert.ok(approved && ts.isCallExpression(approved));
   assert.equal(approved.expression.getText(source), "transferGate.approve");
+  let dismissalOwner: ts.Node = dismissed;
+  while (!ts.isFunctionDeclaration(dismissalOwner))
+    dismissalOwner = dismissalOwner.parent!;
+  const dismissalSource = dismissalOwner.getText(source);
+  assert.ok(
+    dismissalSource.includes("pending.approval !== expected"),
+    "native completion requires the exact consumed offer",
+  );
+  assert.ok(
+    dismissalSource.includes("pending.run !== analysisRun.current"),
+    "native completion cannot inherit another operation",
+  );
   for (const call of calls.filter(
     (node) => node.expression.getText(source) === "discoverService",
   ))
@@ -155,4 +186,24 @@ test("a stale disclosure cannot approve or consume a new provider/player offer",
     true,
   );
   assert.equal(sent, 1);
+});
+
+test("inline capture consent applies only to the named account OpenAI service", () => {
+  const account = {
+    base: "https://account.invalid",
+    accountHosted: true,
+    accountRequired: true,
+    shotReviewAvailable: true,
+    shotReviewProvider: "openai",
+  };
+  assert.equal(automaticShotUploadAllowed(account, "openai"), true);
+  assert.equal(automaticShotUploadAllowed(account, undefined), false);
+  for (const change of [
+    { accountHosted: false },
+    { accountRequired: false },
+    { shotReviewProvider: "gemini" },
+    { shotReviewAvailable: false },
+    { shotReviewProvider: null },
+  ])
+    assert.equal(automaticShotUploadAllowed({ ...account, ...change }, "openai"), false);
 });

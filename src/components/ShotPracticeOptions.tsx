@@ -113,16 +113,12 @@ export function ShotPracticeOptions({
           <Text style={s.body}>{selected.reason}</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={format(
-              "View {0} evidence at {1} seconds",
-              statusCopy(selected.label),
-              selected.time.toFixed(2),
-            )}
+            accessibilityLabel={format("View {0} evidence", statusCopy(selected.label))}
             onPress={() => onSeek(selected.time)}
             style={{ minHeight: 48, justifyContent: "center" }}
           >
             <Text style={[s.small, { color: C.green }]}>
-              {copy("View review moment ·")} {selected.time.toFixed(2)} s
+              {copy("View moment")}
             </Text>
           </Pressable>
           {!selected.drills.length ? (

@@ -38,7 +38,7 @@ export function AnalysisPanes({
   newClip: ReactNode;
   reports: ReactNode;
 }) {
-  const { C, s, isDark } = useTheme();
+  const { C, s } = useTheme();
   const { locale } = useLocale();
   const focused = useIsFocused();
   const selectedPane = useRef(pane);
@@ -144,7 +144,7 @@ export function AnalysisPanes({
             inset={4}
             selectedIndex={pane === "new" ? 0 : 1}
             interiorRadius={12}
-            fill={isDark ? C.line : C.white}
+            fill={C.lime}
             motionEnabled={!reducedMotion && focused && active}
           />
           <Animated.View
@@ -154,11 +154,7 @@ export function AnalysisPanes({
             style={[
               styles.indicator,
               {
-                backgroundColor: hasNativeConcentricCorners
-                  ? "transparent"
-                  : isDark
-                    ? C.line
-                    : C.white,
+                backgroundColor: hasNativeConcentricCorners ? "transparent" : C.lime,
                 width: Math.max(0, (railWidth - 8) / 2),
                 opacity: railWidth > 0 ? 1 : 0,
                 transform: [
@@ -191,7 +187,7 @@ export function AnalysisPanes({
                 style={({ pressed }) => [styles.segment, { opacity: pressed ? 0.7 : 1 }]}
               >
                 <Text
-                  style={[s.h3, styles.label, { color: selected ? C.green : C.muted }]}
+                  style={[s.h3, styles.label, { color: selected ? C.onLime : C.muted }]}
                 >
                   {analysisCoachText(name === "new" ? "New clip" : "My reports", locale)}
                 </Text>

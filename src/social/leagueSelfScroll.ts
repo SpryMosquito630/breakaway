@@ -7,13 +7,7 @@ export function leagueSelfScrollKey(
   league: SharedLeague | null,
   selfId?: string,
 ): string | null {
-  if (
-    !selfId ||
-    league?.status !== "active" ||
-    !league.cohortId ||
-    !league.items.some((row) => row.player.id === selfId)
-  )
-    return null;
+  if (!selfId || league?.status !== "active" || !league.cohortId) return null;
   return JSON.stringify([selfId, league.cohortId, league.start]);
 }
 
@@ -67,8 +61,8 @@ export function createLeagueSelfScrollController({
     setContentHeight(height: number) {
       contentHeight = height;
     },
-    setSelfLayout(layout: SelfLayout) {
-      self = { y: layout.y, height: layout.height };
+    setSelfLayout(layout: SelfLayout | null) {
+      self = layout ? { y: layout.y, height: layout.height } : null;
     },
     beginDrag() {
       finished = true;

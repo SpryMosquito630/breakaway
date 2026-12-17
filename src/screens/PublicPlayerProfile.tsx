@@ -9,6 +9,7 @@ import {
 import { Button, Page } from "../components/ui";
 import { PublicPlayerIdentity } from "../components/PublicPlayerIdentity";
 import { PublicPlayerProgress } from "../components/PublicPlayerProgress";
+import { ProfileFollowButton } from "../components/ProfileFollowButton";
 import { overviewStyles } from "../components/ProfileSocial";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -225,11 +226,12 @@ export function PublicPlayerProfile({
             loading={progressLoading}
           />
           {player.id !== viewer ? (
-            <Button
+            <ProfileFollowButton
+              following={player.isFollowing}
               label={socialCopy(player.isFollowing ? "following" : "follow", locale)}
               accessibilityLabel={`${socialCopy(player.isFollowing ? "unfollow" : "follow", locale)} ${player.name}`}
               disabled={busy}
-              kind={player.isFollowing ? "secondary" : "primary"}
+              busy={busy}
               onPress={() => {
                 void action(async () => {
                   const actionToken = achievementActionToken();

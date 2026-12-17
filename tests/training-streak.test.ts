@@ -206,3 +206,81 @@ test("committed training backup restore notifies lifetime and shared-data consum
   assert.equal(ordinaryTransitions, 0, "import must not fabricate normal activity");
   assert.equal(app.getPersistedData().history[0].id, "imported");
 });
+
+test("monthly streak calendar aligns Sunday columns, leap days and recorded local days", async () => {
+  const { trainingStreakMonth } = await import("../src/social/trainingStreak");
+  const month = trainingStreakMonth(
+    ["2024-02-01", "2024-02-01", "2024-02-29", "2024-03-01"],
+    new Date(2024, 1, 1, 12),
+    ["Mon", "Wed", "Fri"],
+    new Date(2024, 1, 29, 23, 59),
+  );
+  assert.equal(month.cells.length, 35);
+  assert.deepEqual(month.cells.slice(0, 4), [null, null, null, null]);
+  assert.equal(month.cells[4]?.day, "2024-02-01");
+  assert.equal(month.cells[32]?.day, "2024-02-29");
+  assert.equal(month.cells[32]?.today, true);
+  assert.equal(month.practiced, 2);
+  assert.equal(month.restDays, 15, "practice on a rest day is counted only as practice");
+});
+
+test("calendar does not count future practice or future rest days", async () => {
+  const { trainingStreakMonth } = await import("../src/social/trainingStreak");
+  const month = trainingStreakMonth(
+    ["2026-11-02", "2026-11-30"],
+    new Date(2026, 10, 1),
+    schedule,
+    new Date(2026, 10, 6, 12),
+  );
+  assert.equal(month.practiced, 1);
+  assert.equal(
+    month.restDays,
+    3,
+    "only elapsed Sunday, Tuesday and Thursday are rest days",
+  );
+  assert.equal(month.cells.find((cell) => cell?.day === "2026-11-30")?.active, false);
+  assert.equal(month.cells.find((cell) => cell?.day === "2026-11-30")?.future, true);
+});
+
+test("streak status uses real scheduled-day deadlines, saved practice and rest protection", async () => {
+  const { trainingStreakStatus } = await import("../src/social/trainingStreak");
+  assert.deepEqual(
+    trainingStreakStatus(false, 2, schedule, new Date(2026, 10, 6, 21, 15)),
+    { kind: "due", minutesLeft: 165 },
+  );
+  assert.deepEqual(
+    trainingStreakStatus(false, 0, schedule, new Date(2026, 10, 6, 23, 59, 40)),
+    { kind: "startToday", minutesLeft: 1 },
+  );
+  assert.deepEqual(trainingStreakStatus(true, 3, schedule, new Date(2026, 10, 6, 21)), {
+    kind: "done",
+    minutesLeft: null,
+  });
+  assert.deepEqual(trainingStreakStatus(false, 2, schedule, new Date(2026, 10, 7, 21)), {
+    kind: "rest",
+    minutesLeft: null,
+  });
+  assert.deepEqual(trainingStreakStatus(false, 0, [], new Date(2026, 10, 7, 21)), {
+    kind: "start",
+    minutesLeft: null,
+  });
+});
+
+test("streak deadline follows local midnight through daylight saving transitions", async () => {
+  const { trainingStreakStatus } = await import("../src/social/trainingStreak");
+  const previous = process.env.TZ;
+  process.env.TZ = "America/Los_Angeles";
+  try {
+    assert.equal(
+      trainingStreakStatus(false, 1, ["Sun"], new Date(2026, 2, 8, 0)).minutesLeft,
+      23 * 60,
+    );
+    assert.equal(
+      trainingStreakStatus(false, 1, ["Sun"], new Date(2026, 10, 1, 0)).minutesLeft,
+      25 * 60,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+});

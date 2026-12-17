@@ -28,10 +28,33 @@
         "EXPO_PUBLIC_COACH_REMOTE_ENABLED": "false",
         "EXPO_PUBLIC_HOSTED_COACH_ENABLED": "false",
         "EXPO_PUBLIC_COACH_DEV_ENABLED": "false",
-        "EXPO_PUBLIC_SHOT_POSE_ANALYSIS": "false"
+        "EXPO_PUBLIC_SHOT_POSE_ANALYSIS": "false",
+        "EXPO_PUBLIC_ACCOUNT_AI_ENABLED": "false"
       },
       "ios": {
         "image": "macos-tahoe-26.6-xcode-27.2"
+      }
+    },
+    "auth-validation": {
+      "extends": "production",
+      "environment": "production",
+      "distribution": "store",
+      "autoIncrement": true,
+      "ios": {
+        "resourceClass": "medium"
+      }
+    },
+    "account-validation": {
+      "extends": "production",
+      "environment": "production",
+      "autoIncrement": true,
+      "ios": {
+        "resourceClass": "medium"
+      },
+      "env": {
+        "EXPO_PUBLIC_ACCOUNT_AI_ENABLED": "true",
+        "EXPO_PUBLIC_ACCOUNT_AI_URL": "https://breakaway-analysis-467843664681.us-west1.run.app/account",
+        "EXPO_PUBLIC_COACH_REMOTE_ENABLED": "true"
       }
     }
   },

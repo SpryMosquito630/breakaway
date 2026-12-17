@@ -98,3 +98,21 @@ test("selected real practice option uses explicit add and fenced undo without ch
   );
   assert.equal(JSON.stringify(review), snapshot);
 });
+
+test("saved practice reasons omit third-person timecodes and capture excuses without changing evidence", () => {
+  const saved = {
+    ...review,
+    categories: review.categories.map((c) => ({
+      ...c,
+      reason: "At 1.000s the player is blurry. You keep your body steady.",
+    })),
+  };
+  const options = techniquePracticeOptions(saved, 3, initialData(), drills, now);
+  assert.equal(options.length, 3);
+  assert.ok(
+    options.every(
+      (option) => option.reason === "You keep your body steady." && option.time === 1,
+    ),
+  );
+  assert.match(saved.categories[0].reason, /player/);
+});

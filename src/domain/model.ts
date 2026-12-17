@@ -61,6 +61,10 @@ export type DrillResult = {
   slot?: number;
   /** Promoted legacy work follows previously completed events in the time budget. */
   legacyPartial?: true;
+  /** Completed-drill checkpoint evidence; shorter work keeps normal training credit. */
+  fullDrill?: boolean;
+  /** Immutable event time once this drill is recorded, including resumable checkpoints. */
+  recordedAt?: string;
   id: string;
   version: number;
   difficulty: number;
@@ -117,8 +121,9 @@ export function creditedDrillResults(
   const previous = (row: DrillResult) =>
     row.status === "done" && !row.legacyPartial && row.seconds >= 30;
   for (const result of [
-    ...results.filter(previous),
-    ...results.filter((row) => !previous(row)),
+    ...results.filter((row) => row.fullDrill === true),
+    ...results.filter((row) => row.fullDrill !== true && previous(row)),
+    ...results.filter((row) => row.fullDrill !== true && !previous(row)),
   ]) {
     const signature = `${result.id}:${result.version}:${result.difficulty}`;
     if (!creditedDrillResult(result) || seen.has(signature)) continue;
@@ -516,6 +521,12 @@ export function currentDrillResult(a: Active, _skip = false): DrillResult | null
     ...snapshot,
     slot: a.index,
     status: seconds > 0 ? "done" : "skipped",
+    fullDrill:
+      a.phase === "timer" &&
+      a.remaining <= 0 &&
+      seconds > 0 &&
+      !a.skippedWork?.some((omitted) => omitted > 0),
+    recordedAt: new Date(a.last).toISOString(),
     seconds,
   };
 }

@@ -6,7 +6,24 @@ module.exports = ({ config = require("./app.json").expo } = {}) => {
     "@react-native-firebase/auth",
     "@react-native-firebase/app-check",
   ];
-  if (!hosted) return base;
+  const account = process.env.EXPO_PUBLIC_ACCOUNT_AI_ENABLED === "true";
+  if (!hosted && !account) return base;
+  if (account && !hosted)
+    return {
+      ...base,
+      plugins: base.plugins.map((plugin) => {
+        const [name, options = {}] = Array.isArray(plugin) ? plugin : [plugin];
+        return ["expo-camera", "expo-audio"].includes(name)
+          ? [
+              name,
+              {
+                ...options,
+                microphonePermission: "Record audio with your practice video.",
+              },
+            ]
+          : plugin;
+      }),
+    };
   const googleServicesFile = process.env.BREAKAWAY_FIREBASE_IOS_CONFIG;
   if (!googleServicesFile)
     throw Error(

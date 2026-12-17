@@ -14,7 +14,7 @@ sys.path.insert(0, str(REPLAY))
 from dispatch_gate import CachedResult, run_worker as run_gated_worker
 
 
-def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limits=None, chat_ledger=None, chat_worker=None, chat_limits=None):
+def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limits=None, chat_ledger=None, chat_worker=None, chat_limits=None, account_ledger=None):
     from flask import Flask, jsonify, request, g
     from werkzeug.exceptions import RequestEntityTooLarge
     limits = limits or Limits(int(os.environ.get('USER_DAILY_LIMIT', '2')), int(os.environ.get('GLOBAL_DAILY_LIMIT', '10')))
@@ -30,8 +30,13 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
     origins = frozenset(filter(None, os.environ.get('ALLOWED_WEB_ORIGINS', '').split(',')))
     app = Flask(__name__)
     app.config['MAX_CONTENT_LENGTH'] = limits.max_bytes + 65536
-    app.config['MAX_FORM_MEMORY_SIZE'] = 65536
+    # Werkzeug receives 64 KiB chunks and can retain a partial multipart boundary
+    # between reads. A 64 KiB buffer cap therefore rejects ordinary binary videos
+    # below max_bytes. Keep parsing memory bounded while allowing that overlap;
+    # routes still reject all non-file form fields and enforce the file/body caps.
+    app.config['MAX_FORM_MEMORY_SIZE'] = 128 * 1024
     app.config['MAX_FORM_PARTS'] = 4
+    store = None
     if verify_user is None:
         import firebase_admin
         from firebase_admin import auth, app_check
@@ -306,6 +311,11 @@ def create_app(verify_user=None, verify_app=None, ledger=None, worker=None, limi
         except Exception:
             raise Rejected(503, 'service_unavailable', 'This review could not finish. Retry this request shortly.') from None
 
+    from account_app import blueprint
+    if account_ledger is None and store is not None:
+        from account_ledger import AccountLedger
+        account_ledger = AccountLedger(store, os.environ.get("ANALYSIS_UNLIMITED_USER_ID") or None)
+    app.register_blueprint(blueprint(account_ledger), url_prefix="/account")
     return app
 
 

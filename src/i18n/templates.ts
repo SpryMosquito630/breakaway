@@ -58,8 +58,8 @@ export const templates = {
     es: "Tu tarjeta de jugador{greeting}",
   },
   "onboarding.session": {
-    en: "Your first session awaits",
-    es: "Tu primera sesión te espera",
+    en: "Your plan is ready",
+    es: "Tu plan está listo",
   },
   "onboarding.progress": {
     en: "Setup step {index} of {total}",

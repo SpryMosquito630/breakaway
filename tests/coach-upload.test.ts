@@ -11,13 +11,18 @@ const expoRoot = path.join(root, "node_modules/expo/src/winter");
 
 // Run the installed Expo fetch, FormData patch and serializer. Only native I/O
 // boundaries are replaced: no local user files, network or provider is accessed.
-function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
+function uploadHarness(
+  os: "ios" | "android" | "web" = "ios",
+  hosted = false,
+  account = false,
+) {
   const requests: { url: string; init: any; body: Uint8Array }[] = [];
   const files = new Map<string, { bytes: Uint8Array; size?: number }>();
   let canceled = false;
   let reads = 0;
   let onStart = () => {};
   let responseSource = "gemini";
+  let accountRevision = 7;
   class NativeFormData {
     _parts: unknown[] = [];
   }
@@ -60,6 +65,10 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
         return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
       },
     },
+    [path.join(root, "src/config/accountAi.ts")]: {
+      ACCOUNT_AI_CONFIG: account ? { base: "https://account.example.com/account" } : null,
+      ACCOUNT_AI_REQUESTED: account,
+    },
     [path.join(root, "src/config/hostedAnalysis.ts")]: {
       HOSTED_ANALYSIS_CONFIG: hosted ? { base: "https://hosted.example.com" } : null,
     },
@@ -81,7 +90,16 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
     [path.join(root, "src/config/coach.ts")]: { COACH_DEV_ENABLED: true },
     [path.join(root, "src/coachAi/playerAccount.ts")]: {
       getPlayerAiSession: async () => {
-        throw Error("Account mode must explicitly use player auth");
+        if (!account) throw Error("Account mode must explicitly use player auth");
+        return {
+          data: {
+            session: {
+              access_token: "synthetic-player-token",
+              user: { id: "synthetic-user" },
+            },
+          },
+          accountRevision,
+        };
       },
     },
     [path.join(root, "src/connected/client.ts")]: {
@@ -133,7 +151,7 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
             source: responseSource,
             subjective: true,
             label: "AI coaching estimate",
-            score: null,
+            score: 50,
             confidence: "low",
             shotStyle: "unknown",
             summary: "Synthetic transport response; no technique judgment.",
@@ -141,9 +159,9 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
             categories: ["body_control", "striking_action", "follow_through"].map(
               (id) => ({
                 id,
-                score: null,
-                reason: "No visible evidence in a transport fixture.",
-                timestampSeconds: null,
+                score: 50,
+                reason: "Synthetic evidence for transport validation only.",
+                timestampSeconds: 0,
               }),
             ),
             improvement: null,
@@ -197,6 +215,9 @@ function uploadHarness(os: "ios" | "android" | "web" = "ios", hosted = false) {
     reads: () => reads,
     responseSource: (value: string) => {
       responseSource = value;
+    },
+    changeAccount: () => {
+      accountRevision++;
     },
     canceled: () => canceled,
     onStart: (callback: () => void) => {
@@ -349,7 +370,7 @@ test("native video reaches Expo's native request with binary multipart, context 
         "00000000-0000-4000-8000-000000000001",
       );
       assert.equal(result.source, "gemini");
-      assert.equal(result.score, null);
+      assert.equal(result.score, 50);
       assert.equal(h.reads(), 1);
       const request = h.requests[0];
       assert.equal(request.url, `${service.base}/shot-review`);
@@ -638,6 +659,54 @@ test("health discovery retains only explicit available OpenAI/Gemini technique i
     assert.equal(h.requests.length, 0, "metadata-only preflight never uploads video");
   } finally {
     globalThis.fetch = originalFetch;
+    h.restore();
+  }
+});
+
+test("account native multipart uses fresh player auth without public capability, pairing or Firebase", async () => {
+  const h = uploadHarness("ios", false, true);
+  try {
+    h.files.set(uri, { bytes });
+    h.responseSource("openai");
+    const form = await h.service.clipForm({ uri });
+    const active = {
+      ...service,
+      base: "https://account.example.com/account",
+      token: "",
+      accountHosted: true,
+      accountRequired: true,
+      shotReviewProvider: "openai",
+    };
+    const send = () =>
+      h.service.requestService(
+        active,
+        "shot-review",
+        form,
+        new AbortController().signal,
+        false,
+        undefined,
+        "00000000-0000-4000-8000-000000000001",
+      );
+    assert.equal((await send()).source, "openai");
+    const headers = Object.fromEntries(h.requests[0].init.headers);
+    assert.equal(headers.Authorization, "Bearer synthetic-player-token");
+    for (const name of ["X-User-Token", "X-Coach-Pair", "X-Firebase-AppCheck"])
+      assert.equal(headers[name], undefined);
+    assert.equal(headers["X-Shot-Review-Provider"], "openai");
+    assert.equal(headers["X-Request-ID"], "00000000-0000-4000-8000-000000000001");
+    assert.equal(h.service.CLIP_LIMITS.maxMegabytes, 25);
+    assert.equal(
+      new TextDecoder().decode(h.requests[0].body).includes("synthetic-player-token"),
+      false,
+    );
+    h.onStart(() => h.changeAccount());
+    await assert.rejects(send(), (error: any) => error.code === "account_changed");
+    assert.equal(
+      h.requests.length,
+      2,
+      "account change rejects response without an automatic retry",
+    );
+  } finally {
     h.restore();
   }
 });

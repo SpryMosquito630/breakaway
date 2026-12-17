@@ -51,6 +51,10 @@ class OpenAIReviewTests(unittest.TestCase):
                 self.assertEqual(payload['reasoning'], {'effort': 'none'})
                 self.assertEqual(payload['text']['format'], {'type': 'json_schema', 'name': 'shot_technique_review', 'strict': True, 'schema': shot.SCHEMA})
                 self.assertIn('Do not invent ball contact', payload['instructions'])
+                self.assertIn('ignore bystanders', payload['instructions'])
+                self.assertIn('competing shooters, crossings or occlusion', payload['instructions'])
+                self.assertIn('Address the person directly as', payload['instructions'])
+                self.assertIn('strengths',payload['text']['format']['schema']['required'])
                 self.assertEqual(len(payload['input']), 1)
                 content = payload['input'][0]['content']
                 images = [part for part in content if part['type'] == 'input_image']
@@ -75,10 +79,11 @@ class OpenAIReviewTests(unittest.TestCase):
             self.assertEqual(result['sampledFrames'], 40)
 
     def test_same_abstention_and_strict_business_validation(self):
-        data = value(); data['evidence']['strikeVisible'] = False
-        result = self.run_review(response(data))
-        self.assertIsNone(result['score']); self.assertIsNone(result['improvement'])
-        self.assertTrue(all(row['score'] is None for row in result['categories']))
+        data = value(); data['evidence']['shotIdentifiable'] = False
+        with self.assertRaises(coaching.CoachingError) as caught:
+            self.run_review(response(data))
+        self.assertEqual(caught.exception.code, 'insufficient_evidence')
+        self.assertIn('whole body', caught.exception.message)
         for mutate in ('timestamp', 'category', 'extra'):
             data = value()
             if mutate == 'timestamp': data['categories'][0]['timestampSeconds'] = .1
@@ -86,6 +91,27 @@ class OpenAIReviewTests(unittest.TestCase):
             else: data['measuredSpeed'] = 70
             with self.assertRaises(coaching.CoachingError) as caught: self.run_review(response(data))
             self.assertEqual(caught.exception.code, 'invalid_provider_output')
+
+    def test_partial_low_confidence_shot_still_gets_best_supported_estimate(self):
+        data=value(); data['confidence']='low'; data['evidence']['strikeVisible']=False
+        for row,score in zip(data['categories'],(0,1,None)):
+            row['score']=score
+            if score is None: row['timestampSeconds']=None
+        result=self.run_review(response(data))
+        self.assertEqual(result['score'],13)
+        self.assertEqual(result['confidence'],'low')
+        self.assertIn('2 of 3',result['limitations'])
+        self.assertIn('uncertain',result['limitations'])
+
+    def test_zero_is_a_real_success_and_missing_score_is_invalid(self):
+        data = value()
+        for row in data['categories']: row['score'] = 0
+        result = self.run_review(response(data))
+        self.assertEqual(result['score'], 0)
+        self.assertTrue(all(row['score'] == 0 for row in result['categories']))
+        del data['categories'][0]['score']
+        with self.assertRaises(coaching.CoachingError) as caught: self.run_review(response(data))
+        self.assertEqual(caught.exception.code, 'invalid_provider_output')
 
     def test_invalid_and_overlong_media_never_reach_openai(self):
         from worker import InvalidVideo

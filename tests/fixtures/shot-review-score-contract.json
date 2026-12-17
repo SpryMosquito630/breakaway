@@ -1,0 +1,225 @@
+{
+  "note": "Synthetic provider and actual backend-normalizer wire shapes; no owner recording or inference.",
+  "duration": 1,
+  "timestamps": [
+    0,
+    0.2,
+    0.4
+  ],
+  "provider": {
+    "confidence": "medium",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Synthetic camera angle.",
+    "evidence": {
+      "bodyVisible": true,
+      "shotIdentifiable": true,
+      "preparationVisible": true,
+      "strikeVisible": true,
+      "followThroughVisible": true
+    },
+    "categories": [
+      {
+        "id": "body_control",
+        "score": 2,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": 3,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": 4,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      }
+    ],
+    "improvement": {
+      "text": "Synthetic visible next shot cue.",
+      "timestampSeconds": 0.2
+    }
+  },
+  "success": {
+    "source": "openai",
+    "subjective": true,
+    "label": "AI coaching estimate",
+    "score": 75,
+    "confidence": "medium",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. Estimate uses 3 of 3 visible technique areas; unseen areas are excluded, not scored as zero. Synthetic camera angle.",
+    "categories": [
+      {
+        "id": "body_control",
+        "score": 50,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": 75,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": 100,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      }
+    ],
+    "improvement": {
+      "text": "Synthetic visible next shot cue.",
+      "timestampSeconds": 0.2
+    },
+    "durationSeconds": 1,
+    "sampledFrames": 3
+  },
+  "abstainedProvider": {
+    "confidence": "medium",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Synthetic camera angle.",
+    "evidence": {
+      "bodyVisible": true,
+      "shotIdentifiable": false,
+      "preparationVisible": true,
+      "strikeVisible": true,
+      "followThroughVisible": true
+    },
+    "categories": [
+      {
+        "id": "body_control",
+        "score": 2,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": 3,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": 4,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      }
+    ],
+    "improvement": {
+      "text": "Synthetic visible next shot cue.",
+      "timestampSeconds": 0.2
+    }
+  },
+  "abstained": {
+    "source": "openai",
+    "subjective": true,
+    "label": "AI coaching estimate",
+    "score": null,
+    "confidence": "low",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. Synthetic camera angle.",
+    "categories": [
+      {
+        "id": "body_control",
+        "score": null,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": null,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": null,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      }
+    ],
+    "improvement": null,
+    "durationSeconds": 1,
+    "sampledFrames": 3
+  },
+  "partialProvider": {
+    "confidence": "low",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Synthetic camera angle.",
+    "evidence": {
+      "bodyVisible": true,
+      "shotIdentifiable": true,
+      "preparationVisible": true,
+      "strikeVisible": false,
+      "followThroughVisible": true
+    },
+    "categories": [
+      {
+        "id": "body_control",
+        "score": 0,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": 1,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": null,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": null
+      }
+    ],
+    "improvement": {
+      "text": "Synthetic visible next shot cue.",
+      "timestampSeconds": 0.2
+    }
+  },
+  "partial": {
+    "source": "openai",
+    "subjective": true,
+    "label": "AI coaching estimate",
+    "score": 13,
+    "confidence": "low",
+    "shotStyle": "header",
+    "summary": "Synthetic visible shot.",
+    "limitations": "Subjective estimate from sparse sampled frames; contact or motion between frames may be missed. Estimate uses 2 of 3 visible technique areas; unseen areas are excluded, not scored as zero. Limited visible evidence makes this estimate uncertain. Synthetic camera angle.",
+    "categories": [
+      {
+        "id": "body_control",
+        "score": 0,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "striking_action",
+        "score": 25,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": 0.2
+      },
+      {
+        "id": "follow_through",
+        "score": null,
+        "reason": "Synthetic visible evidence.",
+        "timestampSeconds": null
+      }
+    ],
+    "improvement": {
+      "text": "Synthetic visible next shot cue.",
+      "timestampSeconds": 0.2
+    },
+    "durationSeconds": 1,
+    "sampledFrames": 3
+  }
+}

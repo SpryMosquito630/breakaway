@@ -38,7 +38,7 @@ do $$ declare level int; n int; cid uuid; r jsonb; wk date:=date_trunc('week',no
   delete from app_breakaway_social.league_members where cohort_id=cid;
   delete from app_breakaway_social.league_cohorts where id=cid;
  end loop;
- -- Synthetic zero-XP slots never gain promotion; normal enrollment requires positive XP.
+ -- Zero-XP members can enroll immediately but never gain unearned promotion.
  insert into app_breakaway_social.league_cohorts(week_start,tier,ordinal) values(wk,2,100) returning id into cid;
  insert into app_breakaway_social.league_members(cohort_id,user_id,week_start,xp)
  select cid,('60000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,wk,case when i<=6 then 20 else 0 end from generate_series(1,15) i;

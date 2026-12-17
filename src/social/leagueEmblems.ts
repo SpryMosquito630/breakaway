@@ -2,6 +2,9 @@ import type { leagueTiers } from "./practiceLeague";
 
 export type LeagueTier = (typeof leagueTiers)[number];
 
+/** Shared neutral artwork keeps unreached tier identities hidden. */
+export const lockedLeagueEmblem: number = require("../../assets/leagues/states/locked-league-v1.png");
+
 /** Static Metro references keep each existing weekly tier available offline.
  * Each tier uses its most advanced artwork; no visual division is awarded here.
  */

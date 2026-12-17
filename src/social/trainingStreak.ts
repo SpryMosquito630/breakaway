@@ -89,3 +89,65 @@ export function trainingStreak(
     todayDone: days.includes(dayKey(now)),
   };
 }
+
+/** A local-calendar view of the same recorded days that power the header streak. */
+export function trainingStreakMonth(
+  days: readonly string[],
+  month: Date,
+  schedule: readonly string[],
+  now = new Date(),
+) {
+  const first = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const today = dayKey(now);
+  const active = new Set(days.filter((day) => day <= today));
+  const cells = Array.from(
+    { length: Math.ceil((first.getDay() + count) / 7) * 7 },
+    (_, index) => {
+      const number = index - first.getDay() + 1;
+      if (number < 1 || number > count) return null;
+      const date = new Date(first.getFullYear(), first.getMonth(), number, 12);
+      const day = dayKey(date);
+      const rest = !schedule.includes(
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][date.getDay()],
+      );
+      return {
+        date,
+        day,
+        active: active.has(day),
+        rest,
+        today: day === today,
+        future: day > today,
+      };
+    },
+  );
+  return {
+    first,
+    cells,
+    practiced: cells.filter((cell) => cell?.active).length,
+    restDays: cells.filter((cell) => cell && cell.rest && !cell.active && !cell.future)
+      .length,
+  };
+}
+
+/** Rest days have no artificial deadline. The next local midnight accounts for DST. */
+export function trainingStreakStatus(
+  todayDone: boolean,
+  current: number,
+  schedule: readonly string[],
+  now = new Date(),
+) {
+  if (todayDone) return { kind: "done" as const, minutesLeft: null };
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][now.getDay()];
+  if (schedule.includes(weekday)) {
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    return {
+      kind: current > 0 ? ("due" as const) : ("startToday" as const),
+      minutesLeft: Math.max(1, Math.ceil((tomorrow.getTime() - now.getTime()) / 60000)),
+    };
+  }
+  return {
+    kind: current > 0 ? ("rest" as const) : ("start" as const),
+    minutesLeft: null,
+  };
+}

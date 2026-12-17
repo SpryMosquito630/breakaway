@@ -2,9 +2,27 @@
 
 The `production` profile in `eas.json` creates a store-signed build with experimental developer features disabled. Uploading that build to App Store Connect makes it available for TestFlight processing; public App Store review and release are separate actions.
 
-## Current setup
+## Latest candidate — December 16, 2026
 
-- App: Breakaway, version `1.0.0`, Expo SDK 58.
+The user explicitly authorized the deletion fix, one replacement build/upload and public App Review submission. **1.1.1 (19) is Waiting for Review**, with manual release and United States availability preserved. Apple review submission: [`41105b9a-0940-4279-8348-3258c231d806`](https://appstoreconnect.apple.com/apps/6832437565/distribution/reviewsubmissions/details/41105b9a-0940-4279-8348-3258c231d806). No public release was performed.
+
+The single [native build](https://expo.dev/accounts/sprymosquito630/projects/breakaway/builds/e715c5ee-8ee4-4517-9ea8-b70c1c35be1f) and [exact upload](https://expo.dev/accounts/sprymosquito630/projects/breakaway/submissions/8a2ba8e0-e824-44d5-a005-6a920a1868fa) succeeded. Apple build `e529a3b7-701f-49b8-a5f0-fc1c63326abb` is `VALID` / `IN_BETA_TESTING`, selected on version 1.1.1, and added only to the existing Personal testing group, preserving builds 3, 8, 17 and 18. No testers or public links were added.
+
+Signed build 19 includes permanent account deletion, the ordinary password sign-in alternative, current account AI disclosures and the previously reviewed training/feedback/League changes. Strict signing, exact identity, new UI, HTTPS/public configuration and actual server-secret/reviewer-password absence checks passed. The generic `sk-` substring finding was proven to start inside the benign `flask-conical-off` icon name across packed Hermes strings; no individual Hermes string or standalone provider credential pattern matched. No live provider inference or physical iPhone/native Apple revocation flow was run. Expo Doctor remains 19/20 due the accepted existing dependency recommendation baseline; packages were not upgraded.
+
+The deletion service is active at canonical revision `breakaway-analysis-00012-pem`. Three disposable-account canary checks passed with complete targeted cleanup; no owner data or inference was used. A separate ordinary reviewer login is verified and supplied only through Apple's private review fields. Public policy/support, 15 linked privacy data types, age answers, six remaining screenshots and the listing were verified before submission. See the [durable release receipt](research/app-review-1.1.1-2026-12-16.json), [frozen application source manifest](research/app-review-1.1.1-2026-12-16-source.json) and [deletion rollout record](account-deletion-rollout.md).
+
+## Prior owner TestFlight: December 15, 2026
+
+[Build 18](https://expo.dev/accounts/sprymosquito630/projects/breakaway/builds/ef8cd1d1-e16d-4816-868b-7b1d4f53604c), version `1.1.1`, uses the reviewed `account-validation` profile and includes the latest analysis pacing, score reveal, direct strengths/improvement feedback, immediate League access and secure account cloud AI. The exact-build [submission](https://expo.dev/accounts/sprymosquito630/projects/breakaway/submissions/63d7e186-9597-4b6e-9bed-d6a55371e8ae) succeeded with automatic TestFlight setup off. Apple confirms `VALID` / `IN_BETA_TESTING`; only build 18 was added to the existing owner-only Personal testing group, preserving builds 3, 8 and 17. No testers, groups, public links, public review or public release were added.
+
+The signed IPA passed strict signature, correct Apple team/bundle/version, Apple Sign In, OAuth scheme, recording permissions and embedded HTTPS/public account configuration checks. No provider credential pattern, owner exception UUID or local LAN endpoint was found in its Hermes bundle. The existing Cloud Run account route is active with verified Supabase identity, guardian policy and durable 10-Coach/2-analysis/shared-50 daily allowances. All three new TTL policies are ACTIVE and client Firestore access remains deny-all. No live provider inference or physical iPhone flow was performed. Expo Doctor passed 19/20 checks; the existing locked dependency baseline has 15 newer SDK58 recommendations and was preserved.
+
+See [the account AI build/deployment record](account-ai-testflight.md) and [machine-readable release receipt](research/account-ai-testflight-2026-12-15.json) for exact source/IPA hashes, signing, processing, group assignment and validation limits.
+
+## Historical setup
+
+- App: Breakaway, latest owner TestFlight version `1.1.1 (19)`, Expo SDK 58. Public App Store version remains `1.1.0 (13)`.
 - Expo CLI authentication verified for `sprymosquito630`.
 - EAS project: [`@sprymosquito630/breakaway`](https://expo.dev/accounts/sprymosquito630/projects/breakaway), project ID `d37a05e8-b275-42ad-8519-57ec26d88e7d`.
 - iOS bundle identifier `com.sprymosquito630.breakaway` is registered as Breakaway in Apple Developer team `23C48WC9WF`.

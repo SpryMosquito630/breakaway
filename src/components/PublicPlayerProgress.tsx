@@ -88,7 +88,11 @@ export function PublicPlayerProgress({
                         ? progress?.currentStreak
                           ? C.flare
                           : C.muted
-                        : C.green
+                        : key === "xp"
+                          ? C.warning
+                          : key === "podiums"
+                            ? C.info
+                            : C.muted
                     }
                   />
                 )}

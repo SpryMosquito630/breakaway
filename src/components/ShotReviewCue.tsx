@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { validShotTechnique, type ShotTechnique } from "../domain/shotTechnique";
+import { directCoachingText } from "../domain/coachingFeedback";
 import { useLocale } from "../i18n/LocaleProvider";
 import { analysisCoachText } from "../i18n/analysisCoachCopy";
 import { useTheme } from "./ui";
@@ -20,15 +21,17 @@ export function ShotReviewCue({
   const { locale } = useLocale();
   if (busy || unavailable || !validShotTechnique(review, duration) || !review.improvement)
     return null;
+  const improvement = directCoachingText(review.improvement.text);
+  if (!improvement) return null;
   return (
     <View style={styles.cue}>
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={[s.sectionLabel, { color: C.green }]}>
-          {analysisCoachText("Next shot", locale)}
+          {analysisCoachText("How to improve", locale)}
         </Text>
         <Text style={s.small}>{analysisCoachText("AI estimate", locale)}</Text>
       </View>
-      <Text style={[s.body, { color: C.ink }]}>{review.improvement.text}</Text>
+      <Text style={[s.body, { color: C.ink }]}>{improvement}</Text>
     </View>
   );
 }

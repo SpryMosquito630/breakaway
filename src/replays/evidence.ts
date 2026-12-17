@@ -1,4 +1,5 @@
 import { validShotTechnique, type ShotTechnique } from "../domain/shotTechnique";
+import { directCoachingText } from "../domain/coachingFeedback";
 export const techniqueLabels = {
   body_control: "Body control",
   striking_action: "Striking action",
@@ -12,22 +13,22 @@ export function techniqueMoments(
 ): TechniqueMoment[] {
   if (!review || !validShotTechnique(review, duration)) return [];
   const moments: TechniqueMoment[] = review.categories.flatMap((category) =>
-    category.timestampSeconds === null
+    category.timestampSeconds === null || !directCoachingText(category.reason)
       ? []
       : [
           {
             id: category.id,
             title: techniqueLabels[category.id],
-            text: category.reason,
+            text: directCoachingText(category.reason),
             time: category.timestampSeconds,
           },
         ],
   );
-  if (review.improvement)
+  if (review.improvement && directCoachingText(review.improvement.text))
     moments.push({
       id: "improvement",
       title: "Next shot",
-      text: review.improvement.text,
+      text: directCoachingText(review.improvement.text),
       time: review.improvement.timestampSeconds,
     });
   return moments.sort((a, b) => a.time - b.time);

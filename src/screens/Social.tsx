@@ -1,7 +1,7 @@
 import { Clock3, Medal, Share2, X } from "lucide-react-native";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Image } from "expo-image";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useIsFocused } from "@react-navigation/native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useLeagueSelfScroll } from "../hooks/useLeagueSelfScroll";
 import {
   ActivityIndicator,
@@ -18,20 +18,17 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { Button, Link, Page } from "../components/ui";
+import { Button, Page } from "../components/ui";
 import { SocialAvatar } from "../components/SocialAvatar";
 import { LeagueSelfAvatar } from "../components/LeagueSelfAvatar";
-import { PublicPlayerIdentity } from "../components/PublicPlayerIdentity";
-import { PublicPlayerProgress } from "../components/PublicPlayerProgress";
-import { LeagueJourney, LeagueTierRail } from "../components/LeagueJourney";
+import { LeagueTierRail } from "../components/LeagueJourney";
 import { LeagueZoneDivider } from "../components/LeagueZoneDivider";
 import { AchievementCollection, AchievementIcon } from "../components/ProfileSocial";
 import { useTheme } from "../theme/ThemeProvider";
 import { systemFontFamily } from "../theme/typography";
 import { useLocale } from "../i18n/LocaleProvider";
-import { socialCopy, practicePlayerName, leagueTitle } from "../i18n/social";
+import { socialCopy, leagueTitle } from "../i18n/social";
 import { useApp } from "../state/AppState";
-import { practicePlayers, practicePlayerXP } from "../social/practiceLeague";
 import {
   leagueZoneMarkers,
   sharedLeaguePresentation,
@@ -42,9 +39,9 @@ import { leaguePlayerAvatarSeed } from "../social/leagueOpponentAvatar";
 import {
   leagueScreenState,
   hasUnsubmittedPractice,
+  hasWeeklySharedPractice,
   leagueSavePending,
 } from "../social/leagueScreenState";
-import { trainingDestination } from "../navigation/training";
 import { useAchievements } from "../social/useAchievements";
 import type {
   LeagueZone,
@@ -251,45 +248,6 @@ const detailStyles = StyleSheet.create({
 });
 
 export { PlayerConnections } from "./PlayerConnections";
-export function PracticePlayerProfile({
-  route,
-  navigation,
-}: {
-  route: any;
-  navigation: any;
-}) {
-  const { s } = useTheme();
-  const { locale } = useLocale();
-  const { savedData, catalog } = useApp();
-  const player = practicePlayers.find((item) => item.id === route.params?.id);
-  const name = player ? practicePlayerName(player.number, locale) : "";
-  useEffect(() => {
-    navigation.setOptions({ title: name || socialCopy("playerProfile", locale) });
-  }, [navigation, name, locale]);
-  if (!player)
-    return (
-      <Page>
-        <Text style={s.body}>{socialCopy("noResults", locale)}</Text>
-      </Page>
-    );
-  const local = weeklyPractice(savedData, catalog, new Date());
-  const xp = practicePlayerXP(player.id, local.start, new Date());
-  return (
-    <Page>
-      <View style={{ alignItems: "center", gap: 12, paddingTop: 8 }}>
-        <SocialAvatar name={name} size={160} />
-        <Text accessibilityRole="header" style={s.h1}>
-          {name}
-        </Text>
-      </View>
-      <View style={s.row}>
-        <Text style={s.body}>{socialCopy("weeklyXP", locale)}</Text>
-        <Text style={s.h2}>{xp} XP</Text>
-      </View>
-      <Text style={s.small}>{socialCopy("starterProfileBody", locale)}</Text>
-    </Page>
-  );
-}
 export function League({ navigation }: { navigation: any }) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
@@ -297,16 +255,10 @@ export function League({ navigation }: { navigation: any }) {
   const social = useSocial();
   const focused = useIsFocused();
   const local = weeklyPractice(savedData, catalog, new Date());
-  const [selected, setSelected] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const previewOpen = useRef(false);
-  previewOpen.current = __DEV__ && preview;
+  const [standingsScrolled, setStandingsScrolled] = useState(false);
   useEffect(() => {
-    if (focused && !previewOpen.current) social.refresh();
+    if (focused) social.refresh();
   }, [focused, local.start, social.refresh]);
-  useEffect(() => {
-    setPreview(false);
-  }, [focused, social.connection.user?.id]);
   const league = social.league;
   const remaining = Math.max(0, Date.parse(league?.end ?? local.end) - Date.now());
   const days = Math.floor(remaining / 86400000),
@@ -314,27 +266,29 @@ export function League({ navigation }: { navigation: any }) {
   const presentation = sharedLeaguePresentation(league);
   const bodyState = leagueScreenState({
     ...social,
-    hasWeeklyPractice: local.drills > 0,
+    hasWeeklyPractice: hasWeeklySharedPractice(savedData, catalog),
     hasUnsubmittedPractice: hasUnsubmittedPractice(data.active),
     localSavePending: leagueSavePending(data, savedData, catalog),
     localSaveError: !!saveError,
   });
   useLayoutEffect(() => {
     navigation.setOptions({
-      title:
-        __DEV__ && preview
-          ? socialCopy("previewLeague", locale)
-          : league
-            ? leagueTitle(presentation.tier, locale)
-            : socialCopy("league", locale),
+      title: league
+        ? leagueTitle(presentation.tier, locale)
+        : socialCopy("league", locale),
     });
-  }, [navigation, league?.tier, locale, presentation.tier, preview]);
-  const startTraining = () => navigation.navigate("Main", trainingDestination("Plan"));
-  if (__DEV__ && preview)
-    return <LeagueDevelopmentPreview onClose={() => setPreview(false)} />;
+  }, [navigation, league?.tier, locale, presentation.tier]);
   return (
     <View style={s.page}>
-      <View style={[leagueStyles.header, { borderBottomColor: C.line }]}>
+      <View
+        style={[
+          leagueStyles.header,
+          {
+            borderBottomColor:
+              bodyState === "active" && standingsScrolled ? C.line : "transparent",
+          },
+        ]}
+      >
         <View style={leagueStyles.countdownRow}>
           <View
             accessible
@@ -351,16 +305,12 @@ export function League({ navigation }: { navigation: any }) {
             </Text>
           </View>
         </View>
-        <LeagueTierRail league={presentation} onOpen={setSelected} />
+        <LeagueTierRail league={presentation} />
       </View>
-      <LeagueJourney
-        league={presentation}
-        selected={selected}
-        onClose={() => setSelected(null)}
-      />
       {bodyState === "active" ? (
         <LeagueStandings
           league={league}
+          onScrollChange={setStandingsScrolled}
           selfId={social.connection.user?.id}
           refreshing={social.loading}
           onRefresh={social.refresh}
@@ -379,32 +329,7 @@ export function League({ navigation }: { navigation: any }) {
       ) : (
         <ScrollView contentContainerStyle={leagueStyles.body}>
           <View style={leagueStyles.message}>
-            {bodyState === "inactive" ? (
-              <>
-                <View
-                  accessible={false}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  <Image
-                    source={require("../../assets/leagues/states/weekly-idle-ranking.png")}
-                    style={leagueStyles.artwork}
-                    contentFit="contain"
-                    accessible={false}
-                    transition={0}
-                  />
-                </View>
-                <Text style={[s.body, leagueStyles.centered, { color: C.ink }]}>
-                  {socialCopy("startWeeklyLeague", locale)}
-                </Text>
-                <View style={leagueStyles.action}>
-                  <Button
-                    label={socialCopy("startTraining", locale)}
-                    onPress={startTraining}
-                  />
-                </View>
-              </>
-            ) : bodyState === "profileUnavailable" ? (
+            {bodyState === "profileUnavailable" ? (
               <>
                 <Text style={[s.body, leagueStyles.centered]}>
                   {socialCopy("leagueProfileUnavailable", locale)}
@@ -428,16 +353,6 @@ export function League({ navigation }: { navigation: any }) {
                   )}
                 </Text>
                 {/* The app-wide storage alert owns the existing save-retry action. */}
-              </>
-            ) : bodyState === "resume" ? (
-              <>
-                <Text style={[s.body, leagueStyles.centered]}>
-                  {socialCopy("finishToSubmit", locale)}
-                </Text>
-                <Button
-                  label={socialCopy("resumeSession", locale)}
-                  onPress={() => navigation.navigate("Practice")}
-                />
               </>
             ) : bodyState === "syncing" ? (
               <>
@@ -507,13 +422,6 @@ export function League({ navigation }: { navigation: any }) {
                 />
               </>
             )}
-            {__DEV__ ? (
-              <Button
-                label={socialCopy("previewLeague", locale)}
-                kind="secondary"
-                onPress={() => setPreview(true)}
-              />
-            ) : null}
           </View>
         </ScrollView>
       )}
@@ -521,91 +429,28 @@ export function League({ navigation }: { navigation: any }) {
   );
 }
 
-function LeagueDevelopmentPreview({ onClose }: { onClose: () => void }) {
-  const { C, s } = useTheme();
-  const { locale } = useLocale();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [playerId, setPlayerId] = useState<string | null>(null);
-  const [fixture] = useState(() =>
-    __DEV__
-      ? (
-          require("../social/leaguePreview") as typeof import("../social/leaguePreview")
-        ).createLeaguePreview()
-      : null,
-  );
-  if (!__DEV__ || !fixture) return null;
-  const presentation = sharedLeaguePresentation(fixture.league);
-  const player = fixture.league.items.find((row) => row.player.id === playerId);
-  return (
-    <View style={s.page}>
-      <View style={leagueStyles.previewNotice}>
-        <Text style={[s.small, { flex: 1 }]}>
-          {socialCopy(player ? "sampleProfileLabel" : "leaguePreviewLabel", locale)}
-        </Text>
-        <Link label={socialCopy("closeLeaguePreview", locale)} onPress={onClose} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <View
-          style={{ flex: 1 }}
-          pointerEvents={player ? "none" : "auto"}
-          accessibilityElementsHidden={!!player}
-          importantForAccessibility={player ? "no-hide-descendants" : "auto"}
-        >
-          <LeagueTierRail league={presentation} onOpen={setSelected} />
-          <LeagueJourney
-            league={presentation}
-            selected={selected}
-            onClose={() => setSelected(null)}
-          />
-          <LeagueStandings
-            league={fixture.league}
-            selfId={fixture.selfId}
-            onPlayerPress={(player) => setPlayerId(player.id)}
-            preview
-          />
-        </View>
-        {player ? (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]}>
-            <Page>
-              <Link
-                label={socialCopy("backToStandings", locale)}
-                onPress={() => setPlayerId(null)}
-              />
-              <PublicPlayerIdentity
-                name={`${socialCopy("samplePlayer", locale)} ${player.rank}`}
-                handle={player.player.handle}
-                position={player.player.position}
-                card={fixture.profiles[player.player.id].playerCard}
-                totalXp={fixture.profiles[player.player.id].totalXp}
-              />
-              <PublicPlayerProgress progress={fixture.profiles[player.player.id]} />
-            </Page>
-          </View>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
 function LeagueStandings({
   league,
+  onScrollChange,
   selfId,
   refreshing = false,
   onRefresh,
   onPlayerPress,
-  preview = false,
 }: {
   league: SharedLeague | null;
+  onScrollChange: (scrolled: boolean) => void;
   selfId?: string;
   refreshing?: boolean;
   onRefresh?: () => void;
   onPlayerPress?: (player: SharedLeagueStanding["player"]) => void;
-  preview?: boolean;
 }) {
   const { C } = useTheme();
   const { locale } = useLocale();
   const focused = useIsFocused();
   const selfScroll = useLeagueSelfScroll({ league, selfId, focused });
+  useLayoutEffect(() => {
+    onScrollChange(false);
+  }, [selfScroll.scrollKey, onScrollChange]);
   return (
     <ScrollView
       key={selfScroll.scrollKey}
@@ -613,6 +458,8 @@ function LeagueStandings({
       onLayout={selfScroll.onViewportLayout}
       onContentSizeChange={selfScroll.onContentSizeChange}
       onScrollBeginDrag={selfScroll.onScrollBeginDrag}
+      onScroll={(event) => onScrollChange(event.nativeEvent.contentOffset.y > 0)}
+      scrollEventThrottle={16}
       accessibilityLabel={socialCopy("standings", locale)}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={leagueStyles.standings}
@@ -633,18 +480,12 @@ function LeagueStandings({
         >
           {before ? <LeagueZoneDivider zone={before} /> : null}
           <StandingRow
-            name={
-              preview
-                ? `${socialCopy("samplePlayer", locale)} ${row.rank}`
-                : row.player.name
-            }
+            name={row.player.name}
             xp={row.xp}
             avatarSeed={leaguePlayerAvatarSeed(row.player)}
             avatarName={row.player.handle?.trim() || row.player.name}
             avatarOwner={
-              !preview && row.player.kind === "real" && row.player.id === selfId
-                ? selfId
-                : undefined
+              row.player.kind === "real" && row.player.id === selfId ? selfId : undefined
             }
             rank={row.rank}
             self={row.player.id === selfId}
@@ -658,14 +499,7 @@ function LeagueStandings({
   );
 }
 const leagueStyles = StyleSheet.create({
-  previewNotice: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  header: { borderBottomWidth: 1, paddingBottom: 8 },
+  header: { borderBottomWidth: 1 },
   countdownRow: {
     paddingLeft: 20,
     paddingRight: 8,
@@ -700,11 +534,12 @@ const leagueStyles = StyleSheet.create({
     paddingVertical: 14,
     minHeight: 92,
   },
+  selfHighlight: StyleSheet.absoluteFill,
   rank: {
     width: 24,
     textAlign: "center",
     fontFamily: systemFontFamily,
-    fontWeight: "700",
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
   medal: { width: 24, height: 32, alignItems: "center", justifyContent: "center" },
@@ -712,7 +547,7 @@ const leagueStyles = StyleSheet.create({
     position: "absolute",
     top: 1,
     fontFamily: systemFontFamily,
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 11,
     lineHeight: 16,
     color: "#142018",
@@ -731,7 +566,7 @@ const leagueStyles = StyleSheet.create({
   xp: {
     fontVariant: ["tabular-nums"],
     fontFamily: systemFontFamily,
-    fontWeight: "400",
+    fontWeight: "600",
     fontSize: 17,
     lineHeight: 24,
   },
@@ -776,11 +611,29 @@ function StandingRow({
       style={({ pressed }) => [
         leagueStyles.standing,
         {
-          backgroundColor: self ? C.white : "transparent",
+          backgroundColor: "transparent",
           opacity: pressed ? 0.65 : 1,
         },
       ]}
     >
+      {self ? (
+        <View
+          style={leagueStyles.selfHighlight}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Svg width="100%" height="100%" accessible={false}>
+            <Defs>
+              <LinearGradient id="leagueSelfHighlight" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={C.green} stopOpacity={0.14} />
+                <Stop offset="1" stopColor={C.green} stopOpacity={0.04} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#leagueSelfHighlight)" />
+          </Svg>
+        </View>
+      ) : null}
       {rank !== null && rank <= 3 ? (
         <View
           accessible={false}
@@ -817,13 +670,7 @@ function StandingRow({
             {name}
           </Text>
         </View>
-        <Text
-          style={[
-            s.h3,
-            leagueStyles.xp,
-            { color: self ? C.green : zone === "demotion" ? C.danger : C.muted },
-          ]}
-        >
+        <Text style={[s.h3, leagueStyles.xp, { color: self ? C.green : C.muted }]}>
           {xp} XP
         </Text>
       </View>

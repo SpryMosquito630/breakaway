@@ -9,12 +9,17 @@ export function aiUsagePresentation(
   const current = readAIUsage(usage, now);
   const count = current?.[feature];
   if (!current || !count) return null;
-  const number = Math.min(
-    count.remaining,
-    current.sharedSafety?.remaining ?? count.remaining,
-  );
-  const label =
-    locale === "es"
+  const number = count.unlimited
+    ? null
+    : Math.min(count.remaining, current.sharedSafety?.remaining ?? count.remaining);
+  const label = count.unlimited
+    ? (locale === "es" ? "Análisis ilimitados" : "Unlimited analyses") +
+      (current.sharedSafety
+        ? locale === "es"
+          ? ` · ${current.sharedSafety.remaining} solicitudes compartidas restantes hoy`
+          : ` · ${current.sharedSafety.remaining} shared requests left today`
+        : "")
+    : locale === "es"
       ? feature === "coach"
         ? `${number} mensajes restantes`
         : `${number} análisis restantes`

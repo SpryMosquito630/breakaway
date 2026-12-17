@@ -26,6 +26,7 @@ import { createSheetPresence } from "../domain/sheetPresence";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Button, useTheme } from "./ui";
 import { haptic } from "../utils/haptics";
+import { ShotFeedback } from "./ShotFeedback";
 
 const labels = {
   body_control: "Body control",
@@ -40,6 +41,8 @@ export function ShotTechnique({
   retryDisabled,
   onRetry,
   onSeek,
+  onRefreshFeedback,
+  refreshFeedbackDisabled,
 }: {
   review: Review | null;
   busy: boolean;
@@ -48,6 +51,8 @@ export function ShotTechnique({
   retryDisabled: boolean;
   onRetry: () => void;
   onSeek: (time: number) => void;
+  onRefreshFeedback?: () => void;
+  refreshFeedbackDisabled?: boolean;
 }) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
@@ -155,13 +160,9 @@ export function ShotTechnique({
       >
         <View style={styles.scoreLabel}>
           <Text style={s.h3}>{copy("Technique score")}</Text>
-          <Text style={[styles.caption, { color: C.muted }]}>
-            {score !== null && busy
-              ? copy("AI estimate · Reviewing…")
-              : score !== null
-                ? copy("AI estimate")
-                : statusCopy(status)}
-          </Text>
+          {score === null || busy ? (
+            <Text style={[styles.caption, { color: C.muted }]}>{statusCopy(status)}</Text>
+          ) : null}
         </View>
         <View style={styles.reading}>
           <Text
@@ -245,53 +246,33 @@ export function ShotTechnique({
               </Text>
               {review ? (
                 <>
-                  <Text style={s.h3}>
-                    {review.shotStyle === "unknown"
-                      ? copy("Shot type not clear")
-                      : review.shotStyle.replaceAll("_", " ")}
-                  </Text>
-                  <Text style={[s.body, { color: C.ink }]}>{review.summary}</Text>
-                  {review.categories.map((c) => (
-                    <View key={c.id} style={{ gap: 6 }}>
-                      <View style={s.row}>
-                        <Text style={s.h3}>{statusCopy(labels[c.id])}</Text>
-                        <Text style={s.h3}>
-                          {c.score === null ? "—" : `${c.score}/100`}
-                        </Text>
+                  {review.categories
+                    .filter((category) => category.score !== null)
+                    .map((category) => (
+                      <View key={category.id} style={s.row}>
+                        <Text style={s.h3}>{statusCopy(labels[category.id])}</Text>
+                        <Text style={s.h3}>{category.score}/100</Text>
                       </View>
-                      <Text style={[s.body, { color: C.ink }]}>{c.reason}</Text>
-                      {c.timestampSeconds !== null ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={format(
-                            "View {0} at {1} seconds",
-                            statusCopy(labels[c.id]),
-                            c.timestampSeconds.toFixed(2),
-                          )}
-                          style={styles.close}
-                          onPress={() => {
+                    ))}
+                  <ShotFeedback
+                    review={review}
+                    duration={review.durationSeconds}
+                    busy={busy}
+                    unavailable={Boolean(error)}
+                    refreshFeedbackDisabled={refreshFeedbackDisabled}
+                    onRefreshFeedback={
+                      onRefreshFeedback
+                        ? () => {
                             close(true);
-                            onSeek(c.timestampSeconds!);
-                          }}
-                        >
-                          <Text style={[s.small, { color: C.green }]}>
-                            {c.timestampSeconds.toFixed(2)} {copy("s · View moment")}
-                          </Text>
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  ))}
-                  {review.improvement ? (
-                    <View style={{ gap: 6 }}>
-                      <Text style={[s.sectionLabel, { color: C.green }]}>
-                        {copy("Next shot")}
-                      </Text>
-                      <Text style={[s.body, { color: C.ink }]}>
-                        {review.improvement.text}
-                      </Text>
-                    </View>
-                  ) : null}
-                  <Text style={s.small}>{review.limitations}</Text>
+                            onRefreshFeedback();
+                          }
+                        : undefined
+                    }
+                    onSeek={(time) => {
+                      close(true);
+                      onSeek(time);
+                    }}
+                  />
                 </>
               ) : (
                 <Text accessibilityRole={error ? "alert" : undefined} style={s.body}>

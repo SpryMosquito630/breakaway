@@ -63,19 +63,28 @@ import {
   targetSelectionKey,
   type ShotTargetSelection as TargetSelection,
 } from "../domain/shotTarget";
-import { shotDisclosureKey, shotReviewProvider } from "../domain/shotDisclosure";
+import {
+  automaticShotUploadAllowed,
+  shotDisclosureKey,
+  shotReviewProvider,
+} from "../domain/shotDisclosure";
 import { ShotComparison } from "../components/ShotComparison";
+import { ShotSharingNotice } from "../components/ShotSharingNotice";
 import { ShotReplayLibrary } from "../components/ShotReplayLibrary";
+import { ShotUploadCard, ShotFilmingTips } from "../components/ShotUploadCard";
 import { AnalysisPanes, type AnalysisPane } from "../components/AnalysisPanes";
-import { AIUsageLine } from "../components/AIUsageLine";
 import { readAIUsage, type AIUsage } from "../coachAi/usage";
-import { ShotTechnique } from "../components/ShotTechnique";
-import { TechniqueScoreReveal } from "../components/TechniqueScoreReveal";
-import { createTechniqueScoreRevealGate } from "../domain/techniqueScoreReveal";
+import { AnalysisProcessing } from "../components/AnalysisProcessing";
+import {
+  createAnalysisProgressFlow,
+  type AnalysisProgressState,
+} from "../domain/analysisProgress";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { ShotFeedback } from "../components/ShotFeedback";
 import {
   validShotTechnique,
+  gradedShotTechnique,
+  SHOT_TECHNIQUE_UNGRADED_MESSAGE,
   type ShotTechnique as TechniqueReview,
 } from "../domain/shotTechnique";
 import { poseHasBody, poseMatchesVideo, validShotPose } from "../domain/shotPose";
@@ -101,6 +110,8 @@ import { reviewThenTrack, waitForShotTask } from "../coachAi/shotReviewPreparati
 import { ServiceError } from "../coachAi/serviceResponse";
 
 type ShotApproval = {
+  presentation: number;
+  reviewAttempt: number;
   service: ServiceState;
   target: TargetSelection | null;
   key: string;
@@ -115,16 +126,14 @@ type Clip = {
   duration: number;
   report?: ReplayReport;
   saved: boolean;
+  uploadConsent?: "openai";
 };
 
 export function ShotAnalysis({ navigation }: { navigation?: any } = {}) {
   const { C, s } = useTheme();
   const { locale } = useLocale();
-  const format = (key: AnalysisCoachTemplateKey, ...values: Array<string | number>) =>
-    analysisCoachFormat(key, locale, ...values);
   const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
   const statusCopy = (value: string) => analysisCoachStatus(value, locale);
-  const { fontScale } = useWindowDimensions();
   const [clip, setClip] = useState<Clip | null>(null);
   const [pane, setPane] = useState<AnalysisPane>("new");
   const [errorPane, setErrorPane] = useState<AnalysisPane>("new");
@@ -256,6 +265,7 @@ export function ShotAnalysis({ navigation }: { navigation?: any } = {}) {
         height: asset.height || 0,
         duration: pickedDuration,
         saved: false,
+        uploadConsent: "openai",
       });
       setPane("new");
     } catch (error) {
@@ -344,47 +354,41 @@ export function ShotAnalysis({ navigation }: { navigation?: any } = {}) {
       ]);
   }
   const pickerActions = (
-    <View style={styles.captureActions}>
-      <View
-        style={[styles.captureButtons, fontScale > 1.25 && styles.captureButtonsStacked]}
-      >
-        {[
-          { label: copy("Choose video"), icon: Upload, camera: false },
-          { label: copy("Record"), icon: Camera, camera: true },
-        ].map(({ label, icon: Icon, camera }) => (
-          <ScalePressable
-            key={label}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            accessibilityState={{ disabled: picking, busy: picking }}
-            disabled={picking}
-            onPress={() => {
-              haptic(camera ? "medium" : "light");
-              void pick(camera);
-            }}
-            style={({ pressed }) => [
-              styles.captureButton,
-              {
-                backgroundColor: camera ? C.soft : C.lime,
-                borderColor: camera ? C.lineStrong : C.lime,
-                opacity: picking ? 0.4 : pressed ? 0.75 : 1,
-              },
-            ]}
-          >
-            <Icon
-              size={18}
-              color={camera ? C.ink : C.onLime}
-              strokeWidth={1.5}
-              aria-hidden={true}
-            />
-            <Text
-              style={[styles.captureButtonLabel, { color: camera ? C.ink : C.onLime }]}
-            >
-              {picking ? copy("Opening…") : label}
-            </Text>
-          </ScalePressable>
-        ))}
-      </View>
+    <View style={styles.captureButtons}>
+      {[
+        { label: copy("Choose video"), icon: Upload, camera: false },
+        { label: copy("Record"), icon: Camera, camera: true },
+      ].map(({ label, icon: Icon, camera }) => (
+        <ScalePressable
+          key={label}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ disabled: picking, busy: picking }}
+          disabled={picking}
+          onPress={() => {
+            haptic(camera ? "medium" : "light");
+            void pick(camera);
+          }}
+          style={({ pressed }) => [
+            styles.captureButton,
+            {
+              backgroundColor: camera ? "transparent" : C.lime,
+              borderColor: camera ? C.lineStrong : C.lime,
+              opacity: picking ? 0.4 : pressed ? 0.75 : 1,
+            },
+          ]}
+        >
+          <Icon
+            size={22}
+            color={camera ? C.ink : C.onLime}
+            strokeWidth={1.5}
+            aria-hidden={true}
+          />
+          <Text style={[styles.captureButtonLabel, { color: camera ? C.ink : C.onLime }]}>
+            {picking ? copy("Opening…") : label}
+          </Text>
+        </ScalePressable>
+      ))}
     </View>
   );
   const errorMessage = error ? (
@@ -399,14 +403,9 @@ export function ShotAnalysis({ navigation }: { navigation?: any } = {}) {
         onChange={changePane}
         active={!clip && !comparing}
         newClip={
-          <Page contentStyle={{ gap: 20, paddingTop: 4 }}>
-            <View style={styles.captureIntro}>
-              <Text accessibilityRole="header" style={s.h2}>
-                {format("One shot · up to {0}s", CLIP_LIMITS.maxDurationSeconds)}
-              </Text>
-              <Text style={s.body}>{copy("Keep your body and ball in frame.")}</Text>
-            </View>
-            {pickerActions}
+          <Page contentStyle={{ gap: 20, paddingTop: 12 }}>
+            <ShotUploadCard>{pickerActions}</ShotUploadCard>
+            <ShotFilmingTips />
             {errorPane === "new" ? errorMessage : null}
           </Page>
         }
@@ -487,7 +486,10 @@ export function ShotAnalysis({ navigation }: { navigation?: any } = {}) {
             navigation={navigation}
             onSignIn={() => navigation?.navigate("SocialAccount")}
             picking={picking}
-            onClose={() => replace(null)}
+            onClose={(destination) => {
+              replace(null);
+              if (destination) setPane(destination);
+            }}
             beforeReplace={beforeReplace}
             onSaved={() =>
               setClip((current) =>
@@ -518,7 +520,7 @@ function ShotReview({
 }: {
   navigation?: any;
   beforeReplace: { current: (() => Promise<boolean>) | null };
-  onClose: () => void;
+  onClose: (destination?: AnalysisPane) => void;
   onSignIn?: () => void;
   clip: Clip;
   picking: boolean;
@@ -544,15 +546,42 @@ function ShotReview({
     paddingRight: Math.max(24, insets.right + 16),
   };
   const transferGate = useMemo(() => createShotTransferGate<ShotApproval>(), [clip.id]);
-  const revealGate = useMemo(() => createTechniqueScoreRevealGate(), [clip.id]);
   const reducedMotion = useReducedMotion();
-  const [scoreReveal, setScoreReveal] = useState<{
-    ticket: number;
-    score: number;
+  const [processing, setProcessing] = useState<AnalysisProgressState | null>(null);
+  const analysisRun = useRef(0);
+  const approvalSequence = useRef(0);
+  const reviewAttempt = useRef(0);
+  const pendingApproval = useRef<{
+    approval: ShotApproval;
+    run: number;
+    accountId: string | null;
+    accountRevision: number;
   } | null>(null);
+  const acceptedForRun = useRef(false);
+  const reviewWorkSettled = useRef(false);
+  const processingContext = useRef<{
+    accountId: string | null;
+    revision: number;
+    target: string;
+  } | null>(null);
+  const processingFlow = useMemo(
+    () => createAnalysisProgressFlow(setProcessing),
+    [clip.id],
+  );
   function dismissScoreReveal() {
-    revealGate.cancel();
-    setScoreReveal(null);
+    analysisRun.current++;
+    pendingApproval.current = null;
+    processingFlow.cancel();
+    const pending = poseAbort.current;
+    if (pending && !acceptedForRun.current) {
+      setPoseError("Body tracking stopped. Your video is still available for review.");
+      setTechniqueError("Review stopped. Your video is still available.");
+    }
+    poseAbort.current = null;
+    pending?.abort();
+    paidReviewActive.current = false;
+    setPoseBusy(false);
+    setTechniqueBusy(false);
   }
   // Capture entry intent once. Autosaving must never re-arm an opened report.
   const analysisStart = useMemo(() => createShotTrackingStart(!clip.saved), [clip.id]);
@@ -582,10 +611,17 @@ function ShotReview({
   );
   const [techniqueBusy, setTechniqueBusy] = useState(false);
   const [techniqueError, setTechniqueError] = useState("");
+  const [gradingNeedsClip, setGradingNeedsClip] = useState(false);
+  const [gradingCanRetry, setGradingCanRetry] = useState(false);
   const [techniqueConnectionRequired, setTechniqueConnectionRequired] = useState(false);
   const [signInRequired, setSignInRequired] = useState(false);
   const playerAccount = usePlayerAiAccount();
   const accountText = aiAccountCopy(locale);
+  const currentAccount = useRef({
+    id: playerAccount.userId,
+    revision: playerAccount.revision,
+  });
+  currentAccount.current = { id: playerAccount.userId, revision: playerAccount.revision };
   const previousAccount = useRef({
     id: playerAccount.userId,
     revision: playerAccount.revision,
@@ -606,9 +642,11 @@ function ShotReview({
   const [measurement] = useState(clip.report?.measurement ?? emptyShotSpeed());
   const [exitPrompt, setExitPrompt] = useState(false);
   const [exitBusy, setExitBusy] = useState(false);
+  const exitDestination = useRef<AnalysisPane | undefined>(undefined);
   const persistenceAbort = useRef(new AbortController());
   const pendingSave = useRef<Promise<void>>(Promise.resolve());
   const persisted = useRef(clip.saved);
+  const persistedReport = useRef<ReplayReport | null>(clip.report ?? null);
   const [, setDirty] = useState(false);
   useEffect(() => replays.retain(clip.id), [clip.id]);
   const poseAbort = useRef<AbortController | null>(null);
@@ -698,13 +736,16 @@ function ShotReview({
     }
     return () => {
       mounted.current = false;
-      revealGate.cancel();
+      analysisRun.current++;
+      pendingApproval.current = null;
+      processingFlow.dispose();
       load.remove();
       status.remove();
       tick.remove();
       play.remove();
       background.remove();
-      persistenceAbort.current.abort();
+      // A queued local save owns its immutable clip/report snapshot. Ordinary
+      // navigation must let it finish; only an explicit discard cancels it.
       poseAbort.current?.abort();
       connectionAbort.current?.abort();
       player.pause();
@@ -741,9 +782,8 @@ function ShotReview({
     };
     if (playerAccount.userId) setSignInRequired(false);
     if (
-      !usageService.current?.accountRequired ||
-      (previous.id === playerAccount.userId &&
-        previous.revision === playerAccount.revision)
+      previous.id === playerAccount.userId &&
+      previous.revision === playerAccount.revision
     )
       return;
     usageAbort.current?.abort();
@@ -845,6 +885,8 @@ function ShotReview({
     poseAbort.current?.abort();
     currentTarget.current = null;
     setTargetSelection(null);
+    setGradingNeedsClip(false);
+    setGradingCanRetry(false);
     setTargetDraft(null);
     setTargetEditing(false);
     setTargetError("");
@@ -855,22 +897,54 @@ function ShotReview({
     setTechniqueError("");
   }
   function cancelTransfer() {
+    pendingApproval.current = null;
     transferGate.cancel();
     setTransferNotice(false);
   }
+  function requestFreshReview() {
+    // Fence repeated taps before rendering, consent, and active paid preparation.
+    // An already settled review may still have optional tracking to cancel.
+    if (
+      !usable ||
+      !canInteract() ||
+      clipBlocked ||
+      poseNeedsReplacement ||
+      targetEditing ||
+      targetHashBusy ||
+      connectionAbort.current ||
+      pendingApproval.current ||
+      transferGate.hasPending() ||
+      (poseAbort.current && !reviewWorkSettled.current)
+    )
+      return;
+    reviewAttempt.current++;
+    dismissScoreReveal();
+    if (!gradedShotTechnique(technique, duration)) setTechnique(null);
+    void requestAnalysis(targetSelection, true);
+  }
   async function requestAnalysis(
     selectedTarget: TargetSelection | null = targetSelection,
+    freshReview = false,
   ) {
     if (
       !usable ||
+      pendingApproval.current ||
+      transferGate.hasPending() ||
       poseAbort.current ||
       connectionAbort.current ||
       clipBlocked ||
       poseNeedsReplacement ||
+      (!freshReview &&
+        (gradingNeedsClip ||
+          gradingCanRetry ||
+          (validShotTechnique(technique, duration) &&
+            !gradedShotTechnique(technique, duration)))) ||
       !canInteract()
     )
       return;
     analysisStart.manual();
+    setGradingNeedsClip(false);
+    setGradingCanRetry(false);
     player.pause();
     transferGate.cancel();
     setTransferNotice(false);
@@ -899,13 +973,24 @@ function ShotReview({
           "Player selection is unavailable on this connection. Clear the selection to review without a chosen player.",
         );
       const offer = {
+        presentation: ++approvalSequence.current,
+        reviewAttempt: reviewAttempt.current,
         service,
         target: selectedTarget,
         key: shotDisclosureKey(service, selectedTarget),
       };
-      setSharingApproval(offer);
-      transferGate.request(offer);
-      setTransferNotice(true);
+      if (automaticShotUploadAllowed(service, clip.uploadConsent)) {
+        // The capture action already disclosed this destination and authorized
+        // this clip. Release the metadata check before starting the full request.
+        clearTimeout(timeout);
+        if (connectionAbort.current === abort) connectionAbort.current = null;
+        setConnectionBusy(false);
+        await analyzeBody(offer);
+      } else {
+        setSharingApproval(offer);
+        transferGate.request(offer);
+        setTransferNotice(true);
+      }
     } catch (error) {
       if (mounted.current)
         setPoseError(
@@ -924,9 +1009,35 @@ function ShotReview({
   async function approveTransfer(expected: ShotApproval | null): Promise<void> {
     if (!expected) return;
     await transferGate.approve(async (approval) => {
+      if (Platform.OS === "ios") {
+        // iOS cannot present a second native modal while this one is dismissing.
+        // Keep the consumed approval scoped until this exact presentation closes.
+        pendingApproval.current = {
+          approval,
+          run: analysisRun.current,
+          accountId: currentAccount.current.id,
+          accountRevision: currentAccount.current.revision,
+        };
+        setTransferNotice(false);
+        return;
+      }
       setTransferNotice(false);
       await analyzeBody(approval);
     }, expected);
+  }
+  function sharingDismissed(expected: ShotApproval | null) {
+    const pending = pendingApproval.current;
+    if (!pending || pending.approval !== expected) return;
+    pendingApproval.current = null;
+    if (
+      !canInteract() ||
+      pending.run !== analysisRun.current ||
+      pending.accountId !== currentAccount.current.id ||
+      pending.accountRevision !== currentAccount.current.revision ||
+      targetSelectionKey(expected?.target) !== targetSelectionKey(currentTarget.current)
+    )
+      return;
+    void analyzeBody(pending.approval);
   }
   async function analyzeBody(approval: ShotApproval): Promise<void> {
     const selectedTarget = approval.target;
@@ -939,9 +1050,27 @@ function ShotReview({
       return;
     if (clipBlocked || !canInteract()) return;
     dismissScoreReveal();
-    const revealTicket = revealGate.begin();
+    acceptedForRun.current = false;
+    reviewWorkSettled.current = false;
     const abort = new AbortController();
     poseAbort.current = abort;
+    const accountAtStart = { id: playerAccount.userId, revision: playerAccount.revision };
+    const run = ++analysisRun.current;
+    processingContext.current = {
+      accountId: accountAtStart.id,
+      revision: accountAtStart.revision,
+      target: targetSelectionKey(selectedTarget),
+    };
+    const ownsRun = () =>
+      analysisRun.current === run &&
+      accountAtStart.id === currentAccount.current.id &&
+      accountAtStart.revision === currentAccount.current.revision &&
+      targetSelectionKey(selectedTarget) === targetSelectionKey(currentTarget.current);
+    const currentRun = () => ownsRun() && canInteract() && !abort.signal.aborted;
+    const progressTicket = processingFlow.begin({
+      signal: abort.signal,
+      isCurrent: currentRun,
+    });
     setPoseBusy(true);
     setPoseError("");
     setPoseNeedsReplacement(false);
@@ -951,11 +1080,7 @@ function ShotReview({
     player.pause();
     const timeout = setTimeout(() => abort.abort(), 100000);
     const ensureActive = () => {
-      if (
-        !canInteract() ||
-        targetSelectionKey(selectedTarget) !== targetSelectionKey(currentTarget.current)
-      )
-        abort.abort();
+      if (!currentRun()) abort.abort();
       if (abort.signal.aborted) throw new Error("Body tracking cancelled.");
     };
     let choosePlayer = false;
@@ -981,6 +1106,8 @@ function ShotReview({
         );
       if (shotDisclosureKey(service, selectedTarget) !== approval.key) {
         const offer = {
+          presentation: ++approvalSequence.current,
+          reviewAttempt: approval.reviewAttempt,
           service,
           target: selectedTarget,
           key: shotDisclosureKey(service, selectedTarget),
@@ -995,12 +1122,14 @@ function ShotReview({
         clipForm(sourceAsset(), undefined, selectedTarget ?? undefined),
       );
       ensureActive();
+      processingFlow.videoReady(progressTicket);
       if (service.accountRequired) usageService.current = service;
       const preparation = shotReviewProvider(service)
         ? await prepareShotReview(service, abort.signal)
         : { status: "service_unavailable" as const };
       ensureActive();
       if (preparation.status !== "ready") {
+        processingFlow.cancel(progressTicket);
         setTechniqueBusy(false);
         setSignInRequired(preparation.status === "account_required");
         setTechniqueConnectionRequired(preparation.status === "connection_required");
@@ -1045,7 +1174,7 @@ function ShotReview({
                   operationId.current(
                     clip.id,
                     "shot-review",
-                    `${shotDisclosureKey(preparation.service, selectedTarget)}|pair:${preparation.service.chatPairStoreRevision ?? "account"}`,
+                    `${shotDisclosureKey(preparation.service, selectedTarget)}|pair:${preparation.service.chatPairStoreRevision ?? "account"}${approval.reviewAttempt > 0 ? `|attempt:${approval.reviewAttempt}` : ""}`,
                   ),
                   selectedTarget ?? undefined,
                 );
@@ -1057,6 +1186,11 @@ function ShotReview({
                 }
                 if (!validShotTechnique(review, duration))
                   throw Error("The technique review could not be read. Try again.");
+                if (!gradedShotTechnique(review, duration))
+                  throw new ServiceError(
+                    SHOT_TECHNIQUE_UNGRADED_MESSAGE,
+                    "ungraded_review",
+                  );
                 if (review.source !== shotReviewProvider(service))
                   throw new Error(
                     "The feedback provider changed. Review sharing and try again.",
@@ -1074,12 +1208,22 @@ function ShotReview({
                   throw Error(
                     "The technique review could not be aligned with this video.",
                   );
+                const acceptedReport: ReplayReport = {
+                  ...latestReport.current,
+                  technique: review,
+                  pose: review.pose ?? null,
+                };
+                latestReport.current = acceptedReport;
+                // Queue the accepted result before revealing it or starting
+                // optional tracking, even if navigation wins the next render.
+                void save(acceptedReport);
+                setPose(review.pose ?? null);
                 setTechnique(review);
                 reviewAccepted = true;
+                acceptedForRun.current = true;
                 // AI feedback is complete here. Optional body tracking must not
                 // delay the reveal or turn an accepted grade into an AI failure.
-                const score = revealGate.complete(revealTicket, review, duration);
-                if (score !== null) setScoreReveal({ ticket: revealTicket, score });
+                processingFlow.accept(progressTicket, review, duration);
                 return review.pose ?? null;
               }
             : null,
@@ -1097,7 +1241,14 @@ function ShotReview({
           );
         },
         onReviewError: (error) => {
-          if (mounted.current) {
+          processingFlow.cancel(progressTicket);
+          if (mounted.current && currentRun()) {
+            setGradingNeedsClip(
+              error instanceof ServiceError && error.code === "insufficient_evidence",
+            );
+            setGradingCanRetry(
+              error instanceof ServiceError && error.code === "ungraded_review",
+            );
             if (error instanceof ServiceError && error.usage) {
               usageSequence.current++;
               setUsage(error.usage);
@@ -1133,8 +1284,11 @@ function ShotReview({
           }
         },
         onReviewSettled: () => {
-          paidReviewActive.current = false;
-          if (mounted.current) setTechniqueBusy(false);
+          if (mounted.current && ownsRun()) {
+            reviewWorkSettled.current = true;
+            paidReviewActive.current = false;
+            setTechniqueBusy(false);
+          }
         },
       });
       ensureActive();
@@ -1153,14 +1307,15 @@ function ShotReview({
       setShowLabels(true);
       seek(0);
     } catch (e) {
+      if (!mounted.current || !ownsRun()) return;
+      const wasAborted = abort.signal.aborted;
       const targetAmbiguous =
-        !abort.signal.aborted &&
-        e instanceof ServiceError &&
-        e.code === "target_ambiguous";
+        !wasAborted && e instanceof ServiceError && e.code === "target_ambiguous";
       if (mounted.current) {
-        setPoseNeedsReplacement(targetAmbiguous);
-        if (targetAmbiguous) {
-          // No result may remain associated with an unverified player.
+        setPoseNeedsReplacement(targetAmbiguous && !reviewAccepted);
+        if (targetAmbiguous && !reviewAccepted) {
+          // A failed optional overlay cannot revoke independently validated AI
+          // feedback. Without an accepted review, retain the ambiguity recovery.
           dismissScoreReveal();
           setPose(null);
           setTechnique(null);
@@ -1173,14 +1328,14 @@ function ShotReview({
         setClipBlocked(true);
         setTechniqueError("");
       }
-      if (mounted.current && abort.signal.aborted) {
+      if (mounted.current && wasAborted) {
         dismissScoreReveal();
         if (!reviewAccepted)
           setTechniqueError("Review stopped. Your video is still available.");
       }
       if (mounted.current)
         setPoseError(
-          abort.signal.aborted
+          wasAborted
             ? "Body tracking stopped. Your video is still available for review."
             : targetAmbiguous
               ? "More than one person is visible. Choose a clip with one whole person clearly visible."
@@ -1190,13 +1345,21 @@ function ShotReview({
         );
     } finally {
       clearTimeout(timeout);
-      if (poseAbort.current === abort) poseAbort.current = null;
-      if (mounted.current) {
+      if (!reviewAccepted) processingFlow.cancel(progressTicket);
+      const ownsNetwork = poseAbort.current === abort;
+      if (ownsNetwork) poseAbort.current = null;
+      if (mounted.current && ownsNetwork) {
         setPoseBusy(false);
         setTechniqueBusy(false);
-        if (choosePlayer && !abort.signal.aborted && canInteract())
-          void beginTargetSelection(true);
       }
+      if (
+        mounted.current &&
+        ownsRun() &&
+        choosePlayer &&
+        !abort.signal.aborted &&
+        canInteract()
+      )
+        void beginTargetSelection(true);
     }
   }
   function seek(next: number) {
@@ -1221,10 +1384,10 @@ function ShotReview({
   );
   const latestReport = useRef(report);
   latestReport.current = report;
-  async function save(): Promise<boolean> {
+  async function save(snapshot = latestReport.current): Promise<boolean> {
     if (!loaded || replayMetadataIssue(duration, dimensions.width, dimensions.height))
       return false;
-    const snapshot = latestReport.current;
+    const saveSignal = persistenceAbort.current.signal;
     const analysis: ReplayAnalysis = {
       width: dimensions.width,
       height: dimensions.height,
@@ -1236,7 +1399,14 @@ function ShotReview({
     const task = pendingSave.current
       .catch(() => {})
       .then(async () => {
-        if (persistenceAbort.current.signal.aborted) return;
+        if (saveSignal.aborted) return;
+        if (
+          persisted.current &&
+          JSON.stringify(persistedReport.current) === JSON.stringify(snapshot)
+        ) {
+          success = true;
+          return;
+        }
         if (mounted.current) {
           setSaving(true);
           setSaveError("");
@@ -1245,15 +1415,11 @@ function ShotReview({
           if (!persisted.current) {
             if (!clip.input)
               throw new Error("The original video is unavailable. Choose it again.");
-            await replays.save(
-              clip.id,
-              clip.input,
-              analysis,
-              persistenceAbort.current.signal,
-            );
+            await replays.save(clip.id, clip.input, analysis, saveSignal);
             persisted.current = true;
           }
-          await replays.update(clip.id, snapshot, persistenceAbort.current.signal);
+          await replays.update(clip.id, snapshot, saveSignal);
+          persistedReport.current = snapshot;
           success = true;
           if (mounted.current) {
             onSaved();
@@ -1276,8 +1442,9 @@ function ShotReview({
     await task;
     return success;
   }
-  async function close() {
+  async function close(destination?: AnalysisPane) {
     if (exitBusy) return;
+    if (destination) exitDestination.current = destination;
     dismissScoreReveal();
     player.pause();
     poseAbort.current?.abort();
@@ -1286,7 +1453,7 @@ function ShotReview({
     const saved = await prepareToLeave();
     if (!mounted.current) return;
     setExitBusy(false);
-    if (saved) onClose();
+    if (saved) onClose(exitDestination.current);
   }
   useEffect(() => {
     navigation?.setOptions({
@@ -1335,7 +1502,7 @@ function ShotReview({
       await pendingSave.current;
       try {
         await replays.remove(clip.id);
-        onClose();
+        onClose(exitDestination.current);
       } catch (e) {
         persistenceAbort.current = new AbortController();
         setSaveError(e instanceof Error ? e.message : "Could not delete this replay.");
@@ -1399,7 +1566,29 @@ function ShotReview({
       player.play();
     }
   };
-  const hasTechniqueFeedback = validShotTechnique(technique, duration);
+  const hasTechniqueFeedback = gradedShotTechnique(technique, duration);
+  const canRegrade =
+    gradingCanRetry || (validShotTechnique(technique, duration) && !hasTechniqueFeedback);
+  const needsClearerClip = gradingNeedsClip || canRegrade;
+  const techniqueIssue =
+    techniqueError ||
+    (validShotTechnique(technique, duration) && !hasTechniqueFeedback
+      ? SHOT_TECHNIQUE_UNGRADED_MESSAGE
+      : "");
+  const refreshFeedbackDisabled =
+    !usable ||
+    clipBlocked ||
+    poseNeedsReplacement ||
+    techniqueBusy ||
+    connectionBusy ||
+    !focused ||
+    !foreground ||
+    picking ||
+    targetEditing ||
+    targetHashBusy ||
+    transferNotice ||
+    Boolean(pendingApproval.current) ||
+    (poseBusy && !reviewWorkSettled.current);
   const playbackLabel = playing
     ? "Pause"
     : duration > 0 && time >= duration - 0.1
@@ -1407,84 +1596,38 @@ function ShotReview({
       : "Play";
   return (
     <View style={{ gap: 12 }}>
-      {scoreReveal && focused && foreground && !picking ? (
-        <TechniqueScoreReveal
-          key={scoreReveal.ticket}
-          score={scoreReveal.score}
-          reducedMotion={reducedMotion}
-          onComplete={() =>
-            setScoreReveal((current) =>
-              current?.ticket === scoreReveal.ticket ? null : current,
-            )
-          }
-        />
-      ) : null}
-      <Modal
+      <AnalysisProcessing
+        state={
+          processing &&
+          focused &&
+          foreground &&
+          !picking &&
+          processingContext.current?.accountId === playerAccount.userId &&
+          processingContext.current.revision === playerAccount.revision &&
+          processingContext.current.target === targetSelectionKey(targetSelection)
+            ? processing
+            : null
+        }
+        reducedMotion={reducedMotion}
+        onCancel={() => {
+          dismissScoreReveal();
+          poseAbort.current?.abort();
+        }}
+        onPresented={(ticket) => processingFlow.presented(ticket)}
+        onRevealComplete={(ticket) => processingFlow.finish(ticket)}
+      />
+      <ShotSharingNotice
+        key={sharingApproval?.presentation ?? "initial"}
         visible={transferNotice}
-        transparent
-        animationType="none"
-        onRequestClose={cancelTransfer}
-      >
-        <View style={[styles.transferShade, modalInsets]}>
-          <View
-            accessibilityViewIsModal
-            onAccessibilityEscape={cancelTransfer}
-            style={[styles.transferSheet, { backgroundColor: C.bg }]}
-          >
-            <ScrollView contentContainerStyle={{ gap: 16 }}>
-              <Text accessibilityRole="header" style={s.h2}>
-                {copy("Send this video for analysis?")}
-              </Text>
-              {sharingService?.hosted ? (
-                <Text style={s.body}>
-                  {copy(
-                    "Firebase uses an anonymous ID and app verification to authorize the request.",
-                  )}
-                </Text>
-              ) : null}
-              <Text style={s.body}>
-                {copy(
-                  sharingService?.hosted
-                    ? "Your selected video, including any recorded audio, goes to Breakaway’s Google Cloud service for body tracking."
-                    : "Your selected video, including any recorded audio, goes to your connected analysis computer for body tracking.",
-                )}
-              </Text>
-              <Text style={s.body}>
-                {shotReviewProvider(sharingService)
-                  ? format(
-                      "For AI technique feedback, up to 40 reduced-size frames and their timestamps go to {0}. Audio is not sent to {0}.",
-                      shotReviewProvider(sharingService) === "openai"
-                        ? "OpenAI"
-                        : "Google Gemini",
-                    )
-                  : copy("AI technique feedback is unavailable on this connection.")}
-              </Text>
-              <Text style={s.body}>
-                {copy(
-                  "If you choose a player, the selection coordinates and a video fingerprint are also sent. Your profile and training history are not included. Only send footage you have permission to share.",
-                )}
-              </Text>
-              <Button
-                label={copy("Send video & analyze")}
-                disabled={
-                  !usable ||
-                  connectionBusy ||
-                  poseBusy ||
-                  picking ||
-                  !focused ||
-                  !foreground
-                }
-                onPress={() => void approveTransfer(sharingApproval)}
-              />
-              <Button
-                label={copy("Keep video local")}
-                kind="secondary"
-                onPress={cancelTransfer}
-              />
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+        service={sharingService}
+        insetStyle={modalInsets}
+        disabled={
+          !usable || connectionBusy || poseBusy || picking || !focused || !foreground
+        }
+        onApprove={() => void approveTransfer(sharingApproval)}
+        onCancel={cancelTransfer}
+        onDismiss={() => sharingDismissed(sharingApproval)}
+      />
       <Modal
         visible={exitPrompt}
         transparent
@@ -1533,13 +1676,15 @@ function ShotReview({
         style={styles.videoStage}
       >
         <View style={[styles.video, previewSize]}>
-          <VideoView
-            player={player}
-            nativeControls={false}
-            contentFit={previewFit}
-            surfaceType="textureView"
-            style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
-          />
+          {!processing ? (
+            <VideoView
+              player={player}
+              nativeControls={false}
+              contentFit={previewFit}
+              surfaceType="textureView"
+              style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+            />
+          ) : null}
           {targetEnabled && targetEditing ? (
             <ShotTargetTapOverlay
               source={dimensions}
@@ -1732,7 +1877,10 @@ function ShotReview({
               <Text style={[s.small, { color: C.ink }]}>{copy("Cancel")}</Text>
             </ScalePressable>
           </View>
-        ) : poseBusy && (!hasTechniqueFeedback || techniqueBusy) ? (
+        ) : !processing &&
+          poseBusy &&
+          !needsClearerClip &&
+          (!hasTechniqueFeedback || techniqueBusy) ? (
           <View style={styles.transportRow}>
             <Text accessibilityLiveRegion="polite" style={s.h3}>
               {copy("Reviewing your shot…")}
@@ -1746,7 +1894,7 @@ function ShotReview({
               <Text style={[s.small, { color: C.ink }]}>{copy("Cancel")}</Text>
             </ScalePressable>
           </View>
-        ) : poseError && !hasTechniqueFeedback ? (
+        ) : poseError && !hasTechniqueFeedback && !needsClearerClip ? (
           <>
             <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
               {statusCopy(poseError)}
@@ -1760,19 +1908,36 @@ function ShotReview({
               />
             ) : null}
           </>
-        ) : techniqueError ? (
+        ) : techniqueIssue ? (
           <>
             <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
-              {statusCopy(techniqueError)}
+              {statusCopy(techniqueIssue)}
             </Text>
-            <Button
-              label={copy("Retry technique review")}
-              kind="secondary"
-              disabled={
-                !usable || picking || !focused || clipBlocked || poseNeedsReplacement
-              }
-              onPress={() => requestAnalysis()}
-            />
+            {needsClearerClip ? (
+              <>
+                {canRegrade ? (
+                  <Button
+                    label={copy("Try analysis again")}
+                    kind="lime"
+                    onPress={requestFreshReview}
+                  />
+                ) : null}
+                <Button
+                  label={copy("Choose a clearer clip")}
+                  kind="secondary"
+                  onPress={() => void close()}
+                />
+              </>
+            ) : (
+              <Button
+                label={copy("Retry technique review")}
+                kind="secondary"
+                disabled={
+                  !usable || picking || !focused || clipBlocked || poseNeedsReplacement
+                }
+                onPress={() => requestAnalysis()}
+              />
+            )}
           </>
         ) : !hasTechniqueFeedback &&
           !pose &&
@@ -1802,46 +1967,22 @@ function ShotReview({
         ) : signInRequired ? (
           <Text style={s.small}>{accountText.restricted}</Text>
         ) : null}
-        <AIUsageLine
-          usage={
-            usageService.current?.accountRequired &&
-            (usageService.current.accountUserId !== playerAccount.userId ||
-              usageService.current.accountRevision !== playerAccount.revision)
-              ? null
-              : usage
-          }
-          feature="analysis"
-        />
-        <ShotTechnique
-          review={technique}
-          busy={techniqueBusy}
-          error={techniqueError}
-          connectionRequired={techniqueConnectionRequired}
-          retryDisabled={
-            clipBlocked ||
-            poseNeedsReplacement ||
-            poseBusy ||
-            !usable ||
-            picking ||
-            !focused
-          }
-          onRetry={() => requestAnalysis()}
-          onSeek={seek}
-        />
       </View>
       <ShotFeedback
-        review={technique}
+        review={hasTechniqueFeedback ? technique : null}
         duration={duration}
         busy={techniqueBusy || connectionBusy}
         unavailable={
           !usable ||
           clipBlocked ||
-          Boolean(videoError || techniqueError || (!hasTechniqueFeedback && poseError)) ||
+          Boolean(videoError || techniqueIssue || (!hasTechniqueFeedback && poseError)) ||
           techniqueConnectionRequired ||
           targetEditing ||
           picking
         }
         onSeek={seek}
+        onRefreshFeedback={requestFreshReview}
+        refreshFeedbackDisabled={refreshFeedbackDisabled}
       />
       {saveError ? (
         <Text accessibilityRole="alert" style={[s.body, { color: C.danger }]}>
@@ -1872,7 +2013,6 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     gap: 8,
   },
-  captureIntro: { gap: 8, paddingTop: 12 },
   reportOptions: {
     alignSelf: "flex-end",
     maxWidth: "100%",
@@ -1886,11 +2026,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  captureActions: { gap: 12 },
-  captureButtons: { flexDirection: "row", gap: 12 },
-  captureButtonsStacked: { flexDirection: "column" },
+  captureButtons: { gap: 12 },
   captureButton: {
-    flex: 1,
     minWidth: 0,
     minHeight: 52,
     paddingHorizontal: 8,
@@ -1904,9 +2041,9 @@ const styles = StyleSheet.create({
   },
   captureButtonLabel: {
     fontFamily: systemFontFamily,
-    fontWeight: "500",
-    fontSize: 15,
-    lineHeight: 22,
+    fontWeight: "600",
+    fontSize: 17,
+    lineHeight: 24,
     flexShrink: 1,
   },
   historyRow: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1 },

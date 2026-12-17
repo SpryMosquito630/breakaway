@@ -35,7 +35,7 @@ const ready: FlowDraft = {
   },
 };
 
-test("setup acknowledges training and ends at the real session preview", () => {
+test("setup builds and previews the real plan before the final acknowledgements", () => {
   assert.deepEqual(flowSteps, [
     "welcome",
     "name",
@@ -50,8 +50,10 @@ test("setup acknowledges training and ends at the real session preview", () => {
     "days",
     "identity",
     "measurements",
-    "beforeStart",
+    "makingPlan",
     "plan",
+    "account",
+    "beforeStart",
   ]);
   assert.deepEqual(autoAdvanceSteps, [
     "position",
@@ -78,7 +80,10 @@ test("the opening name step accepts blank and keeps training choices unanswered"
 
 test("one help choice skips only priority in both directions, including unsure", () => {
   for (const area of helpAreaIds) {
-    const draft = patchFlowDraft({}, { answers: { helpAreas: [area] } });
+    const draft = patchFlowDraft(
+      { ageBand: "adult" },
+      { answers: { helpAreas: [area] } },
+    );
     const route = flowStepsForDraft(draft);
     assert.equal(draft.answers?.priority, area);
     assert.equal(draft.goal, supportedGoalForPriority(area));
@@ -92,7 +97,10 @@ test("one help choice skips only priority in both directions, including unsure",
       const from = flowSteps.indexOf(route[active]);
       const to = flowSteps.indexOf(route[active + 1]);
       assert.equal(adjacentFlowStepIndex(from, draft, 1), to);
-      assert.equal(adjacentFlowStepIndex(to, draft, -1), from);
+      assert.equal(
+        adjacentFlowStepIndex(to, draft, -1),
+        route[active] === "makingPlan" ? from - 1 : from,
+      );
     }
     assert.equal(adjacentFlowStepIndex(0, draft, -1), 0);
     assert.equal(
@@ -103,7 +111,10 @@ test("one help choice skips only priority in both directions, including unsure",
 });
 
 test("adding another help choice restores the explicit priority question without selecting it", () => {
-  const single = patchFlowDraft({}, { answers: { helpAreas: ["passing"] } });
+  const single = patchFlowDraft(
+    { ageBand: "adult" },
+    { answers: { helpAreas: ["passing"] } },
+  );
   const withObstacle = patchFlowDraft(single, {
     answers: { obstacles: ["pass-rushed"] },
   });
@@ -153,7 +164,7 @@ test("fresh setup never preselects required choices and the schedule requires bo
       ["welcome", "name", "measurements"].includes(step),
       step,
     );
-    assert.equal(isFlowStepReady(ready, step), true, step);
+    assert.equal(isFlowStepReady(ready, step), step !== "account", step);
   }
   assert.equal(isFlowStepReady({ gear: [] }, "equipment"), false);
   assert.equal(isFlowStepReady({ space: "Small space" }, "equipment"), false);

@@ -22,7 +22,8 @@ import {
 import { skillNames, skillShortNames, progressTemplate } from "../src/i18n/progressCopy";
 import { leagueTierForId } from "../src/social/practiceLeague";
 import { publicEarnedTracks } from "../src/social/publicProfilePresentation";
-import { createLeaguePreview } from "../src/social/leaguePreview";
+import { playerDisplayName } from "../src/social/profileCreation";
+import { createLeaguePreview } from "./helpers/leagueFixture";
 import type { SharedPlayerProgress } from "../src/social/networkTypes";
 
 type Element = { type: string; props: Record<string, any>; children: any[] };
@@ -119,6 +120,7 @@ function render(
       useStore: () => ({ data: initialAvatarIdentity(), ready: true, resetting: false }),
     },
     playerCardRatings,
+    playerDisplayName,
     skillProfile,
     deriveProgression,
     profileSkills,
@@ -299,7 +301,7 @@ test("a missing target card never borrows starting 50s or viewer ratings", () =>
     card: null,
     totalXp: null,
   });
-  assert.equal(texts(unknown).filter((value) => value === "—").length, 8);
+  assert.equal(texts(unknown).filter((value) => value === "—").length, 7);
   assert.ok(!texts(unknown).includes(50));
   assert.equal(find(unknown, (element) => element.type === "Pressable").length, 0);
   assert.ok(texts(unknown).includes("Ratings not shared"));
@@ -571,6 +573,7 @@ function publicProfile() {
     ActivityIndicator: "ActivityIndicator",
     PublicPlayerIdentity: "PublicPlayerIdentity",
     PublicPlayerProgress: "PublicPlayerProgress",
+    ProfileFollowButton: "ProfileFollowButton",
     overviewStyles: {},
   };
   const render = new Function(

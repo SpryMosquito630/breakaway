@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { SocialAvatar } from "./SocialAvatar";
 import { PlayerCardFrame } from "./PlayerCardFrame";
 import { createPlayerCardStyles } from "./ProgressPlayerCard";
@@ -20,7 +19,6 @@ export function PublicPlayerIdentity({
   position,
   avatarSeed,
   card = null,
-  totalXp = null,
   loading = false,
 }: {
   name: string;
@@ -38,7 +36,6 @@ export function PublicPlayerIdentity({
   const styles = useMemo(() => createPlayerCardStyles(scale, large), [scale, large]);
   const knownPosition = positions.find((value) => value === position);
   const positionText = knownPosition ? positionLabel(knownPosition, locale) : position;
-  const level = totalXp === null ? "—" : Math.floor(Math.sqrt(totalXp / 100)) + 1;
   const ink = "#FFFFFF",
     muted = "#A0A2AC",
     accent = "#58D544";
@@ -69,23 +66,6 @@ export function PublicPlayerIdentity({
         {!large && coverage ? (
           <Text style={[styles.coverage, { color: muted }]}>{coverage}</Text>
         ) : null}
-        <View
-          accessible
-          accessibilityLabel={`${locale === "es" ? "Nivel de práctica" : "Practice level"} ${level}`}
-          style={styles.level}
-        >
-          <Svg width={22} height={25} viewBox="0 0 22 25" accessible={false}>
-            <Path
-              d="M11 2 L19 5 L19 14 L11 22 L3 14 L3 5 Z"
-              fill={accent}
-              opacity={0.92}
-            />
-            <Path d="M11 4 L17 6.2 L17 13.2 L11 19.5 Z" fill="#0A2010" />
-          </Svg>
-          <Text style={[styles.levelLabel, { color: muted }]}>
-            {locale === "es" ? "NIV" : "LVL"} {level}
-          </Text>
-        </View>
       </View>
       {large && coverage ? (
         <Text style={[styles.coverage, { color: muted }]}>{coverage}</Text>

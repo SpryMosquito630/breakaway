@@ -21,27 +21,25 @@ import { PracticeDrillVideo } from "../components/PracticeDrillVideo";
 import { SessionAchievementActions } from "../components/SessionAchievementActions";
 import { PracticeCompletion } from "../components/PracticeCompletion";
 import {
-  finalPracticeBlockEnded,
+  practiceBlockEnded,
   finalPracticeResult,
   finishPracticeData,
   persistedPracticeXp,
 } from "../domain/practiceCompletion";
+import { useNextPracticeDrill } from "../hooks/useNextPracticeDrill";
 import { useFinalPracticeCompletion } from "../hooks/useFinalPracticeCompletion";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  Animated,
   AppState,
-  Easing,
-  Platform,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
 import { AppAlert as Alert } from "../utils/alerts";
-import { Check, Pause, Play, ArrowRight, CircleCheck } from "lucide-react-native";
+import { Pause, Play } from "lucide-react-native";
 import { useApp } from "../state/AppState";
-import { Active, currentDrillResult, recap, time } from "../domain/model";
+import { Active, time } from "../domain/model";
 import {
   advancePractice,
   skipPracticeSegment,
@@ -74,70 +72,6 @@ function usePracticeReducedMotion() {
     };
   }, []);
   return reduced;
-}
-
-/** Only completion content enters; timers, results, and actions stay immediate. */
-function CompletionReveal({
-  children,
-  reducedMotion,
-  recap = false,
-}: {
-  children: ReactNode;
-  reducedMotion: boolean;
-  recap?: boolean;
-}) {
-  const progress = useRef(new Animated.Value(0)).current;
-  // Never introduce spatial motion midway through a fade as the preference resolves.
-  const spatial = useRef(!reducedMotion).current && !reducedMotion;
-  useEffect(() => {
-    const animation = Animated.timing(progress, {
-      toValue: 1,
-      duration: recap ? 220 : 180,
-      easing: Easing.bezier(0.22, 0.61, 0.36, 1),
-      useNativeDriver: Platform.OS !== "web",
-    });
-    const settle = () => {
-      animation.stop();
-      progress.setValue(1);
-    };
-    if (AppState.currentState !== "active") settle();
-    else animation.start();
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") settle();
-    });
-    return () => {
-      subscription.remove();
-      animation.stop();
-    };
-  }, [progress, recap]);
-  return (
-    <Animated.View
-      style={{
-        opacity: progress,
-        transform: spatial
-          ? recap
-            ? [
-                {
-                  scale: progress.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.96, 1],
-                  }),
-                },
-              ]
-            : [
-                {
-                  translateY: progress.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [8, 0],
-                  }),
-                },
-              ]
-          : [],
-      }}
-    >
-      {children}
-    </Animated.View>
-  );
 }
 
 function resolvePracticeDrill(
@@ -322,6 +256,32 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
     navigation.replace("Recap", { id: active.id, celebrate: true });
     return true;
   };
+  const next = (expected: Active) => {
+    if (exitPrompt.current || skipPrompt.current || exitBypass.current) return false;
+    const live = clock.current();
+    if (
+      !live ||
+      !practiceBlockEnded(expected) ||
+      !practiceBlockEnded(live) ||
+      !samePracticeBlock(live, expected)
+    )
+      return false;
+    const command = advancePractice(live, expected);
+    if (!command || command.kind !== "advance") return false;
+    clock.commit(command.active);
+    return true;
+  };
+  useNextPracticeDrill({
+    active: a,
+    focused,
+    blocked:
+      exitPrompt.current ||
+      Boolean(skipPrompt.current) ||
+      backgroundClockBusy ||
+      startCountdown.busy,
+    current: clock.current,
+    advance: next,
+  });
   useFinalPracticeCompletion({
     active: a,
     focused,
@@ -337,8 +297,8 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
     },
   });
 
-  // The final timer hands off directly; never paint an extra Finish-session stop.
-  if (finalPracticeBlockEnded(a))
+  // Ended timers hand off directly to the next setup or the final recap.
+  if (practiceBlockEnded(a))
     return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
   if (!a || !d)
@@ -354,22 +314,11 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
       </Page>
     );
   const timed = a.warmed && a.phase === "timer";
-  const complete = timed && a.remaining <= 0;
-  const completedWork = complete && currentDrillResult(a)?.status === "done";
-  const upcoming = resolvePracticeDrill(a, a.index + 1, drills);
   const set = a.setClock;
   const totalSets = timed
     ? (set?.work.length ?? 1)
     : practiceSetWork(a.duration, d.rawTarget).length;
   const explanation = practiceDrillDescription(d, locale);
-  const next = (skip = false, current?: Active) => {
-    const live = clock.current();
-    if (!samePracticeBlock(live, a)) return;
-    const command = advancePractice(live, current ?? a, skip);
-    if (!command) return;
-    if (command.kind === "finish") finish(command.active, live);
-    else clock.commit(command.active);
-  };
   const startBlock = () => {
     const live = clock.current();
     if (!live || live !== a || live.phase === "timer" || exitPrompt.current) return;
@@ -437,13 +386,9 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
         label={
           !timed
             ? checklistCopy.startDrill
-            : complete
-              ? upcoming
-                ? text("Next drill")
-                : text("Finish session")
-              : a.running
-                ? text("Pause")
-                : text("Resume")
+            : a.running
+              ? text("Pause")
+              : text("Resume")
         }
         disabled={!timed && (backgroundClockBusy || startCountdown.busy)}
         feedback={!timed ? false : "light"}
@@ -454,18 +399,14 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
                 { name: drillName(d, locale), time: time(a.duration) },
                 locale,
               )
-            : complete
-              ? upcoming
-                ? template("practice.next", { name: drillName(upcoming, locale) }, locale)
-                : text("Finish and save session")
-              : a.running
-                ? text("Pause practice timer")
-                : text("Resume practice timer")
+            : a.running
+              ? text("Pause practice timer")
+              : text("Resume practice timer")
         }
-        icon={!timed ? Play : complete ? ArrowRight : a.running ? Pause : Play}
-        onPress={!timed ? startBlock : complete ? () => next() : toggle}
+        icon={!timed ? Play : a.running ? Pause : Play}
+        onPress={!timed ? startBlock : toggle}
       />
-      {timed && !complete && !startCountdown.countdown ? (
+      {timed && !startCountdown.countdown ? (
         <View style={{ alignItems: "center" }}>
           <Link
             label={a.setClock?.phase === "rest" ? flow.skipRest : flow.skipSet}
@@ -493,60 +434,42 @@ export function Practice({ navigation, route }: { navigation: any; route?: any }
             <PracticeDrillVideo key={`${a.id}:${a.index}`} id={d.id} />
           ) : null}
           <Text style={s.body}>{explanation}</Text>
-          {complete ? (
-            <CompletionReveal reducedMotion={reducedMotion}>
-              <View style={{ alignItems: "center", gap: 12, paddingVertical: 12 }}>
-                {completedWork ? (
-                  <CircleCheck size={30} color={C.success} strokeWidth={1.8} />
-                ) : null}
-                <Text accessibilityRole="header" style={s.h1}>
-                  {completedWork ? text("Drill complete") : flow.drillFinished}
-                </Text>
-                {upcoming ? (
-                  <Text style={s.body}>
-                    {text("Next drill")}: {drillName(upcoming, locale)}
-                  </Text>
-                ) : null}
-              </View>
-            </CompletionReveal>
-          ) : (
-            <View
-              style={{ alignItems: "center", gap: 8, paddingVertical: compact ? 0 : 8 }}
+          <View
+            style={{ alignItems: "center", gap: 8, paddingVertical: compact ? 0 : 8 }}
+          >
+            <Text accessibilityRole="header" style={s.h1}>
+              {rest ? flow.rest : flow.set((set?.index ?? 0) + 1, totalSets)}
+            </Text>
+            <PracticeTimerValue
+              stamp={`${a.id}:${a.index}:${a.ids[a.index]}:${set?.index ?? 0}:${set?.phase ?? "work"}:${Math.ceil(countdown)}:${a.running}`}
+              enabled={focused && timed && a.running && !rest}
+              onPresented={() => clock.presented(a)}
+              accessibilityRole="timer"
+              accessibilityLabel={
+                timed ? flow.remaining(time(countdown)) : flow.readyTimer
+              }
+              adjustsFontSizeToFit
+              minimumFontScale={0.65}
+              numberOfLines={1}
+              style={{
+                fontFamily: "IBMPlexMono_500Medium",
+                fontSize: compact ? 72 : 88,
+                lineHeight: compact ? 94 : 112,
+                fontVariant: ["tabular-nums"],
+                letterSpacing: -2,
+                color: rest ? C.green : C.ink,
+                width: "100%",
+                textAlign: "center",
+              }}
             >
-              <Text accessibilityRole="header" style={s.h1}>
-                {rest ? flow.rest : flow.set((set?.index ?? 0) + 1, totalSets)}
+              {time(countdown)}
+            </PracticeTimerValue>
+            {timed && !a.running ? (
+              <Text accessibilityLiveRegion="polite" style={s.small}>
+                {text("Paused")}
               </Text>
-              <PracticeTimerValue
-                stamp={`${a.id}:${a.index}:${a.ids[a.index]}:${set?.index ?? 0}:${set?.phase ?? "work"}:${Math.ceil(countdown)}:${a.running}`}
-                enabled={focused && timed && a.running && !rest}
-                onPresented={() => clock.presented(a)}
-                accessibilityRole="timer"
-                accessibilityLabel={
-                  timed ? flow.remaining(time(countdown)) : flow.readyTimer
-                }
-                adjustsFontSizeToFit
-                minimumFontScale={0.65}
-                numberOfLines={1}
-                style={{
-                  fontFamily: "IBMPlexMono_500Medium",
-                  fontSize: compact ? 72 : 88,
-                  lineHeight: compact ? 94 : 112,
-                  fontVariant: ["tabular-nums"],
-                  letterSpacing: -2,
-                  color: rest ? C.green : C.ink,
-                  width: "100%",
-                  textAlign: "center",
-                }}
-              >
-                {time(countdown)}
-              </PracticeTimerValue>
-              {timed && !a.running ? (
-                <Text accessibilityLiveRegion="polite" style={s.small}>
-                  {text("Paused")}
-                </Text>
-              ) : null}
-            </View>
-          )}
+            ) : null}
+          </View>
         </Page>
       </BlurTargetView>
       {startCountdown.countdown ? (

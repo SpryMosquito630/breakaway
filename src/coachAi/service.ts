@@ -1,3 +1,5 @@
+import { accountServiceMatches, accountAuthorization } from "./accountServiceContract";
+import { ACCOUNT_AI_CONFIG, ACCOUNT_AI_REQUESTED } from "../config/accountAi";
 import { guardianServiceSupported } from "./guardianConsent";
 import { getPlayerAiSession } from "./playerAccount";
 import { readHostedServiceUsage } from "./usageTransport";
@@ -43,6 +45,7 @@ import {
 } from "./pairStore";
 import {
   ServiceError,
+  requireGradedShotReview,
   readServiceResponse,
   assertCoachRequestIdentity,
   type CoachRequestIdentity,
@@ -54,11 +57,14 @@ import type { ImagePickerAsset } from "expo-image-picker";
 import { prepareShotReviewConnection } from "./shotReviewPreparation";
 import { clipLimits, ClipValidationError } from "./clipValidation";
 export { ClipValidationError } from "./clipValidation";
-export const CLIP_LIMITS = clipLimits(Boolean(HOSTED_ANALYSIS_CONFIG));
+export const CLIP_LIMITS = clipLimits(
+  Boolean(HOSTED_ANALYSIS_CONFIG || ACCOUNT_AI_CONFIG),
+);
 export type ServiceState = {
   base: string;
   token: string;
   hosted?: boolean;
+  accountHosted?: boolean;
   hostedCoach?: boolean;
   hostedAgeBand?: AgeBand;
   chatUserDailyLimit?: number;
@@ -120,7 +126,7 @@ export async function discoverCoachService(
   signal?: AbortSignal,
   ageBand?: AgeBand,
 ): Promise<ServiceState | null> {
-  if (!HOSTED_COACH_REQUESTED) return discoverService(signal);
+  if (ACCOUNT_AI_REQUESTED || !HOSTED_COACH_REQUESTED) return discoverService(signal);
   const config = HOSTED_COACH_CONFIG;
   if (!config) return null;
   return discoverHostedCoach(config.base, ageBand, signal, fetch);
@@ -128,19 +134,23 @@ export async function discoverCoachService(
 export async function discoverService(
   signal?: AbortSignal,
 ): Promise<ServiceState | null> {
-  const hosted = HOSTED_ANALYSIS_CONFIG;
-  if (HOSTED_ANALYSIS_REQUESTED && !hosted) return null;
-  const base = hosted?.base ?? baseURL();
-  const token = hosted ? "" : process.env.EXPO_PUBLIC_ANALYSIS_TOKEN;
-  if (!base || (!hosted && !token)) return null;
+  const account = ACCOUNT_AI_CONFIG;
+  if (ACCOUNT_AI_REQUESTED && !account) return null;
+  const hosted = account ? null : HOSTED_ANALYSIS_CONFIG;
+  if (!account && HOSTED_ANALYSIS_REQUESTED && !hosted) return null;
+  const base = account?.base ?? hosted?.base ?? baseURL();
+  const token = hosted || account ? "" : process.env.EXPO_PUBLIC_ANALYSIS_TOKEN;
+  if (!base || (!hosted && !account && !token)) return null;
   const response = await fetch(`${base}/health`, { signal, redirect: "error" });
   const body = await response.json();
   if (hosted && (body.hosted !== true || body.authentication !== "firebase")) return null;
+  if (account && !accountServiceMatches(body)) return null;
   return response.ok && body.available
     ? {
         base,
         token: token ?? "",
         hosted: Boolean(hosted),
+        accountHosted: Boolean(account),
         aiAvailable: body.aiAvailable === true,
         chatAvailable: body.chatAvailable === true,
         chatProvider: body.chatProvider === "gemini" ? "gemini" : "openai",
@@ -205,6 +215,8 @@ export async function requestService<T>(
           "This analysis result could not be validated. Retry your video.",
           "invalid_analysis_result",
         );
+      if (path === "shot-review")
+        requireGradedShotReview(value, typeof duration === "number" ? duration : NaN);
       if (
         path === "shot-review" &&
         (!shotReviewProvider(service) ||
@@ -301,7 +313,9 @@ async function performServiceRequest<T>(
       }),
     );
   }
-  const guardedLocal = ["chat", "shot-review", "coach", "food", "usage"].includes(path);
+  const guardedLocal =
+    ["chat", "shot-review", "coach", "food", "usage"].includes(path) ||
+    (service.accountHosted === true && path === "pose");
   const expectedPairRevision = service.accountRequired
     ? undefined
     : (identity?.pairRevision ??
@@ -351,11 +365,15 @@ async function performServiceRequest<T>(
     signal,
     redirect: "error",
     headers: {
-      Authorization: `Bearer ${service.token}`,
-      ...(["chat", "shot-review", "coach", "food"].includes(path) && hostedRequestId
+      ...(service.accountHosted
+        ? accountAuthorization(userToken)
+        : { Authorization: `Bearer ${service.token}` }),
+      ...((["chat", "shot-review", "coach", "food"].includes(path) ||
+        (service.accountHosted && path === "pose")) &&
+      hostedRequestId
         ? { "X-Request-ID": hostedRequestId }
         : {}),
-      ...(userToken ? { "X-User-Token": userToken } : {}),
+      ...(userToken && !service.accountHosted ? { "X-User-Token": userToken } : {}),
       ...(["chat", "shot-review", "coach", "food", "usage"].includes(path) &&
       COACH_DEV_ENABLED &&
       !service.accountRequired &&

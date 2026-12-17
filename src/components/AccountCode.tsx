@@ -1,11 +1,18 @@
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
+  AppState,
+  Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { emailCodeLength, maskedCodeEmail, sanitizeEmailCode } from "../domain/emailCode";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { accountEntryCopy } from "../i18n/accountEntry";
 import { socialCopy } from "../i18n/social";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -16,28 +23,66 @@ import { haptic } from "../utils/haptics";
 export function AccountCode({
   email,
   code,
+  error,
   onChangeCode,
   onVerify,
   onResend,
-  onChangeEmail,
-  onRecovery,
   busy,
   resendSeconds,
 }: {
   email: string;
   code: string;
+  error?: string;
   onChangeCode: (value: string) => void;
   onVerify: () => void;
   onResend: () => void;
-  onChangeEmail: () => void;
-  onRecovery: () => void;
   busy: boolean;
   resendSeconds: number;
 }) {
   const { C } = useTheme();
   const { locale } = useLocale();
   const copy = accountEntryCopy(locale);
-  const validCode = /^\d{6,10}$/.test(code.trim());
+  const [focused, setFocused] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [shake] = useState(() => new Animated.Value(0));
+  const hadError = useRef(!!error);
+  useEffect(() => {
+    const rejected = !!error && !hadError.current;
+    hadError.current = !!error;
+    shake.stopAnimation();
+    shake.setValue(0);
+    if (!rejected || reducedMotion) return;
+    const motion = Animated.sequence(
+      [
+        [12, 50],
+        [-12, 100],
+        [8, 100],
+        [-4, 100],
+        [0, 50],
+      ].map(([toValue, duration]) =>
+        Animated.timing(shake, {
+          toValue,
+          duration,
+          easing: Easing.bezier(0.77, 0, 0.175, 1),
+          useNativeDriver: Platform.OS !== "web",
+        }),
+      ),
+    );
+    const reset = () => {
+      motion.stop();
+      shake.setValue(0);
+    };
+    const state = AppState.addEventListener("change", (value) => {
+      if (value !== "active") reset();
+    });
+    motion.start();
+    return () => {
+      state.remove();
+      reset();
+    };
+  }, [error, code, reducedMotion, shake]);
+  const validCode = code.length === emailCodeLength && /^\d+$/.test(code);
+  const activeDigit = Math.min(code.length, emailCodeLength - 1);
   function verify() {
     if (busy || !validCode) return;
     haptic("light");
@@ -48,28 +93,77 @@ export function AccountCode({
       <Text accessibilityRole="header" style={[styles.title, { color: C.ink }]}>
         {copy.codeTitle}
       </Text>
-      <Text style={[styles.email, { color: C.ink }]}>{email}</Text>
-      <Text style={[styles.hint, { color: C.muted }]}>{copy.codeRequest}</Text>
-      <TextInput
-        accessibilityLabel={socialCopy("emailCode", locale)}
-        placeholder={socialCopy("emailCode", locale)}
-        placeholderTextColor={C.muted}
-        value={code}
-        onChangeText={(value) => onChangeCode(value.replace(/\D/g, "").slice(0, 10))}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        autoComplete="one-time-code"
-        autoFocus
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={10}
-        editable={!busy}
-        returnKeyType="done"
-        onSubmitEditing={verify}
-        selectionColor={C.green}
-        cursorColor={C.green}
-        style={[styles.input, { backgroundColor: C.soft, color: C.ink }]}
-      />
+      <View style={styles.codeGroup}>
+        <Text style={[styles.hint, { color: C.muted }]}>
+          {copy.codeSentTo(maskedCodeEmail(email))}
+        </Text>
+        <Animated.View style={[styles.codeField, { transform: [{ translateX: shake }] }]}>
+          <View
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+            pointerEvents="none"
+            style={styles.digits}
+          >
+            {Array.from({ length: emailCodeLength }, (_, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.digit,
+                  {
+                    backgroundColor: C.soft,
+                    borderColor: error
+                      ? C.danger
+                      : focused && index === activeDigit
+                        ? C.focus
+                        : C.soft,
+                  },
+                ]}
+              >
+                <Text
+                  maxFontSizeMultiplier={1.5}
+                  style={[styles.digitText, { color: error ? C.danger : C.ink }]}
+                >
+                  {code[index] ?? ""}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <TextInput
+            accessibilityLabel={copy.codeField}
+            accessibilityHint={error}
+            aria-invalid={!!error}
+            value={code}
+            onChangeText={(value) => onChangeCode(sanitizeEmailCode(value))}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete="one-time-code"
+            autoFocus
+            autoCapitalize="none"
+            autoCorrect={false}
+            // Permit spaces/hyphens in a full paste before reducing it to eight digits.
+            maxLength={emailCodeLength * 3}
+            editable={!busy}
+            onSubmitEditing={verify}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            caretHidden
+            underlineColorAndroid="transparent"
+            selectionColor="transparent"
+            style={[styles.nativeInput, Platform.OS === "web" && styles.webInput]}
+          />
+        </Animated.View>
+        {error ? (
+          <Text
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            style={[styles.error, { color: C.danger }]}
+          >
+            {error}
+          </Text>
+        ) : null}
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: busy || !validCode, busy }}
@@ -93,7 +187,7 @@ export function AccountCode({
         accessibilityState={{ disabled: busy || resendSeconds > 0 }}
         disabled={busy || resendSeconds > 0}
         onPress={onResend}
-        style={styles.link}
+        style={styles.resend}
       >
         <Text
           style={[styles.linkLabel, { color: resendSeconds > 0 ? C.muted : C.green }]}
@@ -101,24 +195,12 @@ export function AccountCode({
           {resendSeconds > 0 ? copy.resendIn(resendSeconds) : copy.resend}
         </Text>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={onChangeEmail} style={styles.link}>
-        <Text style={[styles.linkLabel, { color: C.green }]}>{copy.backToEmail}</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        accessibilityState={{ disabled: busy }}
-        onPress={onRecovery}
-        style={styles.link}
-      >
-        <Text style={[styles.linkLabel, { color: C.muted }]}>{copy.recovery}</Text>
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { width: "100%", paddingTop: 32, gap: 12 },
+  content: { width: "100%", paddingTop: 24 },
   title: {
     fontFamily: systemFontFamily,
     fontSize: 26,
@@ -127,37 +209,63 @@ const styles = StyleSheet.create({
     textAlign: "center",
     letterSpacing: -0.4,
   },
-  email: {
+  codeGroup: { marginTop: 40 },
+  error: {
     fontFamily: systemFontFamily,
-    fontSize: 17,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
     textAlign: "center",
-    marginTop: 4,
+    marginTop: 16,
   },
   hint: {
     fontFamily: systemFontFamily,
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",
-    marginBottom: 8,
+    marginBottom: 16,
   },
-  input: {
-    fontFamily: systemFontFamily,
-    fontSize: 22,
-    lineHeight: 28,
-    minHeight: 52,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+  codeField: { position: "relative", height: 56 },
+  digits: { flexDirection: "row", gap: 6, height: "100%" },
+  digit: {
+    flex: 1,
+    minWidth: 0,
     borderRadius: 10,
-    textAlign: "center",
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  digitText: {
+    fontFamily: systemFontFamily,
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: "600",
     fontVariant: ["tabular-nums"],
-    letterSpacing: 3,
+  },
+  nativeInput: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "transparent",
+    color: "transparent",
+    fontSize: 1,
+  },
+  webInput: { outlineWidth: 0 },
+  resend: {
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    marginTop: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
   primary: {
     minHeight: 48,
     borderRadius: 10,
     paddingHorizontal: 20,
     paddingVertical: 12,
+    marginTop: 24,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -171,17 +279,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     flexShrink: 1,
   },
-  link: {
-    minHeight: 48,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   linkLabel: {
     fontFamily: systemFontFamily,
-    fontSize: 15,
+    fontSize: 17,
     lineHeight: 24,
+    fontWeight: "600",
     textAlign: "center",
   },
 });

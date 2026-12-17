@@ -28,10 +28,6 @@ const copy = {
   playerProfile: ["Player profile", "Perfil de jugador"],
   trophyCase: ["Trophy case", "Vitrina de trofeos"],
   realPlayers: ["Players", "Jugadores"],
-  starterProfileBody: [
-    "Starter profile with illustrative XP. Following is unavailable.",
-    "Perfil inicial con XP de ejemplo. No se puede seguir este perfil.",
-  ],
   sharedUnavailable: [
     "Player connections are being set up. Your training and trophies stay available.",
     "Las conexiones entre jugadores se están configurando. Tu entrenamiento y tus trofeos siguen disponibles.",
@@ -47,13 +43,6 @@ const copy = {
     "Inicia sesión para unirte a la liga semanal.",
   ],
   createPlayerProfile: ["Create player profile", "Crear perfil de jugador"],
-  previewLeague: ["Preview league", "Vista previa de la liga"],
-  leaguePreviewLabel: [
-    "Preview · sample standings",
-    "Vista previa · clasificación de ejemplo",
-  ],
-  closeLeaguePreview: ["Close preview", "Cerrar vista previa"],
-  sampleProfileLabel: ["Preview · sample profile", "Vista previa · perfil de ejemplo"],
   sharedProgress: ["Overview", "Resumen"],
   sharedRatingsUnavailable: ["Ratings not shared", "Puntuaciones no compartidas"],
   earnedAchievements: ["Earned achievements", "Logros desbloqueados"],
@@ -66,8 +55,6 @@ const copy = {
     "Shared progress couldn't be loaded.",
     "No se pudo cargar el progreso compartido.",
   ],
-  backToStandings: ["Back to standings", "Volver a la clasificación"],
-  samplePlayer: ["Sample player", "Jugador de ejemplo"],
   savingTraining: ["Saving training…", "Guardando entrenamiento…"],
   trainingNotSaved: [
     "Training hasn't saved yet.",
@@ -138,8 +125,8 @@ const copy = {
     "Únete a la clasificación semanal con un apodo público.",
   ],
   joinBody: [
-    "Choose a public name and username. Joining shares your chosen avatar, total XP, current streak, earned achievements, player-card ratings, league and Top 3 finishes. Your email, photo and private training notes stay private.",
-    "Elige un nombre público y un nombre de usuario. Al unirte, compartes el avatar que elijas, tu XP total, racha actual, logros desbloqueados, puntuaciones de la tarjeta, liga y puestos entre los tres primeros. Tu correo, foto y notas privadas no se comparten.",
+    "Creating your profile shares this name, your avatar, XP, streak, achievements, player-card ratings and league results with other players. Your email, photo and training notes stay private.",
+    "Al crear tu perfil, compartes este nombre, tu avatar, XP, racha, logros, puntuaciones de la tarjeta y resultados de liga con otros jugadores. Tu correo, foto y notas de entrenamiento siguen siendo privados.",
   ],
   aliasHint: [
     "Use a nickname; avoid your full name.",
@@ -231,10 +218,6 @@ const copy = {
   ],
   recentWeeks: ["Recent weeks", "Semanas recientes"],
   close: ["Close", "Cerrar"],
-  leagueDisclosure: [
-    "Illustrative scores don’t affect rankings.",
-    "Los puntos de ejemplo no afectan a la clasificación.",
-  ],
   promotion: ["Top 11 advance", "Los 11 primeros ascienden"],
   demotion: ["Bottom 4 move down", "Los 4 últimos descienden"],
   promotionZone: ["Promotion zone", "Zona de ascenso"],
@@ -253,6 +236,13 @@ const copy = {
     "No se pudieron guardar los trofeos. Toca para reintentar.",
   ],
   followers: ["Followers", "Seguidores"],
+  onlyYourFollowShown: ["Only your follow is shown.", "Solo se muestra tu seguimiento."],
+  playerFollowingUnavailable: [
+    "This player's following list isn't available.",
+    "La lista de personas que sigue este jugador no está disponible.",
+  ],
+  noPlayerFollowers: ["No followers to show", "No hay seguidores que mostrar"],
+  noPlayerFollowing: ["No following to show", "No hay personas seguidas que mostrar"],
   following: ["Following", "Siguiendo"],
   league: ["League", "Liga"],
   achievements: ["Your trophy case", "Tus trofeos"],
@@ -269,6 +259,7 @@ const copy = {
   streakDays: ["days", "días"],
   earned: ["Earned", "Conseguido"],
   locked: ["Locked", "Bloqueado"],
+  lockedLeague: ["Locked league", "Liga bloqueada"],
   practiceDays: ["Practice days", "Días de práctica"],
   lifetimeXP: ["Lifetime XP", "XP total"],
   totalXP: ["Total XP", "XP total"],
@@ -371,30 +362,6 @@ export function achievementTier(tier: Achievement["tier"], locale: Locale) {
 
 export function achievementLevel(level: number, locale: Locale) {
   return `${locale === "es" ? "Nivel" : "Level"} ${level}`;
-}
-
-export function practicePlayerName(number: number, _locale: Locale) {
-  return (
-    [
-      "Maya R.",
-      "Theo K.",
-      "Jordan B.",
-      "Ari S.",
-      "Luca M.",
-      "Alex P.",
-      "Sam D.",
-      "Nico T.",
-      "Charlie W.",
-      "Dani L.",
-      "Jamie C.",
-      "Robin F.",
-      "Ellis N.",
-      "Casey H.",
-      "Remy A.",
-      "Taylor J.",
-      "Morgan V.",
-    ][number - 1] ?? ""
-  );
 }
 
 export function leagueTierName(tier: string, locale: Locale) {

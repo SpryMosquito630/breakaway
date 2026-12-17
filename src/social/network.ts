@@ -60,6 +60,7 @@ export const socialNetwork: SocialNetwork = {
   verifyEmailCode: (email, code) => connection().verifyEmailCode(email, code),
   cancelEmailCode: () => socialConnection?.cancelEmailCode() ?? "idle",
   signIn: (email, password) => connection().signIn(email, password),
+  cancelPasswordSignIn: () => socialConnection?.cancelPasswordSignIn() ?? "idle",
   signUp: (email, password) => connection().signUp(email, password),
   signOut: async () => {
     if (socialConnection) await socialConnection.signOut();

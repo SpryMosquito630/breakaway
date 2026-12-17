@@ -46,6 +46,7 @@ export function CoachPermissionPopup({
   const [guardianAttested, setGuardianAttested] = useState(false);
   const [includeSavedTraining, setIncludeSavedTraining] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [privacyDetails, setPrivacyDetails] = useState(false);
   const epoch = useRef(0);
   const finishing = useRef(false);
   const delivered = useRef(false);
@@ -67,6 +68,7 @@ export function CoachPermissionPopup({
     delivered.current = false;
     operationPermissionRevision.current = null;
     setBusy(false);
+    setPrivacyDetails(false);
     setGuardianAttested(false);
     setIncludeSavedTraining(false);
     return () => {
@@ -138,59 +140,35 @@ export function CoachPermissionPopup({
               )}
             </Text>
             {ageBand === "13to17" ? (
-              <>
-                <Text style={s.body}>{guardianText.handToParent}</Text>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={guardianText.declaration}
-                  accessibilityState={{ checked: guardianAttested, disabled: busy }}
-                  disabled={busy}
-                  onPress={() => setGuardianAttested((value) => !value)}
-                  style={{
-                    minHeight: 48,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 12,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderWidth: 1,
-                      borderColor: C.lineStrong,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {guardianAttested ? <Check size={18} color={C.green} /> : null}
-                  </View>
-                  <Text style={[s.body, { flex: 1 }]}>{guardianText.declaration}</Text>
-                </Pressable>
-                <Text style={s.small}>
-                  {onGuardianDecision
-                    ? guardianText.accountDeclaration
-                    : guardianText.localOnly}
-                </Text>
-              </>
+              <Text style={s.body}>{guardianText.handToParent}</Text>
             ) : null}
-            <Text style={s.body}>
-              {ageBand === "adult"
-                ? text(
-                    "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.",
-                  )
-                : guardianText.sharing}
-            </Text>
-            <Text style={s.small}>
-              {text(
-                "OpenAI normally keeps safety logs up to 30 days, or longer for legal or safety reasons.",
-              )}
-            </Text>
-            {ageBand === "13to17" ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={s.body}>{guardianText.saved}</Text>
-                  <Text style={s.small}>{guardianText.savedDetails}</Text>
+            <View style={styles.section}>
+              <Text accessibilityRole="header" style={s.h3}>
+                {text("Sent to OpenAI")}
+              </Text>
+              <Text style={s.body}>
+                {ageBand === "adult"
+                  ? text("Questions, recent replies, position and training focus.")
+                  : guardianText.sharing}
+              </Text>
+              <Text style={s.small}>{text("Avoid private details.")}</Text>
+            </View>
+            {ageBand === "adult" ? (
+              <View style={styles.section}>
+                <Text accessibilityRole="header" style={s.h3}>
+                  {text("Saved training")}
+                </Text>
+                <Text style={s.body}>
+                  {text(
+                    "Includes your saved plan and recent training progress automatically.",
+                  )}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.savedChoice}>
+                <View style={[styles.section, styles.grow]}>
+                  <Text style={s.h3}>{guardianText.saved}</Text>
+                  <Text style={s.small}>{guardianText.savedSummary}</Text>
                 </View>
                 <Switch
                   accessibilityLabel={guardianText.saved}
@@ -199,12 +177,70 @@ export function CoachPermissionPopup({
                   onValueChange={setIncludeSavedTraining}
                 />
               </View>
+            )}
+            {ageBand === "13to17" ? (
+              <View style={styles.section}>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={guardianText.declaration}
+                  accessibilityState={{ checked: guardianAttested, disabled: busy }}
+                  disabled={busy}
+                  onPress={() => setGuardianAttested((value) => !value)}
+                  style={styles.attestation}
+                >
+                  <View style={[styles.checkbox, { borderColor: C.lineStrong }]}>
+                    {guardianAttested ? <Check size={18} color={C.green} /> : null}
+                  </View>
+                  <Text style={[s.body, styles.grow]}>{guardianText.declaration}</Text>
+                </Pressable>
+                <Text style={s.small}>
+                  {onGuardianDecision
+                    ? guardianText.accountDeclaration
+                    : guardianText.localOnly}
+                </Text>
+              </View>
             ) : null}
-            <Text style={s.small}>
-              {text(
-                "Breakaway's cached replies expire after 24 hours; deletion can take longer.",
-              )}
-            </Text>
+            <View style={styles.section}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: privacyDetails }}
+                onPress={() => setPrivacyDetails((value) => !value)}
+                style={styles.detailsToggle}
+              >
+                <Text style={[s.h3, { color: C.green }]}>
+                  {text(
+                    privacyDetails
+                      ? "Hide storage and privacy details"
+                      : "Storage and privacy details",
+                  )}
+                </Text>
+              </Pressable>
+              {privacyDetails ? (
+                <View style={styles.details}>
+                  {ageBand === "13to17" ? (
+                    <Text style={s.small}>{guardianText.savedDetails}</Text>
+                  ) : null}
+                  <Text style={s.small}>
+                    {text(
+                      "OpenAI normally keeps safety logs up to 30 days, or longer for legal or safety reasons.",
+                    )}
+                  </Text>
+                  <Text style={s.small}>
+                    {text(
+                      "Breakaway's cached replies expire after 24 hours; deletion can take longer.",
+                    )}
+                  </Text>
+                  <Link
+                    label={text("Privacy details")}
+                    onPress={() => {
+                      void Linking.openURL(
+                        "https://developers.openai.com/api/docs/guides/your-data",
+                      ).catch(() => {});
+                    }}
+                  />
+                </View>
+              ) : null}
+            </View>
             {ageBand === "adult" && !onlineReady ? (
               <Text style={s.small}>
                 {text(
@@ -212,14 +248,6 @@ export function CoachPermissionPopup({
                 )}
               </Text>
             ) : null}
-            <Link
-              label={text("Privacy details")}
-              onPress={() => {
-                void Linking.openURL(
-                  "https://developers.openai.com/api/docs/guides/your-data",
-                ).catch(() => {});
-              }}
-            />
           </ScrollView>
           <View style={styles.actions}>
             <Button
@@ -254,5 +282,23 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   content: { padding: 20, gap: 12 },
+  section: { gap: 4 },
+  grow: { flex: 1 },
+  savedChoice: { flexDirection: "row", alignItems: "center", gap: 12 },
+  attestation: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  detailsToggle: { minHeight: 48, justifyContent: "center" },
+  details: { gap: 8 },
   actions: { padding: 20, paddingTop: 4, gap: 12 },
 });

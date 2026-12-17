@@ -9,7 +9,7 @@ import {
 } from "../src/avatar/preset";
 import { leagueSelfAvatarSeed } from "../src/avatar/leagueSelfAvatar";
 import type { LocalSnapshot } from "../src/features/localStoreCore";
-import { createLeaguePreview } from "../src/social/leaguePreview";
+import { createLeaguePreview } from "./helpers/leagueFixture";
 import { leaguePlayerAvatarSeed } from "../src/social/leagueOpponentAvatar";
 import { leagueZoneMarkers } from "../src/social/leaguePresentation";
 import { socialCopy } from "../src/i18n/social";
@@ -119,7 +119,7 @@ test("the actual own avatar component fences account verification, loading and a
   }
 });
 
-test("actual League rows reserve local state for the real self and never mount it in previews", () => {
+test("actual League rows reserve local state for the real self, never generated opponents", () => {
   const scope = {
     React,
     useTheme: () => ({ C: {}, s: {} }),
@@ -141,6 +141,11 @@ test("actual League rows reserve local state for the real self and never mount i
     Medal: "Medal",
     SocialAvatar: "SocialAvatar",
     LeagueSelfAvatar: "LeagueSelfAvatar",
+    Svg: "Svg",
+    Defs: "Defs",
+    LinearGradient: "LinearGradient",
+    Rect: "Rect",
+    Stop: "Stop",
   };
   const renderList = compile("src/screens/Social.tsx", "LeagueStandings", scope);
   const renderRow = compile("src/screens/Social.tsx", "StandingRow", scope);
@@ -174,10 +179,6 @@ test("actual League rows reserve local state for the real self and never mount i
   assert.equal(missingHandleAvatar.props.fallback, "initial");
   for (const row of rows.filter((row) => !row.props.self))
     assert.equal(find(renderRow(row.props), "LeagueSelfAvatar").length, 0);
-  for (const row of find(renderList({ league, selfId, preview: true }), "StandingRow")) {
-    assert.equal(row.props.avatarOwner, undefined);
-    assert.equal(find(renderRow(row.props), "LeagueSelfAvatar").length, 0);
-  }
   const computerSelf = find(
     renderList({ league, selfId: league.items[0].player.id }),
     "StandingRow",

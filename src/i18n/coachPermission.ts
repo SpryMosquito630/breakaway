@@ -1,5 +1,20 @@
 import type { Locale } from "./catalog";
 const spanish = {
+  "Sent to OpenAI": "Se envía a OpenAI",
+  "Questions, recent replies, position and training focus.":
+    "Preguntas, respuestas recientes, posición y enfoque de entrenamiento.",
+  "Avoid private details.": "Evita los datos privados.",
+  "Saved training": "Entrenamiento guardado",
+  "Includes your saved plan and recent training progress automatically.":
+    "Incluye tu plan guardado y progreso reciente del entrenamiento automáticamente.",
+  "Storage and privacy details": "Detalles de almacenamiento y privacidad",
+  "Hide storage and privacy details": "Ocultar detalles de almacenamiento y privacidad",
+  "You can review or clear Coach permission in Settings.":
+    "Puedes revisar o borrar el permiso del entrenador en Ajustes.",
+  "Saved context excludes names, body measurements, private notes and videos.":
+    "El contexto guardado excluye nombres, medidas corporales, notas privadas y vídeos.",
+  "Includes your saved plan and recent training progress automatically when authorized.":
+    "Incluye tu plan guardado y progreso reciente del entrenamiento automáticamente cuando se autoriza.",
   "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.":
     "El entrenador envía a OpenAI preguntas, respuestas recientes, posición, enfoque de entrenamiento, tu plan guardado y progreso reciente del entrenamiento. Evita los datos privados.",
   "Authorized saved training is included automatically. You can review or clear Coach permission in Settings. Saved context excludes names, body measurements, private notes and videos.":

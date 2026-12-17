@@ -2,7 +2,7 @@
   "expo": {
     "name": "Breakaway",
     "slug": "breakaway",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,7 +13,8 @@
         "UIViewControllerBasedStatusBarAppearance": true,
         "ITSAppUsesNonExemptEncryption": false
       },
-      "icon": "./assets/icon.png"
+      "icon": "./assets/icon.png",
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -70,13 +71,15 @@
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "extra": {
       "eas": {
         "projectId": "d37a05e8-b275-42ad-8519-57ec26d88e7d"
       }
     },
-    "owner": "sprymosquito630"
+    "owner": "sprymosquito630",
+    "scheme": "breakaway"
   }
 }

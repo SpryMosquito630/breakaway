@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { PlayerCardFrame } from "./PlayerCardFrame";
 import { Pencil } from "lucide-react-native";
 import { Image } from "expo-image";
@@ -17,6 +15,7 @@ import { SocialAvatar } from "./SocialAvatar";
 import { AvatarEditorSheet } from "./AvatarEditorSheet";
 import { playerAvatarStore } from "../avatar/store";
 import { useSocial } from "../social/SocialProvider";
+import { playerDisplayName } from "../social/profileCreation";
 import type { AvatarPreset } from "../avatar/preset";
 import { profilePhotoStore, useProfilePhoto } from "../profilePhoto/store";
 import { profilePhotoCopy } from "../i18n/profilePhoto";
@@ -31,13 +30,12 @@ import { skillNames, skillShortNames } from "../i18n/progressCopy";
 import { playerCardStartingLabel, playerCardOverallLabel } from "../i18n/playerCard";
 import { playerCardRatings } from "../domain/playerCardRatings";
 import { skillProfile } from "../domain/skillProfile";
-import { deriveProgression } from "../progression/engine";
 import { haptic } from "../utils/haptics";
 
 // This collectible frame is intentionally separate from the onboarding shield.
-// Untested stats use the saved starting overall; practice XP supplies only the level.
+// Untested stats use the saved starting overall.
 export function ProgressPlayerCard() {
-  const { data, catalog } = useApp();
+  const { data } = useApp();
   const photo = useProfilePhoto();
   const avatar = playerAvatarStore.useStore();
   const social = useSocial();
@@ -61,8 +59,7 @@ export function ProgressPlayerCard() {
     data.profile.startingOverall,
     data.profile.startingStats,
   );
-  const progression = deriveProgression(data, catalog);
-  const name = data.onboardingAnswers?.name?.trim();
+  const name = playerDisplayName(data.onboardingAnswers?.name, social.own?.name);
   const large = fontScale > 1.3;
   const scale = Math.min(width - 40, 420) / 378;
   const styles = useMemo(() => createPlayerCardStyles(scale, large), [scale, large]);
@@ -129,30 +126,6 @@ export function ProgressPlayerCard() {
             </Text>
             <Text style={[styles.overallLabel, { color: muted }]}>
               {locale === "es" ? "GENERAL" : "OVERALL"}
-            </Text>
-          </View>
-          <View
-            accessible
-            accessibilityLabel={`${locale === "es" ? "Nivel de práctica" : "Practice level"} ${progression.level}`}
-            style={styles.level}
-          >
-            <Svg
-              width={22}
-              height={25}
-              viewBox="0 0 22 25"
-              {...(Platform.OS === "web"
-                ? { "aria-hidden": true }
-                : { accessibilityElementsHidden: true })}
-            >
-              <Path
-                d="M11 2 L19 5 L19 14 L11 22 L3 14 L3 5 Z"
-                fill={accent}
-                opacity={0.92}
-              />
-              <Path d="M11 4 L17 6.2 L17 13.2 L11 19.5 Z" fill="#0A2010" />
-            </Svg>
-            <Text style={[styles.levelLabel, { color: muted }]}>
-              {locale === "es" ? "NIV" : "LVL"} {progression.level}
             </Text>
           </View>
         </View>
@@ -332,21 +305,6 @@ export const createPlayerCardStyles = (scale: number, large: boolean) =>
       fontSize: Math.max(11, 11 * scale),
       lineHeight: Math.max(16, 16 * scale),
       textAlign: "center",
-    },
-    level: {
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 5 * scale,
-      width: 54 * scale,
-      minHeight: 66 * scale,
-      backgroundColor: "#050A07",
-      borderRadius: 9 * scale,
-    },
-    levelLabel: {
-      fontFamily: systemFontFamily,
-      fontWeight: "700",
-      fontSize: Math.max(10, 11 * scale),
-      lineHeight: 15 * scale,
     },
     identity: {
       position: large ? "relative" : "absolute",

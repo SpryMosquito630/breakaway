@@ -8,6 +8,12 @@ export const analysisCoachSpanish = {
   "Cancel analysis": "Cancelar análisis",
   "Shot analysis": "Análisis del tiro",
   "Your feedback": "Tus comentarios",
+  "What you did well": "Lo que hiciste bien",
+  "How to improve": "Cómo mejorar",
+  "Analyze again for a specific improvement.":
+    "Analiza de nuevo para obtener una mejora específica.",
+  "View moment": "Ver momento",
+  "Body position": "Posición corporal",
   "Technique score": "Puntuación de técnica",
   "Pause the clip at this observation.": "Pausar el vídeo en esta observación.",
   "Report options": "Opciones de informes",
@@ -26,6 +32,8 @@ export const analysisCoachSpanish = {
   "No catalog drills match your setup. Update your equipment or space in Training preferences, or browse Drills.":
     "Ningún ejercicio del catálogo se adapta a tu preparación. Actualiza el material o el espacio en Preferencias de entrenamiento, o explora Ejercicios.",
   "Here’s a good place to start.": "Aquí tienes un buen punto de partida.",
+  "Suggested drill": "Ejercicio sugerido",
+  "Start drill": "Iniciar ejercicio",
   "You have no saved skill assessments yet. Open Retest to record a baseline using the instructions for that test.":
     "Aún no tienes pruebas de habilidad guardadas. Abre Repetir la prueba para registrar una referencia siguiendo las instrucciones de esa prueba.",
   "Your plan has no available drills. Open the drill library to choose a practice drill. I can summarize your plan and saved sessions.":
@@ -129,7 +137,23 @@ export const analysisCoachSpanish = {
   "Clear replays": "Borrar repeticiones",
   "Upload video": "Subir vídeo",
   "Choose video": "Elegir vídeo",
+  "See your game clearly": "Ve tu juego con claridad",
+  "Choose a clip to get started.": "Elige un vídeo para empezar.",
+  "Full body": "Cuerpo entero",
+  "Ball visible": "Balón visible",
+  "Side angle": "Vista lateral",
   "Send this video for analysis?": "¿Enviar este vídeo para analizarlo?",
+  Video: "Vídeo",
+  "AI feedback": "Comentarios de IA",
+  Privacy: "Privacidad",
+  "Your full video and any recorded audio go to Breakaway’s Google Cloud service for body tracking.":
+    "Tu vídeo completo y el audio grabado se envían al servicio de Breakaway en Google Cloud para el seguimiento corporal.",
+  "Your full video and any recorded audio go to your connected analysis computer for body tracking.":
+    "Tu vídeo completo y el audio grabado se envían al ordenador de análisis conectado para el seguimiento corporal.",
+  "A player selection also sends its coordinates and a video fingerprint. Your profile and training history are not included.":
+    "Si seleccionas un jugador, también se envían sus coordenadas y una huella del vídeo. No se incluyen tu perfil ni tu historial de entrenamiento.",
+  "Only send footage you have permission to share.":
+    "Envía solo imágenes que tengas permiso para compartir.",
   "Your selected video, including any recorded audio, goes to Breakaway’s Google Cloud service for body tracking. For AI technique feedback, up to 40 reduced-size frames and their timestamps go to Google Gemini. Audio is not sent to Gemini.":
     "El vídeo seleccionado, incluido el audio grabado, se envía al servicio de Breakaway en Google Cloud para realizar el seguimiento corporal. Para recibir comentarios de IA sobre la técnica, se envían a Google Gemini hasta 40 imágenes de tamaño reducido con sus marcas de tiempo. El audio no se envía a Gemini.",
   "Your selected video, including any recorded audio, goes to your connected analysis computer for body tracking. When AI technique review is available, up to 40 reduced-size frames and their timestamps go to Google Gemini. Audio is not sent to Gemini.":
@@ -140,12 +164,16 @@ export const analysisCoachSpanish = {
   "Keep video local": "Mantener el vídeo en el dispositivo",
   "Firebase uses an anonymous ID and app verification to authorize the request.":
     "Firebase utiliza un identificador anónimo y verifica la aplicación para autorizar la solicitud.",
+  "Your verified player account authorizes this request and links it to your daily usage limits.":
+    "Tu cuenta de jugador verificada autoriza esta solicitud y la vincula a tus límites de uso diario.",
   "You may be asked to choose a player before the upload.":
     "Puede que se te pida elegir un jugador antes de enviar el vídeo.",
   "Analysis is optional. Review and save this video on your device, or review sharing before sending it.":
     "El análisis es opcional. Revisa y guarda este vídeo en tu dispositivo, o revisa qué se compartirá antes de enviarlo.",
   Record: "Grabar",
   "Opening…": "Abriendo…",
+  "Choosing or recording a video starts AI analysis. Your video and recorded audio go to Breakaway’s Google Cloud service; up to 40 reduced-size frames and timestamps go to OpenAI, without audio. Your profile and training history are not included. Only choose footage you have permission to share.":
+    "Al elegir o grabar un vídeo, se inicia el análisis con IA. El vídeo y su audio se envían al servicio de Google Cloud de Breakaway; hasta 40 fotogramas reducidos y sus marcas de tiempo se envían a OpenAI, sin audio. No se incluyen tu perfil ni tu historial de entrenamiento. Elige solo vídeos que tengas permiso para compartir.",
   "Keep your body and ball in frame.": "Mantén el cuerpo y el balón dentro del encuadre.",
   "Compare saved clips": "Comparar vídeos guardados",
   "Clear saved replays": "Borrar repeticiones guardadas",
@@ -164,6 +192,14 @@ export const analysisCoachSpanish = {
     "No se pudo restablecer la conexión. Abre tu enlace de vista previa conectada y reinténtalo. El seguimiento corporal puede finalizar.",
   "Technique review is unavailable on this connection. Body tracking can still finish.":
     "La revisión técnica no está disponible con esta conexión. El seguimiento corporal puede finalizar.",
+  "This review has no technique score. Analyze again to estimate the technique visible in your clip.":
+    "Esta revisión no tiene puntuación técnica. Vuelve a analizar para estimar la técnica visible en tu vídeo.",
+  "This clip could not be graded. Record one clear shot with your whole body, the ball and the follow-through visible, then try again.":
+    "No se pudo puntuar este vídeo. Graba un solo tiro con el cuerpo entero, el balón y la continuación del movimiento visibles, y vuelve a intentarlo.",
+  "Estimated from visible technique. Limited views make this score less certain.":
+    "Estimación de la técnica visible. Las vistas limitadas hacen que la puntuación sea menos segura.",
+  "Try analysis again": "Volver a analizar",
+  "Choose a clearer clip": "Elegir un vídeo más claro",
   "The technique review could not be read. Try again.":
     "No se pudo leer la revisión técnica. Inténtalo de nuevo.",
   "The technique review could not be aligned with this video.":
@@ -657,6 +693,8 @@ export function analysisCoachStatus(value: string, locale: Locale): string {
 }
 
 export const analysisCoachTemplates = {
+  "Up to 40 reduced-size frames and timestamps go to {0} for technique feedback. No audio goes to {0}.":
+    "Para recibir comentarios sobre la técnica, se envían a {0} hasta 40 imágenes de tamaño reducido y sus marcas de tiempo. No se envía audio a {0}.",
   "For AI technique feedback, up to 40 reduced-size frames and their timestamps go to {0}. Audio is not sent to {0}.":
     "Para recibir comentarios de IA sobre la técnica, se envían a {0} hasta 40 imágenes de tamaño reducido y sus marcas de tiempo. El audio no se envía a {0}.",
   "One shot · up to {0}s": "Un tiro · hasta {0} s",
@@ -681,6 +719,7 @@ export const analysisCoachTemplates = {
     "Hasta {0} preguntas en línea al día en este dispositivo. Las solicitudes fallidas pueden contar; el entrenamiento de la aplicación sigue disponible.",
   "Open {0} drill and practice timer":
     "Abrir el ejercicio {0} y el temporizador de práctica",
+  "Start drill: {0}": "Iniciar ejercicio: {0}",
   "{0} is in your plan": "{0} está en tu plan",
   "Add {0} to my plan": "Añadir {0} a mi plan",
   "Undo adding {0}": "Deshacer la adición de {0}",
@@ -699,6 +738,8 @@ export const analysisCoachTemplates = {
   "Next {0}": "Siguiente {0}",
   "Step clip {0} back 0.1 seconds": "Retroceder el vídeo {0} 0,1 segundos",
   "Step clip {0} forward 0.1 seconds": "Avanzar el vídeo {0} 0,1 segundos",
+  "Clip {0}: {1}": "Vídeo {0}: {1}",
+  "View {0} evidence": "Ver evidencia de {0}",
   "Clip {0} {1} at {2} seconds": "Vídeo {0}: {1} a los {2} segundos",
   "View {0} at {1} seconds": "Ver {0} a los {1} segundos",
   "View {0} evidence at {1} seconds": "Ver evidencia de {0} a los {1} segundos",

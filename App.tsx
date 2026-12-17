@@ -12,7 +12,6 @@ import {
   PlayerConnections,
   AchievementDetail,
   Achievements,
-  PracticePlayerProfile,
 } from "./src/screens/Social";
 import { socialCopy } from "./src/i18n/social";
 import { trackCopy } from "./src/i18n/achievementTracks";
@@ -71,6 +70,7 @@ import { Practice, Recap } from "./src/screens/Practice";
 import { DevDrillPreview } from "./src/screens/DevDrillPreview";
 import { DevRankUnlockPreview } from "./src/screens/DevRankUnlockPreview";
 import { DevTechniqueScorePreview } from "./src/screens/DevTechniqueScorePreview";
+import { DevSessionCompletionPreview } from "./src/screens/DevSessionCompletionPreview";
 import { Progress, PracticeMilestones, SessionHistory } from "./src/screens/Progress";
 import { Settings, EditPreferences } from "./src/screens/Settings";
 import { CoachExchange } from "./src/screens/CoachExchange";
@@ -381,14 +381,22 @@ function Shell() {
           }}
         >
           <Stack.Navigator
-            screenOptions={({ navigation }) => ({
+            screenOptions={({ navigation, route }) => ({
               headerLeft:
-                Platform.OS === "web"
+                Platform.OS === "web" ||
+                route.name === "PublicPlayerProfile" ||
+                route.name === "LeagueOpponentProfile"
                   ? ({ canGoBack }) =>
                       canGoBack ? (
                         <IconButton
                           label={text("Back")}
                           icon={ArrowLeft}
+                          feedback={
+                            route.name === "PublicPlayerProfile" ||
+                            route.name === "LeagueOpponentProfile"
+                              ? "light"
+                              : undefined
+                          }
                           onPress={() => navigation.goBack()}
                         />
                       ) : null
@@ -477,6 +485,18 @@ function Shell() {
                     locale === "es"
                       ? "Prueba de puntuación técnica"
                       : "Technique score preview",
+                }}
+              />
+            ) : null}
+            {__DEV__ ? (
+              <Stack.Screen
+                name="DevSessionCompletionPreview"
+                component={DevSessionCompletionPreview}
+                options={{
+                  title:
+                    locale === "es"
+                      ? "Prueba de celebración de sesión"
+                      : "Session celebration preview",
                 }}
               />
             ) : null}
@@ -587,17 +607,10 @@ function Shell() {
             <Stack.Screen
               name="PlayerConnections"
               component={PlayerConnections}
-              options={({ route }: any) => ({
-                title: socialCopy(
-                  route.params?.kind === "following" ? "following" : "followers",
-                  locale,
-                ),
-              })}
-            />
-            <Stack.Screen
-              name="PracticePlayerProfile"
-              component={PracticePlayerProfile}
-              options={{ title: socialCopy("playerProfile", locale) }}
+              options={{
+                title: locale === "es" ? "Amigos" : "Friends",
+                headerTitleAlign: "center",
+              }}
             />
             <Stack.Screen
               name="Achievements"

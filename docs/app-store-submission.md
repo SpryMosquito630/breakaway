@@ -2,7 +2,15 @@
 
 App Store Connect app ID: `6832437565`.
 
-## Current release — December 3, 2026
+## Current review submission — December 16, 2026
+
+**Version 1.1.1 (19) is Waiting for Review.** Exact review submission: [`41105b9a-0940-4279-8348-3258c231d806`](https://appstoreconnect.apple.com/apps/6832437565/distribution/reviewsubmissions/details/41105b9a-0940-4279-8348-3258c231d806). Apple build `e529a3b7-701f-49b8-a5f0-fc1c63326abb` is selected and valid. The user authorized this public review after the account-deletion replacement; manual release remains selected, availability remains United States only, and no public release occurred. The existing public version remains 1.1.0 (13).
+
+This candidate includes secure Supabase/OpenAI account features, permanent account deletion and ordinary password sign-in. Apple's private reviewer credentials and existing contact were saved and matched on readback. The public privacy/support update is published; 15 linked data types and the factual age questionnaire answers are saved. The outdated skill-test caption image was removed only from the draft's two screenshot sets, leaving six complete images; the existing live listing assets remain unchanged. Description, promotional text, release notes, keywords and Support URL match the reviewed text. No prices, testers or territories were changed.
+
+The [release receipt](research/app-review-1.1.1-2026-12-16.json) and [source manifest](research/app-review-1.1.1-2026-12-16-source.json) record exact native/upload/review IDs, signed artifact hashes, activation and validation limits. No live provider inference or physical iPhone/native Apple revocation flow was performed. The historical account-free and Data Not Collected statements below apply only to their old candidates and do not describe build 19.
+
+## Historical release — December 3, 2026
 
 The user authorized releasing the approved version. Apple accepted the release request for **1.0.0 (12)** with HTTP 201 at `2026-12-04T02:43:28Z` (December 3 in Los Angeles). A subsequent authenticated Apple API read confirmed `READY_FOR_SALE`, `READY_FOR_DISTRIBUTION`, and `downloadable: true`. The selected approved build remains `8371177c-aa9b-4334-82b5-b12aa19d5dbf`.
 
@@ -18,17 +26,17 @@ Accounts, community, cloud sync, AI analysis, replay capture, location tracking,
 
 ## Copy-ready listing
 
-| Field | Value | Length |
-| --- | --- | --- |
-| Name | Breakaway: Soccer Training | 26 / 30 characters |
-| Subtitle | Drills, plans & daily progress | 30 / 30 characters |
-| Keywords | football,ball,control,dribbling,passing,shooting,practice,timer,skills,first,touch,planner | 90 / 100 ASCII bytes |
-| Primary category | Sports | |
-| Secondary category | Health & Fitness | Optional; reflects exercise practice |
-| Copyright | 2026 David Tian | Owner confirmed by user |
-| Support URL | https://sprymosquito630.github.io/breakaway-support/ | HTTP 200 verified |
-| Privacy Policy URL | https://sprymosquito630.github.io/breakaway-support/privacy.html | HTTP 200 verified |
-| Marketing URL | Leave blank unless a real product website exists | Optional |
+| Field              | Value                                                                                      | Length                               |
+| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Name               | Breakaway: Soccer Training                                                                 | 26 / 30 characters                   |
+| Subtitle           | Drills, plans & daily progress                                                             | 30 / 30 characters                   |
+| Keywords           | football,ball,control,dribbling,passing,shooting,practice,timer,skills,first,touch,planner | 90 / 100 ASCII bytes                 |
+| Primary category   | Sports                                                                                     |                                      |
+| Secondary category | Health & Fitness                                                                           | Optional; reflects exercise practice |
+| Copyright          | 2026 David Tian                                                                            | Owner confirmed by user              |
+| Support URL        | https://sprymosquito630.github.io/breakaway-support/                                       | HTTP 200 verified                    |
+| Privacy Policy URL | https://sprymosquito630.github.io/breakaway-support/privacy.html                           | HTTP 200 verified                    |
+| Marketing URL      | Leave blank unless a real product website exists                                           | Optional                             |
 
 Promotional text (157 / 170 characters):
 

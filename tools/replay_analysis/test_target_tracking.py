@@ -97,6 +97,8 @@ class TargetTests(unittest.TestCase):
             for row in association['frames']: row.pop('joints',None)
             def transport(request,timeout):
                 payload=json.loads(request.data);self.assertIn('outlined TARGET',payload['systemInstruction']['parts'][0]['text'])
+                self.assertIn('you/your',payload['systemInstruction']['parts'][0]['text'])
+                self.assertIn('strengths',payload['generationConfig']['responseJsonSchema']['required'])
                 data=value()
                 data['targetConfirmed']=True
                 data['target']={'sourceSha256':seed['sourceSha256'],'selectionHash':selection_hash(seed)}

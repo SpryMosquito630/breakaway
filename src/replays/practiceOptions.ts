@@ -1,6 +1,7 @@
 import { allowed, type AppData, type Drill } from "../domain/model";
 import { profileForToday } from "../domain/training";
 import { validShotTechnique, type ShotTechnique } from "../domain/shotTechnique";
+import { directCoachingText } from "../domain/coachingFeedback";
 import { techniqueLabels } from "./evidence";
 // Editorial links to existing general ball work, not model prescriptions or a ranking.
 export const TECHNIQUE_PRACTICE_CANDIDATES = {
@@ -25,6 +26,8 @@ export function techniquePracticeOptions(
   const profile = profileForToday(data, now);
   return review.categories.flatMap((category) => {
     if (category.score === null || category.timestampSeconds === null) return [];
+    const reason = directCoachingText(category.reason);
+    if (!reason) return [];
     const drills = TECHNIQUE_PRACTICE_CANDIDATES[category.id].flatMap((id) => {
       const drill = catalog.find((row) => row.id === id);
       return drill && allowed(drill, profile) ? [drill] : [];
@@ -33,7 +36,7 @@ export function techniquePracticeOptions(
       {
         id: category.id,
         label: techniqueLabels[category.id],
-        reason: category.reason,
+        reason,
         time: category.timestampSeconds,
         drills,
       },

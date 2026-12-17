@@ -40,6 +40,7 @@ export function getPalette(theme: ThemeName) {
     lineStrong: t("line-strong"),
     danger: t("danger"),
     flare: t("flare"),
+    onFlare: t("on-flare"),
     focus: t("focus"),
     success: t("success"),
     warning: t("warning"),

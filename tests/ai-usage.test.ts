@@ -77,6 +77,47 @@ test("compact remaining labels distinguish shared preview, verified account and 
   );
 });
 
+test("owner analysis metadata represents no personal cap and still shows the shared safety allowance", () => {
+  const value = {
+    ...usage(),
+    scope: "verified_account" as const,
+    analysis: { limit: null, used: 3, remaining: null, unlimited: true as const },
+    sharedSafety: { limit: 50, used: 5, remaining: 45 },
+  };
+  assert.deepEqual(readAIUsage(value), value);
+  assert.equal(
+    aiUsagePresentation(value, "analysis", "en")?.text,
+    "Your account · Unlimited analyses · 45 shared requests left today",
+  );
+  assert.equal(
+    aiUsagePresentation(value, "analysis", "es")?.text,
+    "Tu cuenta · Análisis ilimitados · 45 solicitudes compartidas restantes hoy",
+  );
+  assert.match(
+    aiUsagePresentation(
+      { ...value, sharedSafety: { limit: 50, used: 50, remaining: 0 } },
+      "analysis",
+      "en",
+    )!.text,
+    /Unlimited analyses · 0 shared requests left today/,
+  );
+  assert.equal(
+    aiUsagePresentation(value, "coach", "en")?.text,
+    "Your account · 9 messages left",
+  );
+  for (const invalid of [
+    { ...value, scope: "preview_service" },
+    { ...value, scope: "firebase_uid" },
+    { ...value, analysis: { ...value.analysis, unlimited: false } },
+    { ...value, analysis: { ...value.analysis, limit: 2 } },
+    { ...value, analysis: { ...value.analysis, remaining: 47 } },
+    { ...value, coach: value.analysis },
+    { ...value, sharedSafety: value.analysis },
+    { ...value, analysis: { limit: 2, remaining: 2, used: 0, unlimited: true } },
+  ])
+    assert.equal(readAIUsage(invalid), null);
+});
+
 test("server errors preserve valid usage; missing or invalid metadata cannot fabricate remaining usage", async () => {
   await assert.rejects(
     readServiceResponse({

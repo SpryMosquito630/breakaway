@@ -1,5 +1,6 @@
 import {
   creditedDrillResults,
+  currentDrillResult,
   type AppData,
   type Drill,
   type History,
@@ -46,10 +47,12 @@ export function practiceEvents(
       h.seconds,
     )) {
       const signature = `${d.id}:${d.version}:${d.difficulty}`;
+      const recorded = d.recordedAt ? new Date(d.recordedAt) : date;
+      if (!Number.isFinite(recorded.getTime()) || recorded > now) continue;
       events.push({
         id: `${h.id}:${signature}`,
-        date,
-        day: dayKey(date),
+        date: recorded,
+        day: dayKey(recorded),
         drill: d.id,
         skill: catalog.find((row) => row.id === d.id)?.skill ?? "Archived drill",
         difficulty: d.difficulty,
@@ -58,6 +61,40 @@ export function practiceEvents(
     }
   }
   return events;
+}
+
+/** Persisted full drills are submit-ready while their remaining session is resumable.
+ * Final history uses the same event identity and immutable drill timestamp. */
+export function sharedPracticeEvents(
+  data: Pick<AppData, "history" | "active">,
+  catalog: readonly Drill[],
+  now = new Date(),
+): PracticeEvent[] {
+  const active = data.active;
+  if (!active || data.history.some((row) => row.id === active.id))
+    return practiceEvents(data.history, catalog, now);
+  const current = currentDrillResult(active);
+  const results = [...(active.results ?? []), ...(current ? [current] : [])].filter(
+    (row) => row.fullDrill === true && !!row.recordedAt,
+  );
+  if (!results.length) return practiceEvents(data.history, catalog, now);
+  return practiceEvents(
+    [
+      ...data.history,
+      {
+        id: active.id,
+        date: new Date(active.last).toISOString(),
+        seconds: Math.round(active.elapsed),
+        total: active.ids.length,
+        done: results.length,
+        skipped: 0,
+        completed: false,
+        drills: results,
+      },
+    ],
+    catalog,
+    now,
+  );
 }
 /** Rest days preserve a streak but never add to it. Today is not missed until it ends. */
 export function scheduleStreak(

@@ -5,7 +5,7 @@ import {
   type AppData,
   type Drill,
 } from "../domain/model";
-import { practiceEvents } from "../progression/engine";
+import { sharedPracticeEvents } from "../progression/engine";
 import { currentLeagueWeek } from "./achievements";
 import type { PublicPlayer, SharedLeague, SocialUser } from "./networkTypes";
 
@@ -31,15 +31,15 @@ type LeagueScreenInput = {
 
 /** Only committed evidence can be submitted; pending work must not invite a repeat. */
 export function leagueSavePending(
-  live: Pick<AppData, "history" | "profile">,
-  saved: Pick<AppData, "history" | "profile">,
+  live: Pick<AppData, "history" | "profile" | "active">,
+  saved: Pick<AppData, "history" | "profile" | "active">,
   catalog: readonly Drill[],
   now = new Date(),
 ) {
   if (live.profile.ageBand !== saved.profile.ageBand) return true;
-  const savedIds = new Set(practiceEvents(saved.history, catalog, now).map((e) => e.id));
+  const savedIds = new Set(sharedPracticeEvents(saved, catalog, now).map((e) => e.id));
   const { start, end } = currentLeagueWeek(now);
-  return practiceEvents(live.history, catalog, now).some(
+  return sharedPracticeEvents(live, catalog, now).some(
     (event) =>
       event.date.toISOString() >= start &&
       event.date.toISOString() < end &&
@@ -47,7 +47,7 @@ export function leagueSavePending(
   );
 }
 
-/** A completed active drill remains resumable and earns no submitted XP yet. */
+/** Shorter in-flight work remains resumable until the session is recorded. */
 export function hasUnsubmittedPractice(active: Active | null) {
   return (
     !!active &&
@@ -56,7 +56,19 @@ export function hasUnsubmittedPractice(active: Active | null) {
   );
 }
 
-/** Admission comes from the shared week, never this device's unsynced practice. */
+/** Includes saved complete-drill checkpoints without requiring the whole session. */
+export function hasWeeklySharedPractice(
+  data: Pick<AppData, "history" | "active">,
+  catalog: readonly Drill[],
+  now = new Date(),
+) {
+  const { start, end } = currentLeagueWeek(now);
+  return sharedPracticeEvents(data, catalog, now).some(
+    (event) => event.date.toISOString() >= start && event.date.toISOString() < end,
+  );
+}
+
+/** Opening the official shared week admits listed players, including zero-XP players. */
 export function leagueScreenState(input: LeagueScreenInput) {
   const { connection, own, league } = input;
   const saving = input.localSaveError ? "saveError" : "saving";
@@ -88,8 +100,7 @@ export function leagueScreenState(input: LeagueScreenInput) {
   ) {
     if (input.localSavePending) return saving;
     if (input.syncing) return "syncing";
-    if (input.hasWeeklyPractice) return "error";
-    return input.hasUnsubmittedPractice ? "resume" : "inactive";
+    return "error";
   }
   if (league?.status === "active" && league.cohortId && league.personalRank)
     return "active";

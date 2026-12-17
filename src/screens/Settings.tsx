@@ -267,6 +267,17 @@ export function Settings({ navigation }: { navigation: any }) {
               onPress={() => navigation.navigate("DevTechniqueScorePreview")}
             />
           ) : null}
+          {__DEV__ ? (
+            <SettingRow
+              icon={Compass}
+              label={
+                locale === "es"
+                  ? "Prueba de celebración de sesión"
+                  : "Session celebration preview"
+              }
+              onPress={() => navigation.navigate("DevSessionCompletionPreview")}
+            />
+          ) : null}
         </View>
         {data.profile.ageBand === "13to17" ? (
           <GuardianCoachSettings onSignIn={() => navigation.navigate("SocialAccount")} />

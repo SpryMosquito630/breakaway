@@ -1,15 +1,27 @@
-export type UsageCounter = { limit: number; used: number; remaining: number };
+export type UsageCounter = {
+  limit: number;
+  used: number;
+  remaining: number;
+  unlimited?: false;
+};
+export type UnlimitedAnalysisCounter = {
+  limit: null;
+  used: number;
+  remaining: null;
+  unlimited: true;
+};
 export type AIUsage = {
   scope: "preview_service" | "verified_account" | "firebase_uid";
   resetAt: string;
   coach?: UsageCounter;
-  analysis?: UsageCounter;
+  analysis?: UsageCounter | UnlimitedAnalysisCounter;
   sharedSafety?: UsageCounter;
 };
 function counter(value: unknown): UsageCounter | null {
   if (!value || typeof value !== "object") return null;
   const row = value as UsageCounter;
   return Number.isInteger(row.limit) &&
+    (row.unlimited === undefined || row.unlimited === false) &&
     row.limit >= 0 &&
     row.limit <= 100000 &&
     Number.isInteger(row.used) &&
@@ -35,11 +47,36 @@ export function readAIUsage(value: unknown, now = Date.now()): AIUsage | null {
   if (!Number.isFinite(reset) || reset <= now || reset > now + 48 * 60 * 60 * 1000)
     return null;
   const result: AIUsage = { scope: row.scope!, resetAt: new Date(reset).toISOString() };
-  for (const key of ["coach", "analysis", "sharedSafety"] as const) {
+  for (const key of ["coach", "sharedSafety"] as const) {
     if (row[key] !== undefined) {
       const parsed = counter(row[key]);
       if (!parsed) return null;
       result[key] = parsed;
+    }
+  }
+  if (row.analysis !== undefined) {
+    const analysis = row.analysis;
+    if (
+      row.scope === "verified_account" &&
+      analysis !== null &&
+      typeof analysis === "object" &&
+      analysis.unlimited === true &&
+      analysis.limit === null &&
+      analysis.remaining === null &&
+      Number.isInteger(analysis.used) &&
+      analysis.used >= 0 &&
+      analysis.used <= 1000000
+    )
+      result.analysis = {
+        limit: null,
+        used: analysis.used,
+        remaining: null,
+        unlimited: true,
+      };
+    else {
+      const parsed = counter(analysis);
+      if (!parsed) return null;
+      result.analysis = parsed;
     }
   }
   return result.coach || result.analysis ? result : null;

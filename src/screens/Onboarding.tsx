@@ -1,8 +1,27 @@
+import { accountEntryCopy } from "../i18n/accountEntry";
+import {
+  OnboardingSignIn,
+  type OnboardingSignInHandle,
+} from "../components/OnboardingSignIn";
+import {
+  onboardingAccountReady,
+  onboardingAccountRequired,
+} from "../domain/onboardingAccount";
+import { useOnboardingAccount } from "../social/useOnboardingAccount";
+import { socialConnection } from "../social/network";
 import { presentOnboardingFeedback } from "../i18n/onboardingFeedback";
-import { formatNumber } from "../i18n/catalog";
+import { formatDate, formatNumber } from "../i18n/catalog";
 import { presentPlayerStyle, pitchLabel } from "../i18n/playerStyles.es";
 import { presentDrill } from "../i18n/presentDrill";
-import { goalLabel, positionLabel, weekdayLabel } from "../i18n/domainLabels";
+import { trainingDrillMinutes } from "../i18n/trainingWeekPlan";
+import {
+  experienceLabel,
+  gearLabel,
+  goalLabel,
+  positionLabel,
+  spaceLabel,
+  weekdayLabel,
+} from "../i18n/domainLabels";
 import { countLabel, template } from "../i18n/templates";
 import { drillName } from "../i18n/drillNames";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -44,6 +63,7 @@ import { OnboardingHeading } from "../components/OnboardingHeading";
 import { OnboardingComparison } from "../components/OnboardingComparison";
 import { OnboardingFeedbackToast } from "../components/OnboardingFeedbackToast";
 import { OnboardingAcknowledgement } from "../components/OnboardingAcknowledgement";
+import { OnboardingPlanBuild } from "../components/OnboardingPlanBuild";
 import {
   onboardingAcknowledged,
   onboardingCoachAllowed,
@@ -121,7 +141,7 @@ import {
   ConcentricSegmentBackground,
   hasNativeConcentricCorners,
 } from "../components/ConcentricBackground";
-import { days, type Position, time, getDrillDuration } from "../domain/model";
+import { days, type Position } from "../domain/model";
 import {
   helpAreaIds,
   obstaclesForPriority,
@@ -163,7 +183,7 @@ import {
   createSceneTransition,
   sceneTransitionForSteps,
 } from "../domain/questionAdvance";
-import { trainingPlanToday } from "../domain/training";
+import { onboardingPlanPreview } from "../domain/onboardingPlan";
 import { useReminders } from "../notifications/RemindersProvider";
 import { skillProfile } from "../domain/skillProfile";
 import { playerCardStatus } from "../i18n/playerCard";
@@ -171,7 +191,6 @@ import {
   experienceStartingRatings,
   onboardingStartingOverall,
   onboardingStartingStats,
-  playerCardRatings,
 } from "../domain/playerCardRatings";
 import { haptic } from "../utils/haptics";
 import {
@@ -502,6 +521,7 @@ export function Onboarding({
   const playerCardGap = 33 * playerReferenceScale;
   const playerCarousel = useRef<ScrollViewInstance>(null);
   const selectedPlayerName = useRef<string | undefined>(undefined);
+  const accountSignIn = useRef<OnboardingSignInHandle>(null);
   const [index, setIndex] = useState(0);
   // Revisited questions retain their readable heading, including a canceled forward trip.
   const visitedScenes = useRef(new Set([0]));
@@ -554,6 +574,13 @@ export function Onboarding({
   };
   const goTo = (next: number) => {
     if (next !== currentIndex.current) {
+      if (flowSteps[currentIndex.current] === "account") {
+        if (
+          socialConnection?.cancelEmailCode() === "accepted" ||
+          socialConnection?.cancelOAuth() === "accepted"
+        )
+          return;
+      }
       completionAttempt.current++;
       if (checkingCoachPermission.current) {
         checkingCoachPermission.current = false;
@@ -644,7 +671,9 @@ export function Onboarding({
   const goBack = () => {
     setFeedback(null);
     haptic("light");
-    goTo(adjacentFlowStepIndex(currentIndex.current, liveDraft.current, -1));
+    if (flowSteps[currentIndex.current] === "account" && accountSignIn.current?.back())
+      return;
+    goTo(adjacentFlowStepIndex(currentIndex.current, liveDraft.current, -1, replay));
   };
   useLayoutEffect(() => {
     focus.current = focused;
@@ -716,7 +745,7 @@ export function Onboarding({
     return () => subscription.remove();
   }, [index]);
   const step: FlowStep = flowSteps[index];
-  const activeFlowSteps = flowStepsForDraft(draft);
+  const activeFlowSteps = flowStepsForDraft(draft, replay);
   const activeIndex = activeFlowSteps.indexOf(step);
   const entrance = useOnboardingEntrance(step, focused, reducedMotionEnabled);
   const automatic = autoAdvanceSteps.includes(step);
@@ -799,11 +828,25 @@ export function Onboarding({
   const invalidWeekTime = Object.values(answers.week ?? {}).some(
     (row) => row?.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time),
   );
+  const account = useOnboardingAccount(
+    draft.ageBand,
+    focused && (step === "account" || step === "beforeStart"),
+    replay,
+  );
+  const accountReady = onboardingAccountReady(draft.ageBand, account, replay);
+  const currentAccountReady = () =>
+    !onboardingAccountRequired(liveDraft.current.ageBand, replay) ||
+    (!!socialConnection?.isAllowed() &&
+      onboardingAccountReady(
+        liveDraft.current.ageBand,
+        socialConnection.getSnapshot(),
+        replay,
+      ));
   const ready =
     isFlowStepReady(draft, step, drills) &&
     (step !== "schedule" || !invalidWeekTime) &&
     (step !== "beforeStart" ||
-      (onboardingAcknowledged(acknowledgement) && !savingCoachChoice));
+      (onboardingAcknowledged(acknowledgement) && !savingCoachChoice && accountReady));
   const ratings = skillProfile(false, data.assessments ?? []);
   const startingRating = onboardingStartingOverall(
     data,
@@ -815,7 +858,6 @@ export function Onboarding({
     draft.position,
     answers,
   );
-  const playerCard = playerCardRatings(ratings, startingRating, startingStats);
   const matchCount = Object.values(answers.week ?? {}).filter(
     (row) => row?.activity === "Match",
   ).length;
@@ -850,7 +892,7 @@ export function Onboarding({
           foreground.current &&
           currentIndex.current === index
         )
-          goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
+          goTo(adjacentFlowStepIndex(index, liveDraft.current, 1, replay));
       },
       reduceMotion.current ? 0 : 180,
     );
@@ -883,9 +925,13 @@ export function Onboarding({
     if (
       finishingOnboarding.current ||
       !mounted.current ||
+      !focus.current ||
+      !foreground.current ||
       currentIndex.current !== index ||
-      step !== "plan" ||
+      step !== "beforeStart" ||
       !profile ||
+      !isFlowStepReady(liveDraft.current, "beforeStart", drills) ||
+      !currentAccountReady() ||
       !onboardingAcknowledged(acknowledgement) ||
       permissionDraftAge.current !== liveDraft.current.ageBand
     )
@@ -900,11 +946,23 @@ export function Onboarding({
     if (
       finishingOnboarding.current ||
       checkingCoachPermission.current ||
+      !mounted.current ||
+      !focus.current ||
+      !foreground.current ||
+      currentIndex.current !== index ||
       !profile ||
       step !== "beforeStart" ||
+      !currentAccountReady() ||
       !onboardingAcknowledged(acknowledgement)
     )
       return;
+    // Keep a failed write visible until an explicit choice to finish without Coach.
+    if (coachPermissionNotice) {
+      void coachPermissionStore.clear();
+      permissionDraftAge.current = draft.ageBand;
+      continueAfterCoachChoice();
+      return;
+    }
     checkingCoachPermission.current = true;
     setSavingCoachChoice(true);
     setCoachPermissionNotice(null);
@@ -928,6 +986,8 @@ export function Onboarding({
     if (
       attempt !== completionAttempt.current ||
       !mounted.current ||
+      !focus.current ||
+      !foreground.current ||
       currentIndex.current !== index ||
       liveDraft.current !== draft ||
       permissionDraftAge.current !== liveDraft.current.ageBand
@@ -943,39 +1003,46 @@ export function Onboarding({
     setSavingCoachChoice(false);
     if (!saved) {
       void coachPermissionStore.clear();
+      setCoachChoice({ allowOpenAi: false, savedTrainingAllowed: false });
       setCoachPermissionNotice(consentCopy.saveFailed);
+      return;
     }
     continueAfterCoachChoice();
   };
   const continueAfterCoachChoice = () => {
     if (
       !mounted.current ||
+      !focus.current ||
+      !foreground.current ||
       currentIndex.current !== index ||
       step !== "beforeStart" ||
+      !currentAccountReady() ||
       !onboardingAcknowledged(acknowledgement) ||
       permissionDraftAge.current !== liveDraft.current.ageBand
     )
       return;
-    goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
+    commitOnboarding();
   };
   const advance = () => {
     if (currentIndex.current !== index || transitionBusy.current) return;
     pendingAdvance.cancel();
+    if (step === "account" && !currentAccountReady()) return;
     if (step === "name") Keyboard.dismiss();
     if (step === "beforeStart") {
       if (!profile) return;
       void finishWithCoachChoice();
-    } else if (step === "plan") {
-      commitOnboarding();
     } else {
       const message = step === "equipment" ? null : feedbackAfterContinue(step, draft);
       if (message) setFeedback(message);
       haptic("medium");
-      goTo(adjacentFlowStepIndex(index, liveDraft.current, 1));
+      goTo(adjacentFlowStepIndex(index, liveDraft.current, 1, replay));
     }
   };
-  const nextData = profile ? finishOnboardingDraft(data, draft, drills, replay) : null;
-  const ids = nextData ? trainingPlanToday(nextData, drills) : [];
+  const planPreview = useMemo(
+    () => onboardingPlanPreview(data, draft, drills, replay),
+    [data, draft, drills, replay],
+  );
+  const ids = planPreview?.session?.ids ?? [];
   const photoScreen = [
     "welcome",
     "intro",
@@ -1175,9 +1242,6 @@ export function Onboarding({
               style={styles.input}
               autoCapitalize="words"
             />
-            <Copy muted style={styles.footnote}>
-              Optional. Your club name stays on this device.
-            </Copy>
           </>
         );
         break;
@@ -1260,12 +1324,12 @@ export function Onboarding({
         content = (
           <View style={{ gap: 12 }}>
             <Option
-              label={needText.ballOnly}
+              label={needText.ball}
               multiple
-              selected={Array.isArray(draft.gear) && draft.gear.length === 0}
+              selected={Array.isArray(draft.gear)}
               onPress={() =>
                 patch((current) => ({
-                  gear: toggleEquipment(current.gear, "ball-only"),
+                  gear: toggleEquipment(current.gear, "ball"),
                 }))
               }
             />
@@ -1641,12 +1705,6 @@ export function Onboarding({
               reducedMotion={reducedMotionEnabled || !firstSceneVisit}
               style={styles.heading}
             />
-            <Copy
-              muted
-              style={{ textAlign: "left", fontSize: 13, lineHeight: 18, marginTop: 8 }}
-            >
-              {text("Optional · Saved only on this device.")}
-            </Copy>
             <View style={[styles.segment, { marginTop: 16 }]}>
               <ConcentricSegmentBackground
                 outerRadius={8}
@@ -2062,9 +2120,6 @@ export function Onboarding({
                 />
               ))}
             </View>
-            <Copy muted style={{ fontSize: 13, lineHeight: 20 }}>
-              {text("Stored on this device. No account or exact birth date.")}
-            </Copy>
           </View>
         );
         break;
@@ -2669,6 +2724,57 @@ export function Onboarding({
           </View>
         );
         break;
+      case "makingPlan":
+        content = (
+          <OnboardingPlanBuild
+            active={focused && ready && step === "makingPlan"}
+            reducedMotion={reducedMotionEnabled}
+            locale={locale}
+            topInset={inset.top}
+            name={answers.name}
+            details={{
+              profile: experienceLabel(draft.experience ?? "", locale),
+              position: draft.position ? positionLabel(draft.position, locale) : "",
+              focus: draft.goal ? goalLabel(draft.goal, locale) : "",
+              setup: [
+                spaceLabel(draft.space ?? "Small space", locale),
+                locale === "es" ? "balón" : "ball",
+                ...(draft.gear ?? []).map((gear) => gearLabel(gear, locale)),
+              ].join(" · "),
+              week: draft.days?.map((day) => weekdayLabel(day, locale)).join(" / ") ?? "",
+              session: countLabel(draft.minutes ?? 15, "minutes", locale),
+            }}
+            onComplete={() => {
+              if (
+                mounted.current &&
+                focus.current &&
+                foreground.current &&
+                currentIndex.current === index &&
+                planPreview
+              )
+                goTo(adjacentFlowStepIndex(index, liveDraft.current, 1, replay));
+            }}
+          />
+        );
+        break;
+      case "account":
+        content = (
+          <OnboardingSignIn
+            ref={accountSignIn}
+            verified={accountReady}
+            onContinue={() => {
+              if (
+                mounted.current &&
+                focus.current &&
+                foreground.current &&
+                currentIndex.current === index &&
+                currentAccountReady()
+              )
+                goTo(adjacentFlowStepIndex(index, liveDraft.current, 1, replay));
+            }}
+          />
+        );
+        break;
       case "beforeStart":
         content = (
           <OnboardingAcknowledgement
@@ -2679,6 +2785,7 @@ export function Onboarding({
             onCoachToggle={(key) => {
               if (checkingCoachPermission.current) return;
               haptic("selection");
+              setCoachPermissionNotice(null);
               setCoachChoice((current) =>
                 key === "allowOpenAi"
                   ? { allowOpenAi: !current.allowOpenAi, savedTrainingAllowed: false }
@@ -2711,21 +2818,84 @@ export function Onboarding({
                 {draft.goal ? goalLabel(draft.goal, locale) : ""} ·{" "}
                 {draft.days?.map((day) => weekdayLabel(day, locale)).join(" / ")}
               </Copy>
-              <Copy muted>
-                {locale === "es"
-                  ? `${playerCard.tested === 0 ? "Puntuación general inicial" : "Tu puntuación general"}: ${playerCard.overall}`
-                  : `${playerCard.tested === 0 ? "Starting OVR" : "Your OVR"}: ${playerCard.overall}`}
+            </View>
+            <View style={[styles.panel, { gap: 12 }]}>
+              <Copy style={styles.smallLabel}>
+                {locale === "es" ? "Tu semana" : "Your week"}
               </Copy>
-              {coachPermissionNotice ? (
-                <Text accessibilityRole="alert" style={styles.consentNotice}>
-                  {coachPermissionNotice}
-                </Text>
-              ) : null}
+              <View style={{ flexDirection: "row", gap: 6 }}>
+                {days.map((day) => {
+                  const planned = draft.days?.includes(day);
+                  return (
+                    <View
+                      key={day}
+                      style={{
+                        flex: 1,
+                        alignItems: "center",
+                        gap: 8,
+                        paddingVertical: 12,
+                        borderRadius: 8,
+                        backgroundColor: planned ? colors.selected : "transparent",
+                      }}
+                    >
+                      <Copy
+                        style={{
+                          fontSize: 11,
+                          color: planned ? colors.white : colors.muted,
+                        }}
+                      >
+                        {weekdayLabel(day, locale)}
+                      </Copy>
+                      {planned ? (
+                        <Check size={16} color={colors.lime} />
+                      ) : (
+                        <View
+                          style={{
+                            width: 16,
+                            height: 16,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: 4,
+                              height: 4,
+                              borderRadius: 2,
+                              backgroundColor: colors.line,
+                            }}
+                          />
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
             </View>
             <View style={{ gap: 12 }}>
-              <Copy style={styles.smallLabel}>
-                {sentenceCaseLabel(text("WARM-UP · 2 MINUTES"), locale)}
+              <Copy style={styles.cardTitle}>
+                {locale === "es" ? "Tu próxima sesión" : "Your next session"}
               </Copy>
+              {planPreview?.date ? (
+                <Copy muted>
+                  {formatDate(planPreview.date, locale, {
+                    weekday: "long",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </Copy>
+              ) : (
+                <Copy muted>
+                  {locale === "es"
+                    ? "No hay una sesión programada en las próximas semanas."
+                    : "No session is scheduled in the coming weeks."}
+                </Copy>
+              )}
+              {planPreview?.session?.warmup ? (
+                <Copy style={styles.smallLabel}>
+                  {sentenceCaseLabel(text("WARM-UP · 2 MINUTES"), locale)}
+                </Copy>
+              ) : null}
               {ids.map((id) => {
                 const drill = drills.find((item) => item.id === id);
                 return drill ? (
@@ -2747,8 +2917,11 @@ export function Onboarding({
                         {drillName(drill, locale)}
                       </Copy>
                       <Copy muted style={{ fontSize: 12, lineHeight: 18 }}>
-                        {time(getDrillDuration(draft.minutes ?? 15, ids.length))} ·{" "}
-                        {presentDrill(drill, locale).cue}
+                        {trainingDrillMinutes(
+                          planPreview?.session?.duration ?? 0,
+                          locale,
+                        )}{" "}
+                        · {presentDrill(drill, locale).cue}
                       </Copy>
                     </View>
                   </View>
@@ -2819,9 +2992,11 @@ export function Onboarding({
     step === "beforeStart"
       ? savingCoachChoice
         ? consentCopy.saving
-        : onboardingCoachAllowed(draft.ageBand, coachChoice)
-          ? consentCopy.allowAction
-          : consentCopy.continueAction
+        : coachPermissionNotice
+          ? consentCopy.continueWithoutCoach
+          : onboardingCoachAllowed(draft.ageBand, coachChoice)
+            ? consentCopy.allowAction
+            : consentCopy.continueAction
       : step === "diet" || step === "allergies" || step === "comparison"
         ? text("Next")
         : step === "assessment"
@@ -2837,9 +3012,7 @@ export function Onboarding({
                   : step === "intro"
                     ? text("I’m ready")
                     : step === "plan"
-                      ? replay
-                        ? text("Save changes")
-                        : text("Finish setup")
+                      ? text("Continue")
                       : step === "brief"
                         ? text("Yes, let’s go!")
                         : step === "aspirations"
@@ -2914,9 +3087,35 @@ export function Onboarding({
             </View>
           ) : null}
           {content}
+          {step === "beforeStart" && !accountReady ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => goTo(flowSteps.indexOf("account"))}
+              style={{ minHeight: 48, paddingVertical: 12 }}
+            >
+              <Copy style={{ color: colors.lime }}>
+                {locale === "es"
+                  ? "Inicia sesión para continuar con tu plan"
+                  : "Sign in to continue with your plan"}
+              </Copy>
+            </Pressable>
+          ) : null}
+          {step === "beforeStart" && account.sessionPersistenceIssue ? (
+            <Text accessibilityRole="alert" style={styles.consentNotice}>
+              {accountEntryCopy(locale).sessionNotSaved}
+            </Text>
+          ) : null}
+          {step === "beforeStart" && coachPermissionNotice ? (
+            <Text accessibilityRole="alert" style={styles.consentNotice}>
+              {coachPermissionNotice}
+            </Text>
+          ) : null}
         </ScrollView>
       )}
-      {step !== "positionConfirm" && (!automatic || canSkip) ? (
+      {step !== "positionConfirm" &&
+      step !== "makingPlan" &&
+      step !== "account" &&
+      (!automatic || canSkip) ? (
         <View
           onLayout={({ nativeEvent }) => {
             if (currentIndex.current !== index) return;
@@ -3027,7 +3226,10 @@ export function Onboarding({
   );
   scene.current = currentScene;
   const footerHeight =
-    step !== "positionConfirm" && (!automatic || canSkip)
+    step !== "positionConfirm" &&
+    step !== "makingPlan" &&
+    step !== "account" &&
+    (!automatic || canSkip)
       ? footerMeasure.index === index
         ? footerMeasure.height
         : Math.max(inset.bottom, 16) + 12 + 56 + (canSkip ? 46 : 0)
@@ -3040,6 +3242,7 @@ export function Onboarding({
     <KeyboardAvoidingView
       style={[
         styles.root,
+        step === "makingPlan" && { paddingTop: inset.top },
         purpleScreen && { backgroundColor: "#190D26" },
         (step === "notifications" || step === "comparison") && {
           backgroundColor: "#101113",
@@ -3093,60 +3296,62 @@ export function Onboarding({
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#080F0B44" }]} />
         </Animated.View>
       ) : null}
-      <View
-        style={{
-          paddingTop: inset.top + 8,
-          paddingHorizontal: 12,
-          paddingBottom: 8,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          minHeight: inset.top + 56,
-        }}
-      >
-        {step === "welcome" ? (
-          <Text style={[styles.brand, { flex: 1, paddingLeft: 12 }]}>
-            break<Text style={{ color: colors.lime }}>away</Text>
-          </Text>
-        ) : (
-          <>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={text("Back")}
-              onPress={goBack}
-              style={styles.iconButton}
-            >
-              <ArrowLeft size={23} color={colors.white} />
-            </Pressable>
-            <View
-              accessibilityRole="progressbar"
-              accessibilityLabel={template(
-                "onboarding.progress",
-                { index: activeIndex, total: activeFlowSteps.length - 1 },
-                locale,
-              )}
-              accessibilityValue={{
-                min: 0,
-                max: activeFlowSteps.length - 1,
-                now: activeIndex,
-              }}
-              style={{ flex: 1, flexDirection: "row", gap: 5 }}
-            >
-              {activeFlowSteps.slice(1).map((item, segment) => (
-                <View
-                  key={item}
-                  style={{
-                    flex: 1,
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor: segment < activeIndex ? colors.lime : "#35432F",
-                  }}
-                />
-              ))}
-            </View>
-          </>
-        )}
-      </View>
+      {step !== "makingPlan" ? (
+        <View
+          style={{
+            paddingTop: inset.top + 8,
+            paddingHorizontal: 12,
+            paddingBottom: 8,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            minHeight: inset.top + 56,
+          }}
+        >
+          {step === "welcome" ? (
+            <Text style={[styles.brand, { flex: 1, paddingLeft: 12 }]}>
+              break<Text style={{ color: colors.lime }}>away</Text>
+            </Text>
+          ) : (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={text("Back")}
+                onPress={goBack}
+                style={styles.iconButton}
+              >
+                <ArrowLeft size={23} color={colors.white} />
+              </Pressable>
+              <View
+                accessibilityRole="progressbar"
+                accessibilityLabel={template(
+                  "onboarding.progress",
+                  { index: activeIndex, total: activeFlowSteps.length - 1 },
+                  locale,
+                )}
+                accessibilityValue={{
+                  min: 0,
+                  max: activeFlowSteps.length - 1,
+                  now: activeIndex,
+                }}
+                style={{ flex: 1, flexDirection: "row", gap: 5 }}
+              >
+                {activeFlowSteps.slice(1).map((item, segment) => (
+                  <View
+                    key={item}
+                    style={{
+                      flex: 1,
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: segment < activeIndex ? colors.lime : "#35432F",
+                    }}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+        </View>
+      ) : null}
       <View style={{ flex: 1, overflow: "hidden" }}>
         {(outgoing
           ? [

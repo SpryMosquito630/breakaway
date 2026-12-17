@@ -8,6 +8,7 @@ import {
   type AnalysisCoachKey,
 } from "../i18n/analysisCoachCopy";
 import type { Locale } from "../i18n/catalog";
+import { coachPresentation } from "../i18n/coachPresentation";
 
 const fixedQuestions = [
   "How should I approach my current plan?",
@@ -46,6 +47,12 @@ export function presentCoachDrillQuestion(drill: Drill, locale: Locale): string 
  * No loose Spanish keywords or arbitrary substring translation is applied to user questions.
  */
 export function canonicalOfflineQuestion(question: string, catalog: Drill[]): string {
+  for (const starter of [
+    "Improve my first touch",
+    "Help with today’s training",
+    "Prepare for match day",
+  ] as const)
+    if (question === coachPresentation(starter, "es")) return starter;
   for (const authored of fixedQuestions)
     if (question === authored || question === analysisCoachSpanish[authored])
       // “practice sessions” is an explicit saved-history prompt, not a drill request.

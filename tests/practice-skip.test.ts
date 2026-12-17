@@ -85,10 +85,31 @@ test("Skip set snapshots work once, omits the remainder and keeps the frozen sch
   assert.equal(history.drills?.length, 1);
   assert.equal(history.drills?.[0].status, "done");
   assert.equal(history.drills?.[0].seconds, 40);
+  assert.equal(history.drills?.[0].fullDrill, false);
   assert.equal(
     deriveProgression({ ...initialData(), history: [history] }, drills).practiceXP,
     10,
   );
+});
+
+test("completed-drill checkpoints require all work while allowing skipped rests and a shorter saved session", () => {
+  const first = step(running(), 30);
+  assert.equal(first.setClock?.phase, "rest");
+  const completed = step(skip(first), 30);
+  assert.equal(currentDrillResult(completed)?.fullDrill, true);
+  const history = recap({ ...completed, ids: ["sole", "inside"] }, completed.last);
+  assert.equal(history.total, 2);
+  assert.equal(history.done, 1);
+  assert.equal(history.completed, false);
+  assert.equal(history.drills?.[0].fullDrill, true);
+  const loaded = restoreAppData(
+    JSON.stringify({ ...initialData(), history: [history] }),
+    drills,
+    completed.last,
+  );
+  assert.equal(loaded.history[0].drills?.[0].fullDrill, true);
+  assert.equal(currentDrillResult(step(running(), 5))?.fullDrill, false);
+  assert.equal(currentDrillResult(skip(skip(skip(running()))))?.fullDrill, false);
 });
 
 test("paused work and rest skips retain pause without crediting time", () => {

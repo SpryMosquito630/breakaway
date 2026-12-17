@@ -12,7 +12,8 @@ export function keepPracticeTraining(
   return {
     ...live,
     running: wasRunning && live.remaining > 0 && live.phase === "timer",
-    last: Math.max(live.last, now),
+    // An ended drill's clock is its immutable checkpoint time.
+    last: live.remaining > 0 ? Math.max(live.last, now) : live.last,
   };
 }
 

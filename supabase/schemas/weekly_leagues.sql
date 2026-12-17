@@ -96,7 +96,7 @@ end $$;
 
 create function app_breakaway_social.league_view(uid uuid) returns jsonb
 language plpgsql security invoker set search_path='' as $$
-declare wk date; chosen uuid; level integer:=1; total integer:=0; positive integer:=0; promotes integer:=0; demotes integer:=0; own_rank integer; own_xp integer:=0; rows jsonb:='[]'; history jsonb:='[]'; podiums integer;
+declare wk date; chosen uuid; seq integer; level integer:=1; total integer:=0; positive integer:=0; promotes integer:=0; demotes integer:=0; own_rank integer; own_xp integer:=0; rows jsonb:='[]'; history jsonb:='[]'; podiums integer;
 begin
  perform pg_advisory_xact_lock(772412409018::bigint);
  wk:=date_trunc('week',clock_timestamp() at time zone 'UTC')::date;
@@ -104,6 +104,18 @@ begin
  select case when tier=4 then 5 else tier end into level from app_breakaway_social.league_tiers where user_id=uid;
  level:=coalesce(level,1);
  select cohort_id into chosen from app_breakaway_social.league_members where user_id=uid and week_start=wk;
+ -- Opening the official league enrolls an opted-in player at zero earned XP.
+ -- The existing dispatcher verifies the account; private profile opt-in is still required.
+ if chosen is null and exists(select 1 from app_breakaway_social.profiles where user_id=uid and listed) then
+  insert into app_breakaway_social.league_tiers(user_id) values(uid) on conflict do nothing;
+  select c.id into chosen from app_breakaway_social.league_cohorts c where c.week_start=wk and c.tier=level and c.settled_at is null
+   and (select count(*) from app_breakaway_social.league_members m where m.cohort_id=c.id)<15 order by ordinal limit 1;
+  if chosen is null then
+   select coalesce(max(ordinal),0)+1 into seq from app_breakaway_social.league_cohorts where week_start=wk and tier=level;
+   insert into app_breakaway_social.league_cohorts(week_start,tier,ordinal) values(wk,level,seq) returning id into chosen;
+  end if;
+  insert into app_breakaway_social.league_members(cohort_id,user_id,week_start) values(chosen,uid,wk);
+ end if;
  if chosen is not null then
   select case when tier=4 then 5 else tier end into level from app_breakaway_social.league_cohorts where id=chosen;
   select count(*),count(*) filter(where xp>0) into total,positive from app_breakaway_social.league_members where cohort_id=chosen;

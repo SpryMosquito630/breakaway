@@ -9,6 +9,9 @@ export function createShotTransferGate<T>() {
     request(value: T) {
       if (!disposed) pending = { value };
     },
+    hasPending() {
+      return pending !== null;
+    },
     cancel() {
       pending = null;
     },

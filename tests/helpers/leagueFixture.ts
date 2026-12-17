@@ -1,10 +1,10 @@
-import { currentLeagueWeek } from "./achievements";
-import { profileSkills } from "../domain/skillProfile";
+import { currentLeagueWeek } from "../../src/social/achievements";
+import { profileSkills } from "../../src/domain/skillProfile";
 import type {
   SharedLeague,
   SharedLeagueStanding,
   SharedPlayerProgress,
-} from "./networkTypes";
+} from "../../src/social/networkTypes";
 
 /** Local visual fixture only. Never pass these IDs or scores to the social network. */
 export function createLeaguePreview(now = new Date()) {

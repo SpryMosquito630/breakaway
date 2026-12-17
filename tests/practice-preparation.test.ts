@@ -33,6 +33,7 @@ import {
 import { pause, recap } from "../src/domain/model";
 import {
   finalPracticeBlockEnded,
+  practiceBlockEnded,
   finalPracticeResult,
   finishPracticeData,
 } from "../src/domain/practiceCompletion";
@@ -93,7 +94,10 @@ function harness(
   let focused = true;
   let now = active.last;
   let pauseDelay = 0;
-  const appState = { currentState: "active" };
+  const appState = {
+    currentState: "active",
+    addEventListener: () => ({ remove: () => {} }),
+  };
   const route = { params: { autoStartSessionId: requestedStart } };
   const navigation = {
     setParams: (params: object) => Object.assign(route.params, params),
@@ -171,6 +175,7 @@ function harness(
       handoff();
     },
     finalPracticeBlockEnded,
+    practiceBlockEnded,
     finalPracticeResult,
     finishPracticeData,
     currentDrillResult,
@@ -256,9 +261,29 @@ function harness(
       ].map((name) => [name, name]),
     ),
   };
-  const render = new Function(...Object.keys(scope), `${script}\nreturn Practice;`)(
-    ...Object.values(scope),
+  const handoffSource = ts.createSourceFile(
+    "useNextPracticeDrill.ts",
+    readFileSync("src/hooks/useNextPracticeDrill.ts", "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
   );
+  const handoffDeclaration = handoffSource.statements.find(
+    (node): node is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(node) && node.name?.text === "useNextPracticeDrill",
+  )!;
+  const handoffScript = ts.transpileModule(
+    handoffDeclaration.getText(handoffSource).replace(/^export /, ""),
+    { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
+  ).outputText;
+  const useNextPracticeDrill = new Function(
+    ...Object.keys(scope),
+    `${handoffScript}; return useNextPracticeDrill;`,
+  )(...Object.values(scope));
+  const render = new Function(
+    ...Object.keys(scope),
+    "useNextPracticeDrill",
+    `${script}\nreturn Practice;`,
+  )(...Object.values(scope), useNextPracticeDrill);
   return {
     get active() {
       return active;
@@ -526,7 +551,7 @@ test("Discard removes only the unsaved active session and leaves earned history 
   assert.equal(app.dispatches.length, 1);
 });
 
-test("complete drill retains its Next action and does not save until the user advances", () => {
+test("completed nonfinal drill automatically opens the next video/setup and waits for Start drill", () => {
   const initial = {
     ...makeSession(["inside", "sole"], 15, 1000, drills),
     remaining: 0,
@@ -537,19 +562,32 @@ test("complete drill retains its Next action and does not save until the user ad
     warmed: true,
   };
   const app = harness("en", initial);
-  const tree = app.render();
-  const footer = elements(pageFooter(tree));
-  assert.equal(footer.filter((node) => node.type === "Button").length, 1);
-  const button = footer.find((node) => node.type === "Button")!;
-  assert.equal(button.props.label, "Next drill");
-  assert.equal(app.data.history.length, 0);
-  button.props.onPress();
+  const pending = app.render();
+  assert.equal(elements(pending).some((node) => node.type === "Button"), false);
   assert.equal(app.active.index, 1);
   assert.equal(app.active.phase, "setup");
   assert.equal(app.active.running, false);
   assert.equal(app.active.results?.length, 1);
   assert.equal(app.active.results?.[0].status, "done");
   assert.equal(app.active.setClock, undefined);
+  const tree = app.render();
+  assert.equal(elements(tree).find((node) => node.type === "PracticeDrillVideo")?.props.id, "sole");
+  assert.equal(elements(tree).some((node) => node.children.includes("Drill complete")), false);
+  const button = elements(pageFooter(tree)).find((node) => node.type === "Button")!;
+  assert.equal(button.props.label, "Start drill");
+  assert.equal(app.data.history.length, 0);
+  app.advanceTime(60000);
+  app.render();
+  assert.equal(app.active.index, 1);
+  assert.equal(app.active.running, false);
+  assert.equal(app.active.results?.length, 1);
+  assert.equal(app.active.blockElapsed, 0);
+  assert.equal(app.pulses.length, 0);
+  button.props.onPress();
+  app.render();
+  app.timers.advance(3000);
+  assert.equal(app.active.phase, "timer");
+  assert.equal(app.active.running, true);
 });
 
 test("last timer hands off without an extra Finish button and cannot duplicate saved history", () => {
@@ -817,6 +855,58 @@ test("Skip set pauses before its localized prompt; cancel, dismiss and confirm e
       }
     }
   }
+});
+
+test("confirmed last-set skip opens the next setup once, preserves partial credit, and rejects old skip callbacks", () => {
+  for (const seconds of [0, 5]) {
+    const start = { ...skipConfirmationSession(), ids: ["inside", "sole"] };
+    const rest = tick(start, start.last + 30000);
+    const last = tick(rest, rest.last + 10000);
+    const initial = tick(last, last.last + seconds * 1000);
+    const app = harness("en", initial);
+    const skip = elements(pageFooter(app.render())).find((node) => node.type === "Link")!;
+    skip.props.onPress();
+    const prompt = app.alerts[0];
+    app.advanceTime(120000);
+    app.render();
+    assert.equal(app.active.index, 0, "a pending confirmation cannot advance");
+    prompt.buttons[1].onPress!();
+    app.render();
+    assert.equal(app.active.index, 1);
+    assert.equal(app.active.phase, "setup");
+    assert.equal(app.active.running, false);
+    assert.equal(app.active.results?.length, 1);
+    assert.equal(app.active.results?.[0].seconds, 30 + seconds);
+    assert.equal(app.active.results?.[0].fullDrill, false);
+    assert.equal(app.data.history.length, 0);
+    const prepared = app.active;
+    const commits = app.commits;
+    prompt.buttons[0].onPress!();
+    prompt.buttons[1].onPress!();
+    prompt.options!.onDismiss!();
+    skip.props.onPress();
+    app.render();
+    assert.equal(app.active, prepared);
+    assert.equal(app.commits, commits);
+    assert.equal(app.alerts.length, 1);
+    assert.equal(app.pulses.length, 0);
+  }
+});
+
+test("a natural last-set end reached while pausing opens next setup without a skip prompt", () => {
+  const start = { ...skipConfirmationSession(), ids: ["inside", "sole"] };
+  const rest = tick(start, start.last + 30000);
+  const last = tick(rest, rest.last + 10000);
+  const app = harness("en", last);
+  const skip = elements(pageFooter(app.render())).find((node) => node.type === "Link")!;
+  app.delayPause(30000);
+  skip.props.onPress();
+  assert.equal(app.alerts.length, 0);
+  app.render();
+  assert.equal(app.active.index, 1);
+  assert.equal(app.active.phase, "setup");
+  assert.equal(app.active.running, false);
+  assert.equal(app.active.results?.[0].fullDrill, true);
 });
 
 test("skip callbacks cannot act on replacements or resume in background or on another screen", () => {

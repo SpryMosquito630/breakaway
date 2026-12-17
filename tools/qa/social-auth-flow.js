@@ -268,25 +268,14 @@ async (page) => {
       .getByRole("textbox", { name: t("Email code", "Código del correo"), exact: true })
       .fill("123456");
     await click(t("Verify code", "Verificar código"));
-    const alias = page.getByRole("textbox", {
-      name: t("Public name", "Nombre público"),
-      exact: true,
-    });
-    await alias.waitFor();
-    if ((await alias.inputValue()) !== "")
-      throw Error("Public alias copied from local Alex");
-    if (
-      (await page
-        .getByRole("textbox", { name: t("Username", "Nombre de usuario"), exact: true })
-        .inputValue()) !== ""
-    )
-      throw Error("Username was autofilled");
+    await button(t("Create player profile", "Crear perfil de jugador")).waitFor();
+    await page.getByText("Alex", { exact: true }).waitFor();
+    if (await page.getByRole("textbox").count())
+      throw Error("Profile creation asked for information already saved in onboarding");
     await snap("public-opt-in");
-    await alias.fill("Fixture Sprout");
-    await page
-      .getByRole("textbox", { name: t("Username", "Nombre de usuario"), exact: true })
-      .fill("fixture_sprout");
-    await click(t("Join the leaderboard", "Unirse a la clasificación"));
+    await click(t("Create player profile", "Crear perfil de jugador"));
+    if (fixture.own?.name !== "Alex" || !/^[a-z0-9_]{3,24}$/.test(fixture.own?.handle))
+      throw Error("Profile did not reuse the onboarding name with an automatic handle");
     await button(t("Hide public profile", "Ocultar perfil público")).waitFor();
     await snap("account");
     await click(t("League", "Liga"));
@@ -328,7 +317,7 @@ async (page) => {
     await button(t("Unfollow Fixture River", "Dejar de seguir Fixture River")).waitFor();
     await snap("following");
     await click(t("1 Followers", "1 Seguidores"));
-    await button("Fixture Sprout").waitFor();
+    await button("Alex").waitFor();
     await snap("followers-list");
     await click(t("Back", "Atrás"));
     await click(t("Back", "Atrás"));

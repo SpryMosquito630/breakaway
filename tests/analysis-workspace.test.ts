@@ -7,7 +7,7 @@ import { analysisCoachFormat } from "../src/i18n/analysisCoachCopy";
 import { clipLimits } from "../src/coachAi/clipValidation";
 
 type Element = { type: string; props: Record<string, any> };
-function workspace(savedCount = 2) {
+function workspace(savedCount = 2, pickResult: any = { canceled: true, assets: [] }) {
   let cursor = 0;
   const slots: any[] = [];
   const effects: (() => void)[] = [];
@@ -132,7 +132,17 @@ function workspace(savedCount = 2) {
             release: (uri: string) => released.push(uri),
           },
         };
-      if (name === "../coachAi/service") return { CLIP_LIMITS: clipLimits(true) };
+      if (name === "expo-image-picker")
+        return {
+          launchImageLibraryAsync: async () => pickResult,
+          VideoExportPreset: { H264_1280x720: "h264" },
+        };
+      if (name === "../coachAi/service")
+        return {
+          CLIP_LIMITS: clipLimits(true),
+          validateClipAsset: async () => {},
+          ClipValidationError: class extends Error {},
+        };
       if (name.includes("haptics")) return { haptic() {} };
       if (name.includes("clipUrlOwner"))
         return {
@@ -181,6 +191,13 @@ function workspace(savedCount = 2) {
           (typeof node.type === "function" && (node.type as Function).name === type),
       )!,
     button: (label: string) => nodes().find((node) => node.props.label === label)!,
+    capture: (label: string) =>
+      nodes().find((node) => node.props.accessibilityLabel === label)!,
+    text: (part: string) =>
+      nodes().find(
+        (node) =>
+          typeof node.props.children === "string" && node.props.children.includes(part),
+      ),
   };
 }
 
@@ -347,4 +364,51 @@ test("report deletion still requires the destructive confirmation", async () => 
   assert.equal(view.options(), undefined);
   assert.equal(view.node("ShotReplayLibrary").props.manage, false);
   assert.ok(view.button("New clip"));
+});
+
+test("a cancelled capture picker never opens analysis", async () => {
+  const view = workspace(0);
+  view.render();
+  view.capture("Choose video").props.onPress();
+  await new Promise(setImmediate);
+  view.render();
+  assert.equal(view.node("ShotReview"), undefined);
+});
+
+test("only a successfully chosen new clip carries capture upload consent", async () => {
+  const view = workspace(0, {
+    canceled: false,
+    assets: [{ uri: "file:///synthetic.mp4", width: 192, height: 108, duration: 1400 }],
+  });
+  view.render();
+  view.capture("Choose video").props.onPress();
+  await new Promise(setImmediate);
+  view.render();
+  assert.equal(view.node("ShotReview").props.clip.uploadConsent, "openai");
+  const saved = workspace(1);
+  saved.render();
+  const task = saved.node("ShotReplayLibrary").props.onOpen(saved.record);
+  saved.finishOpen("blob:saved-consent-test");
+  await task;
+  await new Promise(setImmediate);
+  saved.render();
+  assert.equal(saved.node("ShotReview").props.clip.uploadConsent, undefined);
+});
+
+test("the feedback return action opens My reports without adding a save step", async () => {
+  const view = workspace(0, {
+    canceled: false,
+    assets: [
+      { uri: "file:///return-reports.mp4", width: 192, height: 108, duration: 1400 },
+    ],
+  });
+  view.render();
+  view.capture("Choose video").props.onPress();
+  await new Promise(setImmediate);
+  view.render();
+  view.node("ShotReview").props.onClose("reports");
+  view.render();
+  assert.equal(view.node("ShotReview"), undefined);
+  assert.equal(view.node("AnalysisPanes").props.pane, "reports");
+  assert.equal(view.node("AnalysisPanes").props.active, true);
 });

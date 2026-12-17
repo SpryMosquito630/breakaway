@@ -33,7 +33,7 @@ import {
 const paneIndex = (pane: TrainingPane) => (pane === "Plan" ? 0 : 1);
 
 export function TrainingHome({ navigation, route }: { navigation: any; route: any }) {
-  const { C, isDark } = useTheme();
+  const { C } = useTheme();
   const { text, locale } = useLocale();
   const now = useLocalDay();
   const { data, update, loading, recovery, error } = useApp();
@@ -149,7 +149,7 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
             inset={4}
             selectedIndex={paneIndex(pane)}
             interiorRadius={12}
-            fill={isDark ? C.line : C.white}
+            fill={C.lime}
             motionEnabled={!reducedMotion && focused}
           />
           <Animated.View
@@ -159,11 +159,7 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
             style={[
               styles.indicator,
               {
-                backgroundColor: hasNativeConcentricCorners
-                  ? "transparent"
-                  : isDark
-                    ? C.line
-                    : C.white,
+                backgroundColor: hasNativeConcentricCorners ? "transparent" : C.lime,
                 width: Math.max(0, (railWidth - 8) / 2),
                 opacity: railWidth > 0 ? 1 : 0,
                 transform: [
@@ -195,7 +191,7 @@ export function TrainingHome({ navigation, route }: { navigation: any; route: an
                 }}
                 style={({ pressed }) => [styles.segment, { opacity: pressed ? 0.7 : 1 }]}
               >
-                <Text style={[styles.label, { color: selected ? C.green : C.muted }]}>
+                <Text style={[styles.label, { color: selected ? C.onLime : C.muted }]}>
                   {text(name)}
                 </Text>
               </Pressable>

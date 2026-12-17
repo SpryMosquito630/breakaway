@@ -7,13 +7,14 @@ import { initialData } from "../src/domain/model";
 import { drills } from "../src/data/drills";
 import { socialCopy, leagueTitle } from "../src/i18n/social";
 import { weeklyPractice } from "../src/social/achievements";
-import { createLeaguePreview } from "../src/social/leaguePreview";
+import { createLeaguePreview } from "./helpers/leagueFixture";
 import {
   leagueZoneMarkers,
   sharedLeaguePresentation,
 } from "../src/social/leaguePresentation";
 import {
   hasUnsubmittedPractice,
+  hasWeeklySharedPractice,
   leagueSavePending,
   leagueScreenState,
 } from "../src/social/leagueScreenState";
@@ -34,7 +35,7 @@ function harness(debug: boolean, locale = "en") {
     true,
     ts.ScriptKind.TSX,
   );
-  const names = ["League", "LeagueDevelopmentPreview", "LeagueStandings", "StandingRow"];
+  const names = ["League", "LeagueStandings", "StandingRow"];
   const declarations = source.statements.filter(
     (node): node is ts.FunctionDeclaration =>
       ts.isFunctionDeclaration(node) && names.includes(node.name?.text ?? ""),
@@ -49,7 +50,6 @@ function harness(debug: boolean, locale = "en") {
   const data = initialData();
   const before = JSON.stringify(data);
   let refreshes = 0,
-    fixtureLoads = 0,
     cursor = 0;
   let activeHooks: any[] = [];
   const hooks = new Map<string, any[]>();
@@ -59,7 +59,7 @@ function harness(debug: boolean, locale = "en") {
   let focused = true;
   let user: { id: string; verified: boolean; email: string } | null = null;
   const denied = () => {
-    throw Error("Preview attempted an external action");
+    throw Error("League attempted an unauthorized external action");
   };
   const effect = (run: () => void, deps: unknown[]) => {
     const index = cursor++;
@@ -68,6 +68,13 @@ function harness(debug: boolean, locale = "en") {
       activeHooks[index] = deps;
       run();
     }
+  };
+  const social: any = {
+    connection: {
+      eligible: true, configured: true, loading: false, error: "", user: null,
+    },
+    own: null, league: null, loading: false, error: false, syncError: false,
+    network: new Proxy({}, { get: denied }),
   };
   const scope = {
     React: {
@@ -80,9 +87,8 @@ function harness(debug: boolean, locale = "en") {
     },
     __DEV__: debug,
     require: (path: string) => {
-      assert.equal(path, "../social/leaguePreview");
-      fixtureLoads++;
-      return { createLeaguePreview };
+      assert.equal(path, "../../assets/leagues/states/weekly-idle-ranking.png");
+      return "weekly-idle-ranking";
     },
     useState: (initial: any) => {
       const index = cursor++;
@@ -115,20 +121,9 @@ function harness(debug: boolean, locale = "en") {
       retry: denied,
     }),
     useSocial: () => ({
-      connection: {
-        eligible: true,
-        configured: true,
-        loading: false,
-        error: "",
-        user,
-      },
-      own: null,
-      league: null,
-      loading: false,
-      error: false,
-      syncError: false,
+      ...social,
+      connection: { ...social.connection, user },
       refresh,
-      network: new Proxy({}, { get: denied }),
     }),
     useIsFocused: () => focused,
     useLeagueSelfScroll: () => ({
@@ -143,11 +138,12 @@ function harness(debug: boolean, locale = "en") {
     leagueScreenState,
     leagueSavePending,
     hasUnsubmittedPractice,
+    hasWeeklySharedPractice,
     sharedLeaguePresentation,
     leagueZoneMarkers,
     socialCopy,
     leagueTitle,
-    trainingDestination: denied,
+    trainingDestination: (screen: string) => ({ screen }),
     leagueStyles: {},
     View: "View",
     Text: "Text",
@@ -187,9 +183,8 @@ function harness(debug: boolean, locale = "en") {
     get refreshes() {
       return refreshes;
     },
-    get fixtureLoads() {
-      return fixtureLoads;
-    },
+    social,
+    get data() { return data; },
     changeRefreshCallback() {
       refresh = () => {
         refreshes++;
@@ -204,124 +199,154 @@ function harness(debug: boolean, locale = "en") {
   };
 }
 
-test("a guest can enter and close the local preview without account, training or extra refreshes", () => {
-  const app = harness(true);
-  const props = {
-    navigation: {
-      setOptions: () => {},
-      navigate: () => {
-        throw Error("Unexpected navigation");
-      },
-    },
-  };
-  const initial = app.render("League", props);
-  const initialRefreshes = app.refreshes;
-  find(initial, (element) => element.props.label === "Preview league")[0].props.onPress();
-  const preview = app.render("League", props);
-  assert.equal((preview.type as Function).name, "LeagueDevelopmentPreview");
-  app.changeRefreshCallback();
-  app.render("League", props);
-  assert.equal(
-    app.refreshes,
-    initialRefreshes,
-    "live refreshes stay suppressed during preview",
-  );
-  const content = app.render("LeagueDevelopmentPreview", preview.props);
-  assert.equal(app.fixtureLoads, 1);
-  assert.ok(
-    find(
-      content,
-      (element) =>
-        element.type === "Text" &&
-        element.children.includes("Preview · sample standings"),
-    ).length,
-  );
-  const standings = find(
-    content,
-    (element) =>
-      typeof element.type === "function" && element.type.name === "LeagueStandings",
-  )[0];
-  assert.equal(standings.props.onRefresh, undefined);
-  assert.equal(typeof standings.props.onPlayerPress, "function");
-  find(content, (element) => element.props.label === "Close preview")[0].props.onPress();
-  const restored = app.render("League", props);
-  assert.equal(find(restored, (element) => element.props.label === "Sign in").length, 1);
-  assert.equal(app.refreshes, initialRefreshes);
-  app.assertUntouched();
-});
 
-test("leaving the League or changing account exits its local preview", () => {
-  for (const change of ["focus", "account"]) {
-    const app = harness(true);
-    const props = { navigation: { setOptions: () => {} } };
-    const initial = app.render("League", props);
-    find(
-      initial,
-      (element) => element.props.label === "Preview league",
-    )[0].props.onPress();
-    app.render("League", props);
-    if (change === "focus") app.focused = false;
-    else
-      app.user = {
-        id: "synthetic-other-account",
-        verified: true,
-        email: "other@example.invalid",
-      };
-    app.render("League", props);
-    const restored = app.render("League", props);
-    assert.notEqual(
-      typeof restored.type === "function" ? restored.type.name : restored.type,
-      "LeagueDevelopmentPreview",
-    );
+const navigation = () => {
+  const destinations: unknown[][] = [];
+  const titles: string[] = [];
+  return {
+    destinations, titles,
+    navigate: (...args: unknown[]) => destinations.push(args),
+    setOptions: ({ title }: { title: string }) => titles.push(title),
+  };
+};
+function visibleText(tree: Element) {
+  return find(tree, (element) => element.type === "Text")
+    .flatMap((element) => element.children).filter((value) => typeof value === "string");
+}
+function standingLists(tree: Element) {
+  return find(tree, (element) => typeof element.type === "function" && element.type.name === "LeagueStandings");
+}
+function admit(app: ReturnType<typeof harness>, league = createLeaguePreview().league) {
+  app.user = { id: "preview-self", verified: true, email: "player@example.invalid" };
+  app.social.own = { listed: true };
+  app.social.league = league;
+  return league;
+}
+function emptyWeek() {
+  const { league } = createLeaguePreview();
+  return {
+    ...league, status: "unranked" as const, cohortId: null,
+    personalRank: null, personalXp: 0, participantCount: 0,
+    items: [], promotionCount: 0, demotionCount: 0,
+    promotionRankEnd: null, demotionRankStart: null,
+  };
+}
+
+test("development and release guests see only official account entry in English and Spanish", () => {
+  for (const debug of [true, false]) for (const locale of ["en", "es"] as const) {
+    const app = harness(debug, locale);
+    const nav = navigation();
+    const tree = app.render("League", { navigation: nav });
+    const buttons = find(tree, (element) => element.type === "Button");
+    assert.deepEqual(buttons.map((button) => button.props.label), [socialCopy("signIn", locale)]);
+    buttons[0].props.onPress();
+    assert.deepEqual(nav.destinations, [["SocialAccount"]]);
+    assert.ok(visibleText(tree).includes(socialCopy("signInToLeague", locale)));
+    assert.deepEqual(nav.titles, [socialCopy("league", locale)]);
+    assert.equal(standingLists(tree).length, 0);
+    assert.equal(app.refreshes, 1);
     app.assertUntouched();
   }
 });
 
-test("production exposes neither entry nor fixture, including a direct preview render", () => {
-  const app = harness(false);
-  const screen = app.render("League", { navigation: { setOptions: () => {} } });
-  assert.equal(
-    find(screen, (element) => element.props.label === "Preview league").length,
-    0,
-  );
-  assert.equal(app.render("LeagueDevelopmentPreview", { onClose: () => {} }), null);
-  assert.equal(app.fixtureLoads, 0);
+test("account verification and profile visibility remain prerequisites even with a returned cohort", () => {
+  for (const prerequisite of ["verification", "profile", "privacy"]) {
+    const app = harness(true);
+    admit(app);
+    if (prerequisite === "verification") app.user = { id: "preview-self", verified: false, email: "p@example.invalid" };
+    if (prerequisite === "profile") app.social.own = null;
+    if (prerequisite === "privacy") app.social.own = { listed: false };
+    const tree = app.render("League", { navigation: navigation() });
+    assert.equal(standingLists(tree).length, 0);
+    const key = prerequisite === "verification" ? "continueVerification" : prerequisite === "profile" ? "createPlayerProfile" : "joinLeague";
+    assert.deepEqual(find(tree, (element) => element.type === "Button").map((button) => button.props.label), [socialCopy(key, "en")]);
+    app.assertUntouched();
+  }
+});
+
+test("an unexpected empty official week offers retry without inventing membership or demanding training", () => {
+  const app = harness(true);
+  const league = admit(app, emptyWeek());
+  const before = JSON.stringify(league);
+  const nav = navigation();
+  const tree = app.render("League", { navigation: nav });
+  assert.equal(standingLists(tree).length, 0);
+  assert.ok(visibleText(tree).includes(socialCopy("publicLoadError", "en")));
+  const buttons = find(tree, (element) => element.type === "Button");
+  assert.deepEqual(buttons.map((button) => button.props.label), [socialCopy("retry", "en")]);
+  buttons[0].props.onPress();
+  assert.deepEqual(nav.destinations, []);
+  assert.equal(JSON.stringify(league), before);
   app.assertUntouched();
 });
 
-test("sample standings share real zone rendering while every profile row is inert", () => {
-  const app = harness(true);
-  const fixture = createLeaguePreview(new Date("2026-12-12T20:00:00Z"));
-  const list = app.render("LeagueStandings", { ...fixture, preview: true });
-  assert.equal(list.props.refreshControl, undefined);
-  const rows = find(
-    list,
-    (element) =>
-      typeof element.type === "function" && element.type.name === "StandingRow",
-  );
-  assert.equal(rows.length, 15);
-  assert.equal(rows.filter((row) => row.props.self).length, 1);
-  assert.equal(find(list, (element) => element.type === "LeagueZoneDivider").length, 2);
-  for (const row of rows) {
-    const rendered = app.render("StandingRow", row.props);
-    assert.equal(rendered.props.onPress, undefined);
-    assert.equal(rendered.props.disabled, true);
-    assert.equal(rendered.props.accessibilityRole, undefined);
-    assert.equal(
-      find(
-        rendered,
-        (element) => element.type === "Text" && element.children.includes("You"),
-      ).length,
-      0,
-      "the self identity remains spoken without repeating a visible label",
-    );
+test("loading, synchronization and errors never substitute sample standings or training prompts", () => {
+  for (const state of ["loading", "syncing", "syncError", "error", "missing", "unavailable", "ineligible"]) {
+    const app = harness(true);
+    admit(app, emptyWeek());
+    if (state === "loading") app.social.loading = true;
+    if (state === "syncing") app.social.syncing = true;
+    if (state === "syncError") app.social.syncError = true;
+    if (state === "error") app.social.error = true;
+    if (state === "missing") app.social.league = null;
+    if (state === "unavailable") app.social.connection.configured = false;
+    if (state === "ineligible") app.social.connection.eligible = false;
+    const tree = app.render("League", { navigation: navigation() });
+    assert.equal(standingLists(tree).length, 0, state);
+    const labels = find(tree, (element) => element.type === "Button").map((button) => button.props.label);
+    assert.ok(!labels.includes("Start training"), state);
+    assert.ok(labels.every((label) => !/preview|sample/i.test(label)), state);
+    if (["syncError", "error", "missing"].includes(state)) {
+      assert.deepEqual(labels, [socialCopy("retry", "en")]);
+      const before = app.refreshes;
+      find(tree, (element) => element.props.label === socialCopy("retry", "en"))[0].props.onPress();
+      assert.equal(app.refreshes, before + 1);
+    }
+    if (["loading", "syncing"].includes(state)) assert.equal(find(tree, (element) => element.type === "ActivityIndicator").length, 1);
+    app.assertUntouched();
   }
-  assert.ok(
-    fixture.league.items.every(
-      (row) => row.player.id.startsWith("preview-") && !row.player.listed,
-    ),
-  );
-  assert.deepEqual(fixture.league.history, []);
+});
+
+test("a zero-training player sees official standings immediately with zero earned XP", () => {
+  const app = harness(false);
+  const league = createLeaguePreview().league;
+  league.personalXp = 0;
+  const own = league.items.find((row) => row.player.id === "preview-self")!;
+  own.xp = 0;
+  own.player.weeklyXp = 0;
+  admit(app, league);
+  const before = JSON.stringify(league);
+  const tree = app.render("League", { navigation: navigation() });
+  assert.equal(standingLists(tree).length, 1);
+  assert.equal(standingLists(tree)[0].props.league, league);
+  assert.equal(league.personalXp, 0);
+  assert.equal(JSON.stringify(league), before);
+  assert.ok(!find(tree, (element) => element.type === "Button").some((button) => button.props.label === "Start training"));
+  app.assertUntouched();
+});
+
+test("official server cohort stays authoritative and routes self, computer and real profiles correctly", () => {
+  const app = harness(true);
+  const league = admit(app);
+  league.cohortId = "12345678-1234-1234-1234-123456789abc";
+  league.items[0].player = { ...league.items[0].player, kind: "computer", id: `league-computer:${league.cohortId}:1`, name: "Alex Rivera" };
+  const before = JSON.stringify(league);
+  const nav = navigation();
+  const tree = app.render("League", { navigation: nav });
+  const list = standingLists(tree)[0];
+  assert.equal(list.props.league, league);
+  assert.equal(list.props.selfId, "preview-self");
+  assert.equal(nav.titles.at(-1), leagueTitle(sharedLeaguePresentation(league).tier, "en"));
+  for (const index of [7, 0, 1]) list.props.onPlayerPress(league.items[index].player);
+  assert.deepEqual(nav.destinations, [
+    ["Progress"],
+    ["LeagueOpponentProfile", { id: league.items[0].player.id, cohortId: league.cohortId, viewerId: "preview-self" }],
+    ["PublicPlayerProfile", { id: league.items[1].player.id }],
+  ]);
+  assert.equal(JSON.stringify(league), before);
+  app.changeRefreshCallback();
+  app.render("League", { navigation: nav });
+  assert.equal(app.refreshes, 2);
   app.assertUntouched();
 });
 
@@ -345,91 +370,6 @@ test("the spoken self label remains localized and preserves the row's action", (
   assert.equal(row.props.disabled, false);
 });
 
-test("each preview player opens a local sample profile and Back retains the standings", () => {
-  const app = harness(true);
-  const props = { onClose: () => {} };
-  const initial = app.render("LeagueDevelopmentPreview", props);
-  const standings = find(
-    initial,
-    (element) =>
-      typeof element.type === "function" && element.type.name === "LeagueStandings",
-  )[0];
-  const league = standings.props.league;
-  const list = app.render("LeagueStandings", standings.props);
-  const rows = find(
-    list,
-    (element) =>
-      typeof element.type === "function" && element.type.name === "StandingRow",
-  );
-  for (const row of rows) {
-    const control = app.render("StandingRow", row.props);
-    assert.equal(control.props.disabled, false);
-    assert.equal(control.props.accessibilityRole, "button");
-    control.props.onPress();
-    const profile = app.render("LeagueDevelopmentPreview", props);
-    assert.ok(
-      find(
-        profile,
-        (element) =>
-          element.type === "Text" &&
-          element.children.includes("Preview · sample profile"),
-      ).length,
-    );
-    const identity = find(
-      profile,
-      (element) => element.type === "PublicPlayerIdentity",
-    )[0];
-    assert.equal(identity.props.name, row.props.name);
-    assert.equal(identity.props.handle, league.items[row.props.rank - 1].player.handle);
-    if (row.props.rank === 1) {
-      assert.equal(identity.props.name, "Sample player 1");
-      assert.equal(identity.props.handle, "preview_1");
-    }
-    const retained = find(
-      profile,
-      (element) =>
-        typeof element.type === "function" && element.type.name === "LeagueStandings",
-    )[0];
-    assert.equal(
-      retained.props.league,
-      league,
-      "the existing list stays mounted with the same fixture",
-    );
-    assert.ok(
-      find(
-        profile,
-        (element) =>
-          element.props.pointerEvents === "none" &&
-          element.props.accessibilityElementsHidden,
-      ).length,
-    );
-    const actions = find(profile, (element) => element.type === "Link").map(
-      (element) => element.props.label,
-    );
-    assert.deepEqual(actions, ["Close preview", "Back to standings"]);
-    find(
-      profile,
-      (element) => element.props.label === "Back to standings",
-    )[0].props.onPress();
-    const restored = app.render("LeagueDevelopmentPreview", props);
-    assert.equal(
-      find(restored, (element) => element.type === "PublicPlayerIdentity").length,
-      0,
-    );
-    assert.equal(
-      find(
-        restored,
-        (element) =>
-          typeof element.type === "function" && element.type.name === "LeagueStandings",
-      )[0].props.league,
-      league,
-    );
-  }
-  assert.equal(app.fixtureLoads, 1);
-  assert.equal(app.refreshes, 0);
-  app.assertUntouched();
-});
-
 test("computer and real opponents both open their matching profiles from standings", () => {
   const app = harness(false);
   const fixture = createLeaguePreview();
@@ -446,13 +386,20 @@ test("computer and real opponents both open their matching profiles from standin
     ...fixture,
     onPlayerPress: (player: unknown) => tapped.push(player),
   });
-  const rows = find(list, (element) => typeof element.type === "function" && element.type.name === "StandingRow");
+  const rows = find(
+    list,
+    (element) =>
+      typeof element.type === "function" && element.type.name === "StandingRow",
+  );
   assert.equal(rows.length, 15);
   assert.equal(rows[0].props.name, "Alex Rivera");
   assert.equal(typeof rows[0].props.onPress, "function");
   assert.equal(typeof rows[1].props.onPress, "function");
   rows[0].props.onPress();
   rows[1].props.onPress();
-  assert.deepEqual(tapped, [fixture.league.items[0].player, fixture.league.items[1].player]);
+  assert.deepEqual(tapped, [
+    fixture.league.items[0].player,
+    fixture.league.items[1].player,
+  ]);
   app.assertUntouched();
 });

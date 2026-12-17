@@ -1,8 +1,6 @@
-import {
-  presentCoachQuestion,
-  presentCoachDrillQuestion,
-} from "../coachAi/authoredQuestions";
+import { presentCoachDrillQuestion } from "../coachAi/authoredQuestions";
 import { presentDrill } from "../i18n/presentDrill";
+import { spaceLabel } from "../i18n/domainLabels";
 import { useLocale } from "../i18n/LocaleProvider";
 import { coachPresentation } from "../i18n/coachPresentation";
 import { coachOnlinePresentation } from "../i18n/coachOnlinePresentation";
@@ -26,13 +24,17 @@ import {
 } from "react-native";
 import {
   ArrowUp,
+  CalendarDays,
   ChevronRight,
+  ClipboardList,
   Settings2,
   RotateCcw,
   Plus,
   Check,
+  Play,
   LogIn,
 } from "lucide-react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
 import { useTheme } from "../theme/ThemeProvider";
 import { useApp } from "../state/AppState";
@@ -91,9 +93,15 @@ import {
 import { guardianCoachCopy } from "../i18n/guardianCoach";
 import { CoachSendFlow } from "../coachAi/sendFlow";
 import { queueChatTurn, updateChatTurn, type ChatTurn } from "../coachAi/conversation";
-import { AIUsageLine } from "../components/AIUsageLine";
 import { readAIUsage, type AIUsage } from "../coachAi/usage";
 import { CoachTyping } from "../components/CoachTyping";
+import { DrillArtwork } from "../components/DrillArtwork";
+import { CoachHeader } from "../components/CoachHeader";
+import {
+  coachConnectionStatus,
+  coachTransportFailed,
+} from "../coachAi/connectionStatus";
+import { FoxMascot } from "../components/FoxMascot";
 import { ScalePressable } from "../components/usePressScale";
 import { CoachPermissionPopup } from "../components/CoachPermissionPopup";
 import {
@@ -109,7 +117,6 @@ import {
   undoCoachPlanAction,
   type CoachPlanUndo,
 } from "../coachAi/planAction";
-import { coachQuestionSuggestions } from "../coachAi/savedContext";
 import { trainingPlanToday } from "../domain/training";
 import {
   coachConsentKey as consentKey,
@@ -140,8 +147,6 @@ export function Coach({ navigation }: { navigation: any }) {
     analysisCoachFormat(key, locale, ...values);
   const copy = (key: AnalysisCoachKey) => analysisCoachText(key, locale);
   const statusCopy = (value: string) => analysisCoachStatus(value, locale);
-  const suggestedQuestion = (question: string) =>
-    presentCoachQuestion(question, data, locale);
   const drillFollowup = (ids: string[]) => {
     const drill = ids.map((id) => catalog.find((row) => row.id === id)).find(Boolean);
     return drill ? presentCoachDrillQuestion(drill, locale) : null;
@@ -170,6 +175,7 @@ export function Coach({ navigation }: { navigation: any }) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [mode, setMode] = useState<"auto" | "ai">("auto");
   const [service, setService] = useState<CoachService | null>(null);
+  const [coachReachable, setCoachReachable] = useState<boolean | null>(null);
   const [connection, setConnection] = useState("");
   const [usage, setUsage] = useState<{ key: string; value: AIUsage } | null>(null);
   const usageRequest = useRef<AbortController | null>(null);
@@ -207,13 +213,19 @@ export function Coach({ navigation }: { navigation: any }) {
     setMessage(text);
   }
   const provider = service?.chatProvider === "gemini" ? "Google Gemini" : "OpenAI";
+  const headerStatus = coachConnectionStatus({
+    allowed,
+    checking: checking || (busy && coachReachable !== true),
+    reachable: coachReachable,
+    serviceAvailable: Boolean(service?.chatAvailable),
+    signInRequired:
+      signInRequired || Boolean(service?.accountRequired && !playerAccount.userId),
+    pairingRequired: Boolean(service?.chatPairRequired && !service.chatPairToken),
+  });
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerTitle: () => (
-        <Text numberOfLines={1} style={s.h1}>
-          {coachPresentation("Coach", locale)}
-        </Text>
-      ),
+      headerTitle: () => <CoachHeader status={headerStatus} />,
+      headerTitleAlign: "left",
       headerRight: () => (
         <View style={{ flexDirection: "row" }}>
           <ScalePressable
@@ -227,7 +239,7 @@ export function Coach({ navigation }: { navigation: any }) {
         </View>
       ),
     });
-  }, [navigation, C, s, locale]);
+  }, [navigation, C, s, locale, headerStatus]);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -267,6 +279,7 @@ export function Coach({ navigation }: { navigation: any }) {
     setPairing(false);
     paidRequestActive.current = false;
     setService(null);
+    setCoachReachable(null);
     setSignInRequired(!playerAccount.userId);
     if (before.id && before.id !== playerAccount.userId) {
       setTurns([]);
@@ -336,6 +349,7 @@ export function Coach({ navigation }: { navigation: any }) {
       setChecking(false);
       setMode("auto");
       setService(null);
+      setCoachReachable(null);
       flow.current.reset();
       setDisclosure(false);
       setPermissionPopup(false);
@@ -437,6 +451,7 @@ export function Coach({ navigation }: { navigation: any }) {
     newChat();
     const epoch = generation.current.value;
     setService(null);
+    setCoachReachable(null);
     setMessage(question);
     setMode("auto");
     setChecking(true);
@@ -645,6 +660,7 @@ export function Coach({ navigation }: { navigation: any }) {
       )
         return;
       setService(discovered);
+      setCoachReachable(discovered?.chatAvailable ? true : null);
       if (discovered?.accountRequired) accountConversation.current = true;
       if (!discovered?.chatAvailable) {
         flow.current.cancel();
@@ -777,6 +793,7 @@ export function Coach({ navigation }: { navigation: any }) {
       if (!generation.current.matches(epoch)) return;
       flow.current.cancel();
       if (mounted.current && remoteAllowed.current && generation.current.matches(epoch)) {
+        setCoachReachable(coachTransportFailed(error) ? false : null);
         const needsAccount =
           error instanceof ServiceError && error.code === "auth_required";
         setSignInRequired(needsAccount);
@@ -854,6 +871,7 @@ export function Coach({ navigation }: { navigation: any }) {
           flow.current.reset();
           setPairing(false);
           setService(null);
+          setCoachReachable(null);
           failTurn(e.message);
         }
         setPairCode("");
@@ -920,6 +938,7 @@ export function Coach({ navigation }: { navigation: any }) {
           currentPlayerAccount.current.revision !== account.revision
         )
           return;
+        setCoachReachable(discovered?.chatAvailable ? true : null);
         if (discovered?.accountRequired) {
           accountConversation.current = true;
           setService(discovered);
@@ -927,9 +946,11 @@ export function Coach({ navigation }: { navigation: any }) {
           openPlayerSignIn();
           return;
         }
-      } catch {
-        if (mounted.current && generation.current.matches(epoch))
+      } catch (error) {
+        if (mounted.current && generation.current.matches(epoch)) {
+          setCoachReachable(coachTransportFailed(error) ? false : null);
           setConnection(onlineText.connectionFailed);
+        }
         return;
       } finally {
         clearTimeout(timer);
@@ -1136,6 +1157,7 @@ export function Coach({ navigation }: { navigation: any }) {
         context.allowedDrillIds,
         active.chatProvider,
       );
+      setCoachReachable(true);
       const id = activeTurn.current;
       setTurns((previous) =>
         updateChatTurn(previous, id, {
@@ -1149,6 +1171,8 @@ export function Coach({ navigation }: { navigation: any }) {
       setReconnectAvailable(false);
     } catch (e) {
       if (!generation.current.matches(epoch)) return;
+      if (mounted.current)
+        setCoachReachable(coachTransportFailed(e) ? false : null);
       e = coachRequestFailure(e, pairRevision, coachPairRevision());
       if (mounted.current && e instanceof ServiceError && e.usage) {
         usageSequence.current++;
@@ -1164,6 +1188,7 @@ export function Coach({ navigation }: { navigation: any }) {
         flow.current.reset();
         if (mounted.current && generation.current.matches(epoch)) {
           setService(null);
+          setCoachReachable(null);
           setDisclosure(false);
           setPairing(false);
         }
@@ -1199,6 +1224,7 @@ export function Coach({ navigation }: { navigation: any }) {
           flow.current.reset();
           if (mounted.current && generation.current.matches(epoch)) {
             setService(null);
+            setCoachReachable(null);
             setPairing(false);
             failTurn((recovery as ServiceError).message);
           }
@@ -1289,34 +1315,58 @@ export function Coach({ navigation }: { navigation: any }) {
   }
   function drillCards(ids: string[]) {
     const planned = new Set(trainingPlanToday(data, catalog));
-    return ids.map((id) => {
+    return [...new Set(ids)].map((id) => {
       const drill = catalog.find((d) => d.id === id);
       if (!drill) return null;
+      const presented = presentDrill(drill, locale);
       return (
-        <View key={id}>
-          <View style={[styles.drill, { borderColor: C.lineStrong }]}>
+        <View key={id} style={styles.drillSuggestion}>
+          <View
+            style={[
+              styles.drill,
+              { backgroundColor: C.white, borderColor: C.lineStrong },
+            ]}
+          >
+            <Text style={[s.sectionLabel, { color: C.green }]}>
+              {copy("Suggested drill")}
+            </Text>
+            <View style={styles.drillSummary}>
+              <DrillArtwork drill={drill} showPlayBadge={false} />
+              <View style={styles.grow}>
+                <Text accessibilityRole="header" style={s.h3}>
+                  {presented.name}
+                </Text>
+                <Text style={s.small}>
+                  {statusCopy(drill.skill)} · {spaceLabel(drill.space, locale)}
+                </Text>
+              </View>
+            </View>
             <ScalePressable
               accessibilityRole="button"
-              accessibilityLabel={format(
-                "Open {0} drill and practice timer",
-                presentDrill(drill, locale).name,
-              )}
+              accessibilityLabel={format("Start drill: {0}", presented.name)}
               onPress={() => {
                 haptic("selection");
+                // Detail is the shared video/timer preparation screen. It keeps
+                // setup checks and active-session protection before countdown.
                 navigation.navigate("Detail", { id });
               }}
               style={({ pressed }) => [
-                styles.drillOpen,
+                styles.drillStart,
                 {
-                  backgroundColor: pressed ? C.pitchSoft : "transparent",
+                  backgroundColor: C.lime,
+                  opacity: pressed ? 0.8 : 1,
                 },
               ]}
             >
-              <View style={styles.grow}>
-                <Text style={s.h3}>{presentDrill(drill, locale).name}</Text>
-                <Text style={s.small}>{statusCopy(drill.skill)}</Text>
-              </View>
-              <ChevronRight size={18} color={C.muted} strokeWidth={1.5} />
+              <Play
+                size={16}
+                color={C.onLime}
+                strokeWidth={1.5}
+                aria-hidden={true}
+              />
+              <Text style={[s.h3, { color: C.onLime }]}>
+                {copy("Start drill")}
+              </Text>
             </ScalePressable>
             {planned.has(id) ? (
               <View
@@ -1325,10 +1375,17 @@ export function Coach({ navigation }: { navigation: any }) {
                   "{0} is in your plan",
                   presentDrill(drill, locale).name,
                 )}
-                style={styles.planAction}
+                style={[styles.planAction, styles.planStatus]}
               >
-                <Check size={18} color={C.green} strokeWidth={1.5} aria-hidden={true} />
-                <Text style={[s.small, { color: C.muted }]}>{copy("In plan")}</Text>
+                <Check
+                  size={18}
+                  color={C.green}
+                  strokeWidth={1.5}
+                  aria-hidden={true}
+                />
+                <Text style={[s.small, { color: C.muted }]}>
+                  {copy("In plan")}
+                </Text>
               </View>
             ) : (
               <ScalePressable
@@ -1343,8 +1400,15 @@ export function Coach({ navigation }: { navigation: any }) {
                   { opacity: pressed ? 0.6 : 1 },
                 ]}
               >
-                <Plus size={18} color={C.green} strokeWidth={1.5} aria-hidden={true} />
-                <Text style={[s.small, { color: C.green }]}>{copy("Add")}</Text>
+                <Plus
+                  size={18}
+                  color={C.green}
+                  strokeWidth={1.5}
+                  aria-hidden={true}
+                />
+                <Text style={[s.small, { color: C.green }]}>
+                  {copy("Add to plan")}
+                </Text>
               </ScalePressable>
             )}
           </View>
@@ -1383,12 +1447,11 @@ export function Coach({ navigation }: { navigation: any }) {
   useEffect(() => {
     if (!focused || paused || !message.trim()) setSendPressed(false);
   }, [focused, paused, message]);
-  const authoredSuggestions = coachQuestionSuggestions(data, catalog);
   const suggestions = [
-    suggestedQuestion(authoredSuggestions[0]),
-    drillFollowup(trainingPlanToday(data, catalog)) ??
-      suggestedQuestion(authoredSuggestions[1]),
-  ];
+    { label: "Improve my first touch", icon: "football" },
+    { label: "Help with today’s training", icon: "clipboard" },
+    { label: "Prepare for match day", icon: "calendar" },
+  ] as const;
   return (
     <KeyboardAvoidingView
       style={[styles.page, { backgroundColor: C.bg }]}
@@ -1443,11 +1506,6 @@ export function Coach({ navigation }: { navigation: any }) {
             scroll.current?.scrollToEnd({ animated: false });
         }}
       >
-        <Text style={s.sectionLabel}>
-          {mode === "ai"
-            ? format("AI assistant · {0}", provider)
-            : copy("AI training assistant")}
-        </Text>
         {ageBlocked ? (
           <Text style={s.body} accessibilityLiveRegion="polite">
             {hostedAccess.reason === "age_unknown"
@@ -1463,29 +1521,53 @@ export function Coach({ navigation }: { navigation: any }) {
         ) : null}
         {!turns.length ? (
           <View style={styles.welcome}>
-            <Text style={[s.body, styles.chatText, { color: C.ink }]}>
-              {coachPresentation("What will you practice today?", locale)}
+            <View
+              accessible={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={styles.welcomeMascot}
+            >
+              <FoxMascot size={140} />
+            </View>
+            <Text accessibilityRole="header" style={[s.h1, styles.welcomeTitle]}>
+              {coachPresentation("What are we working on today?", locale)}
             </Text>
             <View style={styles.suggestions}>
-              {suggestions.map((question) => (
+              {suggestions.map(({ label, icon }) => (
                 <ScalePressable
-                  key={question}
+                  key={label}
                   accessibilityRole="button"
-                  accessibilityLabel={question}
+                  accessibilityLabel={coachPresentation(label, locale)}
                   accessibilityHint={coachPresentation(
                     "Adds this question to the message field",
                     locale,
                   )}
+                  accessibilityState={{ disabled: paused }}
+                  disabled={paused}
                   onPress={() => {
-                    editMessage(question);
+                    if (paused) return;
+                    editMessage(coachPresentation(label, locale));
                     haptic("selection");
                   }}
                   style={({ pressed }) => [
                     styles.suggestion,
-                    { borderColor: C.lineStrong, opacity: pressed ? 0.6 : 1 },
+                    {
+                      backgroundColor: C.white,
+                      borderColor: C.line,
+                      opacity: paused ? 0.5 : pressed ? 0.6 : 1,
+                    },
                   ]}
                 >
-                  <Text style={[s.body, { color: C.ink, flex: 1 }]}>{question}</Text>
+                  {icon === "football" ? (
+                    <Ionicons name="football-outline" size={23} color={C.ink} />
+                  ) : icon === "clipboard" ? (
+                    <ClipboardList size={23} color={C.ink} strokeWidth={1.5} />
+                  ) : (
+                    <CalendarDays size={23} color={C.ink} strokeWidth={1.5} />
+                  )}
+                  <Text style={[s.h3, styles.suggestionLabel]}>
+                    {coachPresentation(label, locale)}
+                  </Text>
                   <ChevronRight size={18} color={C.muted} strokeWidth={1.5} />
                 </ScalePressable>
               ))}
@@ -1495,8 +1577,8 @@ export function Coach({ navigation }: { navigation: any }) {
         {turns.map((turn) => (
           <View key={turn.id} style={styles.turn}>
             <View style={styles.userColumn}>
-              <View style={[styles.question, { backgroundColor: C.pitchSoft }]}>
-                <Text selectable style={[s.body, styles.chatText, { color: C.ink }]}>
+              <View style={[styles.question, { backgroundColor: C.lime }]}>
+                <Text selectable style={[s.body, styles.chatText, { color: C.onLime }]}>
                   {turn.question}
                 </Text>
               </View>
@@ -1536,7 +1618,12 @@ export function Coach({ navigation }: { navigation: any }) {
             {turn.answer ? (
               <View style={styles.assistantRow}>
                 <View style={styles.answerColumn}>
-                  <View style={styles.assistantBubble}>
+                  <View
+                    style={[
+                      styles.assistantBubble,
+                      { backgroundColor: C.white, borderColor: C.line },
+                    ]}
+                  >
                     <Text selectable style={[s.body, styles.chatText, { color: C.ink }]}>
                       {turn.answer.reply}
                     </Text>
@@ -1571,7 +1658,13 @@ export function Coach({ navigation }: { navigation: any }) {
         ))}
         {awaitingReply && focused ? (
           <View style={styles.assistantRow}>
-            <View style={[styles.assistantBubble, styles.pendingAnswer]}>
+            <View
+              style={[
+                styles.assistantBubble,
+                styles.pendingAnswer,
+                { backgroundColor: C.white, borderColor: C.line },
+              ]}
+            >
               <CoachTyping color={C.muted} />
             </View>
           </View>
@@ -1639,11 +1732,17 @@ export function Coach({ navigation }: { navigation: any }) {
           <View style={[styles.consent, { backgroundColor: C.soft }]}>
             <Text style={s.h3}>{copy("Before you use AI")}</Text>
             {service?.chatProvider === "openai" ? (
-              <Text style={s.body}>
-                {permissionText(
-                  "Coach sends questions, recent replies, position, training focus, your saved plan and recent training progress to OpenAI. Avoid private details.",
-                )}
-              </Text>
+              <View style={{ gap: 4 }}>
+                <Text accessibilityRole="header" style={s.h3}>
+                  {permissionText("Sent to OpenAI")}
+                </Text>
+                <Text style={s.body}>
+                  {permissionText(
+                    "Questions, recent replies, position and training focus.",
+                  )}
+                </Text>
+                <Text style={s.small}>{permissionText("Avoid private details.")}</Text>
+              </View>
             ) : (
               <Text style={s.body}>
                 {provider} {copy("receives your")}{" "}
@@ -1656,11 +1755,26 @@ export function Coach({ navigation }: { navigation: any }) {
               </Text>
             )}
             {service?.chatProvider === "openai" ? (
-              <Text style={s.small}>
-                {permissionText(
-                  "Authorized saved training is included automatically. You can review or clear Coach permission in Settings. Saved context excludes names, body measurements, private notes and videos.",
-                )}
-              </Text>
+              <View style={{ gap: 4 }}>
+                <Text accessibilityRole="header" style={s.h3}>
+                  {permissionText("Saved training")}
+                </Text>
+                <Text style={s.body}>
+                  {permissionText(
+                    "Includes your saved plan and recent training progress automatically when authorized.",
+                  )}
+                </Text>
+                <Text style={s.small}>
+                  {permissionText(
+                    "You can review or clear Coach permission in Settings.",
+                  )}
+                </Text>
+                <Text style={s.small}>
+                  {permissionText(
+                    "Saved context excludes names, body measurements, private notes and videos.",
+                  )}
+                </Text>
+              </View>
             ) : null}
             {service?.hostedCoach ? (
               <>
@@ -1719,20 +1833,6 @@ export function Coach({ navigation }: { navigation: any }) {
             <Text style={s.small}>{accountText.restricted}</Text>
           )
         ) : null}
-        {allowed ? (
-          <AIUsageLine
-            usage={
-              service &&
-              usage?.key === consentKey(service) &&
-              (!service.accountRequired ||
-                (service.coachIdentity === playerAccount.userId &&
-                  service.accountRevision === playerAccount.revision))
-                ? usage.value
-                : null
-            }
-            feature="coach"
-          />
-        ) : null}
         <View
           style={[
             styles.composer,
@@ -1784,18 +1884,22 @@ export function Coach({ navigation }: { navigation: any }) {
 }
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  welcome: { gap: 16 },
+  welcome: { gap: 24 },
+  welcomeMascot: { alignSelf: "center", maxWidth: "100%" },
+  welcomeTitle: { maxWidth: 340 },
   suggestions: { gap: 8 },
   suggestion: {
-    minHeight: 48,
-    paddingVertical: 12,
-    paddingHorizontal: 0,
-    borderBottomWidth: 1,
+    minHeight: 56,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderRadius: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
   },
+  suggestionLabel: { flex: 1 },
   followup: { minHeight: 48, paddingVertical: 12, justifyContent: "center" },
   content: {
     paddingHorizontal: 20,
@@ -1820,25 +1924,33 @@ const styles = StyleSheet.create({
   assistantBubble: {
     flexShrink: 1,
     maxWidth: 520,
+    padding: 16,
+    borderRadius: 16,
+    borderTopLeftRadius: 4,
+    borderWidth: 1,
   },
   pendingAnswer: { flex: 1 },
   chatText: { fontSize: 16, lineHeight: 24 },
   grow: { flex: 1, gap: 4 },
+  drillSuggestion: { gap: 8 },
+  drillSummary: { flexDirection: "row", alignItems: "center", gap: 12 },
   drill: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: 12,
-    paddingVertical: 12,
-    minHeight: 64,
-    borderBottomWidth: 1,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 4,
+    borderRadius: 16,
+    borderWidth: 1,
   },
-  drillOpen: {
-    flex: 1,
-    minWidth: 0,
+  drillStart: {
     minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    justifyContent: "center",
+    gap: 8,
   },
   planAction: {
     minHeight: 48,
@@ -1846,8 +1958,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 4,
   },
+  planStatus: { minHeight: 36, paddingBottom: 8 },
   planFeedback: {
     flexDirection: "row",
     alignItems: "center",

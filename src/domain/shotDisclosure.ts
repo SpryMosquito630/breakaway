@@ -4,6 +4,7 @@ export type ShotReviewProvider = "openai" | "gemini";
 export type ShotSharingService = {
   base: string;
   hosted?: boolean;
+  accountHosted?: boolean;
   accountRequired?: boolean;
   accountUserId?: string;
   accountRevision?: number;
@@ -42,4 +43,18 @@ export function shotDisclosureKey(
       ? ["account", service.accountUserId ?? null, service.accountRevision ?? null]
       : []),
   ]);
+}
+
+/** Choosing a clip after the inline notice authorizes the named account service.
+ * Different providers and development connections still need their own disclosure. */
+export function automaticShotUploadAllowed(
+  service: ShotSharingService,
+  consent: "openai" | undefined,
+) {
+  return (
+    consent === "openai" &&
+    service.accountRequired === true &&
+    service.accountHosted === true &&
+    shotReviewProvider(service) === "openai"
+  );
 }

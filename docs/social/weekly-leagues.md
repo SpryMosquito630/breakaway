@@ -1,5 +1,27 @@
 # Weekly leagues
 
+## Immediate official League access (2026-12-15)
+
+Opening League enrolls an eligible, verified account with an opted-in public profile
+in the official current-week cohort at **0 XP**, even with no training history.
+The existing server-generated opponents fill remaining places to 15. No preview,
+practice event, completion flag, earned XP or historical trophy is fabricated.
+
+Apply the existing generated-opponents extension first, then the function-only
+`supabase/deploy/league_open_access.sql` after reviewing
+`preflight_league_open_access.sql`; confirm with `verify_league_open_access.sql`.
+Regenerate this delta using `python3 tools/db/render-league-open-access.py`.
+Deployment is guarded and retryable; it changes only the private `league_view`
+function. Enrollment happens on the next authenticated League read. The native
+client requires this remote activation to show official zero-training standings.
+The deployment has been prepared locally; this document does not assert activation.
+
+Embedded PostgreSQL verification (no hosted data or running service): install pinned
+`@electric-sql/pglite@0.6.3` outside this checkout, then run
+`LEAGUE_PGLITE_MODULE=/absolute/path/to/pglite/dist/index.js node tools/db/test-league-open-access.mjs`.
+Client verification includes League screen/provider zero-history, account/privacy,
+failed requests, checkpoint persistence and unchanged real training XP tests.
+
 ## Current extension: fill each league to 15 (2026-12-13)
 
 Hosted activation is complete in Breakaway. The reviewed compact transaction
@@ -121,15 +143,15 @@ Active tiers: Bronze 1, Silver 2, Gold 3, Sapphire 5, Ruby 6, Emerald 7, Amethys
 
 ## Enrollment and scores
 
-A confirmed, nonanonymous real account with a listed public profile enters on its first newly accepted current-week completed-practice record that earns positive capped XP after activation. Merely viewing a league, creating a profile, restoring/replaying accepted events or syncing older history never enrolls. Each user starts Bronze; server-owned tier state determines later cohorts. Cohorts fill in ordinal order with at most 15 members per UTC week/tier and never shuffle after enrollment.
+A confirmed, nonanonymous real account with a listed public profile enters when it opens the official current-week League, with zero earned XP allowed. Newly accepted eligible practice can also enroll a player through the existing credit path. Creating a profile or restoring/replaying history alone never awards league XP. Each user starts Bronze; server-owned tier state determines later cohorts. Cohorts fill in ordinal order with at most 15 members per UTC week/tier and never shuffle after enrollment.
 
-Activation is persisted once in `league_config`; deployment retries preserve it. Records completed before activation do not earn league XP even if uploaded afterward. League XP is the positive increase actually accepted by the existing daily XP cap, counted only for current-week post-activation records. The existing practice record validation, deduplication and 200-XP/day cap remain intact. This evidence is self-reported practice, not independently verified performance or a cheat-proof competition. An existing historical record can consume the global daily cap; only a subsequent positive accepted increment can enter/score in the league.
+Activation is persisted once in `league_config`; deployment retries preserve it. Records completed before activation do not earn league XP even if uploaded afterward. League XP is the positive increase actually accepted by the existing daily XP cap, counted only for current-week post-activation records. The existing practice record validation, deduplication and 200-XP/day cap remain intact. This evidence is self-reported practice, not independently verified performance or a cheat-proof competition. An existing historical record can consume the global daily cap; only a subsequent positive accepted increment can add league XP.
 
 ## Ranking and settlement
 
-Rank by league XP descending, then stable server enrollment time, then random member UUID ascending. Full 15-player cohorts promote ranks 1–11 and demote ranks 12–15. Bronze has no demotion and Summit has no promotion; those natural tier boundaries retain players at their current tier. While a group has fewer than 15 members, every positive-XP member promotes and nobody demotes, including a qualifying singleton. Promotion remains capped by the number of members with earned positive XP, so synthetic or legacy zero-XP slots never gain an unearned promotion. Normal enrollment requires positive XP, so a full intermediate-tier group has no middle hold zone. Podiums still require positive XP and at least 2 participants. Boundaries remain provisional until the week closes and can change when real players join or score.
+Rank by league XP descending, then stable server enrollment time, then random member UUID ascending. Full 15-player cohorts promote ranks 1–11 and demote ranks 12–15. Bronze has no demotion and Summit has no promotion; those natural tier boundaries retain players at their current tier. While a group has fewer than 15 members, every positive-XP member promotes and nobody demotes, including a qualifying singleton. Promotion remains capped by the number of members with earned positive XP, so synthetic or legacy zero-XP slots never gain an unearned promotion. Zero-XP enrollment does not earn promotion; a provisional hold zone can remain until enough participants earn XP. Podiums still require positive XP and at least 2 participants. Boundaries remain provisional until the week closes and can change when real players join or score.
 
-The next league read or accepted eligible practice after Monday 00:00 UTC lazily settles every elapsed unsettled cohort under one transaction advisory lock. Results, movement and podiums are written together exactly once. There is no paid scheduler dependency. A result becomes available on the first such request after rollover, using the elapsed week's frozen league XP; late historical uploads cannot alter it. New-week enrollment waits for a new eligible practice; inactivity does not automatically enter another competition or repeatedly demote. No pre-feature placements, trophies or promotions are backfilled.
+The next league read or accepted eligible practice after Monday 00:00 UTC lazily settles every elapsed unsettled cohort under one transaction advisory lock. Results, movement and podiums are written together exactly once. There is no paid scheduler dependency. A result becomes available on the first such request after rollover, using the elapsed week's frozen league XP; late historical uploads cannot alter it. Opening League in a new week enrolls the listed player immediately at zero XP after settlement. A player who does not open League or submit eligible practice does not enter a new competition. No pre-feature placements, trophies or promotions are backfilled.
 
 The UTC week is sampled with `clock_timestamp()` after acquiring the lock, preventing a transaction waiting across Monday from crediting a settled prior week. A single global league lock deliberately favors correctness at initial scale; high traffic can later partition locks by week/tier with a dedicated settlement worker.
 

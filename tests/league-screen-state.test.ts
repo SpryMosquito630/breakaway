@@ -37,12 +37,12 @@ const ready = {
   syncError: false,
 };
 
-test("only an authoritative unranked empty week invites training to join", () => {
-  assert.equal(leagueScreenState(ready), "inactive");
+test("an unexpected empty response is retryable without requiring training", () => {
+  assert.equal(leagueScreenState(ready), "error");
   // Last week's finishes and trophies do not make this week active.
   assert.equal(
     leagueScreenState({ ...ready, league: { ...unranked, podiumCount: 3 } }),
-    "inactive",
+    "error",
   );
   for (const league of [
     null,
@@ -132,7 +132,7 @@ test("profile access cannot ask a player to repeat completed or saved practice",
   ])
     assert.equal(leagueScreenState({ ...restricted, ...evidence }), "profileUnavailable");
   assert.equal(leagueScreenState({ ...ready, hasWeeklyPractice: true }), "error");
-  assert.equal(leagueScreenState({ ...ready, hasUnsubmittedPractice: true }), "resume");
+  assert.equal(leagueScreenState({ ...ready, hasUnsubmittedPractice: true }), "error");
 });
 
 test("refresh keeps a known same-owner active cohort mounted, while unranked waits", () => {

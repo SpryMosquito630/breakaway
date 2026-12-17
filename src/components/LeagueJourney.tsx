@@ -26,20 +26,29 @@ type League = {
   ledger: LeagueLedger;
   joined?: boolean;
 };
-export function LeagueTierRail({
-  league,
-  onOpen,
-}: {
-  league: League;
-  onOpen: (tier: string) => void;
-}) {
-  const { C, s } = useTheme();
+function reachedLeagueIndex(league: League) {
+  return Math.max(
+    leagueTiers.indexOf(league.tier),
+    ...league.ledger.weeks
+      .map((week) => week.tier)
+      .filter(
+        (index) => Number.isInteger(index) && index >= 0 && index < leagueTiers.length,
+      ),
+  );
+}
+export function LeagueTierRail({ league }: { league: League }) {
   const { locale } = useLocale();
   const current = leagueTiers.indexOf(league.tier);
+  const reachedThrough = reachedLeagueIndex(league);
   const rail = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(350);
-  const slot = width / 4.5;
-  const offset = Math.max(0, current * slot - width / 2 + slot / 2 + 20);
+  const slot = 96;
+  const currentSlot = 160;
+  // Early leagues open at the start of the journey. Later leagues use equal
+  // edge space to center the current tier, including the last tier.
+  const centerCurrent = current >= 3;
+  const edgeSpace = centerCurrent ? Math.max(0, (width - currentSlot) / 2) : 0;
+  const offset = centerCurrent ? current * slot : 0;
   useEffect(() => {
     rail.current?.scrollTo({ x: offset, animated: false });
   }, [current, width, offset]);
@@ -57,36 +66,40 @@ export function LeagueTierRail({
       showsHorizontalScrollIndicator={false}
       style={{ flexGrow: 0, flexShrink: 0 }}
       contentContainerStyle={{
-        paddingLeft: 20,
-        paddingRight: (width - slot) / 2,
-        paddingVertical: 4,
+        paddingHorizontal: edgeSpace,
+        paddingTop: 4,
       }}
     >
-      {leagueTiers.map((tier, index) => (
-        <Pressable
-          key={tier}
-          accessibilityRole="button"
-          accessibilityLabel={`${leagueTierName(tier, locale)}, ${socialCopy(index === current ? (league.joined ? "currentLeague" : "tierPreview") : index < current || league.ledger.weeks.some((week) => week.tier === index) ? "pastLeague" : "locked", locale)}`}
-          onPress={() => onOpen(tier)}
-          style={{
-            width: slot,
-            minHeight: 128,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <View style={{ alignItems: "center" }}>
-            <LeagueEmblem
-              tier={tier}
-              size={index === current ? 128 : 96}
-              locked={
-                index > current &&
-                !league.ledger.weeks.some((week) => week.tier === index)
-              }
-            />
+      {leagueTiers.map((tier, index) => {
+        const reached = index <= reachedThrough;
+        return (
+          <View
+            key={tier}
+            accessible
+            accessibilityRole="image"
+            focusable={false}
+            accessibilityLabel={
+              reached
+                ? `${leagueTierName(tier, locale)}, ${socialCopy(index === current ? (league.joined ? "currentLeague" : "tierPreview") : "pastLeague", locale)}`
+                : socialCopy("lockedLeague", locale)
+            }
+            style={{
+              width: index === current ? currentSlot : slot,
+              minHeight: 144,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <View style={{ alignItems: "center" }}>
+              <LeagueEmblem
+                tier={tier}
+                size={index === current ? 144 : 88}
+                locked={!reached}
+              />
+            </View>
           </View>
-        </Pressable>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 }
@@ -132,8 +145,7 @@ export function LeagueJourney({
   if (!sheetSelected) return null;
   const current = leagueTiers.indexOf(league.tier),
     index = leagueTiers.indexOf(sheetSelected as typeof league.tier);
-  const reached =
-    index <= current || league.ledger.weeks.some((week) => week.tier === index);
+  const reached = index >= 0 && index <= reachedLeagueIndex(league);
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <View
@@ -215,7 +227,11 @@ export function LeagueJourney({
                 size={192}
                 locked={!reached}
               />
-              <Text style={s.h1}>{leagueTierName(sheetSelected, locale)}</Text>
+              <Text style={s.h1}>
+                {reached
+                  ? leagueTierName(sheetSelected, locale)
+                  : socialCopy("lockedLeague", locale)}
+              </Text>
               <Text
                 style={[
                   s.body,

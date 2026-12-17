@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
-import { createLeaguePreview } from "../src/social/leaguePreview";
+import { createLeaguePreview } from "./helpers/leagueFixture";
 import { leagueOpponentProfile } from "../src/social/leagueOpponentProfile";
 import { leagueZoneMarkers } from "../src/social/leaguePresentation";
 import { leagueTierForId } from "../src/social/practiceLeague";
@@ -10,6 +10,7 @@ import { leagueOpponentProgress } from "../src/social/leagueOpponentProgress";
 import { leaguePlayerAvatarSeed } from "../src/social/leagueOpponentAvatar";
 import { parseAvatarSeed } from "../src/avatar/preset";
 import { leagueTitle, socialCopy } from "../src/i18n/social";
+import { validFollowedOpponent } from "../src/social/opponentFollows";
 
 function fixture() {
   const { league, selfId } = createLeaguePreview();
@@ -98,13 +99,30 @@ test("fictional ratings and portraits are stable, bounded, and restricted to val
   assert.equal(initial.playerCard!.tested, 0);
   assert.equal(initial.currentStreak, 0);
   assert.equal(initial.topThreeFinishes, 0);
-  assert.deepEqual(initial.earnedAchievements, []);
+  assert.deepEqual(initial.earnedAchievements, [
+    { trackId: "showing-up", level: 1 },
+    { trackId: "drill-finisher", level: 2 },
+    { trackId: "time-on-ball", level: 3 },
+    { trackId: "explorer", level: 1 },
+  ]);
   row.xp += 37;
   const refreshed = leagueOpponentProgress(profile)!;
   assert.deepEqual(refreshed.playerCard, initial.playerCard);
   assert.equal(refreshed.totalXp, row.xp);
-  assert.notDeepEqual(leagueOpponentProgress({ ...profile, tier: 10 })?.playerCard, initial.playerCard);
-  assert.notDeepEqual(leagueOpponentProgress({ ...profile, standing: { ...row, player: { ...row.player, id: `league-computer:${social.league.cohortId}:2` } } })?.playerCard, initial.playerCard);
+  assert.notDeepEqual(
+    leagueOpponentProgress({ ...profile, tier: 10 })?.playerCard,
+    initial.playerCard,
+  );
+  assert.notDeepEqual(
+    leagueOpponentProgress({
+      ...profile,
+      standing: {
+        ...row,
+        player: { ...row.player, id: `league-computer:${social.league.cohortId}:2` },
+      },
+    })?.playerCard,
+    initial.playerCard,
+  );
   const avatars = Array.from({ length: 14 }, (_, index) =>
     leaguePlayerAvatarSeed({
       ...row.player,
@@ -186,6 +204,7 @@ test("all live league rows are pressable, retaining real and generated target ki
       useTheme: () => ({ C: {} }),
       useLocale: () => ({ locale: "en" }),
       useIsFocused: () => true,
+      useLayoutEffect: () => {},
       useLeagueSelfScroll: () => ({}),
       socialCopy,
       leagueStyles: {},
@@ -282,18 +301,28 @@ test("league taps select normal stack profiles for generated, real, and own iden
   assert.ok(screens.includes("PublicPlayerProfile"));
 });
 
-test("generated profile uses a full card and overview, expires in place, and never calls real social APIs", () => {
+test("generated profile uses a full card, earned trophies and a local follow action without real social APIs", async () => {
   const { social, params, row } = fixture();
   const denied = () =>
     assert.fail("Generated profile attempted a real-player network request or mutation");
   const guardedSocial = {
     ...social,
+    opponentFollows: {
+      items: [],
+      ready: true,
+      error: null,
+      setFollowing: async (profile: unknown, desired: boolean) => {
+        followed.push([profile, desired]);
+      },
+    },
     network: new Proxy({}, { get: denied }),
     refresh: denied,
   };
+  const followed: unknown[] = [];
   const effects: (() => unknown)[] = [];
   const timers: { callback: () => void; delay: number }[] = [];
   const options: unknown[] = [];
+  const destinations: unknown[] = [];
   let now = Date.now();
   const render = compile(
     declaration("src/screens/LeagueOpponentProfile.tsx", "LeagueOpponentProfile"),
@@ -302,7 +331,9 @@ test("generated profile uses a full card and overview, expires in place, and nev
       React,
       useTheme: () => ({ C: {}, s: {} }),
       useLocale: () => ({ locale: "en" }),
+      useWindowDimensions: () => ({ fontScale: 1 }),
       useSocial: () => guardedSocial,
+      useRef: (value: unknown) => ({ current: value }),
       useState: () => [
         now,
         (value: number) => {
@@ -312,6 +343,7 @@ test("generated profile uses a full card and overview, expires in place, and nev
       useEffect: (effect: () => unknown) => effects.push(effect),
       leagueOpponentProfile,
       leagueOpponentProgress,
+      validFollowedOpponent,
       leaguePlayerAvatarSeed,
       leagueTierForId,
       leagueTitle,
@@ -322,6 +354,9 @@ test("generated profile uses a full card and overview, expires in place, and nev
       },
       clearTimeout: () => {},
       Page: "Page",
+      Button: "Button",
+      ProfileFollowButton: "ProfileFollowButton",
+      Pressable: "Pressable",
       Text: "Text",
       View: "View",
       PublicPlayerIdentity: "PublicPlayerIdentity",
@@ -333,7 +368,10 @@ test("generated profile uses a full card and overview, expires in place, and nev
   const draw = (routeParams = params) =>
     render({
       route: { params: routeParams },
-      navigation: { setOptions: (value: unknown) => options.push(value) },
+      navigation: {
+        setOptions: (value: unknown) => options.push(value),
+        push: (...args: unknown[]) => destinations.push(args),
+      },
     });
   const tree = draw();
   effects.splice(0).forEach((effect) => effect());
@@ -352,9 +390,36 @@ test("generated profile uses a full card and overview, expires in place, and nev
     progress,
   );
   assert.equal(
-    find(tree, (element) => ["Button", "Pressable"].includes(element.type)).length,
-    0,
+    find(tree, (element) =>
+      ["Button", "ProfileFollowButton", "Pressable"].includes(element.type),
+    ).length,
+    3,
   );
+  const connections = find(tree, (element) => element.type === "Pressable");
+  assert.deepEqual(
+    connections.map((element) => element.props.accessibilityLabel),
+    ["— Following", "— Followers"],
+  );
+  for (const connection of connections) {
+    assert.notEqual(connection.props.disabled, true);
+    connection.props.onPress();
+  }
+  assert.deepEqual(
+    destinations,
+    ["following", "followers"].map((kind) => [
+      "PlayerConnections",
+      {
+        kind,
+        playerId: row.player.id,
+        name: row.player.name,
+        cohortId: params.cohortId,
+        viewerId: params.viewerId,
+      },
+    ]),
+  );
+  find(tree, (element) => element.type === "ProfileFollowButton")[0].props.onPress();
+  await Promise.resolve();
+  assert.deepEqual(followed, [[leagueOpponentProfile(social, params), true]]);
   assert.equal(
     find(
       draw({ ...params, viewerId: "old-viewer" }),

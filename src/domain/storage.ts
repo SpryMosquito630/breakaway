@@ -50,11 +50,15 @@ function results(value: unknown): DrillResult[] | undefined {
         (r.status !== "done" || r.seconds > 0),
     )
     .map((r) => {
-      const { slot, legacyPartial, ...result } = r;
+      const { slot, legacyPartial, fullDrill, recordedAt, ...result } = r;
       return {
         ...result,
         ...(Number.isInteger(slot) && slot! >= 0 ? { slot } : {}),
         ...(legacyPartial === true ? { legacyPartial: true as const } : {}),
+        ...(typeof fullDrill === "boolean" ? { fullDrill } : {}),
+        ...(typeof recordedAt === "string" && Number.isFinite(Date.parse(recordedAt))
+          ? { recordedAt }
+          : {}),
       };
     });
 }

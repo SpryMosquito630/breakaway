@@ -7,6 +7,8 @@ import {
   createTechniqueScoreRevealGate,
   TECHNIQUE_REVEAL_DURATION_MS,
   TECHNIQUE_REVEAL_TIMING,
+  TECHNIQUE_REVEAL_READING_HOLD_MS,
+  techniqueScoreRevealSchedule,
 } from "../src/domain/techniqueScoreReveal";
 import { techniqueScoreRevealCopy } from "../src/i18n/techniqueScoreReveal";
 
@@ -125,14 +127,12 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
           Easing: { bezier: (...points: number[]) => points },
           Platform: { OS: platform },
           Modal: "Modal",
-          Pressable: "Pressable",
           ScrollView: "ScrollView",
           Text: "Text",
           View: "View",
           StyleSheet: { create: (styles: object) => styles, absoluteFill: {} },
           useWindowDimensions: () => ({ width: 320, height: 568, fontScale: 2 }),
         };
-      if (name === "lucide-react-native") return { ArrowRight: "ArrowRight" };
       if (name === "react-native-svg")
         return {
           __esModule: true,
@@ -149,7 +149,11 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
       if (name.includes("LocaleProvider")) return { useLocale: () => ({ locale }) };
       if (name.includes("i18n/techniqueScoreReveal")) return { techniqueScoreRevealCopy };
       if (name.includes("domain/techniqueScoreReveal"))
-        return { TECHNIQUE_REVEAL_DURATION_MS, TECHNIQUE_REVEAL_TIMING };
+        return {
+          TECHNIQUE_REVEAL_DURATION_MS,
+          TECHNIQUE_REVEAL_TIMING,
+          techniqueScoreRevealSchedule,
+        };
       if (name.includes("palette"))
         return { getPalette: () => ({ bg: "forest", lime: "volt" }) };
       if (name.includes("typography")) return { systemFontFamily: "System" };
@@ -157,7 +161,12 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
     },
   });
   let tree: Element;
-  const props = { score: 75, reducedMotion, onComplete: () => completed++ };
+  const props = {
+    score: 75,
+    reducedMotion,
+    embedded: false,
+    onComplete: () => completed++,
+  };
   function render() {
     cursor = 0;
     tree = module.exports.TechniqueScoreReveal(props);
@@ -199,11 +208,11 @@ function revealHarness({ reducedMotion = false, platform = "ios", locale = "en" 
   };
 }
 
-test("score reveal auto-completes at 8.6 seconds even when animation callbacks never finish", () => {
+test("score reveal auto-completes after build plus one-second hold and exit even without animation callbacks", () => {
   const view = revealHarness();
   view.render();
   assert.equal(view.timers.size, 1);
-  assert.equal(TECHNIQUE_REVEAL_DURATION_MS, 8600);
+  assert.equal(TECHNIQUE_REVEAL_DURATION_MS, 6500);
   view.advance(TECHNIQUE_REVEAL_DURATION_MS - 100);
   let latestCompleted = 0;
   view.props.onComplete = () => latestCompleted++;
@@ -232,7 +241,7 @@ test("score counts with the base arc before one neon sweep, then holds before ex
       [3600, 1000],
       [0, 200],
       [4500, 800],
-      [8400, 200],
+      [6300, 200],
     ],
   );
   const settledAt = Math.max(
@@ -240,24 +249,26 @@ test("score counts with the base arc before one neon sweep, then holds before ex
     TECHNIQUE_REVEAL_TIMING.accentsDelayMs + TECHNIQUE_REVEAL_TIMING.accentsDurationMs,
   );
   const exitAt = TECHNIQUE_REVEAL_DURATION_MS - TECHNIQUE_REVEAL_TIMING.exitDurationMs;
-  assert.equal(exitAt - settledAt, 3100, "final score holds for 3.1 seconds");
+  assert.equal(
+    exitAt - settledAt,
+    TECHNIQUE_REVEAL_READING_HOLD_MS,
+    "final score holds for exactly one second",
+  );
   view.advance(5300);
   assert.equal(view.completed(), 0);
   view.unmount();
 });
 
-test("Continue, system back and accessibility escape each dismiss once without a later timer callback", () => {
-  for (const handler of ["button", "back", "escape"]) {
+test("system back and accessibility escape each dismiss once without a later timer callback", () => {
+  for (const handler of ["back", "escape"]) {
     const view = revealHarness();
     view.render();
     const nodes = view.nodes();
     const dismiss =
-      handler === "button"
-        ? nodes.find((node) => node.type === "Pressable")!.props.onPress
-        : handler === "back"
-          ? nodes.find((node) => node.type === "Modal")!.props.onRequestClose
-          : nodes.find((node) => node.props.onAccessibilityEscape)!.props
-              .onAccessibilityEscape;
+      handler === "back"
+        ? nodes.find((node) => node.type === "Modal")!.props.onRequestClose
+        : nodes.find((node) => node.props.onAccessibilityEscape)!.props
+            .onAccessibilityEscape;
     dismiss();
     dismiss();
     const ring = view.timings.find(
@@ -294,9 +305,7 @@ test("reduced motion presents the actual final score immediately without a burst
   const nodes = view.nodes();
   assert.ok(
     nodes.some(
-      (node) =>
-        node.props.accessibilityLabel ===
-        "Puntuación de técnica: 0 de 100. Estimación de IA.",
+      (node) => node.props.accessibilityLabel === "Puntuación de técnica: 0 de 100.",
     ),
   );
   assert.equal(
@@ -320,17 +329,19 @@ test("reduced motion presents the actual final score immediately without a burst
   assert.equal(view.timings[1].config.duration, 160);
   assert.ok(view.timings.every((timing) => timing.config.useNativeDriver));
   nodes.find((node) => node.type === "Modal")!.props.onShow();
-  assert.deepEqual(view.announcements, [
-    "Puntuación de técnica: 0 de 100. Estimación de IA.",
-  ]);
+  assert.deepEqual(view.announcements, ["Puntuación de técnica: 0 de 100."]);
   assert.ok(
     nodes.some((node) => node.type === "ScrollView"),
     "large text has scroll recovery",
   );
-  const button = nodes.find((node) => node.type === "Pressable")!;
-  const label = nodes.find((node) => node.props.children === "Ver comentarios")!;
-  assert.equal(button.props.style({ pressed: false })[0].maxWidth, "100%");
-  assert.equal(label.props.style.flexShrink, 1);
+  assert.equal(
+    nodes.some((node) => node.props.accessibilityRole === "button"),
+    false,
+  );
+  assert.equal(
+    nodes.some((node) => node.props.children === "Estimación de IA"),
+    false,
+  );
   view.unmount();
 });
 
@@ -657,4 +668,85 @@ test("gate accepts a score once per actual operation and fences stale or cancell
   assert.equal(gate.complete(malformed, { ...review, score: 99 }, 2), null);
   assert.equal(gate.complete(malformed, review, 2), null);
   assert.equal(gate.complete(gate.begin(), { ...review, score: NaN }, 2), null);
+});
+
+test("embedded reveal shares its parent surface and preserves the exact score deadline and accessibility", () => {
+  const view = revealHarness({ reducedMotion: true });
+  view.props.embedded = true;
+  view.render();
+  assert.equal(
+    view.nodes().some((node) => node.type === "Modal"),
+    false,
+  );
+  assert.equal(view.announcements.length, 1);
+  view.advance(techniqueScoreRevealSchedule(true).durationMs - 1);
+  assert.equal(view.completed(), 0);
+  view.advance(1);
+  assert.equal(view.completed(), 1);
+  view.unmount();
+  assert.equal(view.timers.size, 0);
+});
+
+test("reduced motion holds one second after its short visual build, then exits without waiting for the full ring timeline", () => {
+  const view = revealHarness({ reducedMotion: true });
+  view.render();
+  const schedule = techniqueScoreRevealSchedule(true);
+  assert.equal(schedule.buildEndMs, 220);
+  assert.equal(schedule.exitStartMs, 1220);
+  assert.equal(schedule.durationMs, 1420);
+  const exit = view.timings.at(-1)!;
+  assert.equal(exit.config.delay, schedule.exitStartMs);
+  assert.equal(exit.config.duration, 200);
+  view.advance(schedule.durationMs - 1);
+  assert.equal(view.completed(), 0);
+  view.advance(1);
+  assert.equal(view.completed(), 1);
+  view.unmount();
+  assert.equal(view.timers.size, 0);
+});
+
+test("a motion-preference change replaces its deadline once; ordinary rerenders cannot extend the reading beat", () => {
+  const view = revealHarness();
+  view.render();
+  view.advance(2000);
+  view.props.reducedMotion = true;
+  view.render();
+  assert.equal(view.timers.size, 1);
+  assert.equal(view.animations[0].stopped, true);
+  view.advance(1000);
+  view.render();
+  assert.equal(view.timers.size, 1);
+  view.advance(techniqueScoreRevealSchedule(true).durationMs - 1000 - 1);
+  assert.equal(view.completed(), 0);
+  view.advance(1);
+  assert.equal(view.completed(), 1);
+  view.advance(TECHNIQUE_REVEAL_DURATION_MS);
+  assert.equal(view.completed(), 1);
+  view.unmount();
+});
+
+test("manual navigation remains immediate across a motion change and unmount fences late deadlines", () => {
+  const view = revealHarness();
+  view.render();
+  view
+    .nodes()
+    .find((node) => node.props.onAccessibilityEscape)!
+    .props.onAccessibilityEscape();
+  assert.equal(view.completed(), 1);
+  view.props.reducedMotion = true;
+  view.render();
+  assert.equal(view.timers.size, 0, "a dismissed reveal never rearms its deadline");
+  view.advance(TECHNIQUE_REVEAL_DURATION_MS);
+  assert.equal(view.completed(), 1);
+  view.unmount();
+  const reduced = revealHarness({ reducedMotion: true });
+  reduced.render();
+  reduced.advance(500);
+  reduced.props.reducedMotion = false;
+  reduced.render();
+  assert.equal(reduced.timers.size, 1);
+  reduced.unmount();
+  reduced.advance(TECHNIQUE_REVEAL_DURATION_MS);
+  assert.equal(reduced.completed(), 0);
+  assert.equal(reduced.timers.size, 0);
 });

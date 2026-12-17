@@ -370,10 +370,9 @@ function ComparisonControls({
                   key={moment.id}
                   accessibilityRole="button"
                   accessibilityLabel={format(
-                    "Clip {0} {1} at {2} seconds",
+                    "Clip {0}: {1}",
                     index === 0 ? "A" : "B",
                     statusCopy(moment.title),
-                    moment.time.toFixed(2),
                   )}
                   disabled={!ready}
                   onPress={() => {
@@ -387,7 +386,7 @@ function ComparisonControls({
                   }}
                 >
                   <Text style={[s.small, { color: C.green }]}>
-                    {statusCopy(moment.title)} · {moment.time.toFixed(2)} s
+                    {statusCopy(moment.title)}
                   </Text>
                 </Pressable>
               ))}

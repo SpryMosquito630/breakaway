@@ -72,7 +72,7 @@ const review: ShotTechnique = {
 
 test("completed current review exposes its actual next-shot cue without a score or personal takeaway", () => {
   const output = cueHarness()();
-  assert.match(output, /<h3>Next shot<\/h3>/);
+  assert.match(output, /<h3>How to improve<\/h3>/);
   assert.match(output, /AI estimate/);
   assert.ok(output.includes(review.improvement!.text));
   assert.ok(!output.includes("75"));
@@ -114,7 +114,16 @@ test("Spanish labels preserve the full supplied cue", () => {
   const output = cueHarness("es")({
     review: { ...review, improvement: { text, timestampSeconds: 1 } },
   });
-  assert.match(output, /<h3>Próximo tiro<\/h3>/);
+  assert.match(output, /<h3>Cómo mejorar<\/h3>/);
   assert.match(output, /Estimación de IA/);
-  assert.ok(output.includes(text));
+  assert.ok(output.includes(text.trim()));
+});
+
+test("saved improvement removes unsuitable sentences without changing the coaching fact", () => {
+  const text = "The player is blurry at 1.000s. Keep your plant foot beside the ball.";
+  const output = cueHarness()({
+    review: { ...review, improvement: { text, timestampSeconds: 1 } },
+  });
+  assert.ok(output.includes("Keep your plant foot beside the ball."));
+  assert.doesNotMatch(output, /player|blurry|1\.000s/);
 });

@@ -35,6 +35,9 @@ class CoachStartupTests(unittest.TestCase):
     def test_daily_quota_settings_are_server_only_allowlisted_literals(self):
         values = launcher.load_settings(self.env_file('COACH_USER_DAILY_LIMIT=10\nANALYSIS_USER_DAILY_LIMIT=2\nAI_GLOBAL_DAILY_LIMIT=12\n'))
         self.assertEqual(values, {'COACH_USER_DAILY_LIMIT': '10', 'ANALYSIS_USER_DAILY_LIMIT': '2', 'AI_GLOBAL_DAILY_LIMIT': '12'})
+        owner = 'a1234567-1234-4234-9234-123456789abc'
+        self.assertEqual(launcher.load_settings(self.env_file('ANALYSIS_UNLIMITED_USER_ID=' + owner)),
+                         {'ANALYSIS_UNLIMITED_USER_ID': owner})
 
     def test_explicit_openai_mode_removes_gemini_before_server_dispatch(self):
         path = self.env_file('OPENAI_API_KEY=synthetic\nOPENAI_MODEL=test-model\nGEMINI_API_KEY=other-synthetic\nGEMINI_MODEL=other-model\n')

@@ -18,13 +18,19 @@ import {
   skipPracticeSegment,
 } from "../src/domain/practiceActions";
 import { startPracticeSets } from "../src/domain/practiceSets";
-import { finishPracticeData } from "../src/domain/practiceCompletion";
+import {
+  finalPracticeBlockEnded,
+  finalPracticeResult,
+  finishPracticeData,
+  practiceBlockEnded,
+} from "../src/domain/practiceCompletion";
 import { trainingChecklist } from "../src/domain/trainingChecklist";
 import { projectTrainingDay } from "../src/domain/trainingWeekPlan";
-import { practiceEvents } from "../src/progression/engine";
+import { practiceEvents, sharedPracticeEvents } from "../src/progression/engine";
 import { weeklyPractice } from "../src/social/achievements";
 import {
   hasUnsubmittedPractice,
+  hasWeeklySharedPractice,
   leagueSavePending,
   leagueScreenState,
 } from "../src/social/leagueScreenState";
@@ -165,6 +171,7 @@ function provider(
     ),
   );
   let league = unranked;
+  let leagueError = false;
   let profileListed = true;
   const requests: ReturnType<typeof deferred<unknown>>[] = [];
   const uploads: ReturnType<typeof practiceEvents>[] = [];
@@ -232,6 +239,7 @@ function provider(
         }
       : null,
     practiceEvents,
+    sharedPracticeEvents,
     practiceEventsToSync,
     Date: class extends Date {
       constructor(value?: number | string) {
@@ -240,7 +248,10 @@ function provider(
     },
     socialNetwork: {
       getPlayer: async (id: string) => ({ id, listed: profileListed }),
-      getWeeklyLeague: async () => league,
+      getWeeklyLeague: async () => {
+        if (leagueError) throw Error("League unavailable");
+        return league;
+      },
       listAchievements: async () => [],
       syncPractice: (events: ReturnType<typeof practiceEvents>) => {
         uploads.push(events);
@@ -328,6 +339,9 @@ function provider(
     set league(next: SharedLeague) {
       league = next;
     },
+    set leagueError(next: boolean) {
+      leagueError = next;
+    },
     async settle() {
       for (let turn = 0; turn < 40; turn++) {
         if (dirty) {
@@ -352,6 +366,53 @@ function savedData(): AppData {
     history: [completedTraining()],
   };
 }
+
+test("actual provider shows the official cohort before training and refreshes without publishing practice", async () => {
+  const data = { ...savedData(), history: [], active: null };
+  const app = provider(data);
+  const first = {
+    ...unranked,
+    status: "active" as const,
+    cohortId: "official-zero-training-cohort",
+    personalRank: 15,
+    personalXp: 0,
+    participantCount: 15,
+  };
+  app.league = first;
+  await app.settle();
+  assert.equal(leagueScreenState(app.value), "active");
+  assert.equal(app.value.league.personalXp, 0);
+  assert.equal(app.uploads.length, 0);
+  app.value.refresh();
+  await app.settle();
+  assert.equal(app.value.league.cohortId, first.cohortId);
+  assert.equal(app.uploads.length, 0);
+  app.league = { ...first, cohortId: "official-next-week", start: first.end };
+  app.value.refresh();
+  await app.settle();
+  assert.equal(leagueScreenState(app.value), "active");
+  assert.equal(app.value.league.cohortId, "official-next-week");
+  assert.equal(app.value.league.personalXp, 0);
+  assert.equal(app.uploads.length, 0);
+  assert.deepEqual(data.history, []);
+  assert.equal(data.active, null);
+});
+
+test("failed zero-training League reads expose retry and recover without invented practice", async () => {
+  const app = provider({ ...savedData(), history: [], active: null });
+  app.leagueError = true;
+  await app.settle();
+  assert.equal(leagueScreenState(app.value), "error");
+  assert.equal(app.value.league, null);
+  assert.equal(app.uploads.length, 0);
+  app.leagueError = false;
+  app.league = { ...unranked, status: "active", cohortId: "official", personalRank: 15, participantCount: 15 };
+  app.value.refresh();
+  await app.settle();
+  assert.equal(leagueScreenState(app.value), "active");
+  assert.equal(app.value.league.personalXp, 0);
+  assert.equal(app.uploads.length, 0);
+});
 
 test("actual provider publishes listed owner's canonical display only after lifetime writes commit", async () => {
   const commit = deferred<void>();
@@ -438,14 +499,14 @@ function screen(
   const saved = store.getPersistedData();
   return leagueScreenState({
     ...app.value,
-    hasWeeklyPractice: weeklyPractice(saved, drills, now).drills > 0,
+    hasWeeklyPractice: hasWeeklySharedPractice(saved, drills, now),
     hasUnsubmittedPractice: hasUnsubmittedPractice(live.active),
     localSavePending: leagueSavePending(live, saved, drills, now),
     localSaveError: !!store.getSnapshot().error,
   });
 }
 
-/** Exercise the shipped button handlers, including the final-block guard. */
+/** Exercise the shipped handoff handlers, including the final-block guard. */
 function practiceControls(store: ReturnType<typeof createAppStoreCore>) {
   const source = ts.createSourceFile(
     "practice.tsx",
@@ -481,10 +542,11 @@ function practiceControls(store: ReturnType<typeof createAppStoreCore>) {
       commit: (active: Active | null) => store.update((data) => ({ ...data, active })),
     },
     samePracticeBlock,
+    practiceBlockEnded,
     finishPracticeData: (data: AppData, expected: Active, finished: Active) =>
       finishPracticeData(data, expected, finished, now.getTime()),
     recap: (active: Active) => recap(active, now.getTime()),
-    advancePractice: (live: Active | null, visible: Active, skip: boolean) =>
+    advancePractice: (live: Active | null, visible: Active, skip = false) =>
       advancePractice(live, visible, skip, now.getTime()),
     update: store.update,
     navigation: { replace: (route: string) => routes.push(route) },
@@ -492,10 +554,17 @@ function practiceControls(store: ReturnType<typeof createAppStoreCore>) {
     exitPrompt: { current: false },
     skipPrompt: { current: null },
   };
-  const controls = new Function(...Object.keys(scope), `${script}; return { next };`)(
+  const controls = new Function(...Object.keys(scope), `${script}; return { next, finish };`)(
     ...Object.values(scope),
   );
-  return { next: controls.next as () => void, routes };
+  const expected = store.getData().active!;
+  return {
+    next: () =>
+      finalPracticeBlockEnded(expected)
+        ? controls.finish(finalPracticeResult(expected, now.getTime()), expected)
+        : controls.next(expected),
+    routes,
+  };
 }
 
 function completedSetDrill(ids = ["inside"], skipFirstWork = false) {
@@ -645,7 +714,7 @@ test("upload failure exposes retry and resubmits stable event IDs without invent
   assert.equal(app.value.syncError, false);
 });
 
-test("active completed work remains resumable without becoming uploaded history or rank", async () => {
+test("a persisted complete drill submits while its remaining session stays resumable", async () => {
   const data = savedData();
   const active = {
     ...makeSession(ids, 10, now.getTime()),
@@ -657,10 +726,11 @@ test("active completed work remains resumable without becoming uploaded history 
   const app = provider({ ...data, history: [], active });
   await app.settle();
   assert.equal(hasUnsubmittedPractice(active), true);
-  assert.equal(app.uploads.length, 0);
+  assert.equal(app.uploads.length, 1);
+  assert.equal(app.uploads[0].length, 1);
   assert.equal(
     leagueScreenState({ ...app.value, hasUnsubmittedPractice: true }),
-    "resume",
+    "syncing",
   );
   assert.equal(hasUnsubmittedPractice({ ...active, remaining: 10 }), true);
   assert.equal(hasUnsubmittedPractice({ ...active, skippedWork: [30] }), true);
@@ -695,7 +765,7 @@ test("finish waits for the real write; a failed write retries before upload and 
   await store.load();
   app = provider(store.getPersistedData());
   await app.settle();
-  assert.equal(screen(app, store), "inactive");
+  assert.equal(screen(app, store), "error");
   store.update((data) => ({ ...data, history: [...data.history, completedTraining()] }));
   app.liveData = store.getData();
   await app.settle();
@@ -781,7 +851,7 @@ test("reference-only history changes and prior-week results never create a pendi
   );
 });
 
-test("the actual final-drill button saves one catalog drill and submits its real result", async () => {
+test("the actual final-drill handoff saves one catalog drill and submits its real result", async () => {
   const memory = new Map<string, string>();
   const data = { ...savedData(), history: [], active: completedSetDrill() };
   memory.set(APP_STORAGE_KEY, JSON.stringify(data));
@@ -805,8 +875,12 @@ test("the actual final-drill button saves one catalog drill and submits its real
   await store.load();
   app = provider(store.getPersistedData());
   await app.settle();
-  assert.equal(screen(app, store), "resume", "a finished timer waits for Finish session");
-  assert.equal(app.uploads.length, 0);
+  assert.equal(
+    screen(app, store),
+    "syncing",
+    "a saved full drill submits before session finish",
+  );
+  assert.equal(app.uploads.length, 1);
   const controls = practiceControls(store);
   controls.next();
   assert.deepEqual(controls.routes, ["Recap"]);
@@ -846,7 +920,7 @@ test("the actual final-drill button saves one catalog drill and submits its real
   );
 });
 
-test("the actual Next drill handler keeps completed work resumable until the session is finished", async () => {
+test("the actual automatic next-drill handler submits full work while keeping remaining drills resumable", async () => {
   const memory = new Map([
     [
       APP_STORAGE_KEY,
@@ -876,9 +950,41 @@ test("the actual Next drill handler keeps completed work resumable until the ses
   assert.equal(store.getPersistedData().history.length, 0);
   const app = provider(store.getPersistedData());
   await app.settle();
-  assert.equal(screen(app, store), "resume");
-  assert.equal(app.uploads.length, 0);
+  assert.equal(screen(app, store), "syncing");
+  assert.equal(app.uploads.length, 1);
+  assert.equal(app.uploads[0].length, 1);
+  app.league = {
+    ...unranked,
+    status: "active",
+    cohortId: "one-drill-cohort",
+    participantCount: 1,
+    personalRank: 1,
+    personalXp: 10,
+  };
+  app.requests[0].resolve({ accepted: 1, weeklyXp: 10 });
+  await app.settle();
+  assert.equal(screen(app, store), "active");
+  assert.equal(store.getPersistedData().history.length, 0);
+  assert.equal(store.getPersistedData().active?.index, 1);
+  assert.equal(store.getPersistedData().active?.phase, "setup");
+  assert.deepEqual(store.getPersistedData().active?.ids, ["inside", "sole"]);
+  assert.equal(app.uploads.length, 1);
+  const resumed = createAppStoreCore({
+    getItem: async (key) => memory.get(key) ?? null,
+    setItem: async (key, value) => { memory.set(key, value); },
+    removeItem: async (key) => { memory.delete(key); },
+  });
+  await resumed.load();
+  assert.equal(resumed.getSnapshot().recovery, false);
+  assert.equal(resumed.getData().active?.index, 1);
+  assert.equal(resumed.getData().active?.phase, "setup");
+  assert.equal(resumed.getData().active?.running, false);
+  assert.equal(resumed.getData().active?.results?.length, 1);
+  assert.equal(resumed.getData().active?.results?.[0].fullDrill, true);
+  assert.equal(resumed.getData().history.length, 0);
 });
+
+
 
 test("finishing after skipped work credits only actual training and admits League XP", async () => {
   const memory = new Map([

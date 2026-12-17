@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Flame, ChevronRight, Check } from "lucide-react-native";
+import { Flame, ChevronRight } from "lucide-react-native";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy } from "../i18n/social";
 import { useTrainingStreak } from "../social/useTrainingStreak";
-import { Page, Button } from "./ui";
+export { TrainingStreakScreen as TrainingStreakDetail } from "../screens/TrainingStreakScreen";
 export function TrainingStreakSummary({
   navigation,
   compact = false,
@@ -54,73 +54,3 @@ const styles = StyleSheet.create({
   },
   count: { fontVariant: ["tabular-nums"] },
 });
-export function TrainingStreakDetail() {
-  const { C, s } = useTheme();
-  const { locale } = useLocale();
-  const streak = useTrainingStreak();
-  return (
-    <Page>
-      <View style={{ flexDirection: "row", gap: 12 }}>
-        {[
-          { label: "currentStreak" as const, value: streak.current },
-          { label: "longestStreak" as const, value: streak.longest },
-        ].map((item) => (
-          <View key={item.label} style={[s.note, { flex: 1, gap: 8 }]}>
-            <Text style={[s.h1, { color: item.value > 0 ? C.flare : C.muted }]}>
-              {item.value}
-            </Text>
-            <Text style={s.body}>{socialCopy(item.label, locale)}</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={s.body}>{socialCopy("streakExplanation", locale)}</Text>
-      <View style={{ gap: 12 }}>
-        <Text accessibilityRole="header" style={s.h2}>
-          {socialCopy("thisWeek", locale)}
-        </Text>
-        <View style={{ flexDirection: "row", gap: 4 }}>
-          {streak.week.map((day) => (
-            <View
-              key={day.day}
-              accessible
-              accessibilityLabel={`${day.date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}, ${socialCopy(day.active ? "practiceRecorded" : "noPracticeRecorded", locale)}`}
-              style={{
-                flex: 1,
-                alignItems: "center",
-                gap: 8,
-                paddingVertical: 12,
-                borderRadius: 12,
-                backgroundColor: day.active ? `${C.flare}16` : C.soft,
-                borderWidth: day.today ? 1 : 0,
-                borderColor: C.flare,
-              }}
-            >
-              <Text style={s.small}>
-                {day.date.toLocaleDateString(locale, { weekday: "short" }).slice(0, 2)}
-              </Text>
-              {day.active ? (
-                <Check size={20} color={C.flare} />
-              ) : (
-                <Text style={s.small}>{day.date.getDate()}</Text>
-              )}
-            </View>
-          ))}
-        </View>
-      </View>
-      <Text style={s.small}>{socialCopy("streakSource", locale)}</Text>
-      {streak.error ? (
-        <>
-          <Text accessibilityLiveRegion="polite" style={s.body}>
-            {socialCopy("streakError", locale)}
-          </Text>
-          <Button
-            label={socialCopy("retry", locale)}
-            onPress={() => {
-              void streak.retry();
-            }}
-          />
-        </>
-      ) : null}
-    </Page>
-  );
-}

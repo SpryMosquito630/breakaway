@@ -1,14 +1,23 @@
+import { AccountPassword } from "../components/AccountPassword";
+import { DeleteAccount } from "../components/DeleteAccount";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect, usePreventRemove } from "@react-navigation/native";
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from "react-native";
 import { Button, Link, Page } from "../components/ui";
 import { AccountEntry } from "../components/AccountEntry";
 import { AccountCode } from "../components/AccountCode";
+import { useAppleAccountButton } from "../components/useAppleAccountButton";
+import { accountAppleRuntime } from "../social/nativeApple";
+import { accountOAuthRuntime } from "../social/oauth";
+import type { AccountOAuthProvider } from "../social/oauthCore";
+import { socialConnection } from "../social/network";
 import { accountEntryCopy } from "../i18n/accountEntry";
 import { useTheme } from "../theme/ThemeProvider";
 import { useLocale } from "../i18n/LocaleProvider";
 import { socialCopy, socialIssueKey, type SocialCopyKey } from "../i18n/social";
 import { useSocial } from "../social/SocialProvider";
+import { useApp } from "../state/AppState";
+import { playerProfileName, saveNamedPlayerProfile } from "../social/profileCreation";
 function AccountField({
   label,
   value,
@@ -52,7 +61,10 @@ export function SocialAccount({ navigation }: { navigation: any }) {
   const { s } = useTheme();
   const { locale } = useLocale();
   const { connection, own, loading, network, refresh } = useSocial();
-  const [mode, setMode] = useState<"email" | "code" | "reset" | "verify">("email");
+  const { savedData } = useApp();
+  const [mode, setMode] = useState<"email" | "code" | "reset" | "verify" | "password">(
+    "email",
+  );
   const [challengeEmail, setChallengeEmail] = useState("");
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -66,17 +78,17 @@ export function SocialAccount({ navigation }: { navigation: any }) {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const [handle, setHandle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SocialCopyKey | null>(null);
+  const [providerError, setProviderError] = useState("");
+  const [codeRejected, setCodeRejected] = useState(false);
   const [notice, setNotice] = useState<
     "resetSent" | "verificationSent" | "profileSaved" | null
   >(null);
   const [resetRequested, setResetRequested] = useState(false);
   useEffect(() => {
     setName(own?.name ?? "");
-    setHandle(own?.handle ?? "");
-  }, [own?.id, own?.name, own?.handle]);
+  }, [own?.id, own?.name]);
   useLayoutEffect(() => {
     navigation.setOptions?.({
       title: connection.user ? socialCopy("playerAccount", locale) : "",
@@ -94,6 +106,8 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     setPassword("");
     setNotice(null);
     setError(null);
+    setProviderError("");
+    setCodeRejected(false);
   }, [connection.user?.id, connection.eligible]);
   useFocusEffect(
     useCallback(() => {
@@ -103,6 +117,8 @@ export function SocialAccount({ navigation }: { navigation: any }) {
         generation.current++;
         busyRef.current = false;
         network.cancelEmailCode();
+        network.cancelPasswordSignIn();
+        socialConnection?.cancelOAuth();
         setBusy(false);
         setCode("");
         setChallengeEmail("");
@@ -116,7 +132,11 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     return () => clearInterval(timer);
   }, [mode, resendAt]);
   function changeEmail() {
-    if (network.cancelEmailCode() === "accepted") return;
+    if (
+      network.cancelPasswordSignIn() === "accepted" ||
+      network.cancelEmailCode() === "accepted"
+    )
+      return;
     generation.current++;
     busyRef.current = false;
     setBusy(false);
@@ -125,12 +145,16 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     setChallengeEmail("");
     setNotice(null);
     setError(null);
+    setProviderError("");
+    setCodeRejected(false);
     setMode("email");
   }
   usePreventRemove(!connection.user && mode !== "email", changeEmail);
   async function run(
     action: (current: () => boolean) => Promise<unknown>,
     success?: "resetSent" | "verificationSent" | "profileSaved",
+    codeVerification = false,
+    provider?: AccountOAuthProvider,
   ) {
     if (busyRef.current) return;
     const captured = generation.current;
@@ -142,13 +166,31 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     busyRef.current = true;
     setBusy(true);
     setError(null);
+    setProviderError("");
+    setCodeRejected(false);
     setNotice(null);
     try {
       await action(current);
       if (current() && success) setNotice(success);
     } catch (failure) {
       if (current()) {
-        setError(socialIssueKey(failure));
+        if (provider) {
+          const issue = (failure as { code?: string })?.code;
+          setProviderError(
+            issue === "oauth_provider_unavailable"
+              ? copy.providerUnavailable(provider === "apple" ? "Apple" : "Google")
+              : issue === "apple_requires_installed_ios"
+                ? copy.appleInstalled
+                : issue === "apple_unavailable"
+                  ? copy.appleUnavailable
+                  : issue === "oauth_requires_build"
+                    ? copy.providerBuild
+                    : issue === "oauth_cancelled"
+                      ? copy.providerCancelled
+                      : copy.providerFailed,
+          );
+        } else setError(socialIssueKey(failure));
+        setCodeRejected(codeVerification && socialIssueKey(failure) === "invalidCode");
         const wait = (failure as { retryAfterSeconds?: unknown })?.retryAfterSeconds;
         if (typeof wait === "number" && Number.isFinite(wait) && wait > 0) {
           setNow(Date.now());
@@ -162,6 +204,20 @@ export function SocialAccount({ navigation }: { navigation: any }) {
       }
     }
   }
+  const startProvider = (provider: AccountOAuthProvider) =>
+    void run(
+      async (current) => {
+        if (!socialConnection) throw Object.assign(Error(), { code: "auth_unavailable" });
+        if (provider === "apple")
+          await socialConnection.signInWithApple(accountAppleRuntime());
+        else await socialConnection.signInWithOAuth(provider, accountOAuthRuntime());
+        if (current()) refresh();
+      },
+      undefined,
+      false,
+      provider,
+    );
+  const appleButton = useAppleAccountButton(busy, () => startProvider("apple"));
   function requestCode(resend = false) {
     const address = (resend ? challengeEmail : email).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return;
@@ -176,10 +232,9 @@ export function SocialAccount({ navigation }: { navigation: any }) {
     });
   }
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const validAlias =
-    name.trim().length >= 1 &&
-    name.trim().length <= 32 &&
-    /^[a-z0-9_]{3,24}$/.test(handle.trim());
+  const savedName = playerProfileName(savedData.onboardingAnswers?.name, own?.name);
+  const profileName = savedName || name.trim();
+  const validAlias = profileName.length >= 1 && profileName.length <= 32;
   const validCode = /^\d{6,10}$/.test(code.trim());
   const unavailable = !connection.configured || !connection.eligible;
   return (
@@ -258,34 +313,39 @@ export function SocialAccount({ navigation }: { navigation: any }) {
             ) : (
               <>
                 <Text accessibilityRole="header" style={s.h2}>
-                  {socialCopy(own?.listed ? "updatePublic" : "joinLeague", locale)}
+                  {socialCopy(
+                    own?.listed ? "updatePublic" : "createPlayerProfile",
+                    locale,
+                  )}
                 </Text>
+                {savedName ? <Text style={s.h3}>{savedName}</Text> : null}
                 <Text style={s.body}>{socialCopy("joinBody", locale)}</Text>
-                <AccountField
-                  label={socialCopy("publicAlias", locale)}
-                  value={name}
-                  onChange={setName}
-                  maxLength={32}
-                />
-                <Text style={s.small}>{socialCopy("aliasHint", locale)}</Text>
-                <AccountField
-                  label={socialCopy("handle", locale)}
-                  value={handle}
-                  onChange={(value) => setHandle(value.toLowerCase())}
-                  maxLength={24}
-                />
-                <Text style={s.small}>{socialCopy("handleHint", locale)}</Text>
+                {!savedName ? (
+                  <AccountField
+                    label={socialCopy("publicAlias", locale)}
+                    value={name}
+                    onChange={setName}
+                    maxLength={32}
+                  />
+                ) : null}
                 <Button
-                  label={socialCopy(own?.listed ? "updatePublic" : "joinLeague", locale)}
+                  label={socialCopy(
+                    own?.listed ? "updatePublic" : "createPlayerProfile",
+                    locale,
+                  )}
                   disabled={busy || loading || !validAlias}
                   onPress={() => {
-                    void run(async () => {
-                      await network.savePublicProfile({
-                        name: name.trim(),
-                        handle: handle.trim(),
-                        listed: true,
-                      });
-                      refresh();
+                    void run(async (current) => {
+                      await saveNamedPlayerProfile(
+                        (profile) => network.savePublicProfile(profile),
+                        {
+                          name: profileName,
+                          userId: connection.user!.id,
+                          existingHandle: own?.handle,
+                        },
+                        current,
+                      );
+                      if (current()) refresh();
                     }, "profileSaved");
                   }}
                 />
@@ -323,6 +383,7 @@ export function SocialAccount({ navigation }: { navigation: any }) {
             <Link
               label={socialCopy("signOut", locale)}
               onPress={() => {
+                if (busy) return;
                 void run(async () => {
                   await network.signOut();
                   setPassword("");
@@ -338,36 +399,66 @@ export function SocialAccount({ navigation }: { navigation: any }) {
             onChangeEmail={(value) => {
               setEmail(value);
               setError(null);
+              setProviderError("");
+            }}
+            onPassword={() => {
+              setPassword("");
+              setError(null);
+              setProviderError("");
+              setMode("password");
             }}
             onContinue={() => requestCode()}
             busy={busy}
+            onProvider={startProvider}
+            appleButton={appleButton}
+          />
+        ) : mode === "password" ? (
+          <AccountPassword
+            email={email}
+            password={password}
+            onChangeEmail={setEmail}
+            onChangePassword={setPassword}
+            busy={busy}
+            onUseCode={changeEmail}
+            onSignIn={() =>
+              void run(async (current) => {
+                try {
+                  await network.signIn(email.trim(), password);
+                  if (current()) refresh();
+                } finally {
+                  if (current()) setPassword("");
+                }
+              })
+            }
           />
         ) : mode === "code" ? (
           <AccountCode
             email={challengeEmail}
             code={code}
-            onChangeCode={setCode}
+            error={codeRejected && error ? socialCopy(error, locale) : undefined}
+            onChangeCode={(value) => {
+              setCode(value);
+              if (codeRejected) {
+                setCodeRejected(false);
+                setError(null);
+              }
+            }}
             busy={busy}
             resendSeconds={Math.max(0, Math.ceil((resendAt - now) / 1000))}
             onVerify={() => {
               if (!validCode || !challengeEmail) return;
-              void run(async (current) => {
-                await network.verifyEmailCode(challengeEmail, code.trim());
-                if (!current()) return;
-                setCode("");
-                refresh();
-              });
+              void run(
+                async (current) => {
+                  await network.verifyEmailCode(challengeEmail, code.trim());
+                  if (!current()) return;
+                  setCode("");
+                  refresh();
+                },
+                undefined,
+                true,
+              );
             }}
             onResend={() => requestCode(true)}
-            onChangeEmail={changeEmail}
-            onRecovery={() => {
-              if (network.cancelEmailCode() === "accepted") return;
-              generation.current++;
-              setChallengeEmail("");
-              setCode("");
-              setError(null);
-              setMode("reset");
-            }}
           />
         ) : (
           <>
@@ -475,17 +566,18 @@ export function SocialAccount({ navigation }: { navigation: any }) {
                 />
               </>
             )}
-            <Link label={copy.backToEmail} onPress={changeEmail} />
           </>
         )}
+        <DeleteAccount userId={connection.user?.id} onBusyChange={setBusy} />
         {busy && (connection.user || mode === "reset" || mode === "verify") ? (
           <Text accessibilityLiveRegion="polite" style={s.small}>
             {socialCopy("loading", locale)}
           </Text>
         ) : null}
-        {error || connection.error ? (
+        {!codeRejected && (providerError || error || connection.error) ? (
           <Text accessibilityLiveRegion="polite" style={s.body}>
-            {socialCopy(error ?? socialIssueKey(connection.error), locale)}
+            {providerError ||
+              socialCopy(error ?? socialIssueKey(connection.error), locale)}
           </Text>
         ) : null}
         {notice ? (

@@ -432,7 +432,11 @@ export function ProfileSocial({ navigation }: { navigation: any }) {
                         ? streak.current > 0
                           ? C.flare
                           : C.muted
-                        : C.green
+                        : key === "xp"
+                          ? C.warning
+                          : key === "podiums"
+                            ? C.info
+                            : C.muted
                     }
                   />
                 )}

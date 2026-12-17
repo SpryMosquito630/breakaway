@@ -9,7 +9,7 @@ import {
 import { advancePractice, samePracticeBlock } from "./practiceActions";
 import { deriveProgression } from "../progression/engine";
 
-export function finalPracticeBlockEnded(active: Active | null): boolean {
+export function practiceBlockEnded(active: Active | null): boolean {
   return Boolean(
     active &&
     active.warmed &&
@@ -17,7 +17,14 @@ export function finalPracticeBlockEnded(active: Active | null): boolean {
     active.remaining <= 0 &&
     !active.running &&
     active.ids.length > 0 &&
-    active.index === active.ids.length - 1,
+    active.index >= 0 &&
+    active.index < active.ids.length,
+  );
+}
+
+export function finalPracticeBlockEnded(active: Active | null): boolean {
+  return Boolean(
+    active && practiceBlockEnded(active) && active.index === active.ids.length - 1,
   );
 }
 

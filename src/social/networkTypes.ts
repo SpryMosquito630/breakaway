@@ -19,7 +19,7 @@ export type SocialPage<T> = { items: T[]; nextCursor: string | null };
 export type SharedStanding = { player: PublicPlayer; xp: number; rank: number };
 export type SharedWeek = SocialPage<SharedStanding> & { start: string; end: string };
 export type LeagueZone = "promotion" | "hold" | "demotion";
-/** League-only generated identity: no account, social actions or earned history. */
+/** Generated league identity; device-local follows never create a social account. */
 export type LeagueComputer = Omit<PublicPlayer, "kind"> & { kind: "computer" };
 export type SharedLeagueStanding = {
   player: PublicPlayer | LeagueComputer;
@@ -108,6 +108,7 @@ export type SocialNetwork = {
   verifyEmailCode(email: string, token: string): Promise<SocialUser>;
   cancelEmailCode(): "cancelled" | "accepted" | "idle";
   signIn(email: string, password: string): Promise<SocialUser>;
+  cancelPasswordSignIn(): "cancelled" | "accepted" | "idle";
   signUp(email: string, password: string): Promise<SocialUser>;
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;

@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { useApp } from "../state/AppState";
-import { practiceEvents } from "../progression/engine";
+import { sharedPracticeEvents } from "../progression/engine";
 import { practiceEventsToSync } from "./networkSync";
 import { socialNetwork, socialConnection } from "./network";
 import {
@@ -24,6 +24,7 @@ import {
 import { useSocialConnection } from "./useSocialConnection";
 import type { PublicPlayer, SharedLeague, SharedAchievement } from "./networkTypes";
 import { useAvatarPublication } from "../avatar/useAvatarPublication";
+import { useOpponentFollows } from "./useOpponentFollows";
 function useSharedPlayers() {
   const {
     data: liveData,
@@ -121,6 +122,16 @@ function useSharedPlayers() {
     };
   }, [id, connection.configured, connection.eligible, revision]);
   const own = state.owner === id ? state.own : null;
+  const opponentFollows = useOpponentFollows({
+    owner: id,
+    allowed:
+      !!own?.listed &&
+      connection.configured &&
+      connection.eligible &&
+      !connection.loading &&
+      !connection.error,
+    league: state.owner === id ? state.league : null,
+  });
   const avatarPublicationError = useAvatarPublication({
     id,
     own,
@@ -258,7 +269,7 @@ function useSharedPlayers() {
     if (!id || !own?.listed || savedDays.resetting) return;
     if (synced.current.owner !== id) synced.current = { owner: id, ids: new Set() };
     const events = practiceEventsToSync(
-      practiceEvents(data.history, catalog, new Date()),
+      sharedPracticeEvents(data, catalog, new Date()),
       synced.current.ids,
       savedDays.data.events,
     );
@@ -295,6 +306,7 @@ function useSharedPlayers() {
     id,
     own?.listed,
     data.history,
+    data.active,
     catalog,
     syncRevision,
     savedDays.ready,
@@ -310,12 +322,16 @@ function useSharedPlayers() {
     !!own?.listed &&
     ((sync.owner === id && sync.pending > 0) ||
       (!syncError &&
-        practiceEvents(data.history, catalog, new Date()).some(
+        sharedPracticeEvents(data, catalog, new Date()).some(
           (event) => synced.current.owner !== id || !synced.current.ids.has(event.id),
         )));
   return {
     connection,
-    own,
+    own:
+      own && opponentFollows.ready && own.followingCount !== null
+        ? { ...own, followingCount: own.followingCount + opponentFollows.items.length }
+        : own,
+    opponentFollows,
     league: state.owner === id ? state.league : null,
     achievements: state.owner === id ? state.achievements : [],
     loading:

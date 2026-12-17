@@ -1,3 +1,4 @@
+import { onboardingAccountRequired } from "./onboardingAccount";
 import {
   type AppData,
   type Drill,
@@ -52,18 +53,18 @@ export type OnboardingAnswers = TrainingNeedAnswers & {
 };
 export type FlowDraft = OnboardingDraft & { answers?: OnboardingAnswers };
 export const equipmentChoices = ["markers", "wall", "partner"] as const;
-export type EquipmentChoice = (typeof equipmentChoices)[number] | "ball-only";
+export type EquipmentChoice = (typeof equipmentChoices)[number] | "ball";
 
-/** Empty gear means an explicit ball-only answer; undefined means no answer. */
+/** Every setup includes a ball; gear stores only extras. Undefined means no answer. */
 export function toggleEquipment(
   gear: FlowDraft["gear"],
   choice: EquipmentChoice,
 ): FlowDraft["gear"] {
-  if (choice === "ball-only") return gear?.length === 0 ? undefined : [];
+  if (choice === "ball") return gear === undefined ? [] : undefined;
   const next = gear?.includes(choice)
     ? gear.filter((item) => item !== choice)
     : [...(gear ?? []), choice];
-  return next.length ? next : undefined;
+  return next;
 }
 
 export function pitchMarkerSelected(
@@ -219,7 +220,9 @@ export type FlowStep =
   | "name"
   | "priority"
   | "obstacles"
-  | "trainingLocation";
+  | "makingPlan"
+  | "trainingLocation"
+  | "account";
 export const flowSteps: readonly FlowStep[] = [
   "welcome",
   "name",
@@ -234,15 +237,21 @@ export const flowSteps: readonly FlowStep[] = [
   "days",
   "identity",
   "measurements",
-  "beforeStart",
+  "makingPlan",
   "plan",
+  "account",
+  "beforeStart",
 ];
 
 /** A single explicit help choice already answers the priority question. */
-export function flowStepsForDraft(draft: FlowDraft): readonly FlowStep[] {
-  return sanitizeTrainingNeeds(draft.answers ?? {}).helpAreas?.length === 1
-    ? flowSteps.filter((step) => step !== "priority")
-    : flowSteps;
+export function flowStepsForDraft(draft: FlowDraft, replay = false): readonly FlowStep[] {
+  return flowSteps.filter(
+    (step) =>
+      !(
+        step === "priority" &&
+        sanitizeTrainingNeeds(draft.answers ?? {}).helpAreas?.length === 1
+      ) && !(step === "account" && !onboardingAccountRequired(draft.ageBand, replay)),
+  );
 }
 
 /** Keep canonical scene indexes stable while omitting conditional questions. */
@@ -250,10 +259,16 @@ export function adjacentFlowStepIndex(
   index: number,
   draft: FlowDraft,
   direction: 1 | -1,
+  replay = false,
 ): number {
-  const active = flowStepsForDraft(draft);
+  const active = flowStepsForDraft(draft, replay);
   let next = index + direction;
-  while (next > 0 && next < flowSteps.length - 1 && !active.includes(flowSteps[next]))
+  while (
+    next > 0 &&
+    next < flowSteps.length - 1 &&
+    (!active.includes(flowSteps[next]) ||
+      (direction === -1 && flowSteps[next] === "makingPlan"))
+  )
     next += direction;
   return Math.max(0, Math.min(flowSteps.length - 1, next));
 }
@@ -425,6 +440,8 @@ export function isFlowStepReady(
   catalog?: Drill[],
 ): boolean {
   switch (step) {
+    case "account":
+      return false; // A verified session is checked separately; a draft never proves auth.
     case "name":
       return true; // A nickname is optional and never substitutes for the age choice.
     case "identity":
@@ -461,6 +478,7 @@ export function isFlowStepReady(
         (!catalog || hasEligiblePriorityDrill(d, catalog))
       );
     case "beforeStart":
+    case "makingPlan":
     case "plan":
       return (
         profileFromDraft(d) !== null && (!catalog || hasEligiblePriorityDrill(d, catalog))

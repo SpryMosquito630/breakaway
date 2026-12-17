@@ -1,3 +1,8 @@
+import {
+  gradedShotTechnique,
+  validShotTechnique,
+  SHOT_TECHNIQUE_UNGRADED_MESSAGE,
+} from "../domain/shotTechnique";
 import { readAIUsage, type AIUsage } from "./usage";
 import { validCoachPair } from "./pairing";
 import type { AgeBand } from "../domain/model";
@@ -12,6 +17,23 @@ export class ServiceError extends Error {
     this.name = "ServiceError";
   }
 }
+/** A successful new analysis always includes an evidence-backed numeric grade. */
+export function requireGradedShotReview(value: unknown, duration: number) {
+  if (!validShotTechnique(value, duration))
+    throw new ServiceError(
+      "This analysis result could not be validated. Retry your video.",
+      "invalid_analysis_result",
+      readAIUsage(value) ?? undefined,
+    );
+  if (!gradedShotTechnique(value, duration))
+    throw new ServiceError(
+      SHOT_TECHNIQUE_UNGRADED_MESSAGE,
+      "ungraded_review",
+      readAIUsage(value) ?? undefined,
+    );
+  return value;
+}
+
 export type CoachRequestIdentity = {
   userId: string | null;
   pairRevision?: number;

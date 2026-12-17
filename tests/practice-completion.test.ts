@@ -17,11 +17,17 @@ import {
   finalPracticeResult,
   finishPracticeData,
   persistedPracticeXp,
+  practiceBlockEnded,
   successfulPractice,
 } from "../src/domain/practiceCompletion";
-import { skipPracticeSegment } from "../src/domain/practiceActions";
+import {
+  advancePractice,
+  samePracticeBlock,
+  skipPracticeSegment,
+} from "../src/domain/practiceActions";
 import { createAppStoreCore } from "../src/state/appStoreCore";
 import { observeReducedMotionPreference } from "../src/domain/reducedMotionPreference";
+import { startPracticeSets } from "../src/domain/practiceSets";
 import { COMPLETION_TIMING } from "../src/domain/completionMotion";
 
 function extracted(path: string, name: string, scope: Record<string, unknown>) {
@@ -244,6 +250,155 @@ test("actual automatic handoff defers background and blur, retries a rejected up
   assert.equal(calls, 2);
 });
 
+function nextDrillHarness(initial: Active) {
+  let active: Active | null = initial;
+  let cursor = 0;
+  const refs: { current: any }[] = [];
+  const effects: (() => void)[] = [];
+  const callbacks = new Set<(state: string) => void>();
+  const app = {
+    currentState: "active",
+    addEventListener: (_event: string, callback: (state: string) => void) => {
+      callbacks.add(callback);
+      return { remove: () => callbacks.delete(callback) };
+    },
+  };
+  const hook = extracted("src/hooks/useNextPracticeDrill.ts", "useNextPracticeDrill", {
+    useRef: (value: unknown) => (refs[cursor++] ??= { current: value }),
+    useEffect: (effect: () => void) => effects.push(effect),
+    AppState: app,
+    practiceBlockEnded,
+    samePracticeBlock,
+  });
+  let calls = 0;
+  let accepted = true;
+  let options = { active: initial as Active | null, focused: true, blocked: false };
+  const render = (changes: Partial<typeof options> = {}) => {
+    options = { ...options, active, ...changes };
+    cursor = 0;
+    effects.length = 0;
+    hook({
+      ...options,
+      current: () => active,
+      advance: (expected: Active) => {
+        calls++;
+        if (!accepted) return false;
+        const command = advancePractice(active, expected, false, expected.last);
+        assert.equal(command?.kind, "advance");
+        active = command!.active;
+        return true;
+      },
+    });
+    effects.forEach((effect) => effect());
+  };
+  return {
+    render,
+    get active() {
+      return active!;
+    },
+    get calls() {
+      return calls;
+    },
+    replace(next: Active | null) {
+      active = next;
+    },
+    accept(value: boolean) {
+      accepted = value;
+    },
+    appState(state: string) {
+      app.currentState = state;
+      callbacks.forEach((callback) => callback(state));
+    },
+    repeatEffects: () => effects.forEach((effect) => effect()),
+  };
+}
+
+test("actual next-drill effect waits through work/rest boundaries, opens stopped setup once per drill, and leaves final completion alone", () => {
+  const prepared = {
+    ...makeSession(["inside", "sole", "v-pull"], 5, at, drills),
+    duration: 70,
+    remaining: 70,
+  };
+  const running: Active = {
+    ...startPracticeSets(prepared, "Work for up to 30 seconds, then rest"),
+    warmed: true,
+    phase: "timer",
+    running: true,
+  };
+  const app = nextDrillHarness(running);
+  app.render();
+  const rest = tick(running, at + 30000);
+  app.replace(rest);
+  app.render();
+  assert.equal(rest.setClock?.phase, "rest");
+  assert.equal(app.calls, 0);
+  const secondSet = tick(rest, at + 40000);
+  app.replace(secondSet);
+  app.render();
+  assert.equal(secondSet.setClock?.index, 1);
+  assert.equal(app.calls, 0);
+  const end = tick(secondSet, at + 70000);
+  app.replace(end);
+  app.render();
+  assert.equal(app.calls, 1);
+  assert.equal(app.active.index, 1);
+  assert.equal(app.active.phase, "setup");
+  assert.equal(app.active.running, false);
+  assert.equal(app.active.results?.length, 1);
+  assert.equal(app.active.results?.[0].fullDrill, true);
+  assert.equal(app.active.blockElapsed, 0);
+  assert.equal(app.active.setClock, undefined);
+  app.repeatEffects();
+  app.appState("active");
+  app.render();
+  assert.equal(app.calls, 1);
+  app.replace(end); // A replayed completion cannot earn the same slot twice.
+  app.render();
+  assert.equal(app.calls, 1);
+  const later = { ...end, index: 1, results: app.active.results };
+  app.replace(later);
+  app.appState("active"); // Old rendered drill cannot advance a newer live block.
+  assert.equal(app.calls, 1);
+  app.render();
+  assert.equal(app.calls, 2);
+  assert.equal(app.active.index, 2);
+  app.replace({ ...end, index: 2 });
+  app.render();
+  app.appState("active");
+  assert.equal(app.calls, 2);
+  assert.equal(finalPracticeBlockEnded(app.active), true);
+});
+
+test("next-drill effect defers background, blur and dialogs; retries rejection and ignores replaced or missing blocks", () => {
+  const active = ended(["inside", "sole"]);
+  const app = nextDrillHarness(active);
+  app.appState("background");
+  app.render();
+  assert.equal(app.calls, 0);
+  app.render({ focused: false });
+  app.appState("active");
+  assert.equal(app.calls, 0);
+  app.render({ focused: true, blocked: true });
+  app.appState("active");
+  assert.equal(app.calls, 0);
+  app.accept(false);
+  app.render({ blocked: false });
+  assert.equal(app.calls, 1);
+  app.accept(true);
+  app.render();
+  assert.equal(app.calls, 2);
+  app.repeatEffects();
+  app.appState("active");
+  assert.equal(app.calls, 2);
+  app.replace({ ...active, id: "replacement" });
+  app.appState("active");
+  assert.equal(app.calls, 2);
+  app.replace(null);
+  app.appState("active");
+  app.render();
+  assert.equal(app.calls, 2);
+});
+
 function presentationHarness(
   initial: {
     saved?: boolean;
@@ -353,6 +508,7 @@ function presentationHarness(
       completionStatLayout: () => ({ stacked: false, availableWidth: 334, gap: 18 }),
       PracticeCompletionStat: "PracticeCompletionStat",
       CompletionConfetti: "CompletionConfetti",
+      FoxMascot: "FoxMascot",
       Zap: "Zap",
       CircleCheck: "CircleCheck",
       Clock3: "Clock3",
@@ -568,6 +724,10 @@ test("fresh trained work rolls its actual totals after acknowledgement even when
   view.render();
   assert.equal(view.animations.filter((animation) => animation.started).length, 1);
   assert.ok(cards.every((node) => node.props.clock === running.clock));
+  const fox = view.nodes.find((node) => node.type === "FoxMascot");
+  assert.equal(fox.props.clock, running.clock);
+  assert.equal(fox.props.still, false);
+  assert.equal(fox.props.size, 220);
   const reopened = presentationHarness({ session, xp, animate: false });
   reopened.preference(false);
   await Promise.resolve();
@@ -629,6 +789,7 @@ test("a zero-work skip remains static, and Reduce Motion keeps a trained recap s
         .filter((node) => node.type === "PracticeCompletionStat")
         .every((node) => node.props.still),
     );
+    assert.equal(view.nodes.find((node) => node.type === "FoxMascot").props.still, true);
   }
 });
 

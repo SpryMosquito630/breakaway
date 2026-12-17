@@ -170,12 +170,19 @@ test("private launch preserves inherited account verification in Python without 
   const original = {
     SUPABASE_URL: "https://account.invalid",
     SUPABASE_PUBLISHABLE_KEY: "synthetic-public",
+    ANALYSIS_UNLIMITED_USER_ID: "a1234567-1234-4234-9234-123456789abc",
     OPENAI_API_KEY: "synthetic",
   };
   const engine = engineEnvironment(original, { coach: true });
   assert.equal(engine.SUPABASE_URL, original.SUPABASE_URL);
   assert.equal(engine.SUPABASE_PUBLISHABLE_KEY, original.SUPABASE_PUBLISHABLE_KEY);
+  assert.equal(engine.ANALYSIS_UNLIMITED_USER_ID, original.ANALYSIS_UNLIMITED_USER_ID);
   assert.equal(engine.OPENAI_API_KEY, undefined);
   assert.equal(localEnvironment(original, { coach: true }).SUPABASE_URL, undefined);
+  assert.equal(
+    localEnvironment(original, { coach: true }).ANALYSIS_UNLIMITED_USER_ID,
+    undefined,
+  );
   assert.equal(engineEnvironment(original).SUPABASE_URL, undefined);
+  assert.equal(engineEnvironment(original).ANALYSIS_UNLIMITED_USER_ID, undefined);
 });

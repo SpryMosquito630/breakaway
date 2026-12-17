@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import type {
@@ -80,7 +79,6 @@ export function OnboardingAcknowledgement({
   colors: Colors;
 }) {
   const copy = onboardingAcknowledgementCopy[locale];
-  const [privacyOpen, setPrivacyOpen] = useState(false);
   const eligible = ageBand === "adult" || ageBand === "13to17";
   return (
     <View style={styles.content}>
@@ -128,23 +126,6 @@ export function OnboardingAcknowledgement({
               />
             ) : null}
           </View>
-          <Text style={[styles.note, { color: colors.muted }]}>{copy.optional}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={copy.privacy}
-            accessibilityState={{ expanded: privacyOpen }}
-            aria-expanded={privacyOpen}
-            onPress={() => setPrivacyOpen((open) => !open)}
-            style={styles.privacyButton}
-          >
-            <Text style={[styles.note, { color: colors.lime }]}>{copy.privacy}</Text>
-          </Pressable>
-          {privacyOpen ? (
-            <Text style={[styles.note, { color: colors.muted }]}>
-              {copy.privacyDetails}
-              {ageBand === "13to17" ? ` ${copy.guardianDetails}` : ""}
-            </Text>
-          ) : null}
         </View>
       ) : null}
     </View>
@@ -186,5 +167,4 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   note: { fontFamily: "Archivo_400Regular", fontSize: 14, lineHeight: 21 },
-  privacyButton: { minHeight: 48, alignSelf: "flex-start", justifyContent: "center" },
 });

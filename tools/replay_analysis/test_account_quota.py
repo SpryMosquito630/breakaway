@@ -176,6 +176,28 @@ class AccountQuotaEndpointTests(unittest.TestCase):
         self.assertEqual(self.dispatches, [])
         self.assertEqual(self.request('/usage')[1]['usage']['sharedSafety']['used'], 0)
 
+    def test_owner_only_analysis_exemption_follows_verified_uuid_across_devices_and_restart(self):
+        self.stop()
+        os.environ['ANALYSIS_UNLIMITED_USER_ID'] = PLAYER_A
+        self.start()
+        for token in ('a-phone', 'a-tablet', 'a-refreshed'):
+            self.assertEqual(self.request('/shot-review', token=token)[0], 200)
+        owner_usage = self.request('/usage')[1]['usage']
+        self.assertEqual(owner_usage['analysis'], {'limit': None, 'remaining': None, 'used': 3, 'unlimited': True})
+        self.assertEqual(owner_usage['coach']['limit'], 10)
+        for _ in range(2): self.assertEqual(self.request('/shot-review', token='b-phone')[0], 200)
+        status, value = self.request('/shot-review', token='b-phone', headers={'X-User-ID': PLAYER_A})
+        self.assertEqual(status, 429)
+        self.assertEqual(value['error']['code'], 'ai_quota')
+        self.assertEqual(value['usage']['analysis']['limit'], 2)
+        for token in (None, 'expired', 'forged', 'anonymous', 'unconfirmed'):
+            self.assertEqual(self.request('/shot-review', token=token, headers={'X-User-ID': PLAYER_A})[0], 401)
+        self.stop(); self.start()
+        usage = self.request('/usage', token='a-tablet')[1]['usage']
+        self.assertEqual(usage['analysis']['used'], 3)
+        self.assertTrue(usage['analysis']['unlimited'])
+        self.assertEqual(usage['sharedSafety'], {'limit': 50, 'remaining': 45, 'used': 5})
+
     def test_expired_token_cannot_retrieve_another_players_or_its_own_cached_reply(self):
         operation = str(uuid.uuid4())
         self.assertEqual(self.request(operation=operation)[0], 200)

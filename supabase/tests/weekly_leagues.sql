@@ -5,19 +5,19 @@ insert into auth.users(id,email_confirmed_at,is_anonymous)
 select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,now(),false from generate_series(1,60) i;
 insert into app_breakaway_social.profiles(user_id,name,handle,listed)
 select id,'League '||right(id::text,2),'league_'||right(id::text,12),true from auth.users;
--- Reading is never enrollment. Unknown fields, direct writes, private helper calls denied.
+-- Reading enrolls listed players at zero XP. Unknown fields/direct writes/helpers denied.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 do $$ declare r jsonb; begin
  r:=public.breakaway_social_call('getWeeklyLeague','{}');
- if r->>'status'<>'unranked' or r->>'cohortId' is not null or r->>'tier'<>'1' or r->'history'<>'[]' then raise exception 'Fabricated initial membership/history';end if;
+ if r->>'status'<>'active' or r->>'cohortId' is null or r->>'personalXp'<>'0' or r->>'tier'<>'1' or r->'history'<>'[]' then raise exception 'Zero-XP initial enrollment failed';end if;
  begin update app_breakaway_social.league_tiers set tier=10;raise exception 'Tier writable';exception when insufficient_privilege then null;end;
  begin perform app_breakaway_social.league_settle(current_date+7);raise exception 'Private settlement callable';exception when insufficient_privilege then null;end;
  begin perform public.breakaway_social_call('getWeeklyLeague','{"tier":10}');raise exception 'Forged tier accepted';exception when raise_exception then if sqlerrm='Forged tier accepted' then raise;end if;end;
 end $$;
--- Historical accepted practice cannot enter a cohort.
+-- Historical accepted practice cannot award league XP.
 select public.breakaway_social_call('syncPractice',jsonb_build_object('events',jsonb_build_array(jsonb_build_object('id','old','date',to_char((now()-interval '14 days') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),'day',to_char(now()-interval '14 days','YYYY-MM-DD'),'drill','sole','seconds',300))));
-do $$ begin if public.breakaway_social_call('getWeeklyLeague','{}')->>'status'<>'unranked' then raise exception 'History enrolled';end if;end $$;
+do $$ begin if public.breakaway_social_call('getWeeklyLeague','{}')->>'personalXp'<>'0' then raise exception 'History awarded league XP';end if;end $$;
 reset role;
 -- 15 same-tier current players, each with a newly accepted practice. Exercises actual dispatcher/caps.
 do $$ declare i int; uid uuid; r jsonb; e jsonb; begin

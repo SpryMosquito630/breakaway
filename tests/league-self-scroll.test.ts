@@ -5,7 +5,7 @@ import {
   leagueSelfScrollKey,
   leagueSelfScrollOffset,
 } from "../src/social/leagueSelfScroll";
-import { createLeaguePreview } from "../src/social/leaguePreview";
+import { createLeaguePreview } from "./helpers/leagueFixture";
 
 test("centering uses measured variable row heights and clamps at both list edges", () => {
   assert.equal(leagueSelfScrollOffset({ y: 910, height: 146 }, 600, 2200), 683);
@@ -88,7 +88,7 @@ test("missing or stale measurements and an unattached scroll ref do not consume 
   assert.equal(leagueSelfScrollOffset({ y: NaN, height: 100 }, 500, 1900), null);
 });
 
-test("only real row identity and owner/cohort/week changes reset an alignment session", () => {
+test("owner/cohort/week identity survives XP changes and delayed self row data", () => {
   const { league, selfId } = createLeaguePreview();
   const key = leagueSelfScrollKey(league, selfId);
   assert.ok(key);
@@ -99,7 +99,7 @@ test("only real row identity and owner/cohort/week changes reset an alignment se
   );
   assert.notEqual(leagueSelfScrollKey({ ...league, start: "2026-12-14" }, selfId), key);
   assert.notEqual(leagueSelfScrollKey(league, league.items[0].player.id), key);
-  assert.equal(leagueSelfScrollKey(league, "absent-player"), null);
+  assert.equal(leagueSelfScrollKey({ ...league, items: [] }, selfId), key);
   assert.equal(leagueSelfScrollKey(league), null);
   assert.equal(leagueSelfScrollKey(null, selfId), null);
   assert.equal(leagueSelfScrollKey({ ...league, status: "unranked" }, selfId), null);

@@ -17,24 +17,56 @@ export function useLeagueSelfScroll({
   focused: boolean;
 }) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const frame = useRef<number | null>(null);
   const identity = leagueSelfScrollKey(league, selfId);
+  const selfPresent = league?.items.some((row) => row.player.id === selfId) ?? false;
   const controller = useMemo(
     () => createLeagueSelfScrollController({ enabled: identity !== null, focused }),
     // Focus is updated below without discarding the mounted list's measurements.
     [identity],
   );
+  const cancelAlignment = useCallback(() => {
+    if (frame.current !== null) {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+    }
+  }, []);
   const align = useCallback(() => {
-    controller.align((y) => {
-      if (!scrollRef.current) return false;
-      scrollRef.current.scrollTo({ y, animated: false });
-      return true;
+    cancelAlignment();
+    // Focus effects and native layout events can precede the tab's native frame.
+    // Coalesce measurements and issue the command after that commit completes.
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      controller.align((y) => {
+        if (!scrollRef.current) return false;
+        scrollRef.current.scrollTo({ y, animated: false });
+        return true;
+      });
     });
-  }, [controller]);
+  }, [controller, cancelAlignment]);
+
+  const attachScrollRef = useCallback(
+    (node: ComponentRef<typeof ScrollView> | null) => {
+      scrollRef.current = node;
+      if (node) align();
+      else cancelAlignment();
+    },
+    [align, cancelAlignment],
+  );
+
+  useLayoutEffect(() => {
+    if (!selfPresent) controller.setSelfLayout(null);
+  }, [controller, selfPresent]);
 
   useLayoutEffect(() => {
     controller.setFocused(focused);
-    align();
-  }, [controller, focused, align]);
+    if (focused) align();
+    else cancelAlignment();
+    return () => {
+      cancelAlignment();
+      controller.setFocused(false);
+    };
+  }, [controller, focused, align, cancelAlignment]);
 
   const onViewportLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -57,10 +89,13 @@ export function useLeagueSelfScroll({
     },
     [controller, align],
   );
-  const onScrollBeginDrag = useCallback(() => controller.beginDrag(), [controller]);
+  const onScrollBeginDrag = useCallback(() => {
+    cancelAlignment();
+    controller.beginDrag();
+  }, [controller, cancelAlignment]);
 
   return {
-    scrollRef,
+    scrollRef: attachScrollRef,
     // Remount for a new owner/cohort so unchanged dimensions still emit layout.
     scrollKey: identity ?? "league-without-visible-self",
     onViewportLayout,

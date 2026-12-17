@@ -6,6 +6,7 @@ import {
   type BodyRegionObservation,
 } from "./shotTarget";
 import type { JointResult } from "../coachAi/service";
+import { directCoachingText } from "./coachingFeedback";
 
 export const TECHNIQUE_CATEGORIES = [
   "body_control",
@@ -29,6 +30,12 @@ export type ShotTechnique = TargetResultMetadata & {
     score: number | null;
     reason: string;
     timestampSeconds: number | null;
+  }[];
+  /** Explicit provider-identified positives; absent on historical reports. */
+  strengths?: {
+    categoryId: (typeof TECHNIQUE_CATEGORIES)[number];
+    text: string;
+    timestampSeconds: number;
   }[];
   improvement: { text: string; timestampSeconds: number } | null;
   durationSeconds: number;
@@ -85,10 +92,41 @@ export function validShotTechnique(
   )
     return false;
   if (
+    v.strengths !== undefined &&
+    (!Array.isArray(v.strengths) ||
+      v.strengths.length > 3 ||
+      !v.strengths.every(
+        (strength) =>
+          strength &&
+          text(strength.text, 1000) &&
+          stamp(strength.timestampSeconds) &&
+          v.categories.some(
+            (category) =>
+              category.id === strength.categoryId &&
+              category.score !== null &&
+              category.timestampSeconds === strength.timestampSeconds,
+          ),
+      ))
+  )
+    return false;
+  if (
     v.improvement !== null &&
     (!v.improvement ||
       !text(v.improvement.text, 1000) ||
       !stamp(v.improvement.timestampSeconds))
+  )
+    return false;
+  // New feedback contracts must include a usable cue tied to a scored area.
+  if (
+    v.strengths !== undefined &&
+    v.score !== null &&
+    (!v.improvement ||
+      !directCoachingText(v.improvement.text) ||
+      !v.categories.some(
+        (category) =>
+          category.score !== null &&
+          category.timestampSeconds === v.improvement!.timestampSeconds,
+      ))
   )
     return false;
   if (
@@ -124,11 +162,30 @@ export function validShotTechnique(
     return (
       v.confidence === "low" &&
       v.improvement === null &&
+      !v.strengths?.length &&
       v.categories.every((c) => c.score === null)
     );
-  if (v.confidence === "low" || v.categories.some((c) => c.score === null)) return false;
+  const scored = v.categories.filter((category) => category.score !== null);
+  // Only evidence-backed categories contribute. A visible zero is still evidence.
   return (
+    scored.length > 0 &&
     v.score ===
-    Math.round(v.categories.reduce((total, c) => total + (c.score ?? 0), 0) / 3)
+      Math.round(
+        scored.reduce((total, category) => total + category.score!, 0) / scored.length,
+      )
   );
+}
+
+export const SHOT_TECHNIQUE_UNGRADED_MESSAGE =
+  "This review has no technique score. Analyze again to estimate the technique visible in your clip.";
+
+export const SHOT_TECHNIQUE_UNGRADABLE_MESSAGE =
+  "This clip could not be graded. Record one clear shot with your whole body, the ball and the follow-through visible, then try again.";
+
+/** Nullable historical/provider abstentions remain readable, but are never graded success. */
+export function gradedShotTechnique(
+  value: unknown,
+  duration: number,
+): value is ShotTechnique & { score: number } {
+  return validShotTechnique(value, duration) && value.score !== null;
 }

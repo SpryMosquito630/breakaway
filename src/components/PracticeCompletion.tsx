@@ -21,6 +21,7 @@ import {
 } from "./completion/PracticeCompletionStat";
 import { successfulPractice } from "../domain/practiceCompletion";
 import { observeReducedMotionPreference } from "../domain/reducedMotionPreference";
+import { FoxMascot } from "./FoxMascot";
 
 /** Sereno's finite confetti/stat-stage treatment, with actual soccer practice results.
  * Presentation only: no storage, XP awards, timer feedback, or animation-gated actions. */
@@ -164,20 +165,25 @@ export function PracticeCompletion({
           width: layout.availableWidth,
           maxWidth: 460,
           alignSelf: "center",
-          minHeight: 320,
-          ...(layout.stacked ? { paddingVertical: 24 } : { height: 320 }),
+          minHeight: 344,
+          paddingBottom: 24,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
         <CompletionConfetti clock={clock} still={still} colors={[...colors, C.green]} />
+        <FoxMascot
+          size={Math.min(220, layout.availableWidth)}
+          clock={clock}
+          still={still}
+        />
         <View
           style={{
             width: layout.availableWidth,
             maxWidth: 460,
             flexDirection: layout.stacked ? "column" : "row",
             gap: layout.gap,
-            marginTop: 20,
+            marginTop: 8,
           }}
         >
           {stats.map((stat, index) => (

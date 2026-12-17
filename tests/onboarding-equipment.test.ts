@@ -126,6 +126,7 @@ function harness(initial = located(), initialStep: FlowStep = "equipment") {
       transitionBusy: { current: false },
       reduceMotion: { current: false },
       focused: true,
+      replay: false,
       reducedMotionEnabled: false,
       purpleScreen: false,
       styles: {},
@@ -189,9 +190,10 @@ test("equipment rows accumulate rapid choices, show checks, deselect and wait fo
   assert.equal(first.button.props.disabled, true);
   assert.deepEqual(
     first.options.map((row) => row.props.label),
-    ["No extra equipment", "Markers or cones", "A suitable wall", "A partner"],
+    ["A ball", "Markers or cones", "A suitable wall", "A partner"],
   );
   assert.ok(first.options.every((row) => row.props.multiple && !row.props.selected));
+  first.options[0].props.onPress();
   first.options[1].props.onPress();
   first.options[2].props.onPress();
   first.options[3].props.onPress();
@@ -202,7 +204,7 @@ test("equipment rows accumulate rapid choices, show checks, deselect and wait fo
   const selected = screen.render();
   assert.deepEqual(
     selected.options.map((row) => row.props.selected),
-    [false, true, true, true],
+    [true, true, true, true],
   );
   assert.equal(selected.button.props.accessibilityLabel, "Continue");
   assert.equal(selected.button.props.disabled, false);
@@ -214,11 +216,16 @@ test("equipment rows accumulate rapid choices, show checks, deselect and wait fo
   assert.deepEqual(screen.draft.gear, ["markers", "partner"]);
 });
 
-test("ball-only clears other equipment; toggling off every choice leaves an unanswered question", () => {
+test("ball is the base equipment choice and stays selected alongside extras", () => {
   const screen = harness({ ...located(), gear: ["markers", "wall"] });
+  assert.equal(screen.render().options[0].props.selected, true);
   screen.render().options[0].props.onPress();
   screen.flush();
-  assert.deepEqual(screen.draft.gear, []);
+  assert.equal(screen.draft.gear, undefined, "removing the base ball clears the setup");
+  assert.equal(screen.render().button.props.disabled, true);
+  screen.render().options[0].props.onPress();
+  screen.flush();
+  assert.deepEqual(screen.draft.gear, [], "the ball requires no extra gear IDs");
   assert.deepEqual(
     screen.render().options.map((row) => row.props.selected),
     [true, false, false, false],
@@ -228,15 +235,15 @@ test("ball-only clears other equipment; toggling off every choice leaves an unan
   screen.flush();
   assert.equal(screen.draft.gear, undefined);
   assert.equal(screen.render().button.props.disabled, true);
-  screen.render().options[0].props.onPress();
-  screen.flush();
   screen.render().options[2].props.onPress();
   screen.flush();
   assert.deepEqual(screen.draft.gear, ["wall"]);
-  assert.equal(screen.render().options[0].props.selected, false);
+  assert.equal(screen.render().options[0].props.selected, true);
   screen.render().options[2].props.onPress();
   screen.flush();
-  assert.equal(screen.draft.gear, undefined, "deselecting wall does not claim ball-only");
+  assert.deepEqual(screen.draft.gear, [], "removing the last extra keeps the ball");
+  assert.equal(screen.render().options[0].props.selected, true);
+  assert.equal(screen.render().button.props.disabled, false);
 });
 
 test("all equipment combinations persist and constrain the real planner and catalog", () => {

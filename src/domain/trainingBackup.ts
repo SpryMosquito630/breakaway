@@ -64,7 +64,17 @@ function portableData(data: AppData): AppData {
       ...(row.drills
         ? {
             drills: row.drills.map((result) =>
-              pick(result, ["id", "version", "difficulty", "status", "seconds"]),
+              pick(result, [
+                "id",
+                "version",
+                "difficulty",
+                "status",
+                "seconds",
+                "slot",
+                "legacyPartial",
+                "fullDrill",
+                "recordedAt",
+              ]),
             ),
           }
         : {}),

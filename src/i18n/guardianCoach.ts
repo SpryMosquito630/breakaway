@@ -9,6 +9,7 @@ export function guardianCoachCopy(locale: Locale) {
         sharing:
           "OpenAI recibe las preguntas, respuestas recientes, posición y enfoque de entrenamiento para responder.",
         saved: "Incluir entrenamiento guardado",
+        savedSummary: "Plan guardado y progreso reciente del entrenamiento. Opcional.",
         savedDetails:
           "Plan actual, 8 sesiones recientes y 12 pruebas autodeclaradas. Opcional.",
         localOnly:
@@ -36,6 +37,7 @@ export function guardianCoachCopy(locale: Locale) {
         sharing:
           "OpenAI receives questions, recent replies, position and training focus to answer.",
         saved: "Include saved training",
+        savedSummary: "Saved plan and recent training progress. Optional.",
         savedDetails:
           "Current plan, 8 recent sessions and 12 self-reported tests. Optional.",
         localOnly:

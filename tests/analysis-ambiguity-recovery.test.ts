@@ -14,7 +14,12 @@ import * as shotTracking from "../src/domain/shotTracking";
 import * as shotPose from "../src/domain/shotPose";
 import * as shotTechnique from "../src/domain/shotTechnique";
 import * as shotDisclosure from "../src/domain/shotDisclosure";
-import { createTechniqueScoreRevealGate } from "../src/domain/techniqueScoreReveal";
+import {
+  createAnalysisProgressFlow,
+  ANALYSIS_COMPLETE_HOLD_MS,
+  analysisFinishDuration,
+} from "../src/domain/analysisProgress";
+import { fakeClock } from "./helpers/nativeHookHarness";
 import * as shotTarget from "../src/domain/shotTarget";
 
 const ambiguousMessage =
@@ -41,6 +46,7 @@ function reviewHarness(
     request?: (route: string, signal: AbortSignal) => Promise<unknown>;
   } = {},
 ) {
+  const progressClock = fakeClock();
   let cursor = 0;
   let dirty = false;
   const slots: any[] = [];
@@ -115,7 +121,34 @@ function reviewHarness(
     },
   };
   const module = { exports: {} as Record<string, any> };
-  const jsx = (type: string, props: Element["props"]) => ({ type, props });
+  const jsx = (type: any, props: Element["props"]): Element => {
+    if (typeof type === "function" && type.name === "ShotSharingNotice")
+      return type(props);
+    if (type === "AnalysisProcessing" && props.state)
+      return {
+        type,
+        props: {
+          ...props,
+          children:
+            props.state.phase === "reveal"
+              ? {
+                  type: "TechniqueScoreReveal",
+                  props: {
+                    score: props.state.score,
+                    onComplete: () => props.onRevealComplete(props.state.ticket),
+                  },
+                }
+              : {
+                  type: "CancelAnalysis",
+                  props: {
+                    accessibilityLabel: "Cancel analysis",
+                    onPress: props.onCancel,
+                  },
+                },
+        },
+      };
+    return { type, props };
+  };
   const compiled = ts.transpileModule(
     readFileSync("src/screens/ShotAnalysis.tsx", "utf8"),
     {
@@ -166,8 +199,11 @@ function reviewHarness(
         return { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
       if (name.includes("LocaleProvider")) return { useLocale: () => ({ locale }) };
       if (name.includes("useReducedMotion")) return { useReducedMotion: () => false };
-      if (name.includes("domain/techniqueScoreReveal"))
-        return { createTechniqueScoreRevealGate };
+      if (name.includes("domain/analysisProgress"))
+        return {
+          createAnalysisProgressFlow: (change: any) =>
+            createAnalysisProgressFlow(change, progressClock),
+        };
       if (name.includes("playerAccount"))
         return {
           usePlayerAiAccount: () => ({
@@ -178,8 +214,46 @@ function reviewHarness(
         };
       if (name.includes("aiAccount")) return { aiAccountCopy };
       if (name.includes("analysisCoachCopy")) return analysisCopy;
-      if (name === "../components/ui")
+      if (name === "../components/ui" || name === "../theme/ThemeProvider")
         return { ...fallback, useTheme: () => ({ C: {}, s: {} }) };
+      if (name === "../components/ShotSharingNotice") {
+        const notice = { exports: {} as any };
+        runInNewContext(
+          ts.transpileModule(
+            readFileSync("src/components/ShotSharingNotice.tsx", "utf8"),
+            {
+              compilerOptions: {
+                module: ts.ModuleKind.CommonJS,
+                target: ts.ScriptTarget.ES2022,
+                jsx: ts.JsxEmit.ReactJSX,
+              },
+            },
+          ).outputText,
+          {
+            module: notice,
+            exports: notice.exports,
+            require: (dependency: string) => {
+              if (dependency === "react/jsx-runtime") return { jsx, jsxs: jsx };
+              if (dependency === "react-native")
+                return {
+                  Modal: "Modal",
+                  ScrollView: "ScrollView",
+                  Text: "Text",
+                  View: "View",
+                  StyleSheet: { create: (value: any) => value },
+                };
+              if (dependency.endsWith("shotDisclosure")) return shotDisclosure;
+              if (dependency.endsWith("LocaleProvider"))
+                return { useLocale: () => ({ locale }) };
+              if (dependency.endsWith("analysisCoachCopy")) return analysisCopy;
+              if (dependency.endsWith("ThemeProvider") || dependency === "./ui")
+                return { Button: "Button", useTheme: () => ({ C: {}, s: {} }) };
+              throw Error(`Unexpected sharing dependency ${dependency}`);
+            },
+          },
+        );
+        return notice.exports;
+      }
       if (name.includes("replays/storage"))
         return {
           replays: {
@@ -276,7 +350,18 @@ function reviewHarness(
       report:
         options.saved === false
           ? undefined
-          : { version: 1, pose: { frames: [] }, technique: { score: 70 } },
+          : {
+              version: 1,
+              pose: { frames: [] },
+              technique: {
+                ...automaticTechnique,
+                score: 70,
+                categories: automaticTechnique.categories.map((category) => ({
+                  ...category,
+                  score: 70,
+                })),
+              },
+            },
     },
     picking: false,
     beforeReplace,
@@ -313,11 +398,40 @@ function reviewHarness(
     for (let index = 0; index < 3; index++) {
       await new Promise(setImmediate);
       render();
+      // Model iOS's asynchronous native completion after consent becomes hidden.
+      by(
+        (node) =>
+          node.type === "Modal" && node.props.visible === false && node.props.onDismiss,
+      )?.props.onDismiss();
+      render();
     }
   }
   return {
     render,
     settle,
+    completeProgress() {
+      if (
+        by((node) => node.type === "AnalysisProcessing")?.props.state?.phase ===
+        "finishing"
+      ) {
+        progressClock.advance(
+          analysisFinishDuration(
+            by((node) => node.type === "AnalysisProcessing")!.props.state.percent,
+          ),
+        );
+        render();
+      }
+      const progress = by((node) => node.type === "AnalysisProcessing");
+      assert.equal(
+        progress?.props.state.phase,
+        "complete",
+        "valid feedback presents 100 before the reveal",
+      );
+      assert.equal(progress?.props.state.percent, 100);
+      progress!.props.onPresented(progress!.props.state.ticket);
+      progressClock.advance(ANALYSIS_COMPLETE_HOLD_MS);
+      render();
+    },
     button,
     beforeReplace,
     updates,
@@ -380,7 +494,7 @@ function reviewHarness(
     async analyze() {
       render();
       await settle();
-      by((node) => node.type === "ShotTechnique")!.props.onRetry();
+      by((node) => node.type === "ShotFeedback")!.props.onRefreshFeedback();
       render();
       await settle();
       button(
@@ -415,9 +529,9 @@ test("target_ambiguous response retains playback and native back with localized 
       undefined,
     );
     assert.equal(view.node("ShotPoseOverlay"), undefined);
-    assert.equal(view.node("ShotTechnique")!.props.review, null);
-    assert.equal(view.node("ShotTechnique")!.props.retryDisabled, true);
-    view.node("ShotTechnique")!.props.onRetry();
+    assert.equal(view.node("ShotFeedback")!.props.review, null);
+    assert.equal(view.node("ShotFeedback")!.props.refreshFeedbackDisabled, true);
+    view.node("ShotFeedback")!.props.onRefreshFeedback();
     await view.settle();
     assert.equal(view.requests(), 1, "other retry entry points cannot resend this clip");
     assert.ok(view.node("VideoView"), "playback is retained");
@@ -429,7 +543,11 @@ test("target_ambiguous response retains playback and native back with localized 
     );
     view.action("Close analysis").props.onPress();
     await view.settle();
-    assert.ok(view.updates.length > updateCount, "native back flushes the report first");
+    assert.equal(
+      view.updates.length,
+      updateCount,
+      "native back reuses the already durable unchanged report",
+    );
     assert.equal(view.closed(), 1);
     assert.equal(view.updates.at(-1).pose, null);
     assert.equal(view.updates.at(-1).technique, null);
@@ -438,8 +556,8 @@ test("target_ambiguous response retains playback and native back with localized 
 
 test("native back save failure keeps the clip and requires existing save/discard recovery", async () => {
   const view = reviewHarness(new ServiceError("ambiguous", "target_ambiguous"));
-  await view.analyze();
   view.saveFails(true);
+  await view.analyze();
   view.action("Close analysis").props.onPress();
   await view.settle();
   assert.equal(view.node("ReplacementActions"), undefined);
@@ -454,15 +572,16 @@ test("native back save failure keeps the clip and requires existing save/discard
 test("ordinary service failures retain retry even when their message mentions ambiguity", async () => {
   const view = reviewHarness(new ServiceError(ambiguousMessage, "unavailable"));
   await view.analyze();
-  assert.ok(view.button("Retry analysis"));
+  assert.ok(view.button("Retry technique review"));
   assert.equal(view.button("Replace video"), undefined);
-  assert.equal(view.node("ShotTechnique")!.props.retryDisabled, false);
+  assert.equal(view.node("ShotFeedback")!.props.refreshFeedbackDisabled, false);
 });
 
 test("results omit removed tools and native back flushes the report", async () => {
   const view = reviewHarness(new ServiceError("ambiguous", "target_ambiguous"));
   await view.analyze();
   for (const component of [
+    "ShotTechnique",
     "ReplayTakeaway",
     "ShotSpeed",
     "ShotPracticeOptions",
@@ -577,14 +696,10 @@ test("approval produces actual technique feedback once; rerender/refocus never r
     ["shot-review"],
     "repeated approval is consumed before awaiting",
   );
-  assert.ok(view.text("Reviewing your shot…"));
+  assert.equal(view.node("AnalysisProcessing")!.props.state.phase, "processing");
   assert.equal(view.node("ShotFeedback")!.props.busy, true);
   review.resolve(automaticTechnique);
   await view.settle();
-  assert.equal(
-    view.node("ShotTechnique")!.props.review.improvement.text,
-    automaticTechnique.improvement.text,
-  );
   assert.equal(
     view.node("ShotFeedback")!.props.review.improvement.text,
     automaticTechnique.improvement.text,
@@ -663,8 +778,8 @@ test("unavailable technique is explicit after body tracking succeeds, without fa
     view.button("Send video & analyze").props.onPress();
     await view.settle();
     assert.deepEqual(view.calls, ["pose"]);
-    assert.equal(view.node("ShotTechnique")!.props.review, null);
-    assert.ok(view.node("ShotTechnique")!.props.error);
+    assert.equal(view.node("ShotFeedback")!.props.review, null);
+    assert.ok(view.button("Retry technique review"));
     assert.equal(view.node("ShotFeedback")!.props.unavailable, true);
     assert.equal(view.node("ShotPoseOverlay"), undefined, "tracking stays internal");
     assert.ok(view.updates.at(-1).pose, "tracking remains durably available");
@@ -754,7 +869,7 @@ test("cancelling an active automatic review consumes its attempt and fences late
   await view.settle();
   review.resolve(automaticTechnique);
   await view.settle();
-  assert.equal(view.node("ShotTechnique")!.props.review, null);
+  assert.equal(view.node("ShotFeedback")!.props.review, null);
   assert.equal(view.node("ShotFeedback")!.props.unavailable, true);
   assert.ok(view.button("Retry analysis"));
   assert.equal(view.modal(transferTitle).props.visible, false);
@@ -849,7 +964,7 @@ test("blur, picker and background revoke approved work at every async boundary b
         );
       }
       if (stage === "review") assert.equal(activeSignal?.aborted, true);
-      assert.equal(view.node("ShotTechnique")!.props.review, null);
+      assert.equal(view.node("ShotFeedback")!.props.review, null);
       assert.equal(view.node("ShotPoseOverlay"), undefined);
       view.focus(true);
       view.picking(false);
@@ -883,7 +998,7 @@ test("the single transfer disclosure names only the selected OpenAI or Gemini pr
       assert.ok(
         view.text(
           analysisCopy.analysisCoachFormat(
-            "For AI technique feedback, up to 40 reduced-size frames and their timestamps go to {0}. Audio is not sent to {0}.",
+            "Up to 40 reduced-size frames and timestamps go to {0} for technique feedback. No audio goes to {0}.",
             locale,
             provider === "openai" ? "OpenAI" : "Google Gemini",
           ),
@@ -922,7 +1037,7 @@ test("body-only and unnamed provider connections never prepare or dispatch techn
     view.button("Send video & analyze").props.onPress();
     await view.settle();
     assert.deepEqual(view.calls, ["pose"]);
-    assert.equal(view.node("ShotTechnique")!.props.review, null);
+    assert.equal(view.node("ShotFeedback")!.props.review, null);
     assert.ok(view.button("Retry technique review"));
     view.unmount();
   }
@@ -992,11 +1107,8 @@ test("a technique result from a different provider is rejected while approved bo
   view.button("Send video & analyze").props.onPress();
   await view.settle();
   assert.deepEqual(view.calls, ["shot-review", "pose"]);
-  assert.equal(view.node("ShotTechnique")!.props.review, null);
-  assert.equal(
-    view.node("ShotTechnique")!.props.error,
-    "The feedback provider changed. Review sharing and try again.",
-  );
+  assert.equal(view.node("ShotFeedback")!.props.review, null);
+  assert.ok(view.text("The feedback provider changed. Review sharing and try again."));
   assert.equal(view.node("ShotFeedback")!.props.unavailable, true);
   assert.equal(view.node("ShotPoseOverlay"), undefined, "body tracking stays internal");
   view.unmount();
@@ -1037,7 +1149,8 @@ test("valid AI feedback and score stay visible while optional body tracking runs
   view.button("Send video & analyze").props.onPress();
   await view.settle();
   assert.deepEqual(view.calls, ["shot-review", "pose"]);
-  assert.equal(view.node("ShotTechnique")!.props.review.score, 75);
+  assert.equal(view.node("ShotFeedback")!.props.review.score, 75);
+  view.completeProgress();
   assert.equal(view.node("TechniqueScoreReveal")!.props.score, 75);
   assert.equal(
     view.node("ShotFeedback")!.props.review.summary,
@@ -1052,7 +1165,7 @@ test("valid AI feedback and score stay visible while optional body tracking runs
   );
   tracking.resolve(null);
   await view.settle();
-  assert.equal(view.node("ShotTechnique")!.props.review.score, 75);
+  assert.equal(view.node("ShotFeedback")!.props.review.score, 75);
   assert.equal(view.node("ShotFeedback")!.props.busy, false);
   assert.equal(view.node("ShotFeedback")!.props.unavailable, false);
   assert.equal(view.text("Synthetic optional tracking failure"), undefined);
@@ -1090,6 +1203,7 @@ test("fresh verified scores reveal once, including zero; completion/refocus neve
     );
     view.button("Send video & analyze").props.onPress();
     await view.settle();
+    view.completeProgress();
     const reveal = view.node("TechniqueScoreReveal")!;
     assert.equal(reveal.props.score, score);
     assert.equal(view.node("ShotFeedback")!.props.review.score, score);
@@ -1110,7 +1224,7 @@ test("opening a saved report never reveals its persisted score", async () => {
   const view = reviewHarness(undefined, "en", { saved: true });
   view.render();
   await view.settle();
-  assert.equal(view.node("ShotTechnique")!.props.review.score, 70);
+  assert.equal(view.node("ShotFeedback")!.props.review.score, 70);
   assert.equal(view.node("TechniqueScoreReveal"), undefined);
   view.ready();
   view.focus(false);
@@ -1171,6 +1285,7 @@ test("background, blur and picker dismiss a valid reveal without hiding accepted
     await view.settle();
     view.button("Send video & analyze").props.onPress();
     await view.settle();
+    view.completeProgress();
     assert.equal(view.node("TechniqueScoreReveal")!.props.score, 75);
     if (interruption === "background") view.appState("background");
     if (interruption === "blur") view.focus(false);
@@ -1185,7 +1300,7 @@ test("background, blur and picker dismiss a valid reveal without hiding accepted
     assert.equal(view.node("TechniqueScoreReveal"), undefined);
     assert.equal(view.node("ShotFeedback")!.props.review.score, 75);
     assert.equal(view.node("ShotFeedback")!.props.unavailable, false);
-    assert.equal(view.node("ShotTechnique")!.props.error, "");
+    assert.equal(view.node("ShotTechnique"), undefined);
     view.unmount();
   }
 });
@@ -1220,7 +1335,7 @@ test("late AI callbacks cannot reveal after cancellation, clip disposal or permi
     if (interruption === "picker") view.picking(false);
     await view.settle();
     assert.equal(view.node("TechniqueScoreReveal"), undefined);
-    assert.equal(view.node("ShotTechnique")!.props.review, null);
+    assert.equal(view.node("ShotFeedback")!.props.review, null);
     view.unmount();
   }
 });
@@ -1239,6 +1354,7 @@ test("account permission revision cancels pending grades and dismisses accepted 
     await view.settle();
     view.button("Send video & analyze").props.onPress();
     await view.settle();
+    if (accepted) view.completeProgress();
     assert.equal(Boolean(view.node("TechniqueScoreReveal")), accepted);
     view.account("qa-player", 1);
     assert.equal(view.node("TechniqueScoreReveal"), undefined);
@@ -1248,7 +1364,7 @@ test("account permission revision cancels pending grades and dismisses accepted 
     view.focus(true);
     await view.settle();
     assert.equal(view.node("TechniqueScoreReveal"), undefined);
-    if (!accepted) assert.equal(view.node("ShotTechnique")!.props.review, null);
+    if (!accepted) assert.equal(view.node("ShotFeedback")!.props.review, null);
     view.unmount();
   }
 });
